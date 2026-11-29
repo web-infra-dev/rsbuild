@@ -3,6 +3,7 @@ import { getFilename } from '../helpers';
 import type { RsbuildPlugin } from '../types';
 import {
   createPostCSSTransform,
+  getCSSChunkFilename,
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
 } from './cssShared';
@@ -45,13 +46,11 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule);
 
-        chain.output.set(
-          'cssFilename',
-          getCSSOutputFilename(
-            config.output.distPath.css,
-            getFilename(config, 'css', isProd),
-          ),
-        );
+        const { distPath } = config.output;
+        const cssFilename = getFilename(config, 'css', isProd);
+        chain.output
+          .set('cssFilename', getCSSOutputFilename(distPath.css, cssFilename))
+          .set('cssChunkFilename', getCSSChunkFilename(distPath, cssFilename));
       },
     });
   },

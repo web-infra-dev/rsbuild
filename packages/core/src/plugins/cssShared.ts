@@ -23,6 +23,12 @@ export const getCSSOutputFilename = (
     ? (...args) => posix.join(distPath, filename(...args))
     : posix.join(distPath, filename);
 
+export const getCSSChunkFilename = (
+  { css, cssAsync }: NormalizedEnvironmentConfig['output']['distPath'],
+  filename: Rspack.CssFilename,
+): Rspack.CssFilename =>
+  getCSSOutputFilename(cssAsync ?? (css ? `${css}/async` : 'async'), filename);
+
 export function getLightningCSSLoaderOptions(
   config: NormalizedEnvironmentConfig,
   targets: string[],

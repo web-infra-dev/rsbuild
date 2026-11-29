@@ -23,6 +23,7 @@ import type {
 import {
   type CSSRule,
   createPostCSSTransform,
+  getCSSChunkFilename,
   getCSSOutputFilename,
   getCSSSourceMap,
   getLightningCSSLoaderOptions,
@@ -385,16 +386,12 @@ export const pluginCss = (): RsbuildPlugin => ({
 
         // Apply CSS extract plugin if not using style-loader and emitCss is true
         if (emitCss && !config.output.injectStyles && !isStringExport) {
-          const cssAsyncPath =
-            distPath.cssAsync ??
-            (distPath.css ? `${distPath.css}/async` : 'async');
-
           chain
             .plugin(CHAIN_ID.PLUGIN.MINI_CSS_EXTRACT)
             .use(rspack.CssExtractRspackPlugin, [
               {
                 filename,
-                chunkFilename: getCSSOutputFilename(cssAsyncPath, cssFilename),
+                chunkFilename: getCSSChunkFilename(distPath, cssFilename),
                 ...config.tools.cssExtract.pluginOptions,
               },
             ]);
