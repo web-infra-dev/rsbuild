@@ -23,32 +23,29 @@ test.for([false, true])(
   },
 );
 
-test.for([
-  { css: true, native: undefined, legacy: false },
-  { css: undefined, native: true, legacy: undefined },
-])(
-  'should respect environment CSS options with root css=$css',
-  async ({ css, native, legacy }, { build }) => {
+test.for([true, undefined])(
+  'should inherit and override the root css=%s per environment',
+  async (rootCss, { build }) => {
     const rsbuild = await build({
       config: {
-        css,
+        css: rootCss,
         environments: {
-          native: {
-            css: native,
-            output: { distPath: 'dist/native' },
+          inherited: {
+            output: { distPath: 'dist/inherited' },
           },
-          legacy: {
-            css: legacy,
-            output: { distPath: 'dist/legacy' },
+          overridden: {
+            css: !rootCss,
+            output: { distPath: 'dist/overridden' },
           },
         },
       },
     });
 
     const files = rsbuild.getDistFiles();
+    const legacyEnv = rootCss ? 'overridden' : 'inherited';
     expect(findFiles(files, '.css')).toHaveLength(2);
     expect(findFiles(files, '.js')).toEqual([
-      expect.stringContaining('/dist/legacy/static/js/index.js'),
+      expect.stringContaining(`/dist/${legacyEnv}/static/js/index.js`),
     ]);
   },
 );
