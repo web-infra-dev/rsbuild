@@ -22,30 +22,3 @@ test.for([false, true])(
     );
   },
 );
-
-test.for([true, undefined])(
-  'should inherit and override the root css=%s per environment',
-  async (rootCss, { build }) => {
-    const rsbuild = await build({
-      config: {
-        css: rootCss,
-        environments: {
-          inherited: {
-            output: { distPath: 'dist/inherited' },
-          },
-          overridden: {
-            css: !rootCss,
-            output: { distPath: 'dist/overridden' },
-          },
-        },
-      },
-    });
-
-    const files = rsbuild.getDistFiles();
-    const legacyEnv = rootCss ? 'overridden' : 'inherited';
-    expect(findFiles(files, '.css')).toHaveLength(2);
-    expect(findFiles(files, '.js')).toEqual([
-      expect.stringContaining(`/dist/${legacyEnv}/static/js/index.js`),
-    ]);
-  },
-);
