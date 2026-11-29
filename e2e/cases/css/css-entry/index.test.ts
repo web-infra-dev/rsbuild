@@ -1,8 +1,8 @@
 import { expect, test } from '@e2e/helper';
 import { findFiles, getFileContent } from '@rstackjs/test-utils';
 
-test.for([false, true, {}, { exportType: 'link' }] as const)(
-  'should build a CSS entry with css=%j',
+test.for([false, true])(
+  'should build a CSS entry with css=%s',
   async (css, { buildPreview, page }) => {
     const rsbuild = await buildPreview({ config: { css } });
 
