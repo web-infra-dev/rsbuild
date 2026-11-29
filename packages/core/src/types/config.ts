@@ -1184,6 +1184,14 @@ export type SourceMap = {
   extract?: SourceMapExtract;
 };
 
+export interface CSSConfig {
+  /**
+   * Emit CSS as a linked stylesheet.
+   * @default 'link'
+   */
+  exportType?: 'link';
+}
+
 export type CSSModulesLocalsConvention =
   'asIs' | 'camelCase' | 'camelCaseOnly' | 'dashes' | 'dashesOnly';
 
@@ -2300,7 +2308,7 @@ export interface EnvironmentConfig {
    * Enable experimental Rspack built-in CSS.
    * @default false
    */
-  css?: boolean;
+  css?: boolean | CSSConfig;
   /**
    * Configure public directories and build output serving for this environment.
    * Other server options are shared across environments.
@@ -2408,7 +2416,7 @@ export interface RsbuildConfig extends EnvironmentConfig {
 }
 
 export type MergedEnvironmentConfig = {
-  css?: boolean;
+  css?: EnvironmentConfig['css'];
   server?: NonNullable<EnvironmentConfig['server']>;
   mode: RsbuildMode;
   root: string;

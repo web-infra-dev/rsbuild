@@ -72,6 +72,7 @@ export type {
   CreateCompiler,
   CreateRsbuildOptions,
   CrossOrigin,
+  CSSConfig,
   CSSLoaderOptions,
   CSSModules,
   CSSModulesLocalsConvention,

@@ -32,6 +32,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .type('asset/source');
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
+        // Rspack defaults to 'link'. Setting it explicitly breaks CSS-only entries.
         mainRule
           .type('css/auto')
           .sideEffects(true)
