@@ -177,6 +177,24 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
 ]
 `;
 
+exports[`plugin-css > should use the native CSS rule when css is enabled 2`] = `
+{
+  "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
+  "chunkFilename": "static/js/async/[name].js",
+  "cssChunkFilename": "static/css/async/[name].css",
+  "cssFilename": "static/css/[name].css",
+  "devtoolFallbackModuleFilenameTemplate": "[relative-resource-path]?[hash]",
+  "devtoolModuleFilenameTemplate": "[relative-resource-path]",
+  "environment": {
+    "const": false,
+  },
+  "filename": "static/js/[name].js",
+  "path": "<ROOT>/dist",
+  "publicPath": "/",
+  "webassemblyModuleFilename": "static/wasm/[contenthash:10].module.wasm",
+}
+`;
+
 exports[`plugin-css injectStyles > should apply ignoreCssLoader when injectStyles is true and target is node 1`] = `
 [
   {

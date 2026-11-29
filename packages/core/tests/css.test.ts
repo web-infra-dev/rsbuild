@@ -41,6 +41,7 @@ describe('plugin-css', () => {
     const rsbuild = await createRsbuild({ config: { css: true } });
     const [config] = await rsbuild.initConfigs();
     expect(matchRules(config, 'style.css')).toMatchSnapshot();
+    expect(config.output).toMatchSnapshot();
   });
 
   it('should enable source map when output.sourceMap.css is true', async () => {
