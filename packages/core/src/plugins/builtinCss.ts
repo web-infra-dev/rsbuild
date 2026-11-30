@@ -32,8 +32,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .type('asset/source');
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-        // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
-        // https://github.com/web-infra-dev/rspack/issues/16942
         mainRule
           .type('css/auto')
           .sideEffects(true)
@@ -47,6 +45,16 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             );
         }
         await applyPostCSS(utils, mainRule);
+
+        // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
+        // https://github.com/web-infra-dev/rspack/issues/16942
+        if (
+          typeof config.css === 'object' &&
+          config.css.exportType === 'style'
+        ) {
+          mainRule.parser({ exportType: 'style' });
+          return;
+        }
 
         const { distPath } = config.output;
         const cssFilename = getFilename(config, 'css', isProd);
