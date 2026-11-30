@@ -1,4 +1,4 @@
-import { CSS_REGEX, RAW_QUERY_REGEX } from '../constants';
+import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
 import { getFilename } from '../helpers';
 import type { RsbuildPlugin } from '../types';
 import {
@@ -7,6 +7,7 @@ import {
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
 } from './cssShared';
+import { parseMinifyOptions } from './minimize';
 
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
@@ -31,20 +32,41 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .resourceQuery(RAW_QUERY_REGEX)
           .type('asset/source');
 
+        const inlineRule = cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
+          .resourceQuery(INLINE_QUERY_REGEX)
+          .type('css')
+          .parser({ exportType: 'text' });
+        inlineRule.resolve.preferRelative(true);
+
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
         mainRule
           .type('css/auto')
           .sideEffects(true)
           .resolve.preferRelative(true);
         if (config.tools.lightningcssLoader !== false) {
+          const loader = 'builtin:lightningcss-loader';
+          const options = await getLightningCSSLoaderOptions(
+            config,
+            browserslist,
+            false,
+          );
           mainRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
-            .loader('builtin:lightningcss-loader')
+            .loader(loader)
+            .options(options);
+
+          // Inline CSS is embedded in JS and bypasses the CSS asset minimizer.
+          inlineRule
+            .use(CHAIN_ID.USE.LIGHTNINGCSS)
+            .loader(loader)
             .options(
-              await getLightningCSSLoaderOptions(config, browserslist, false),
+              parseMinifyOptions(config).minifyCss
+                ? await getLightningCSSLoaderOptions(config, browserslist, true)
+                : { ...options },
             );
         }
-        await applyPostCSS(utils, mainRule);
+        await applyPostCSS(utils, mainRule, inlineRule);
 
         const cssOptions =
           typeof config.css === 'object' ? config.css : undefined;
