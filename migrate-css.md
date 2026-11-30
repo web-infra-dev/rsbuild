@@ -18,7 +18,7 @@ export default {
 
 ## Replace `output.cssModules.namedExport`
 
-Use `css.namedExports` to enable named imports for CSS Modules with built-in CSS.
+Built-in CSS supports both default and named imports by default. To keep the named-only behavior of `output.cssModules.namedExport: true`, set `css.namedExports: true`.
 
 ```diff title="rsbuild.config.ts"
 export default {

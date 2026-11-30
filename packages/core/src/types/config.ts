@@ -1191,8 +1191,9 @@ export interface CSSConfig {
    */
   exportType?: 'link' | 'style';
   /**
-   * Export CSS Modules class names as named exports.
-   * By default, the class name mapping is available as the default export.
+   * CSS Modules always provide named exports for class names.
+   * Set to true to expose only named exports. By default, the module also
+   * provides a default export containing the class name mapping.
    * @default false
    */
   namedExports?: boolean;
