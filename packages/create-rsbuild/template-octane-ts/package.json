@@ -13,10 +13,10 @@
     "octane": "^0.23.1"
   },
   "devDependencies": {
-    "@octanejs/rsbuild-plugin": "^0.2.6",
+    "@octanejs/rsbuild-plugin": "^0.2.10",
     "@rsbuild/core": "^2.3.5",
-    "@tsrx/typescript-plugin": "^0.7.15",
-    "@types/node": "^26.6.6",
+    "@tsrx/typescript-plugin": "^0.7.18",
+    "@types/node": "^26.6.11",
     "typescript": "^5.9.3"
   }
 }
