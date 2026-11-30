@@ -47,10 +47,7 @@ export async function getTemplate(
   entryName: string,
   config: NormalizedEnvironmentConfig,
   rootPath: string,
-): Promise<
-  | { templatePath: string; templateContent?: string }
-  | { templatePath: undefined; templateContent: string }
-> {
+): Promise<{ templatePath?: string; templateContent?: string }> {
   const templatePath = await reduceConfigsWithMergedContext({
     initial: '',
     config: config.html.template,
@@ -58,10 +55,7 @@ export async function getTemplate(
   });
 
   if (!templatePath) {
-    return {
-      templatePath: undefined,
-      templateContent: getDefaultTemplateContent(config.html.mountId),
-    };
+    return {};
   }
 
   const absolutePath = isAbsolute(templatePath)
@@ -302,10 +296,6 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             extraDataMap.set(entryName, extraData);
 
-            if (templateContent) {
-              extraData.templateContent = templateContent;
-            }
-
             const tagConfig = getTagConfig(environment.config);
             if (tagConfig) {
               extraData.tagConfig = tagConfig;
@@ -331,16 +321,15 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             // fallback to the default template content
             if (!finalOptions.template && !finalOptions.templateContent) {
-              const defaultTemplate = templatePath
-                ? getDefaultTemplateContent(config.html.mountId)
-                : templateContent;
-              extraData.templateContent = defaultTemplate;
-
               return {
                 ...finalOptions,
                 template: '',
-                templateContent: defaultTemplate,
+                templateContent: getDefaultTemplateContent(config.html.mountId),
               };
+            }
+
+            if (templateContent) {
+              extraData.templateContent = templateContent;
             }
 
             return finalOptions;
