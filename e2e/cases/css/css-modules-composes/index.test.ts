@@ -28,3 +28,33 @@ test('should compile CSS Modules composes with external correctly', async ({
     /.*\{color:#000;background:#0ff\}.*\{background:green\}/,
   );
 });
+
+test('should apply PostCSS to a composed CSS Module with built-in CSS', async ({
+  buildPreview,
+  page,
+}) => {
+  await buildPreview({
+    config: {
+      css: true,
+      source: {
+        entry: { index: './src/external.js' },
+      },
+      tools: {
+        postcss(_, { addPlugins }) {
+          addPlugins({
+            postcssPlugin: 'change-text-color',
+            Declaration: {
+              color(decl: { value: string }) {
+                decl.value = 'red';
+              },
+            },
+          });
+        },
+      },
+    },
+  });
+
+  const body = page.locator('body');
+  await expect(body).toHaveCSS('background-color', 'rgb(0, 128, 0)');
+  await expect(body).toHaveCSS('color', 'rgb(255, 0, 0)');
+});

@@ -1,3 +1,3 @@
 import styles from './external.module.css';
 
-console.log(styles);
+document.body.className = styles.subClass2;
