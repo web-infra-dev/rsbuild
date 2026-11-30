@@ -15,3 +15,19 @@ export default {
    },
 };
 ```
+
+## Migrate `tools.cssLoader.exportType: 'string'`
+
+To import compiled CSS as a string, use `css.exportType: 'text'` with built-in CSS.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  tools: {
+-    cssLoader: {
+-      exportType: 'string',
+-    },
++  css: {
++    exportType: 'text',
+   },
+};
+```
