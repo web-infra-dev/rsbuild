@@ -1186,10 +1186,10 @@ export type SourceMap = {
 
 export interface CSSConfig {
   /**
-   * Emit CSS as a linked stylesheet.
+   * Emit CSS as a linked stylesheet or inject it into a style element at runtime.
    * @default 'link'
    */
-  exportType?: 'link';
+  exportType?: 'link' | 'style';
 }
 
 export type CSSModulesLocalsConvention =

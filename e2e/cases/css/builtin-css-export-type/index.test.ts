@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/helper';
+import { findFiles } from '@rstackjs/test-utils';
 
 test('should link the entry stylesheet with exportType set to link', async ({
   buildPreview,
@@ -10,5 +11,20 @@ test('should link the entry stylesheet with exportType set to link', async ({
     'href',
     /\.css$/,
   );
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(255, 0, 0)');
+});
+
+test('should inject the entry stylesheet with exportType set to style', async ({
+  buildPreview,
+  page,
+}) => {
+  const rsbuild = await buildPreview({
+    config: {
+      css: { exportType: 'style' },
+    },
+  });
+
+  expect(findFiles(rsbuild.getDistFiles(), '.css')).toHaveLength(0);
+  await expect(page.locator('head style')).toContainText('body');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(255, 0, 0)');
 });
