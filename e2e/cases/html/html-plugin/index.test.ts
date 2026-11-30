@@ -83,3 +83,21 @@ test('should preserve the default template when returning copied HTML plugin opt
   expect(content).toContain('<title>Hello</title>');
   expect(content).toContain('<div id="app-root"></div>');
 });
+
+test('should preserve empty templateContent in returned HTML plugin options', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      tools: {
+        htmlPlugin: () => ({ templateContent: '', inject: false }),
+      },
+    },
+  });
+
+  const html = await fs.promises.readFile(
+    join(rsbuild.distPath, 'index.html'),
+    'utf-8',
+  );
+  expect(html).toBe('');
+});
