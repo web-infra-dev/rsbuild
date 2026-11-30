@@ -15,7 +15,7 @@ test('should reject a default CSS Modules import when namedExports is true', asy
     catchBuildError: true,
     config: {
       source: {
-        entry: { index: './src/default-import.js' },
+        entry: { index: './src/defaultImport.js' },
       },
     },
   });
