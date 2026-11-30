@@ -1,7 +1,6 @@
-import type fs from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@e2e/helper';
-import type { RsbuildPlugin, Rspack } from '@rsbuild/core';
+import type { RsbuildPlugin } from '@rsbuild/core';
 import { rs } from 'rstack/test';
 
 test('should retain only recent HMR updates and lazy chunks', async ({
@@ -11,20 +10,11 @@ test('should retain only recent HMR updates and lazy chunks', async ({
   editFile,
 }) => {
   const entry = join(await copySrcDir(), 'index.js');
-  let compiler!: Rspack.Compiler;
   await dev({
     config: {
+      server: { htmlFallback: false },
       source: {
         entry: { index: entry },
-      },
-      tools: {
-        rspack(_config, { appendPlugins }) {
-          appendPlugins({
-            apply(value: Rspack.Compiler) {
-              compiler = value;
-            },
-          });
-        },
       },
     },
   });
@@ -39,28 +29,37 @@ test('should retain only recent HMR updates and lazy chunks', async ({
     await expect(page.locator('#test')).toHaveText(String(version));
   };
 
-  const outputFileSystem = compiler.outputFileSystem as typeof fs;
-  const updatesDir = join(compiler.outputPath, 'updates');
-  for (let version = 1; version <= 3; version++) {
-    await editVersion(version);
+  const trackUpdateAssets = async (version: number) => {
+    const [manifest, update, chunk] = await Promise.all([
+      page.waitForResponse('**/updates/*.json'),
+      page.waitForResponse('**/updates/*.js'),
+      page.waitForResponse('**/static/js/async/*.js'),
+      editVersion(version),
+    ]);
+    return [
+      manifest.url(),
+      update.url(),
+      chunk.url(),
+      `${update.url()}.map`,
+      `${chunk.url()}.map`,
+    ];
+  };
+
+  const firstUpdate = await trackUpdateAssets(1);
+  await editVersion(2);
+  await editVersion(3);
+  for (const url of firstUpdate) {
+    expect((await page.request.head(url)).status(), url).toBe(200);
   }
-  expect(
-    outputFileSystem
-      .readdirSync(updatesDir)
-      .filter((name) => name.endsWith('.json')),
-  ).toHaveLength(3);
 
   using _clock = advanceGracePeriod();
-  await editVersion(4);
-  const updates = outputFileSystem.readdirSync(updatesDir);
-  const chunks = outputFileSystem.readdirSync(
-    join(compiler.outputPath, 'static/js/async'),
-  );
-
-  // Retain two updates and two lazy chunks, including their source maps.
-  expect(updates.filter((name) => name.endsWith('.json'))).toHaveLength(2);
-  expect(updates.length).toBeLessThanOrEqual(6);
-  expect(chunks.length).toBeLessThanOrEqual(4);
+  const latestUpdate = await trackUpdateAssets(4);
+  for (const url of firstUpdate) {
+    expect((await page.request.head(url)).status(), url).toBe(404);
+  }
+  for (const url of latestUpdate) {
+    expect((await page.request.head(url)).status(), url).toBe(200);
+  }
   expect(await page.evaluate('window.hmrState')).toBe(123);
 });
 
