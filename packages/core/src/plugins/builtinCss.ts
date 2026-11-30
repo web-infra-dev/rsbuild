@@ -48,7 +48,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const cssOptions =
           typeof config.css === 'object' ? config.css : undefined;
-        const namedExports = cssOptions?.namedExports ?? false;
+        const namedExports = cssOptions?.modules?.namedExports ?? false;
 
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
         // https://github.com/web-infra-dev/rspack/issues/16942

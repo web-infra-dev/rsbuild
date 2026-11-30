@@ -1190,13 +1190,16 @@ export interface CSSConfig {
    * @default 'link'
    */
   exportType?: 'link' | 'style';
-  /**
-   * CSS Modules always provide named exports for class names.
-   * Set to true to expose only named exports. By default, the module also
-   * provides a default export containing the class name mapping.
-   * @default false
-   */
-  namedExports?: boolean;
+  /** Configure CSS Modules behavior for built-in CSS. */
+  modules?: {
+    /**
+     * CSS Modules always provide named exports for class names.
+     * Set to true to expose only named exports. By default, the module also
+     * provides a default export containing the class name mapping.
+     * @default false
+     */
+    namedExports?: boolean;
+  };
 }
 
 export type CSSModulesLocalsConvention =
