@@ -29,7 +29,7 @@ test('should compile CSS Modules composes with external correctly', async ({
   );
 });
 
-test('should apply a class composed from another CSS Module with built-in CSS', async ({
+test('should apply PostCSS to a composed CSS Module with built-in CSS', async ({
   buildPreview,
   page,
 }) => {
