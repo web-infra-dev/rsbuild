@@ -46,18 +46,20 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule);
 
+        const cssOptions =
+          typeof config.css === 'object' ? config.css : undefined;
+        const namedExports = cssOptions?.namedExports ?? false;
+
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
         // https://github.com/web-infra-dev/rspack/issues/16942
-        if (
-          typeof config.css === 'object' &&
-          config.css.exportType === 'style'
-        ) {
+        if (cssOptions?.exportType === 'style') {
           mainRule
-            .parser({ exportType: 'style' })
+            .parser({ exportType: 'style', namedExports })
             .generator({ runtimePublicPath: true });
           return;
         }
 
+        mainRule.parser({ namedExports });
         const { distPath } = config.output;
         const cssFilename = getFilename(config, 'css', isProd);
         chain.output
