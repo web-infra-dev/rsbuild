@@ -331,8 +331,11 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             // fallback to the default template content
             if (!finalOptions.template && !finalOptions.templateContent) {
-              pluginOptions.template = '';
-              pluginOptions.templateContent = templateContent;
+              return {
+                ...finalOptions,
+                template: '',
+                templateContent,
+              };
             }
 
             return finalOptions;
