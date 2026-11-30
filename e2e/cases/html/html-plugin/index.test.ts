@@ -58,4 +58,28 @@ test('should allow to use tools.htmlPlugin to return a new config object', async
   expect(content).toContain('<title>Hello</title>');
   expect(content).toContain('crossorigin="anonymous"');
   expect(content).toContain('<div>extra div</div>');
+  expect(content).toContain('<div id="root"></div>');
+});
+
+test('should preserve the default template when returning copied HTML plugin options', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      html: {
+        mountId: 'app-root',
+      },
+      tools: {
+        htmlPlugin: (config) => ({ ...config, title: 'Hello' }),
+      },
+    },
+  });
+
+  const content = await fs.promises.readFile(
+    join(rsbuild.distPath, 'index.html'),
+    'utf-8',
+  );
+
+  expect(content).toContain('<title>Hello</title>');
+  expect(content).toContain('<div id="app-root"></div>');
 });
