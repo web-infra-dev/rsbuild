@@ -568,8 +568,8 @@ snapshots:
 					"version": "3.5.46",
 				},
 				"ws": {
-					"specifier": "^8.22.1",
-					"version": "8.22.1",
+					"specifier": "^8.23.1",
+					"version": "8.23.1",
 				},
 			},
 			"loader-utils-2": {
@@ -9400,8 +9400,8 @@ snapshots:
 			},
 		},
 
-		"ws@8.22.1": {
-			"integrity": "sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==",
+		"ws@8.23.1": {
+			"integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
 			"engines": {"node": ">=10.0.0"},
 			"peerDependencies": {
 				"bufferutil": {
