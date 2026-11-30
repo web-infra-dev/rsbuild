@@ -52,7 +52,9 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           typeof config.css === 'object' &&
           config.css.exportType === 'style'
         ) {
-          mainRule.parser({ exportType: 'style' });
+          mainRule
+            .parser({ exportType: 'style' })
+            .generator({ runtimePublicPath: true });
           return;
         }
 
