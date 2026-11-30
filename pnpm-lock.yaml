@@ -266,8 +266,8 @@ snapshots:
 					"version": "1.0.2",
 				},
 				"@rstackjs/maintainer-skills": {
-					"specifier": "^0.1.0",
-					"version": "0.1.0",
+					"specifier": "^1.0.1",
+					"version": "1.0.1",
 				},
 				"@rstackjs/skills": {
 					"specifier": "^0.1.0",
@@ -2821,8 +2821,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rsbuild/core@2.3.5": {
-			"integrity": "sha512-V2/KL+aM0jR583khX8vJdlH3d5j6Tk1Z3luIKOlOG+jpnbBPqpEJCzxwTZnHcUjNypK3wAJFziusk3JAD0ANDw==",
+		"@rsbuild/core@2.3.6": {
+			"integrity": "sha512-IVuWh/0DO6XT8075eCAzxWIcVGA7c4xKggf/VEePq3yXqEiU302n6OVGD7uCxQwPaB4R9ViX4cAqalcQV/sxKQ==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"hasBin": true,
 			"peerDependencies": {
@@ -2865,7 +2865,7 @@ snapshots:
 			"peerDependencies": {
 				"@rsbuild/core": {
 					"specifier": "^2.0.0",
-					"version": "2.3.5",
+					"version": "2.3.6",
 					"optional": true,
 				},
 				"@rspack/core": {
@@ -2977,7 +2977,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@rsbuild/core": "2.3.5",
+				"@rsbuild/core": "2.3.6",
 				"rsbuild-plugin-dts": "1.1.0",
 			},
 		},
@@ -3285,7 +3285,7 @@ snapshots:
 			"dependencies": {
 				"@mdx-js/mdx": "3.1.1",
 				"@mdx-js/react": "3.1.1",
-				"@rsbuild/core": "2.3.5",
+				"@rsbuild/core": "2.3.6",
 				"@rsbuild/plugin-react": "2.1.1",
 				"@rspress/shared": "2.1.5",
 				"@shikijs/rehype": "4.6.0",
@@ -3385,7 +3385,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@rsbuild/core": "2.3.5",
+				"@rsbuild/core": "2.3.6",
 				"@shikijs/rehype": "4.6.0",
 				"@types/react": "19.3.3",
 				"mdast-util-mdx-jsx": "3.2.2",
@@ -3532,8 +3532,8 @@ snapshots:
 			},
 		},
 
-		"@rstackjs/maintainer-skills@0.1.0": {
-			"integrity": "sha512-nvzAjimX8xKsZA7/HBQvR2XQfJ8RWascchkDmt3j1+gjVqInXZJZeAz8EB2By6UXNouxP7JCLcNbIzYZcD2q1w==",
+		"@rstackjs/maintainer-skills@1.0.1": {
+			"integrity": "sha512-CT7C0m/Mop+Wd+czBo/fjDJ9rAgjwbjBGt3gJgTtkGqVKaIfygc8Ge5xBrMYIbbJfADPWTWMAdc02gvs1SX9RQ==",
 		},
 
 		"@rstackjs/skills@0.1.0": {
@@ -3567,7 +3567,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@rsbuild/core": "2.3.5",
+				"@rsbuild/core": "2.3.6",
 				"@types/chai": "5.2.3",
 				"cjs-module-lexer": "2.3.0",
 			},
@@ -8256,7 +8256,7 @@ snapshots:
 				},
 				"@rsbuild/core": {
 					"specifier": "^2.0.0",
-					"version": "2.3.5",
+					"version": "2.3.6",
 				},
 				"typescript": {
 					"specifier": "^5 || ^6 || ^7 || ^7.1.0-0",
@@ -8275,7 +8275,7 @@ snapshots:
 			"peerDependencies": {
 				"@rsbuild/core": {
 					"specifier": "^1.0.0 || ^2.0.0",
-					"version": "2.3.5",
+					"version": "2.3.6",
 					"optional": true,
 				},
 			},
@@ -8286,7 +8286,7 @@ snapshots:
 			"peerDependencies": {
 				"@rsbuild/core": {
 					"specifier": "^1.0.0 || ^2.0.0-0",
-					"version": "2.3.5",
+					"version": "2.3.6",
 					"optional": true,
 				},
 			},
@@ -8389,7 +8389,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@rsbuild/core": "2.3.5",
+				"@rsbuild/core": "2.3.6",
 				"@rslib/core": "1.1.0",
 				"@rslint/core": "0.10.1",
 				"@rstest/core": "0.12.6",
