@@ -52,6 +52,8 @@ When `tools.htmlPlugin` is a Function:
 - The second parameter is also an object, containing the entry name and the entry value.
 - The Function can return a new object as the final config.
 
+If the returned options omit both `template` and `templateContent`, Rsbuild uses its default HTML template with the mount element specified by `html.mountId`.
+
 ```ts title="rsbuild.config.ts"
 export default {
   tools: {

@@ -52,6 +52,8 @@ export default {
 - 第二个参数是也是一个对象，包含了 entry 的名称和 entry 的值。
 - 函数可以 return 一个新的对象作为最终的配置。
 
+如果返回的配置省略了 `template` 和 `templateContent`，Rsbuild 会使用默认 HTML 模板，其中包含由 `html.mountId` 指定的挂载元素。
+
 ```ts title="rsbuild.config.ts"
 export default {
   tools: {
