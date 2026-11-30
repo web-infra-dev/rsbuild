@@ -15,3 +15,20 @@ export default {
    },
 };
 ```
+
+## Replace `output.cssModules.namedExport`
+
+Built-in CSS supports both default and named imports by default. To keep the named-only behavior of `output.cssModules.namedExport: true`, set `css.modules.namedExports: true`.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      namedExport: true,
++  css: {
++    modules: {
++      namedExports: true,
+     },
+   },
+};
+```
