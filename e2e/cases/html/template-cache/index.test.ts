@@ -49,14 +49,13 @@ test('should not re-compile templates when the template is not changed', async (
     code.replace('foo', 'foo2'),
   );
   await expect(page.locator('#root')).toHaveText('foo2');
-  // The count will be 4 as the childCompiler in html-rspack-plugin
-  // will compile all the templates
-  expect(count).toEqual(4);
+  // Only the changed template is transformed again.
+  expect(count).toEqual(3);
 
   await editFile(join(tempSrc, 'index.js'), (code) =>
     code.replace('foo', 'foo3'),
   );
   await expect(page.locator('#content')).toHaveText('foo3');
   // The count should not change if the templates are not changed
-  expect(count).toEqual(4);
+  expect(count).toEqual(3);
 });

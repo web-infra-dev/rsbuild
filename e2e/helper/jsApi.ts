@@ -24,13 +24,11 @@ const updateConfigForTest = async (
   });
 
   const baseConfig: RsbuildConfig = {
+    performance: { buildCache: process.env.RSBUILD_E2E_CACHE === 'on' },
     server: {
       // make port random to avoid conflict
       port: await getRandomPort(),
     },
-    ...(process.env.RSBUILD_E2E_CACHE === 'off' && {
-      performance: { buildCache: false },
-    }),
   };
 
   const mergedConfig = mergeRsbuildConfig(
