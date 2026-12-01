@@ -90,3 +90,18 @@ test('should recognize charset attributes with different HTML syntax', async ({
     '<meta charset="utf-8">',
   );
 });
+
+test('should keep the charset when tools.htmlPlugin removes the template', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      tools: {
+        htmlPlugin: (options) => ({ ...options, template: undefined }),
+      },
+    },
+  });
+
+  const html = getFileContent(rsbuild.getDistFiles(), 'index.html');
+  expect(html.match(/<meta charset="utf-8">/g)).toHaveLength(1);
+});
