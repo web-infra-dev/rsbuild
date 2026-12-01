@@ -91,7 +91,7 @@ For a class named `.foo-bar`, these mappings preserve the existing JavaScript ke
 | `'dashes'`     | `'camel-case'`      |
 | `'dashesOnly'` | `'camel-case-only'` |
 
-If you choose the built-in `'dashes'` or `'dashes-only'` setting for `.foo-bar`, use the dash-separated key.
+If you keep `'dashes'` or rename `'dashesOnly'` to `'dashes-only'`, `.foo-bar` no longer exports the `fooBar` key. Update any code that reads it.
 
 ```diff title="index.js"
  import styles from './style.module.css';
