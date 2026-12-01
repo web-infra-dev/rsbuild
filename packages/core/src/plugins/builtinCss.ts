@@ -5,6 +5,7 @@ import {
   createPostCSSTransform,
   getCSSChunkFilename,
   getCSSOutputFilename,
+  getDefaultLocalIdentName,
   getLightningCSSLoaderOptions,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
@@ -32,11 +33,18 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .resourceQuery(RAW_QUERY_REGEX)
           .type('asset/source');
 
+        const cssOptions =
+          typeof config.css === 'object' ? config.css : undefined;
+        const localIdentName =
+          cssOptions?.modules?.localIdentName ??
+          getDefaultLocalIdentName(isProd);
+
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX)
           .type('css/auto')
-          .parser({ exportType: 'text' });
+          .parser({ exportType: 'text' })
+          .generator({ localIdentName });
         inlineRule.resolve.preferRelative(true);
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
@@ -68,8 +76,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        const cssOptions =
-          typeof config.css === 'object' ? config.css : undefined;
         const namedExports = cssOptions?.modules?.namedExports ?? false;
 
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
@@ -77,11 +83,11 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         if (cssOptions?.exportType === 'style') {
           mainRule
             .parser({ exportType: 'style', namedExports })
-            .generator({ runtimePublicPath: true });
+            .generator({ localIdentName, runtimePublicPath: true });
           return;
         }
 
-        mainRule.parser({ namedExports });
+        mainRule.parser({ namedExports }).generator({ localIdentName });
         const { distPath } = config.output;
         const cssFilename = getFilename(config, 'css', isProd);
         chain.output

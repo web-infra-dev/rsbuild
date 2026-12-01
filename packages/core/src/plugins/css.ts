@@ -26,19 +26,10 @@ import {
   getCSSChunkFilename,
   getCSSOutputFilename,
   getCSSSourceMap,
+  getDefaultLocalIdentName,
   getLightningCSSLoaderOptions,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
-
-const getCSSModulesLocalIdentName = (
-  config: NormalizedEnvironmentConfig,
-  isProd: boolean,
-) =>
-  config.output.cssModules.localIdentName ||
-  // Using shorter classname in production to reduce bundle size
-  (isProd
-    ? '[local]-[hash:base64:6]'
-    : '[path][name]__[local]-[hash:base64:6]');
 
 const mergeCSSMinimizerOptions = (
   loaderOptions: Rspack.LightningcssLoaderOptions,
@@ -319,7 +310,9 @@ export const pluginCss = (): RsbuildPlugin => ({
 
         // css-loader reapplies the configured transforms to imported stylesheets.
         const importLoaders = Number(useLightningCSS) + Number(usePostCSS);
-        const localIdentName = getCSSModulesLocalIdentName(config, isProd);
+        const localIdentName =
+          config.output.cssModules.localIdentName ||
+          getDefaultLocalIdentName(isProd);
         const cssLoaderOptions = await getCSSLoaderOptions({
           config,
           localIdentName,
