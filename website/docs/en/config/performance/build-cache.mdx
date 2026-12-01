@@ -128,7 +128,7 @@ export default {
 
 Use the [onAfterEnvironmentCompile](/plugins/dev/hooks#onafterenvironmentcompile) hook to read cache statistics after each compilation and check whether cached results are being reused.
 
-This requires Rsbuild >= 2.3.0. Enable the experimental [experiments.newCache](https://rspack.rs/config/experiments#experimentsnewcache) option:
+Rsbuild 2.3.8 and later enable Rspack's [experiments.newCache](https://rspack.rs/config/experiments#experimentsnewcache) option by default. In Rsbuild 2.3.0 through 2.3.7, set `tools.rspack.experiments.newCache` to `true` to view cache statistics.
 
 ```ts title="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
@@ -136,13 +136,6 @@ import { defineConfig } from '@rsbuild/core';
 export default defineConfig({
   performance: {
     buildCache: true,
-  },
-  tools: {
-    rspack: {
-      experiments: {
-        newCache: true,
-      },
-    },
   },
   plugins: [
     {
