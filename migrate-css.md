@@ -98,3 +98,19 @@ With built-in CSS, `'dashes'` and `'dashes-only'` produce dash-separated keys. I
 ```
 
 The two settings differ when the CSS name uses camel case. For `.fooBar`, `'dashes'` exports both `styles.fooBar` and `styles['foo-bar']`. With `'dashes-only'`, use `styles['foo-bar']`.
+
+## Migrate `output.cssModules.mode`
+
+Move `'local'` or `'global'` to `css.modules.mode`. The default is `'local'`. In `'global'` mode, use `:local(...)` for classes that should stay locally scoped.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
++  css: {
++    modules: {
+       mode: 'global',
+     },
+   },
+};
+```

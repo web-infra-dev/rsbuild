@@ -28,6 +28,7 @@ describe('environment config', () => {
       modules: {
         exportsConvention: 'camel-case',
         localIdentName: '[local]-[hash:base64:6]',
+        mode: 'local',
         namedExports: true,
       },
     });
@@ -36,6 +37,7 @@ describe('environment config', () => {
       modules: {
         exportsConvention: 'camel-case',
         localIdentName: '[path][name]__[local]-[hash:base64:6]',
+        mode: 'local',
         namedExports: true,
       },
     });
