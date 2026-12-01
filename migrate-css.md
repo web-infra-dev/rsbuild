@@ -51,7 +51,7 @@ export default {
 
 ## Migrate `output.cssModules.exportLocalsConvention`
 
-Use `css.modules.exportsConvention` to control the keys a CSS Module exports to JavaScript. The new default, `'camel-case'`, exposes `.foo-bar` as both `styles['foo-bar']` and `styles.fooBar`, just like the old `'camelCase'` default. To keep only the original spelling, change `'asIs'` to `'as-is'`.
+Move the setting to `css.modules.exportsConvention`.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -66,5 +66,32 @@ export default {
 };
 ```
 
-- **Names containing digits.** For `.foo2bar`, the old `'camelCase'` and `'camelCaseOnly'` options exposed `styles.foo2Bar`. With `'camel-case'` or `'camel-case-only'`, use `styles.foo2bar`.
-- **Projects using `'dashes'` or `'dashesOnly'`.** The old options converted dash-separated names to camel case (`foo-bar` → `fooBar`). The new `'dashes'` and `'dashes-only'` options convert names to kebab case (`fooBar` → `foo-bar`). Both versions of `'dashes'` also keep the original key. If your CSS uses dash-separated names and your JavaScript uses camel-case keys, use `'camel-case'` or `'camel-case-only'`.
+| Old value               | New value                | JavaScript keys for `.foo-bar`          |
+| ----------------------- | ------------------------ | --------------------------------------- |
+| `'asIs'`                | `'as-is'`                | `styles['foo-bar']`                     |
+| `'camelCase'` (default) | `'camel-case'` (default) | `styles['foo-bar']` and `styles.fooBar` |
+| `'camelCaseOnly'`       | `'camel-case-only'`      | `styles.fooBar`                         |
+
+### Class names containing digits
+
+The new camel-case options preserve the lowercase `b` in `.foo2bar`.
+
+```diff title="index.js"
+ import styles from './style.module.css';
+-document.body.className = styles.foo2Bar;
++document.body.className = styles.foo2bar;
+```
+
+### Projects using `'dashes'` or `'dashesOnly'`
+
+The old options turned `foo-bar` into `fooBar`. The new options turn `fooBar` into `foo-bar`. Both versions of `'dashes'` also export the original key.
+
+If you switch from `'dashesOnly'` to `'dashes-only'`, update how you access `.foo-bar`.
+
+```diff title="index.js"
+ import styles from './style.module.css';
+-document.body.className = styles.fooBar;
++document.body.className = styles['foo-bar'];
+```
+
+To keep using `styles.fooBar` for `.foo-bar`, choose `'camel-case'` or `'camel-case-only'`.
