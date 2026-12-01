@@ -1,5 +1,41 @@
 # @rsbuild/plugin-sass
 
+## 2.0.2 (2026-12-01)
+
+### New features
+
+- feat(plugin-sass): support built-in CSS by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9044
+
+### Performance
+
+- perf(plugins): check the core version without splitting by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8914
+
+### Bug fixes
+
+- fix(core): avoid minifying CSS URL assets twice by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8606
+- chore(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8619
+
+### Refactor
+
+- refactor: improve type safety in core, plugins and tests by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8437
+
+### Document
+
+- docs: clarify Sass implementations and JavaScript APIs by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8810
+
+### Other changes
+
+- chore(deps): update dependency sass-embedded to ^1.102.0 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8268
+- chore(deps): update sass to ^1.103.1 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8351
+- chore(deps): update sass to ^1.104.1 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8486
+- chore(deps): update sass to ^1.105.0 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8572
+- chore(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8683
+- chore(deps): update sass to ^1.106.1 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8731
+- chore(deps): update sass to ^1.108.1 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8855
+- chore(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8886
+- chore: migrate Rslib to Rstack CLI by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8170
+- chore: generate package exports with Rslib by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8934
+
 ## 2.0.1 (2026-07-02)
 
 ### New features
