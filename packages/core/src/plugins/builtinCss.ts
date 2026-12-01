@@ -27,13 +27,10 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         } = config.css;
 
         // Keep custom properties addressable by name across stylesheets and from JS.
-        chain.module.parser.merge({
-          'css/auto': { dashedIdents: false },
-          'css/global': { dashedIdents: false },
-          'css/module': { dashedIdents: false },
-        });
-
-        const pureParserOptions = mode === 'pure' ? { pure: true } : undefined;
+        const moduleParserOptions =
+          mode === 'pure'
+            ? { dashedIdents: false, pure: true }
+            : { dashedIdents: false };
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
@@ -50,14 +47,14 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX)
           .type('css/auto')
-          .parser({ exportType: 'text', ...pureParserOptions })
+          .parser({ exportType: 'text', ...moduleParserOptions })
           .generator({ exportsConvention, localIdentName });
         inlineRule.resolve.preferRelative(true);
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
         mainRule
           .type('css/auto')
-          .parser({ exportType, namedExports, ...pureParserOptions })
+          .parser({ exportType, namedExports, ...moduleParserOptions })
           .sideEffects(true)
           .resolve.preferRelative(true);
         if (mode === 'global') {
