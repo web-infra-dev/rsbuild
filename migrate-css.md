@@ -33,8 +33,6 @@ export default {
 };
 ```
 
-With the default value (`false`), existing default imports still work. Built-in CSS also provides named exports.
-
 ## Replace `output.cssModules.localIdentName`
 
 Move your class name template to `css.modules.localIdentName`. If it includes a hash, generated class names can change even with the same template.
