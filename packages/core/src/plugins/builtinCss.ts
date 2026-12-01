@@ -26,6 +26,13 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           modules: { exportsConvention, localIdentName, mode, namedExports },
         } = config.css;
 
+        // Keep custom properties addressable by name across stylesheets and from JS.
+        chain.module.parser.merge({
+          'css/auto': { dashedIdents: false },
+          'css/global': { dashedIdents: false },
+          'css/module': { dashedIdents: false },
+        });
+
         const pureParserOptions = mode === 'pure' ? { pure: true } : undefined;
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
