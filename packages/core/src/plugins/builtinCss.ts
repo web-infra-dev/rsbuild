@@ -1,6 +1,6 @@
 import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
 import { getFilename } from '../helpers';
-import type { RsbuildPlugin } from '../types';
+import type { CSSConfig, RsbuildPlugin } from '../types';
 import {
   createPostCSSTransform,
   getCSSChunkFilename,
@@ -9,6 +9,20 @@ import {
   getLightningCSSLoaderOptions,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
+
+const normalizeCssOptions = (css: true | CSSConfig, isProd: boolean) => {
+  const options = css === true ? undefined : css;
+  const modules = options?.modules;
+  return {
+    exportType: options?.exportType ?? 'link',
+    modules: {
+      exportsConvention: modules?.exportsConvention ?? 'camel-case',
+      localIdentName:
+        modules?.localIdentName ?? getDefaultLocalIdentName(isProd),
+      namedExports: modules?.namedExports ?? false,
+    },
+  };
+};
 
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
@@ -22,6 +36,11 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const { config, browserslist } = environment;
         if (!config.css) return;
 
+        const {
+          exportType,
+          modules: { exportsConvention, localIdentName, namedExports },
+        } = normalizeCssOptions(config.css, isProd);
+
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
         cssRule
@@ -32,14 +51,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .resourceQuery(RAW_QUERY_REGEX)
           .type('asset/source');
-
-        const cssOptions =
-          typeof config.css === 'object' ? config.css : undefined;
-        const exportsConvention =
-          cssOptions?.modules?.exportsConvention ?? 'camel-case';
-        const localIdentName =
-          cssOptions?.modules?.localIdentName ??
-          getDefaultLocalIdentName(isProd);
 
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
@@ -78,12 +89,10 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        const namedExports = cssOptions?.modules?.namedExports ?? false;
-
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
         // https://github.com/web-infra-dev/rspack/issues/16942
-        if (cssOptions?.exportType === 'style') {
-          mainRule.parser({ exportType: 'style', namedExports }).generator({
+        if (exportType === 'style') {
+          mainRule.parser({ exportType, namedExports }).generator({
             exportsConvention,
             localIdentName,
             runtimePublicPath: true,
