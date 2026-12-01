@@ -35,7 +35,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX)
-          .type('css')
+          .type('css/auto')
           .parser({ exportType: 'text' });
         inlineRule.resolve.preferRelative(true);
 

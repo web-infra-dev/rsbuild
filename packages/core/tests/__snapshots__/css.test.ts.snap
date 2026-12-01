@@ -158,7 +158,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "preferRelative": true,
         },
         "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "css",
+        "type": "css/auto",
         "use": [
           {
             "loader": "builtin:lightningcss-loader",
