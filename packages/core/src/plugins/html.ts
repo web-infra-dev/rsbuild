@@ -95,29 +95,8 @@ function getFavicon(
   });
 }
 
-async function getMetaTags(
-  entryName: string,
-  config: { html: HtmlConfig },
-  templateContent?: string,
-) {
-  const metaTags = await reduceConfigsWithMergedContext({
-    initial: {},
-    config: config.html.meta,
-    ctx: { entryName },
-  });
-
-  // `html.meta` will add charset meta by default.
-  // If the custom HTML template already contains charset meta, Rsbuild should not inject it again.
-  if (templateContent && metaTags.charset) {
-    // Skip quoted attribute values and require an attribute boundary.
-    const charsetRegExp = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*?\scharset\s*=/i;
-    if (charsetRegExp.test(templateContent)) {
-      delete metaTags.charset;
-    }
-  }
-
-  return metaTags;
-}
+// Skip quoted attribute values and require an attribute boundary.
+const charsetRegExp = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*?\scharset\s*=/i;
 
 function getTemplateParameters(
   entryName: string,
@@ -260,11 +239,12 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
               assetPrefix,
             );
 
-            const metaTags = await getMetaTags(
-              entryName,
-              config,
-              templateContent,
-            );
+            const metaTags = await reduceConfigsWithMergedContext({
+              initial: {},
+              config: config.html.meta,
+              ctx: { entryName },
+            });
+            const initialCharset = metaTags.charset;
 
             const pluginOptions: HtmlRspackPlugin.Options = {
               meta: metaTags,
@@ -334,6 +314,17 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             if (templateContent) {
               extraData.templateContent = templateContent;
+
+              // An explicit charset from tools.htmlPlugin takes precedence.
+              if (
+                initialCharset &&
+                finalOptions.meta &&
+                finalOptions.meta.charset === initialCharset &&
+                charsetRegExp.test(templateContent)
+              ) {
+                const { charset: _, ...meta } = finalOptions.meta;
+                return { ...finalOptions, meta };
+              }
             }
 
             return finalOptions;
