@@ -152,6 +152,30 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
       },
       {
         "parser": {
+          "exportType": "text",
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "chrome >= 107",
+                "edge >= 107",
+                "firefox >= 104",
+                "safari >= 16",
+              ],
+            },
+          },
+        ],
+      },
+      {
+        "parser": {
           "namedExports": false,
         },
         "resolve": {
