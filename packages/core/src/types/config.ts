@@ -2465,7 +2465,7 @@ export type MergedEnvironmentConfig = {
  */
 export type NormalizedEnvironmentConfig = TwoLevelReadonly<
   Omit<MergedEnvironmentConfig, 'css' | 'dev' | 'server'> & {
-    css: false | NormalizedCSSConfig;
+    css: false | Readonly<NormalizedCSSConfig>;
     dev: NormalizedDevConfig;
     server: NormalizedServerConfig;
     _privateMeta?: RsbuildConfigMeta;
