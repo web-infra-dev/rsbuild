@@ -505,8 +505,8 @@ exports[`default bundler > should use Rspack by default 1`] = `
   "output": {
     "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
     "chunkFilename": "static/js/async/[name].js",
-    "devtoolFallbackModuleFilenameTemplate": [Function],
-    "devtoolModuleFilenameTemplate": [Function],
+    "devtoolFallbackModuleFilenameTemplate": "[absolute-resource-path]?[hash]",
+    "devtoolModuleFilenameTemplate": "[absolute-resource-path]",
     "environment": {
       "const": false,
     },

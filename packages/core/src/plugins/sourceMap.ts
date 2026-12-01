@@ -1,5 +1,5 @@
 import { JS_REGEX } from '../constants';
-import { normalizeRuleConditionPath, toPosixPath } from '../helpers/path';
+import { normalizeRuleConditionPath } from '../helpers/path';
 import type {
   NormalizedEnvironmentConfig,
   RsbuildPlugin,
@@ -138,22 +138,13 @@ export const pluginSourceMap = (): RsbuildPlugin => ({
       const devtool = getDevtool(config);
       chain.devtool(devtool);
 
-      // Use project-relative POSIX paths in source maps:
-      // - Prevents leaking absolute system paths
-      // - Keeps maps portable across environments
-      // - Matches source map spec and debugger expectations
-      let sourceMapTemplate: Rspack.DevtoolModuleFilenameTemplate =
-        '[relative-resource-path]';
-      let sourceMapFallbackTemplate: Rspack.DevtoolFallbackModuleFilenameTemplate =
-        '[relative-resource-path]?[hash]';
-
-      if (isDev && target === 'web') {
-        sourceMapTemplate = (info) => toPosixPath(info.absoluteResourcePath);
-        // Use POSIX-style absolute paths in source maps during development
-        // This ensures VS Code and browser debuggers can correctly resolve breakpoints
-        sourceMapFallbackTemplate = (info) =>
-          `${toPosixPath(info.absoluteResourcePath)}?${info.hash}`;
-      }
+      // Absolute paths help debuggers resolve breakpoints in web development.
+      // Relative paths keep source maps portable in other environments.
+      const sourceMapTemplate =
+        isDev && target === 'web'
+          ? '[absolute-resource-path]'
+          : '[relative-resource-path]';
+      const sourceMapFallbackTemplate = `${sourceMapTemplate}?[hash]`;
 
       chain.output
         .devtoolModuleFilenameTemplate(sourceMapTemplate)
