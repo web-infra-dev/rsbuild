@@ -32,3 +32,19 @@ export default {
    },
 };
 ```
+
+## Replace `output.cssModules.localIdentName`
+
+Use `css.modules.localIdentName` to customize the class name template with built-in CSS.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
++  css: {
++    modules: {
+       localIdentName: 'app-[local]',
+     },
+   },
+};
+```

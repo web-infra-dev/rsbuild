@@ -1193,6 +1193,11 @@ export interface CSSConfig {
   /** Configure CSS Modules behavior for built-in CSS. */
   modules?: {
     /**
+     * The template for generated CSS Modules class names.
+     * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
+     */
+    localIdentName?: string;
+    /**
      * CSS Modules always provide named exports for class names.
      * Set to true to expose only named exports. By default, the module also
      * provides a default export containing the class name mapping.
