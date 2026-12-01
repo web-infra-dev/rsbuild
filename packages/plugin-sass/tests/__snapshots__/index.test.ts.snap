@@ -785,6 +785,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "dashedIdents": false,
           "exportType": "text",
         },
         "resolve": {
@@ -844,6 +845,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "dashedIdents": false,
           "exportType": "link",
           "namedExports": false,
         },

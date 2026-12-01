@@ -156,6 +156,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "dashedIdents": false,
           "exportType": "text",
         },
         "resolve": {
@@ -184,6 +185,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "dashedIdents": false,
           "exportType": "link",
           "namedExports": false,
         },
