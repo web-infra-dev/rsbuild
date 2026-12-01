@@ -7,6 +7,7 @@ import {
 } from 'reduce-configs';
 import { castArray, color, isPlainObject } from '../helpers';
 import { findExists, isFileExists } from '../helpers/fs';
+import { ensureCharsetWithinSniffingWindow } from '../helpers/html';
 import { getPublicPathFromChain } from '../helpers/url';
 import {
   entryNameSymbol,
@@ -384,6 +385,13 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
         return { headTags, bodyTags };
       },
+    });
+
+    api.modifyHTML({
+      // Run after other HTML string transforms so a late charset is
+      // still moved into the encoding sniffing window.
+      order: 'post',
+      handler: (html) => ensureCharsetWithinSniffingWindow(html),
     });
   },
 });
