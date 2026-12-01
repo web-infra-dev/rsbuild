@@ -1193,6 +1193,11 @@ export interface CSSConfig {
   /** Configure CSS Modules behavior for built-in CSS. */
   modules?: {
     /**
+     * Controls which JavaScript keys CSS Modules export for local class names.
+     * @default 'camel-case'
+     */
+    exportsConvention?: Rspack.CssGeneratorExportsConvention;
+    /**
      * The template for generated CSS Modules class names.
      * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
      */
