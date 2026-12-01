@@ -95,9 +95,6 @@ function getFavicon(
   });
 }
 
-// Skip quoted attribute values and require an attribute boundary.
-const charsetRegExp = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*?\scharset\s*=/i;
-
 function getTemplateParameters(
   entryName: string,
   config: NormalizedEnvironmentConfig,
@@ -314,6 +311,10 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             if (templateContent) {
               extraData.templateContent = templateContent;
+
+              // Skip quoted attribute values and require an attribute boundary.
+              const charsetRegExp =
+                /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*?\scharset\s*=/i;
 
               // An explicit charset from tools.htmlPlugin takes precedence.
               if (
