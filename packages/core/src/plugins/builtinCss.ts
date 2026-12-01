@@ -35,6 +35,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const cssOptions =
           typeof config.css === 'object' ? config.css : undefined;
+        const exportsConvention =
+          cssOptions?.modules?.exportsConvention ?? 'camel-case';
         const localIdentName =
           cssOptions?.modules?.localIdentName ??
           getDefaultLocalIdentName(isProd);
@@ -44,7 +46,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .resourceQuery(INLINE_QUERY_REGEX)
           .type('css/auto')
           .parser({ exportType: 'text' })
-          .generator({ localIdentName });
+          .generator({ exportsConvention, localIdentName });
         inlineRule.resolve.preferRelative(true);
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
@@ -81,13 +83,17 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
         // https://github.com/web-infra-dev/rspack/issues/16942
         if (cssOptions?.exportType === 'style') {
-          mainRule
-            .parser({ exportType: 'style', namedExports })
-            .generator({ localIdentName, runtimePublicPath: true });
+          mainRule.parser({ exportType: 'style', namedExports }).generator({
+            exportsConvention,
+            localIdentName,
+            runtimePublicPath: true,
+          });
           return;
         }
 
-        mainRule.parser({ namedExports }).generator({ localIdentName });
+        mainRule
+          .parser({ namedExports })
+          .generator({ exportsConvention, localIdentName });
         const { distPath } = config.output;
         const cssFilename = getFilename(config, 'css', isProd);
         chain.output

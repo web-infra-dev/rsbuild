@@ -152,6 +152,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
       },
       {
         "generator": {
+          "exportsConvention": "camel-case",
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
@@ -179,6 +180,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
       },
       {
         "generator": {
+          "exportsConvention": "camel-case",
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
