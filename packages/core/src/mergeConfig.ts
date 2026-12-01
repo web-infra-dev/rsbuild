@@ -135,6 +135,10 @@ const normalizeConfigStructure = <T = RsbuildConfig>(config: T): T => {
   let { dev, output, environments } = config as RsbuildConfig;
   const normalizedConfig = { ...config } as RsbuildConfig;
 
+  if (normalizedConfig.css === true) {
+    normalizedConfig.css = {};
+  }
+
   if (output) {
     output = { ...output };
 

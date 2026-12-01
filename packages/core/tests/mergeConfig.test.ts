@@ -3,6 +3,18 @@ import { defaultAllowedOrigins, type RsbuildConfig, type Rspack } from '../src';
 import { mergeRsbuildConfig } from '../src/mergeConfig';
 
 describe('mergeRsbuildConfig', () => {
+  it('should treat css: true as an empty CSS options object when merging', () => {
+    const enabled: RsbuildConfig = { css: true };
+    const options: RsbuildConfig = { css: { modules: { namedExports: true } } };
+
+    expect(mergeRsbuildConfig(enabled, options)).toEqual(options);
+    expect(mergeRsbuildConfig(options, enabled)).toEqual(options);
+    expect(mergeRsbuildConfig(options, { css: false })).toEqual({ css: false });
+    expect(mergeRsbuildConfig(options, { css: false }, enabled)).toEqual({
+      css: {},
+    });
+  });
+
   it('should merge and clone config objects from another realm', () => {
     const config: RsbuildConfig = runInNewContext(`({
       source: { entry: { index: './src/index.ts' } },
