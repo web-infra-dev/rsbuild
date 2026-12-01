@@ -26,7 +26,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           modules: { exportsConvention, localIdentName, mode, namedExports },
         } = config.css;
 
-        // Keep custom properties addressable by name across stylesheets and from JS.
+        // With dashedIdents: false, a CSS Module keeps names like --accent so
+        // other stylesheets can use var(--accent) and JS can set it by name.
         const moduleParserOptions =
           mode === 'pure'
             ? { dashedIdents: false, pure: true }
