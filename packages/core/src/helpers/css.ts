@@ -24,6 +24,7 @@ export const normalizeCssOptions = (
       localIdentName:
         modules?.localIdentName ??
         getDefaultLocalIdentName(mode === 'production'),
+      mode: modules?.mode ?? 'local',
       namedExports: modules?.namedExports ?? false,
     },
   };

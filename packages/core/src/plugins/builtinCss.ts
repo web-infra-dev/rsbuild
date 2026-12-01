@@ -23,7 +23,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const {
           exportType,
-          modules: { exportsConvention, localIdentName, namedExports },
+          modules: { exportsConvention, localIdentName, mode, namedExports },
         } = config.css;
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
@@ -50,6 +50,13 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .type('css/auto')
           .sideEffects(true)
           .resolve.preferRelative(true);
+        if (mode === 'global') {
+          // Match the same filenames as Rspack's css/auto module type.
+          const cssModules = /\.modules?\.[^.]+$/;
+          for (const rule of [mainRule, inlineRule]) {
+            rule.rule('css-modules').test(cssModules).type('css/global');
+          }
+        }
         if (config.tools.lightningcssLoader !== false) {
           const loader = 'builtin:lightningcss-loader';
           const options = await getLightningCSSLoaderOptions(
