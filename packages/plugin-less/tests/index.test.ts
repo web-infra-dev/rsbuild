@@ -14,6 +14,18 @@ describe('plugin-less', () => {
     expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
   });
 
+  it('should use the built-in CSS rules for Less when css is enabled', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        plugins: [pluginLess()],
+      },
+    });
+
+    const rspackConfigs = await rsbuild.initConfigs();
+    expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
+  });
+
   it('should add less-loader and css-loader when injectStyles', async () => {
     const rsbuild = await createRsbuild({
       config: {
