@@ -4,7 +4,7 @@ This guide shows how to migrate your existing Rsbuild CSS configuration to the n
 
 ## Migrate `output.injectStyles: true`
 
-For web builds that use `output.injectStyles: true` to inject CSS into `<style>` elements, use `css.exportType: 'style'` with built-in CSS.
+For web builds, replace `output.injectStyles: true` with `css.exportType: 'style'`.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -18,7 +18,7 @@ export default {
 
 ## Replace `output.cssModules.namedExport`
 
-Built-in CSS supports both default and named imports by default. To keep the named-only behavior of `output.cssModules.namedExport: true`, set `css.modules.namedExports: true`.
+Rename `output.cssModules.namedExport` to `css.modules.namedExports`. Keep `true` for named exports only.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -35,7 +35,7 @@ export default {
 
 ## Replace `output.cssModules.localIdentName`
 
-Use `css.modules.localIdentName` to customize the class name template with built-in CSS.
+Move your class name template to `css.modules.localIdentName`. If it includes a hash, generated class names can change even with the same template.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -51,7 +51,7 @@ export default {
 
 ## Migrate `output.cssModules.exportLocalsConvention`
 
-Set `css.modules.exportsConvention` to choose which keys a CSS Module exports. For example, `'camel-case-only'` exposes `.foo-bar` as `styles.fooBar`.
+Move `output.cssModules.exportLocalsConvention` to `css.modules.exportsConvention` and update the option value.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -74,7 +74,7 @@ export default {
 
 ### Class names containing digits
 
-For a class named `.foo2bar`, the old camel-case settings capitalized the letter after the digit. Built-in CSS leaves it lowercase.
+When migrating either camel-case setting, update any `styles.foo2Bar` references for the CSS class `.foo2bar`.
 
 ```diff title="index.js"
  import styles from './style.module.css';
@@ -84,12 +84,14 @@ For a class named `.foo2bar`, the old camel-case settings capitalized the letter
 
 ### Migrating `'dashes'` and `'dashesOnly'`
 
-To keep using `styles.fooBar` for `.foo-bar`, choose the camel-case setting that matches your existing code.
+For a class named `.foo-bar`, these mappings preserve the existing JavaScript keys.
 
-- Choose `'camel-case'` to keep both `styles.fooBar` and `styles['foo-bar']`.
-- Choose `'camel-case-only'` if you only need `styles.fooBar`.
+| Old value      | New value           |
+| -------------- | ------------------- |
+| `'dashes'`     | `'camel-case'`      |
+| `'dashesOnly'` | `'camel-case-only'` |
 
-With built-in CSS, `'dashes'` and `'dashes-only'` produce dash-separated keys. If you choose either setting, access `.foo-bar` by its CSS spelling.
+If you keep `'dashes'` or rename `'dashesOnly'` to `'dashes-only'`, `.foo-bar` no longer exports the `fooBar` key. Update any code that reads it.
 
 ```diff title="index.js"
  import styles from './style.module.css';
@@ -97,7 +99,7 @@ With built-in CSS, `'dashes'` and `'dashes-only'` produce dash-separated keys. I
 +document.body.className = styles['foo-bar'];
 ```
 
-The two settings differ when the CSS name uses camel case. For `.fooBar`, `'dashes'` exports both `styles.fooBar` and `styles['foo-bar']`. With `'dashes-only'`, use `styles['foo-bar']`.
+For an existing camel-case class such as `.navItem`, `'dashes'` adds the key `styles['nav-item']`. Switching from `'dashesOnly'` to `'dashes-only'` requires changing `styles.navItem` to `styles['nav-item']`.
 
 ## Migrate `output.cssModules.mode`
 
