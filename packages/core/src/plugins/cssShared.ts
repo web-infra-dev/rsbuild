@@ -15,9 +15,6 @@ import type {
   ToolsPostCSSContext,
 } from '../types';
 
-export const getDefaultLocalIdentName = (isProd: boolean): string =>
-  isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]';
-
 export const getCSSOutputFilename = (
   distPath: string,
   filename: Rspack.CssFilename,
