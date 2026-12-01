@@ -103,7 +103,7 @@ For an existing camel-case class such as `.navItem`, `'dashes'` adds the key `st
 
 ## Migrate `output.cssModules.mode`
 
-Move `'local'` or `'global'` to `css.modules.mode`. The default is `'local'`. In `'global'` mode, use `:local(...)` for classes that should stay locally scoped.
+Move `output.cssModules.mode` to `css.modules.mode` and keep the same value for `'local'`, `'global'`, or `'pure'`.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -111,8 +111,10 @@ export default {
 -    cssModules: {
 +  css: {
 +    modules: {
-       mode: 'global',
+       mode: 'pure',
      },
    },
 };
 ```
+
+The legacy `'icss'` value and per-file mode callback have no direct equivalent in `css.modules.mode`.

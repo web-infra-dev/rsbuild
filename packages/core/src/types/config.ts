@@ -1203,10 +1203,11 @@ export interface CSSConfig {
      */
     localIdentName?: string;
     /**
-     * The default scope of selectors in CSS Modules.
+     * The default scope of selectors in CSS Modules. In pure mode, each
+     * selector must contain at least one local class or ID.
      * @default 'local'
      */
-    mode?: 'local' | 'global';
+    mode?: 'local' | 'global' | 'pure';
     /**
      * CSS Modules always provide named exports for class names.
      * Set to true to expose only named exports. By default, the module also
