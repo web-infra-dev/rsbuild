@@ -51,7 +51,7 @@ export default {
 
 ## Migrate `output.cssModules.exportLocalsConvention`
 
-Move the setting to `css.modules.exportsConvention`.
+Set `css.modules.exportsConvention` to choose which keys a CSS Module exports. For example, `'camel-case-only'` exposes `.foo-bar` as `styles.fooBar`.
 
 ```diff title="rsbuild.config.ts"
 export default {
@@ -74,7 +74,7 @@ export default {
 
 ### Class names containing digits
 
-The new camel-case options preserve the lowercase `b` in `.foo2bar`.
+For a class named `.foo2bar`, the old camel-case settings capitalized the letter after the digit. Built-in CSS leaves it lowercase.
 
 ```diff title="index.js"
  import styles from './style.module.css';
@@ -82,11 +82,14 @@ The new camel-case options preserve the lowercase `b` in `.foo2bar`.
 +document.body.className = styles.foo2bar;
 ```
 
-### Projects using `'dashes'` or `'dashesOnly'`
+### Migrating `'dashes'` and `'dashesOnly'`
 
-The old options turned `foo-bar` into `fooBar`. The new options turn `fooBar` into `foo-bar`. Both versions of `'dashes'` also export the original key.
+To keep using `styles.fooBar` for `.foo-bar`, choose the camel-case setting that matches your existing code.
 
-If you switch from `'dashesOnly'` to `'dashes-only'`, update how you access `.foo-bar`.
+- Choose `'camel-case'` to keep both `styles.fooBar` and `styles['foo-bar']`.
+- Choose `'camel-case-only'` if you only need `styles.fooBar`.
+
+With built-in CSS, `'dashes'` and `'dashes-only'` produce dash-separated keys. If you choose either setting, access `.foo-bar` by its CSS spelling.
 
 ```diff title="index.js"
  import styles from './style.module.css';
@@ -94,4 +97,4 @@ If you switch from `'dashesOnly'` to `'dashes-only'`, update how you access `.fo
 +document.body.className = styles['foo-bar'];
 ```
 
-To keep using `styles.fooBar` for `.foo-bar`, choose `'camel-case'` or `'camel-case-only'`.
+The two settings differ when the CSS name uses camel case. For `.fooBar`, `'dashes'` exports both `styles.fooBar` and `styles['foo-bar']`. With `'dashes-only'`, use `styles['foo-bar']`.
