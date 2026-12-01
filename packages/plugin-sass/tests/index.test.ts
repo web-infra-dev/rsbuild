@@ -14,6 +14,18 @@ describe('plugin-sass', () => {
     expect(matchRules(rspackConfigs[0], 'a.scss')).toMatchSnapshot();
   });
 
+  it('should use the built-in CSS rules for Sass when css is enabled', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        plugins: [pluginSass()],
+      },
+    });
+
+    const rspackConfigs = await rsbuild.initConfigs();
+    expect(matchRules(rspackConfigs[0], 'a.scss')).toMatchSnapshot();
+  });
+
   it('should add sass-loader and css-loader when injectStyles', async () => {
     const rsbuild = await createRsbuild({
       config: {
