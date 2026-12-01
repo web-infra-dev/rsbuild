@@ -26,6 +26,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           modules: { exportsConvention, localIdentName, mode, namedExports },
         } = config.css;
 
+        const pureParserOptions = mode === 'pure' ? { pure: true } : undefined;
+
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
         cssRule
@@ -41,7 +43,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX)
           .type('css/auto')
-          .parser({ exportType: 'text' })
+          .parser({ exportType: 'text', ...pureParserOptions })
           .generator({ exportsConvention, localIdentName });
         inlineRule.resolve.preferRelative(true);
 
@@ -84,16 +86,18 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         // TODO: Leave parser.exportType unset until explicit 'link' works for CSS entries with @import.
         // https://github.com/web-infra-dev/rspack/issues/16942
         if (exportType === 'style') {
-          mainRule.parser({ exportType, namedExports }).generator({
-            exportsConvention,
-            localIdentName,
-            runtimePublicPath: true,
-          });
+          mainRule
+            .parser({ exportType, namedExports, ...pureParserOptions })
+            .generator({
+              exportsConvention,
+              localIdentName,
+              runtimePublicPath: true,
+            });
           return;
         }
 
         mainRule
-          .parser({ namedExports })
+          .parser({ namedExports, ...pureParserOptions })
           .generator({ exportsConvention, localIdentName });
         const { distPath } = config.output;
         const cssFilename = getFilename(config, 'css', isProd);

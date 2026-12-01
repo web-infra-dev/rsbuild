@@ -101,7 +101,10 @@ The two settings differ when the CSS name uses camel case. For `.fooBar`, `'dash
 
 ## Migrate `output.cssModules.mode`
 
-Move `'local'` or `'global'` to `css.modules.mode`. The default is `'local'`. In `'global'` mode, use `:local(...)` for classes that should stay locally scoped.
+Move `'local'`, `'global'`, or `'pure'` to `css.modules.mode`. The default is `'local'`.
+
+In `'global'` mode, use `:local(...)` for classes that should stay locally scoped.
+In `'pure'` mode, every selector in a CSS Module must contain a local class or ID. For example, `.button :global(.icon)` is valid, while `body` alone fails the build.
 
 ```diff title="rsbuild.config.ts"
 export default {
