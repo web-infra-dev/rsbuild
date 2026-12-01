@@ -136,12 +136,12 @@ export default defineConfig({
 
 ## StyleX
 
-你可以通过 [unplugin-stylex](https://github.com/eryue0220/unplugin-stylex) 来使用 [StyleX](https://github.com/facebook/stylex):
+你可以通过 [@stylexjs/unplugin](https://stylexjs.com/docs/api/configuration/unplugin#rspack) 来使用 [StyleX](https://github.com/facebook/stylex)：
 
 ```ts title="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
-import stylexPlugin from 'unplugin-stylex/rspack';
+import stylexPlugin from '@stylexjs/unplugin/rspack';
 
 export default defineConfig({
   plugins: [pluginReact()],
