@@ -9,8 +9,8 @@ define.test(() => {
   // https://playwright.dev/docs/service-workers-experimental
   process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
-  // Use 'legacy' or 'off' to compare against the old cache or original e2e defaults.
-  process.env.RSBUILD_E2E_CACHE ??= 'new';
+  // Use 'off' to run e2e tests without persistent cache
+  process.env.RSBUILD_E2E_CACHE ??= 'on';
 
   const isCI = Boolean(process.env.CI);
   const reportPath = process.env.RSBUILD_E2E_REPORT_PATH;
