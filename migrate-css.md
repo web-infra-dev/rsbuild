@@ -48,3 +48,23 @@ export default {
    },
 };
 ```
+
+## Migrate `output.cssModules.exportLocalsConvention`
+
+Use `css.modules.exportsConvention` to control the keys a CSS Module exports to JavaScript. The new default, `'camel-case'`, exposes `.foo-bar` as both `styles['foo-bar']` and `styles.fooBar`, just like the old `'camelCase'` default. To keep only the original spelling, change `'asIs'` to `'as-is'`.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      exportLocalsConvention: 'camelCaseOnly',
++  css: {
++    modules: {
++      exportsConvention: 'camel-case-only',
+     },
+   },
+};
+```
+
+- **Names containing digits.** For `.foo2bar`, the old `'camelCase'` and `'camelCaseOnly'` options exposed `styles.foo2Bar`. With `'camel-case'` or `'camel-case-only'`, use `styles.foo2bar`.
+- **Projects using `'dashes'` or `'dashesOnly'`.** The old options converted dash-separated names to camel case (`foo-bar` → `fooBar`). The new `'dashes'` and `'dashes-only'` options convert names to kebab case (`fooBar` → `foo-bar`). Both versions of `'dashes'` also keep the original key. If your CSS uses dash-separated names and your JavaScript uses camel-case keys, use `'camel-case'` or `'camel-case-only'`.
