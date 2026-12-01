@@ -10,7 +10,6 @@ import {
   URL_QUERY_REGEX,
 } from '../constants';
 import { castArray, getFilename, isPlainObject } from '../helpers';
-import { getDefaultLocalIdentName } from '../helpers/css';
 import { getCompiledPath } from '../helpers/path';
 import type {
   CSSLoaderModulesMode,
@@ -27,6 +26,7 @@ import {
   getCSSChunkFilename,
   getCSSOutputFilename,
   getCSSSourceMap,
+  getDefaultLocalIdentName,
   getLightningCSSLoaderOptions,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';

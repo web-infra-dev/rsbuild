@@ -1212,11 +1212,6 @@ export interface CSSConfig {
   };
 }
 
-export type NormalizedCSSConfig = {
-  exportType: NonNullable<CSSConfig['exportType']>;
-  modules: Required<NonNullable<CSSConfig['modules']>>;
-};
-
 export type CSSModulesLocalsConvention =
   'asIs' | 'camelCase' | 'camelCaseOnly' | 'dashes' | 'dashesOnly';
 
@@ -2464,8 +2459,7 @@ export type MergedEnvironmentConfig = {
  * The normalized Rsbuild environment config.
  */
 export type NormalizedEnvironmentConfig = TwoLevelReadonly<
-  Omit<MergedEnvironmentConfig, 'css' | 'dev' | 'server'> & {
-    css: false | NormalizedCSSConfig;
+  Omit<MergedEnvironmentConfig, 'dev' | 'server'> & {
     dev: NormalizedDevConfig;
     server: NormalizedServerConfig;
     _privateMeta?: RsbuildConfigMeta;

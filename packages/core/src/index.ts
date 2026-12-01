@@ -125,7 +125,6 @@ export type {
   ModifyRspackConfigUtils,
   ModuleFederationConfig,
   NormalizedConfig,
-  NormalizedCSSConfig,
   NormalizedDevConfig,
   NormalizedEnvironmentConfig,
   NormalizedHtmlConfig,

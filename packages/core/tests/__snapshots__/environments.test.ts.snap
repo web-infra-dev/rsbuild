@@ -1137,7 +1137,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
 
 exports[`environment config > should normalize environment config correctly 1`] = `
 {
-  "css": false,
   "dev": {
     "assetPrefix": "/",
     "browserLogs": {
@@ -1296,7 +1295,6 @@ exports[`environment config > should normalize environment config correctly 1`] 
 
 exports[`environment config > should normalize environment config correctly 2`] = `
 {
-  "css": false,
   "dev": {
     "assetPrefix": "/foo",
     "browserLogs": {
@@ -1456,7 +1454,6 @@ exports[`environment config > should normalize environment config correctly 2`] 
 exports[`environment config > should print environment config when inspecting config 1`] = `
 {
   "ssr": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1615,7 +1612,6 @@ exports[`environment config > should print environment config when inspecting co
     },
   },
   "web": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1794,7 +1790,6 @@ exports[`environment config > should support adding a single environment plugin 
 exports[`environment config > should support modifying environment config by api.modifyRsbuildConfig 1`] = `
 {
   "ssr": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1953,7 +1948,6 @@ exports[`environment config > should support modifying environment config by api
     },
   },
   "web": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2113,7 +2107,6 @@ exports[`environment config > should support modifying environment config by api
     },
   },
   "web1": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2276,7 +2269,6 @@ exports[`environment config > should support modifying environment config by api
 exports[`environment config > should support modifying single environment config by api.modifyEnvironmentConfig 1`] = `
 {
   "ssr": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2435,7 +2427,6 @@ exports[`environment config > should support modifying single environment config
     },
   },
   "web": {
-    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {

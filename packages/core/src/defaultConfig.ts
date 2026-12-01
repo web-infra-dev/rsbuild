@@ -300,11 +300,7 @@ export const withDefaultConfig = async (
   return config;
 };
 
-export type NormalizedBaseConfig = Omit<
-  NormalizedConfig,
-  'css' | 'environments'
-> & {
-  css?: EnvironmentConfig['css'];
+type NormalizedBaseConfig = Omit<NormalizedConfig, 'environments'> & {
   environments: Record<string, EnvironmentConfig>;
 };
 
