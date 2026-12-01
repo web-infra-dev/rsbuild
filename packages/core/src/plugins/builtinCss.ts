@@ -1,28 +1,13 @@
 import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
 import { getFilename } from '../helpers';
-import type { CSSConfig, RsbuildPlugin } from '../types';
+import type { RsbuildPlugin } from '../types';
 import {
   createPostCSSTransform,
   getCSSChunkFilename,
   getCSSOutputFilename,
-  getDefaultLocalIdentName,
   getLightningCSSLoaderOptions,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
-
-const normalizeCssOptions = (css: true | CSSConfig, isProd: boolean) => {
-  const options = css === true ? undefined : css;
-  const modules = options?.modules;
-  return {
-    exportType: options?.exportType ?? 'link',
-    modules: {
-      exportsConvention: modules?.exportsConvention ?? 'camel-case',
-      localIdentName:
-        modules?.localIdentName ?? getDefaultLocalIdentName(isProd),
-      namedExports: modules?.namedExports ?? false,
-    },
-  };
-};
 
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
@@ -39,7 +24,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const {
           exportType,
           modules: { exportsConvention, localIdentName, namedExports },
-        } = normalizeCssOptions(config.css, isProd);
+        } = config.css;
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });

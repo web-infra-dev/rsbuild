@@ -4,11 +4,13 @@ import {
   updateEnvironmentContext,
 } from './createContext';
 import {
+  type NormalizedBaseConfig,
   getDefaultEntry,
   normalizeConfig,
   normalizePublicDirs,
 } from './defaultConfig';
 import { camelCase, color, pick } from './helpers';
+import { normalizeCssOptions } from './helpers/css';
 import { ensureAbsolutePath } from './helpers/path';
 import { inspectConfig } from './inspectConfig';
 import { isDebug } from './logger';
@@ -103,9 +105,7 @@ const createEnvironmentNotFoundError = (environments: string[] = []) => {
 };
 
 const initEnvironmentConfigs = (
-  normalizedConfig: Omit<NormalizedConfig, 'environments'> & {
-    environments: Record<string, EnvironmentConfig>;
-  },
+  normalizedConfig: NormalizedBaseConfig,
   rootPath: string,
   specifiedEnvironments?: string[],
 ): Record<string, MergedEnvironmentConfig> => {
@@ -273,6 +273,14 @@ export async function initRsbuildConfig({
     context.specifiedEnvironments,
   );
 
+  const normalizedConfig: NormalizedConfig = {
+    ...normalizedBaseConfig,
+    css: normalizeCssOptions(
+      normalizedBaseConfig.css,
+      normalizedBaseConfig.mode,
+    ),
+    environments,
+  };
   const tsconfigPaths = new Set<string>();
 
   for (const [name, config] of Object.entries(mergedEnvironments)) {
@@ -285,6 +293,7 @@ export async function initRsbuildConfig({
     const publicDir = environmentConfig.server?.publicDir;
     const normalizedEnvironmentConfig = {
       ...environmentConfig,
+      css: normalizeCssOptions(environmentConfig.css, environmentConfig.mode),
       dev: {
         ...normalizedBaseConfig.dev,
         ...environmentConfig.dev,
@@ -326,10 +335,7 @@ export async function initRsbuildConfig({
     });
   }
 
-  context.normalizedConfig = {
-    ...normalizedBaseConfig,
-    environments,
-  };
+  context.normalizedConfig = normalizedConfig;
 
   await updateEnvironmentContext(context, environments);
   updateContextByNormalizedConfig(context);

@@ -1,5 +1,33 @@
 import type { LoaderContext, NormalModule } from '@rspack/core';
-import type { CSSLoaderOptions } from '../types';
+import type {
+  CSSLoaderOptions,
+  EnvironmentConfig,
+  NormalizedCSSConfig,
+  RsbuildMode,
+} from '../types';
+
+export const getDefaultLocalIdentName = (isProd: boolean): string =>
+  isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]';
+
+export const normalizeCssOptions = (
+  css: EnvironmentConfig['css'],
+  mode: RsbuildMode,
+): false | NormalizedCSSConfig => {
+  if (!css) return false;
+
+  const options = css === true ? undefined : css;
+  const modules = options?.modules;
+  return {
+    exportType: options?.exportType ?? 'link',
+    modules: {
+      exportsConvention: modules?.exportsConvention ?? 'camel-case',
+      localIdentName:
+        modules?.localIdentName ??
+        getDefaultLocalIdentName(mode === 'production'),
+      namedExports: modules?.namedExports ?? false,
+    },
+  };
+};
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
 const CSS_ICSS_REGEX = /\.icss\.\w+$/i;

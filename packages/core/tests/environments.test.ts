@@ -9,6 +9,39 @@ import {
 } from '../src';
 
 describe('environment config', () => {
+  it('should resolve built-in CSS defaults after environment hooks', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        mode: 'production',
+        css: { modules: { namedExports: true } },
+        environments: { web: { css: true }, legacy: { css: false } },
+      },
+    });
+    rsbuild.modifyEnvironmentConfig((config, { name }) => {
+      if (name === 'web') config.mode = 'development';
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toEqual({
+      exportType: 'link',
+      modules: {
+        exportsConvention: 'camel-case',
+        localIdentName: '[local]-[hash:base64:6]',
+        namedExports: true,
+      },
+    });
+    expect(environments.web.css).toEqual({
+      exportType: 'link',
+      modules: {
+        exportsConvention: 'camel-case',
+        localIdentName: '[path][name]__[local]-[hash:base64:6]',
+        namedExports: true,
+      },
+    });
+    expect(environments.legacy.css).toBe(false);
+  });
+
   it('should inherit the global data URI limit for unspecified asset types', async () => {
     const rsbuild = await createRsbuild({
       config: {
