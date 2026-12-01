@@ -1,5 +1,38 @@
 # @rsbuild/plugin-less
 
+## 2.1.0 (2026-12-01)
+
+### New features
+
+- feat(plugin-less): support built-in CSS by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9046
+
+### Performance
+
+- perf(plugins): check the core version without splitting by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8914
+
+### Bug fixes
+
+- fix(core): avoid minifying CSS URL assets twice by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8606
+- fix(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8215
+
+### Refactor
+
+- refactor: improve type safety in core, plugins and tests by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8437
+
+### Document
+
+- docs: update stale plugin references by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8190
+- docs: remove outdated version notes by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8390
+
+### Other changes
+
+- chore(deps): update dependency less to ^4.7.0 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8142
+- chore(deps): update dependency less to ^4.8.0 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8193
+- chore(deps): update dependency less to ^4.9.0 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8267
+- chore(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8435
+- chore: migrate Rslib to Rstack CLI by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8170
+- chore: generate package exports with Rslib by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8934
+
 ## 2.0.1 (2026-07-02)
 
 ### New features
