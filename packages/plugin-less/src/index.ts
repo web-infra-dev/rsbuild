@@ -272,37 +272,40 @@ export const pluginLess = (
       const lessLoaderPath = require.resolve('less-loader');
 
       updateRules((rule, cssBranchRule, type) => {
+        if (config.css) {
+          rule.cloneFrom(cssBranchRule);
+        } else {
+          if (type !== 'url') {
+            rule.sideEffects(true);
+          }
+          rule.resourceQuery(cssBranchRule.get('resourceQuery'));
+
+          for (const id of Object.keys(cssBranchRule.uses.entries())) {
+            const loader = cssBranchRule.use<CSSLoaderOptions>(id);
+            const cssLoaderPath = loader.get('loader');
+
+            if (!cssLoaderPath) {
+              continue;
+            }
+
+            const options = loader.get('options') ?? {};
+            const clonedOptions = deepmerge({}, options);
+
+            if (id === CHAIN_ID.USE.CSS) {
+              // add less-loader
+              clonedOptions.importLoaders =
+                (clonedOptions.importLoaders ?? 0) + 1;
+            }
+
+            rule.use(id).loader(cssLoaderPath).options(clonedOptions);
+          }
+        }
+
         for (const item of excludes) {
           rule.exclude.add(item);
         }
         if (pluginOptions.exclude) {
           rule.exclude.add(pluginOptions.exclude);
-        }
-
-        // Copy the builtin CSS rules
-        if (type !== 'url') {
-          rule.sideEffects(true);
-        }
-        rule.resourceQuery(cssBranchRule.get('resourceQuery'));
-
-        for (const id of Object.keys(cssBranchRule.uses.entries())) {
-          const loader = cssBranchRule.use<CSSLoaderOptions>(id);
-          const cssLoaderPath = loader.get('loader');
-
-          if (!cssLoaderPath) {
-            continue;
-          }
-
-          const options = loader.get('options') ?? {};
-          const clonedOptions = deepmerge({}, options);
-
-          if (id === CHAIN_ID.USE.CSS) {
-            // add less-loader
-            clonedOptions.importLoaders =
-              (clonedOptions.importLoaders ?? 0) + 1;
-          }
-
-          rule.use(id).loader(cssLoaderPath).options(clonedOptions);
         }
 
         const loader = rule
