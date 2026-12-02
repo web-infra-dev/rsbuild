@@ -1,6 +1,6 @@
 {
   "name": "@rsbuild/plugin-tailwindcss",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Tailwind CSS plugin for Rsbuild",
   "homepage": "https://rsbuild.rs",
   "bugs": {
