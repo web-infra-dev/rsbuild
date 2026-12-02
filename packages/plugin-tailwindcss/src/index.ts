@@ -97,7 +97,10 @@ export const pluginTailwindcss = (
         };
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
-        addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_URL));
+        const cssUrlRule = cssRule.oneOfs.get(CHAIN_ID.ONE_OF.CSS_URL);
+        if (cssUrlRule) {
+          addTailwindLoader(cssUrlRule);
+        }
         if (emitCss) {
           addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN));
         }
