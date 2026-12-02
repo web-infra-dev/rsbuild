@@ -18,7 +18,6 @@ test('should support restart build when config changed', async ({
   );
 
   const config = `export default {
-  performance: { buildCache: process.env.RSBUILD_E2E_CACHE === 'on' },
   output: {
     filenameHash: false,
   },

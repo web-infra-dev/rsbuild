@@ -1,7 +1,6 @@
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
-  performance: { buildCache: process.env.RSBUILD_E2E_CACHE === 'on' },
   dev: {
     watchFiles: [
       {
