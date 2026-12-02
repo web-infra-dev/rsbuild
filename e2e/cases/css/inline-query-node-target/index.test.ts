@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/helper';
+import { getFileContent } from '@rstackjs/test-utils';
 
 const minifiedStyle = '.foo{-webkit-transition:all .5s;transition:all .5s}';
 
@@ -25,16 +26,16 @@ test('should transform inlined CSS via lightningcss if target is node in build',
   expect(style).toContain(minifiedStyle);
 });
 
-test('should return the same built-in inline CSS in the browser and Node', async ({
+test('should use web CSS targets for inline and extracted styles on Node', async ({
   buildPreview,
   page,
 }) => {
-  await buildPreview({
+  const rsbuild = await buildPreview({
     config: {
       css: true,
       environments: {
         node: {
-          output: { distPath: 'dist-builtin' },
+          output: { distPath: 'dist-builtin', emitCss: true },
         },
       },
     },
@@ -45,4 +46,10 @@ test('should return the same built-in inline CSS in the browser and Node', async
   const { style } = (await import(entry)) as { style: string };
   expect(clientStyle).toBe(minifiedStyle);
   expect(style).toBe(clientStyle);
+
+  const nodeCss = getFileContent(
+    rsbuild.getDistFiles(),
+    /\/dist-builtin\/.*\.css$/,
+  );
+  expect(nodeCss).toContain('  -webkit-transition: all .5s;');
 });
