@@ -69,26 +69,39 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           const loader = 'builtin:lightningcss-loader';
           // CSS embedded in JavaScript bypasses the CSS asset minimizer.
           const { minifyCss } = parseMinifyOptions(config);
+          // Inline CSS rendered on the server uses the client's targets and minification.
+          const webEnvironment =
+            utils.target === 'node'
+              ? Object.values(utils.environments).find(
+                  (env) => env.config.output.target === 'web',
+                )
+              : undefined;
+          const inlineTargets = webEnvironment?.browserslist ?? browserslist;
+          const inlineMinify = webEnvironment
+            ? parseMinifyOptions(webEnvironment.config).minifyCss
+            : minifyCss;
           const inlineOptions = await getLightningCSSLoaderOptions(
             config,
-            browserslist,
-            minifyCss,
+            inlineTargets,
+            inlineMinify,
           );
           inlineRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
             .loader(loader)
             .options(inlineOptions);
+
+          const mainMinify = exportType === 'style' && minifyCss;
           mainRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
             .loader(loader)
             .options(
-              minifyCss && exportType === 'link'
-                ? await getLightningCSSLoaderOptions(
+              inlineTargets === browserslist && inlineMinify === mainMinify
+                ? { ...inlineOptions }
+                : await getLightningCSSLoaderOptions(
                     config,
                     browserslist,
-                    false,
-                  )
-                : { ...inlineOptions },
+                    mainMinify,
+                  ),
             );
         }
         await applyPostCSS(utils, mainRule, inlineRule);
