@@ -105,9 +105,13 @@ export type PluginLessOptions = {
    */
   exclude?: Rspack.RuleSetCondition;
   /**
-   * Compile Less modules in worker threads. Enabled by default when the resolved
-   * loader options are structured-cloneable and use no custom Less plugins or
-   * implementation objects.
+   * Whether to compile Less modules in parallel using worker threads. When enabled,
+   * Less modules are processed across multiple worker threads, reducing pressure on
+   * the main thread and improving overall build performance when compiling large
+   * numbers of Less modules.
+   *
+   * Enabled by default when the resolved loader options are structured-cloneable
+   * and use no custom Less plugins or implementation objects.
    */
   parallel?: boolean;
 };
