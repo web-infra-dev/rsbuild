@@ -1,5 +1,11 @@
 # @rsbuild/plugin-less
 
+## 2.2.0 (2026-12-02)
+
+### New features
+
+- feat(plugin-less): enable parallel compilation for common options by default by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9060
+
 ## 2.1.0 (2026-12-01)
 
 ### New features
