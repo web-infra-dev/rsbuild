@@ -137,12 +137,12 @@ export default defineConfig({
 
 ### Use StyleX
 
-You can use [StyleX](https://github.com/facebook/stylex) via [unplugin-stylex](https://github.com/eryue0220/unplugin-stylex):
+You can use [StyleX](https://github.com/facebook/stylex) via [@stylexjs/unplugin](https://stylexjs.com/docs/api/configuration/unplugin#rspack):
 
 ```ts title="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
-import stylexPlugin from 'unplugin-stylex/rspack';
+import stylexPlugin from '@stylexjs/unplugin/rspack';
 
 export default defineConfig({
   plugins: [pluginReact()],
