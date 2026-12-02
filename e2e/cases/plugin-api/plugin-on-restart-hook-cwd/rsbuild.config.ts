@@ -5,8 +5,7 @@ import {
 } from '@rsbuild/core';
 
 export default defineConfig({
-  // TODO: Re-enable build cache when this test waits for the restart watcher to be ready.
-  performance: { buildCache: false },
+  performance: { buildCache: process.env.RSBUILD_E2E_CACHE === 'on' },
   dev: {
     watchFiles: {
       paths: './plugin-on-restart-hook-cwd/test-temp-watch.txt',

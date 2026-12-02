@@ -148,6 +148,8 @@ export function watchFilesForRestart({
     }
   };
 
+  let readyWatchers = 0;
+
   // Initialize watchers in the background so task startup is not delayed.
   const watchersPromise = Promise.all(
     watchGroups.map(async ({ files, events, options }) => {
@@ -173,6 +175,12 @@ export function watchFilesForRestart({
           // rslint-disable-next-line @typescript-eslint/no-misused-promises -- Chokidar does not consume listener return values.
           watcher.on(event, (filePath) => onWatchEvent(event, filePath, cwd));
         }
+        watcher.once('ready', () => {
+          readyWatchers++;
+          if (readyWatchers === watchGroups.length) {
+            logger.debug('restart watchers ready');
+          }
+        });
         return watcher;
       } catch (error) {
         logger.error(error);
