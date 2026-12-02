@@ -118,14 +118,16 @@ pluginLess({
 ### parallel
 
 - **类型：** `boolean`
-- **默认值：** `false`
+- **默认值：** 根据最终的 `lessLoaderOptions` 自动决定
 - **版本：** 添加于 v1.4.0
 
-是否使用 worker 线程并行编译 Less 模块。开启后，Less 模块会被分配到多个 worker 线程中处理，降低主线程压力，并在编译大量 Less 模块时提升整体构建性能。
+使用 `paths`、`modifyVars`、`globalVars` 和字符串形式的 `additionalData` 等常见配置时，Rsbuild 默认在 worker 线程中并行编译 Less 模块。如果通过回调设置 `lessLoaderOptions`，Rsbuild 会根据回调执行后的选项进行判断。
+
+当 loader 选项包含函数、`lessOptions.plugins` 包含自定义插件，或 `implementation` 为 Less 实例对象时，默认在主线程中编译。如果后续的 bundler 钩子会向 loader 选项添加函数，或在 `module.buildInfo` 上存放函数，请显式设置 `parallel: false`。
 
 ```ts
 pluginLess({
-  parallel: true,
+  parallel: false,
 });
 ```
 
@@ -138,7 +140,7 @@ pluginLess({
 ```js
 pluginLess({
   lessLoaderOptions: {
-    implementation: require('less'),
+    implementation: require.resolve('less'),
   },
 });
 ```

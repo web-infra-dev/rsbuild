@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { types } from 'node:util';
 import type {
   ConfigChainWithContext,
   CSSLoaderOptions,
@@ -110,10 +111,12 @@ export type PluginLessOptions = {
    * the main thread and improving overall build performance when compiling large
    * numbers of Less modules.
    *
+   * By default, common data-only options run in parallel. Custom Less plugins,
+   * implementation objects and function-valued loader options run on the main thread.
+   *
    * Options transferred to worker threads must comply with the HTML structured clone
    * algorithm. For example, functions cannot be passed as options.
    * @see https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist
-   * @default false
    */
   parallel?: boolean;
 };
@@ -172,6 +175,54 @@ const getLessLoaderOptions = async (
   };
 };
 
+const isScalar = (value: unknown): boolean =>
+  value == null ||
+  typeof value === 'string' ||
+  typeof value === 'number' ||
+  typeof value === 'boolean';
+
+function canUseParallel(options: LessLoaderOptions): boolean {
+  if (!isPlainObject(options) || types.isProxy(options)) {
+    return false;
+  }
+
+  const { lessOptions, ...loaderOptions } = options;
+  if (!Object.values(loaderOptions).every(isScalar)) {
+    return false;
+  }
+  if (!lessOptions) {
+    return true;
+  }
+
+  return (
+    isPlainObject(lessOptions) &&
+    !types.isProxy(lessOptions) &&
+    Object.entries(lessOptions).every(([key, value]) => {
+      if (isScalar(value)) {
+        return true;
+      }
+      if (types.isProxy(value)) {
+        return false;
+      }
+      if (key === 'paths') {
+        return (
+          Array.isArray(value) &&
+          value.every((item) => typeof item === 'string')
+        );
+      }
+      if (key === 'plugins') {
+        // A worker would silently lose methods on a plugin's prototype.
+        return Array.isArray(value) && value.length === 0;
+      }
+      return (
+        ['modifyVars', 'globalVars', 'sourceMap'].includes(key) &&
+        isPlainObject(value) &&
+        Object.values(value).every(isScalar)
+      );
+    })
+  );
+}
+
 // Find a unique rule id for the less rule,
 // this allows to add multiple less rules.
 const findRuleId = (chain: RspackChain, defaultId: string) => {
@@ -191,7 +242,7 @@ export const pluginLess = (
   setup(api) {
     assertCoreVersion(api.context.version);
 
-    const { include = /\.less$/, parallel = false } = pluginOptions;
+    const { include = /\.less$/ } = pluginOptions;
 
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
@@ -253,6 +304,8 @@ export const pluginLess = (
         typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css,
         api.context.rootPath,
       );
+
+      const parallel = pluginOptions.parallel ?? canUseParallel(options);
 
       // Update the main, inline and URL rules.
       const updateRules = (

@@ -118,14 +118,16 @@ pluginLess({
 ### parallel
 
 - **Type:** `boolean`
-- **Default:** `false`
+- **Default:** Automatic, based on the resolved `lessLoaderOptions`
 - **Version:** Added in v1.4.0
 
-Whether to compile Less modules in parallel using worker threads. When enabled, Less modules are processed across multiple worker threads, reducing pressure on the main thread and improving overall build performance when compiling large numbers of Less modules.
+Rsbuild compiles Less modules in worker threads by default with common options such as `paths`, `modifyVars`, `globalVars`, and string-valued `additionalData`. If you configure `lessLoaderOptions` with a callback, Rsbuild checks the resulting options.
+
+Function-valued loader options, custom plugins in `lessOptions.plugins`, and Less implementation objects use the main thread by default. Set `parallel: false` if a bundler hook adds a function to the loader options later or stores a function on `module.buildInfo`.
 
 ```ts
 pluginLess({
-  parallel: true,
+  parallel: false,
 });
 ```
 
@@ -138,7 +140,7 @@ In some scenarios, if you need to use a specific version of Less instead of the 
 ```js
 pluginLess({
   lessLoaderOptions: {
-    implementation: require('less'),
+    implementation: require.resolve('less'),
   },
 });
 ```
