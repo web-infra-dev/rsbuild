@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { types } from 'node:util';
 import type {
   ConfigChainWithContext,
   CSSLoaderOptions,
@@ -175,52 +174,22 @@ const getLessLoaderOptions = async (
   };
 };
 
-const isScalar = (value: unknown): boolean =>
-  value == null ||
-  typeof value === 'string' ||
-  typeof value === 'number' ||
-  typeof value === 'boolean';
-
 function canUseParallel(options: LessLoaderOptions): boolean {
-  if (!isPlainObject(options) || types.isProxy(options)) {
+  // Structured cloning can silently drop prototype methods on Less plugins and implementations.
+  if (
+    options.lessOptions?.plugins?.length ||
+    (options.implementation !== undefined &&
+      typeof options.implementation !== 'string')
+  ) {
     return false;
   }
 
-  const { lessOptions, ...loaderOptions } = options;
-  if (!Object.values(loaderOptions).every(isScalar)) {
-    return false;
-  }
-  if (!lessOptions) {
+  try {
+    structuredClone(options);
     return true;
+  } catch {
+    return false;
   }
-
-  return (
-    isPlainObject(lessOptions) &&
-    !types.isProxy(lessOptions) &&
-    Object.entries(lessOptions).every(([key, value]) => {
-      if (isScalar(value)) {
-        return true;
-      }
-      if (types.isProxy(value)) {
-        return false;
-      }
-      if (key === 'paths') {
-        return (
-          Array.isArray(value) &&
-          value.every((item) => typeof item === 'string')
-        );
-      }
-      if (key === 'plugins') {
-        // A worker would silently lose methods on a plugin's prototype.
-        return Array.isArray(value) && value.length === 0;
-      }
-      return (
-        ['modifyVars', 'globalVars', 'sourceMap'].includes(key) &&
-        isPlainObject(value) &&
-        Object.values(value).every(isScalar)
-      );
-    })
-  );
 }
 
 // Find a unique rule id for the less rule,
