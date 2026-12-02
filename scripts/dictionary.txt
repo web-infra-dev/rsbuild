@@ -164,6 +164,7 @@ srcset
 stacktracey
 styl
 stylex
+stylexjs
 subdir
 subpage
 subresource
