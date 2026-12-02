@@ -99,6 +99,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         };
         if (config.output.emitCss === false) {
           generator.exportsOnly = true;
+        } else if (config.output.emitCss === true && exportType === 'link') {
+          generator.exportsOnly = false;
         }
         if (exportType === 'style') {
           generator.runtimePublicPath = true;
