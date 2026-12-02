@@ -30,7 +30,8 @@ export const getCSSChunkFilename = (
 ): Rspack.CssFilename =>
   getCSSOutputFilename(cssAsync ?? (css ? `${css}/async` : 'async'), filename);
 
-// Match server-rendered CSS to the first web environment in the same build.
+// Use the web environment's browserslist and minification settings for SSR so
+// that vendor prefixes and CSS formatting match during hydration.
 export function getWebEnvironmentForNode({
   target,
   environments,
