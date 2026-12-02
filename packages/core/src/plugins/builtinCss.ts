@@ -1,6 +1,6 @@
 import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
 import { getFilename } from '../helpers';
-import type { RsbuildPlugin } from '../types';
+import type { RsbuildPlugin, Rspack } from '../types';
 import {
   createPostCSSTransform,
   getCSSChunkFilename,
@@ -93,12 +93,17 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        mainRule.generator({
+        const generator: Rspack.CssModuleGeneratorOptions = {
           exportsConvention,
           localIdentName,
-          ...(config.output.emitCss === false && { exportsOnly: true }),
-          ...(exportType === 'style' && { runtimePublicPath: true }),
-        });
+        };
+        if (config.output.emitCss === false) {
+          generator.exportsOnly = true;
+        }
+        if (exportType === 'style') {
+          generator.runtimePublicPath = true;
+        }
+        mainRule.generator(generator);
 
         if (exportType === 'link') {
           const { distPath } = config.output;
