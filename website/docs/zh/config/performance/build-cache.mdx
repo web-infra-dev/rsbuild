@@ -128,21 +128,12 @@ export default {
 
 通过 [onAfterEnvironmentCompile](/plugins/dev/hooks#onafterenvironmentcompile) 钩子，可以在每次编译完成后读取缓存统计信息，查看缓存结果是否被复用。
 
-此功能需要 Rsbuild >= 2.3.0 版本，并开启实验性选项 [experiments.newCache](https://rspack.rs/zh/config/experiments#experimentsnewcache)：
-
 ```ts title="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
   performance: {
     buildCache: true,
-  },
-  tools: {
-    rspack: {
-      experiments: {
-        newCache: true,
-      },
-    },
   },
   plugins: [
     {
@@ -166,3 +157,7 @@ export default defineConfig({
 ```
 
 各字段的含义请参阅 Rspack 的 [cacheInfo 文档](https://rspack.rs/zh/api/javascript-api/stats-json#cacheinfo)。
+
+:::tip
+在 Rsbuild 2.3.0 至 2.3.7 中，查看缓存统计需要将 [`tools.rspack.experiments.newCache`](https://rspack.rs/zh/config/experiments#experimentsnewcache) 设为 `true`。从 2.3.8 起，Rsbuild 默认开启此选项。
+:::
