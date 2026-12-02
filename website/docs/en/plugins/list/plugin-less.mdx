@@ -121,17 +121,7 @@ pluginLess({
 - **Default:** Automatic, based on the resolved `lessLoaderOptions`
 - **Version:** Added in v1.4.0
 
-Rsbuild compiles Less modules in worker threads by default with common options such as `paths`, `modifyVars`, `globalVars`, and string-valued `additionalData`. If you configure `lessLoaderOptions` with a callback, Rsbuild checks the resulting options.
-
-Function-valued loader options, custom plugins in `lessOptions.plugins`, and Less implementation objects use the main thread by default. Set `parallel: false` if a bundler hook adds a function to the loader options later or stores a function on `module.buildInfo`.
-
-```ts
-pluginLess({
-  parallel: false,
-});
-```
-
-> This feature is based on Rspack's parallel loader. Options transferred to worker threads must comply with the [HTML structured clone algorithm](https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist). Otherwise, transmission will fail. For example, functions cannot be passed as options. See [Rspack - Rule.use.parallel](https://rspack.rs/config/module-rules#rulesuseparallel) for more details.
+By default, Rsbuild compiles Less modules in worker threads when the resolved loader options support structured cloning. Function-valued options, custom Less plugins, and Less implementation objects use the main thread. Set `parallel: false` to disable parallel compilation. See [Rspack parallel loaders](https://rspack.rs/config/module-rules#rulesuseparallel).
 
 ## Modifying Less version
 

@@ -105,17 +105,9 @@ export type PluginLessOptions = {
    */
   exclude?: Rspack.RuleSetCondition;
   /**
-   * Whether to compile Less modules in parallel using worker threads. When enabled,
-   * Less modules are processed across multiple worker threads, reducing pressure on
-   * the main thread and improving overall build performance when compiling large
-   * numbers of Less modules.
-   *
-   * By default, common data-only options run in parallel. Custom Less plugins,
-   * implementation objects and function-valued loader options run on the main thread.
-   *
-   * Options transferred to worker threads must comply with the HTML structured clone
-   * algorithm. For example, functions cannot be passed as options.
-   * @see https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist
+   * Compile Less modules in worker threads. Enabled by default when the resolved
+   * loader options are structured-cloneable and use no custom Less plugins or
+   * implementation objects.
    */
   parallel?: boolean;
 };

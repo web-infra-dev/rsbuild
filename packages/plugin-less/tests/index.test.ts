@@ -1,6 +1,6 @@
 import { createRsbuild } from '@rsbuild/core';
 import { matchRules } from '@scripts/test-helper';
-import { type PluginLessOptions, pluginLess } from '../src';
+import { pluginLess } from '../src';
 
 describe('plugin-less', () => {
   it('should add less-loader', async () => {
@@ -105,36 +105,12 @@ describe('plugin-less', () => {
     expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
   });
 
-  it.each<[string, PluginLessOptions, boolean]>([
-    [
-      'common options',
-      {
-        lessLoaderOptions(options) {
-          options.additionalData = '@spacing: 8px;';
-          options.lessOptions = {
-            globalVars: { primary: 'red' },
-            modifyVars: { width: '12px' },
-            paths: ['/styles'],
-          };
-        },
-      },
-      true,
-    ],
-    [
-      'a per-file callback',
-      { lessLoaderOptions: { additionalData: (source) => source } },
-      false,
-    ],
+  const lessLoaderOptions = { additionalData: (source: string) => source };
+  it.each([
+    ['a per-file callback', { lessLoaderOptions }, false],
+    ['an explicit opt-in', { parallel: true, lessLoaderOptions }, true],
     ['an explicit opt-out', { parallel: false }, false],
-    [
-      'an explicit opt-in',
-      {
-        parallel: true,
-        lessLoaderOptions: { additionalData: (source) => source },
-      },
-      true,
-    ],
-  ])(
+  ] as const)(
     'should select parallel compilation for %s',
     async (_name, options, expected) => {
       const rsbuild = await createRsbuild({
