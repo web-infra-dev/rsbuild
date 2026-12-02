@@ -110,10 +110,8 @@ export type PluginLessOptions = {
    * the main thread and improving overall build performance when compiling large
    * numbers of Less modules.
    *
-   * Options transferred to worker threads must comply with the HTML structured clone
-   * algorithm. For example, functions cannot be passed as options.
-   * @see https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist
-   * @default false
+   * Enabled by default when the resolved loader options are structured-cloneable
+   * and use no custom Less plugins or implementation objects.
    */
   parallel?: boolean;
 };
@@ -172,6 +170,24 @@ const getLessLoaderOptions = async (
   };
 };
 
+function canUseParallel(options: LessLoaderOptions): boolean {
+  // Structured cloning can silently drop prototype methods on Less plugins and implementations.
+  if (
+    options.lessOptions?.plugins?.length ||
+    (options.implementation !== undefined &&
+      typeof options.implementation !== 'string')
+  ) {
+    return false;
+  }
+
+  try {
+    structuredClone(options);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Find a unique rule id for the less rule,
 // this allows to add multiple less rules.
 const findRuleId = (chain: RspackChain, defaultId: string) => {
@@ -191,7 +207,7 @@ export const pluginLess = (
   setup(api) {
     assertCoreVersion(api.context.version);
 
-    const { include = /\.less$/, parallel = false } = pluginOptions;
+    const { include = /\.less$/ } = pluginOptions;
 
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
@@ -253,6 +269,8 @@ export const pluginLess = (
         typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css,
         api.context.rootPath,
       );
+
+      const parallel = pluginOptions.parallel ?? canUseParallel(options);
 
       // Update the main, inline and URL rules.
       const updateRules = (
