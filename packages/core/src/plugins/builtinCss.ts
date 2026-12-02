@@ -93,21 +93,23 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        if (exportType === 'style') {
-          mainRule.generator({
-            exportsConvention,
-            localIdentName,
-            runtimePublicPath: true,
-          });
-          return;
-        }
+        mainRule.generator({
+          exportsConvention,
+          localIdentName,
+          ...(config.output.emitCss === false && { exportsOnly: true }),
+          ...(exportType === 'style' && { runtimePublicPath: true }),
+        });
 
-        mainRule.generator({ exportsConvention, localIdentName });
-        const { distPath } = config.output;
-        const cssFilename = getFilename(config, 'css', isProd);
-        chain.output
-          .set('cssFilename', getCSSOutputFilename(distPath.css, cssFilename))
-          .set('cssChunkFilename', getCSSChunkFilename(distPath, cssFilename));
+        if (exportType === 'link') {
+          const { distPath } = config.output;
+          const cssFilename = getFilename(config, 'css', isProd);
+          chain.output
+            .set('cssFilename', getCSSOutputFilename(distPath.css, cssFilename))
+            .set(
+              'cssChunkFilename',
+              getCSSChunkFilename(distPath, cssFilename),
+            );
+        }
       },
     });
   },
