@@ -121,9 +121,19 @@ pluginLess({
 - **默认值：** 根据最终的 `lessLoaderOptions` 自动决定
 - **版本：** 添加于 v1.4.0
 
-是否使用 worker 线程并行编译 Less 模块。开启后，Less 模块会被分配到多个 worker 线程中处理，降低主线程压力，并在编译大量 Less 模块时提升整体构建性能。
+控制 Rsbuild 是否使用多个 worker 线程并行编译 Less 模块。并行编译可以减轻主线程的负担，在 Less 模块较多时也有助于缩短构建时间。
 
-当最终的 loader 选项支持结构化克隆时，Rsbuild 默认在 worker 线程中编译 Less 模块。使用函数选项、自定义 Less 插件或 Less 实现对象时，默认在主线程中编译。可设置 `parallel: false` 关闭并行编译。详见 [Rspack 并行 loader](https://rspack.rs/zh/config/module-rules#rulesuseparallel)。
+默认情况下，如果最终的 loader 选项可以通过结构化克隆传给 worker，Rsbuild 就会开启并行编译。如果选项中包含函数（如 `additionalData` 回调）、自定义 Less 插件或 Less 实现对象，Rsbuild 会在主线程中编译。
+
+如果希望始终在主线程中编译 Less，可以将 `parallel` 设为 `false`：
+
+```ts
+pluginLess({
+  parallel: false,
+});
+```
+
+详见 [Rspack 并行 loader](https://rspack.rs/zh/config/module-rules#rulesuseparallel)。
 
 ## 修改 Less 版本
 

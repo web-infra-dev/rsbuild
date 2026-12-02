@@ -121,9 +121,19 @@ pluginLess({
 - **Default:** Automatic, based on the resolved `lessLoaderOptions`
 - **Version:** Added in v1.4.0
 
-Whether to compile Less modules in parallel using worker threads. When enabled, Less modules are processed across multiple worker threads, reducing pressure on the main thread and improving overall build performance when compiling large numbers of Less modules.
+Controls whether Rsbuild compiles Less modules in parallel across worker threads. This reduces work on the main thread and can speed up builds with many Less modules.
 
-By default, Rsbuild compiles Less modules in worker threads when the resolved loader options support structured cloning. Function-valued options, custom Less plugins, and Less implementation objects use the main thread. Set `parallel: false` to disable parallel compilation. See [Rspack parallel loaders](https://rspack.rs/config/module-rules#rulesuseparallel).
+By default, Rsbuild enables parallel compilation when the resolved loader options can be passed to workers using structured cloning. It uses the main thread when the options contain a function (such as an `additionalData` callback), a custom Less plugin, or a Less implementation object.
+
+To always compile Less on the main thread, set `parallel` to `false`:
+
+```ts
+pluginLess({
+  parallel: false,
+});
+```
+
+See [Rspack parallel loaders](https://rspack.rs/config/module-rules#rulesuseparallel).
 
 ## Modifying Less version
 
