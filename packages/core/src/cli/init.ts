@@ -53,6 +53,11 @@ const loadConfig = async (root: string) => {
   });
   const { content: config } = result;
 
+  if (process.env.RSBUILD_E2E_CACHE === 'on') {
+    config.performance ??= {};
+    config.performance.buildCache ??= true;
+  }
+
   config.dev ||= {};
   config.source ||= {};
   config.server ||= {};

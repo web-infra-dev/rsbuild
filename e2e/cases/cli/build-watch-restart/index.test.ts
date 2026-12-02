@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { test } from '@e2e/helper';
+import { RESTART_WATCHERS_READY_LOG, test } from '@e2e/helper';
 import { waitForFileContent } from '@rstackjs/test-utils';
 import fse from 'fs-extra';
 
@@ -17,9 +17,7 @@ test('should support restart build when config changed', async ({
     'test-temp-rsbuild.config.mjs',
   );
 
-  // TODO: Re-enable build cache when this test waits for the restart watcher to be ready.
   const config = `export default {
-  performance: { buildCache: false },
   output: {
     filenameHash: false,
   },
@@ -28,15 +26,19 @@ test('should support restart build when config changed', async ({
   fse.outputFileSync(indexFile, `console.log('hello!');`);
   fse.outputFileSync(tempConfig, config);
 
-  execCli(`build --watch -c ${tempConfig}`);
+  execCli(`build --watch -c ${tempConfig}`, { env: { DEBUG: 'rsbuild' } });
   const { clearLogs, expectLog, expectBuildEnd } = logHelper;
 
   await expectBuildEnd();
+  await expectLog(RESTART_WATCHERS_READY_LOG);
   await waitForFileContent(distIndexFile, 'hello!');
 
+  clearLogs();
   fse.outputFileSync(tempConfig, `${config}// update\n`);
 
   await expectLog('restarting build');
+  await expectBuildEnd();
+  await expectLog(RESTART_WATCHERS_READY_LOG);
   await waitForFileContent(distIndexFile, 'hello!');
 
   clearLogs();

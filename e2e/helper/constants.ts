@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 export const BUILD_END_LOG = 'built in';
+export const RESTART_WATCHERS_READY_LOG = 'restart watchers ready';
 export const HMR_CONNECTED_LOG = '[rsbuild] WebSocket connected.';
 export const MODULE_BUILD_FAILED_LOG = 'Module build failed';
 
