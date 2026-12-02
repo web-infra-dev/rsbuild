@@ -6,6 +6,7 @@ import { castArray, color } from '../helpers';
 import { getCompiledPath } from '../helpers/path';
 import { findWorkspaceRoot } from '../helpers/workspace';
 import type {
+  EnvironmentContext,
   ModifyBundlerChainUtils,
   NormalizedEnvironmentConfig,
   PostCSSLoaderOptions,
@@ -28,6 +29,19 @@ export const getCSSChunkFilename = (
   filename: Rspack.CssFilename,
 ): Rspack.CssFilename =>
   getCSSOutputFilename(cssAsync ?? (css ? `${css}/async` : 'async'), filename);
+
+// Use the web environment's browserslist and minification settings for SSR so
+// that vendor prefixes and CSS formatting match during hydration.
+export function getWebEnvironmentForNode({
+  target,
+  environments,
+}: ModifyBundlerChainUtils): EnvironmentContext | undefined {
+  if (target === 'node') {
+    return Object.values(environments).find(
+      (env) => env.config.output.target === 'web',
+    );
+  }
+}
 
 export function getLightningCSSLoaderOptions(
   config: NormalizedEnvironmentConfig,

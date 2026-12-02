@@ -6,6 +6,7 @@ import {
   getCSSChunkFilename,
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
+  getWebEnvironmentForNode,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
 
@@ -18,7 +19,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
       order: 'pre',
       handler: async (chain, utils) => {
         const { environment, CHAIN_ID, isProd } = utils;
-        const { config, browserslist } = environment;
+        const { config } = environment;
         if (!config.css) return;
 
         const {
@@ -67,8 +68,10 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         if (config.tools.lightningcssLoader !== false) {
           const loader = 'builtin:lightningcss-loader';
+          const cssEnvironment = getWebEnvironmentForNode(utils) ?? environment;
+          const { browserslist } = cssEnvironment;
+          const { minifyCss } = parseMinifyOptions(cssEnvironment.config);
           // CSS embedded in JavaScript bypasses the CSS asset minimizer.
-          const { minifyCss } = parseMinifyOptions(config);
           const inlineOptions = await getLightningCSSLoaderOptions(
             config,
             browserslist,
