@@ -28,6 +28,7 @@ import {
   getCSSOutputFilename,
   getCSSSourceMap,
   getLightningCSSLoaderOptions,
+  getWebEnvironmentForNode,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
 
@@ -145,7 +146,7 @@ export const pluginCss = (): RsbuildPlugin => ({
       inlineRule: CSSRule,
       urlRule: CSSRule,
     ) {
-      const { environment, environments, target, CHAIN_ID } = utils;
+      const { environment, CHAIN_ID } = utils;
       const { config } = environment;
       let cssUrlMinimized = false;
 
@@ -154,18 +155,12 @@ export const pluginCss = (): RsbuildPlugin => ({
         let { minifyCss, cssOptions } = parseMinifyOptions(config);
         let { browserslist } = environment;
 
-        // Use the same browserslist and minification as web bundles to ensure consistent
-        // CSS output. Prevent mismatched prefixes or features between SSR and client hydration.
-        if (target === 'node') {
-          const webEnvironment = Object.values(environments).find(
-            (env) => env.config.output.target === 'web',
-          );
-          if (webEnvironment) {
-            browserslist = webEnvironment.browserslist;
-            const webMinifyOptions = parseMinifyOptions(webEnvironment.config);
-            minifyCss = webMinifyOptions.minifyCss;
-            cssOptions ??= webMinifyOptions.cssOptions;
-          }
+        const webEnvironment = getWebEnvironmentForNode(utils);
+        if (webEnvironment) {
+          browserslist = webEnvironment.browserslist;
+          const webMinifyOptions = parseMinifyOptions(webEnvironment.config);
+          minifyCss = webMinifyOptions.minifyCss;
+          cssOptions ??= webMinifyOptions.cssOptions;
         }
 
         const cssUrlMinimizerOptions = minifyCss

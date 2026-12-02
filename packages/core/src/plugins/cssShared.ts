@@ -6,6 +6,7 @@ import { castArray, color } from '../helpers';
 import { getCompiledPath } from '../helpers/path';
 import { findWorkspaceRoot } from '../helpers/workspace';
 import type {
+  EnvironmentContext,
   ModifyBundlerChainUtils,
   NormalizedEnvironmentConfig,
   PostCSSLoaderOptions,
@@ -28,6 +29,18 @@ export const getCSSChunkFilename = (
   filename: Rspack.CssFilename,
 ): Rspack.CssFilename =>
   getCSSOutputFilename(cssAsync ?? (css ? `${css}/async` : 'async'), filename);
+
+// Match server-rendered CSS to the first web environment in the same build.
+export function getWebEnvironmentForNode({
+  target,
+  environments,
+}: ModifyBundlerChainUtils): EnvironmentContext | undefined {
+  if (target === 'node') {
+    return Object.values(environments).find(
+      (env) => env.config.output.target === 'web',
+    );
+  }
+}
 
 export function getLightningCSSLoaderOptions(
   config: NormalizedEnvironmentConfig,
