@@ -1,6 +1,6 @@
 import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
 import { getFilename } from '../helpers';
-import type { RsbuildPlugin } from '../types';
+import type { RsbuildPlugin, Rspack } from '../types';
 import {
   createPostCSSTransform,
   getCSSChunkFilename,
@@ -93,21 +93,28 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        if (exportType === 'style') {
-          mainRule.generator({
-            exportsConvention,
-            localIdentName,
-            runtimePublicPath: true,
-          });
-          return;
+        const generator: Rspack.CssModuleGeneratorOptions = {
+          exportsConvention,
+          localIdentName,
+        };
+        if (config.output.emitCss === false) {
+          generator.exportsOnly = true;
         }
+        if (exportType === 'style') {
+          generator.runtimePublicPath = true;
+        }
+        mainRule.generator(generator);
 
-        mainRule.generator({ exportsConvention, localIdentName });
-        const { distPath } = config.output;
-        const cssFilename = getFilename(config, 'css', isProd);
-        chain.output
-          .set('cssFilename', getCSSOutputFilename(distPath.css, cssFilename))
-          .set('cssChunkFilename', getCSSChunkFilename(distPath, cssFilename));
+        if (exportType === 'link') {
+          const { distPath } = config.output;
+          const cssFilename = getFilename(config, 'css', isProd);
+          chain.output
+            .set('cssFilename', getCSSOutputFilename(distPath.css, cssFilename))
+            .set(
+              'cssChunkFilename',
+              getCSSChunkFilename(distPath, cssFilename),
+            );
+        }
       },
     });
   },
