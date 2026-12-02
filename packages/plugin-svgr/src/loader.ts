@@ -22,7 +22,9 @@ const cachedImport = <T>(importer: () => Promise<T>): (() => Promise<T>) => {
     }));
 };
 
-// Rspack also imports this loader on the main thread to check for a pitch function.
+// With parallel compilation enabled, Rspack imports this loader on the main
+// thread to check for a pitch function. Defer loading SVGR and its plugins
+// until a worker actually transforms an SVG.
 const getSvgr = cachedImport(() =>
   Promise.all([
     import('@svgr/core'),
