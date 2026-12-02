@@ -23,7 +23,6 @@ export const serverRender =
   };
 
 export default defineConfig({
-  css: true,
   plugins: [pluginReact()],
   server: {
     setup: ({ action, server }) => {
