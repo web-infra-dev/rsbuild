@@ -67,24 +67,28 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         if (config.tools.lightningcssLoader !== false) {
           const loader = 'builtin:lightningcss-loader';
-          const options = await getLightningCSSLoaderOptions(
+          // CSS embedded in JavaScript bypasses the CSS asset minimizer.
+          const { minifyCss } = parseMinifyOptions(config);
+          const inlineOptions = await getLightningCSSLoaderOptions(
             config,
             browserslist,
-            false,
+            minifyCss,
           );
-          mainRule
-            .use(CHAIN_ID.USE.LIGHTNINGCSS)
-            .loader(loader)
-            .options(options);
-
-          // Inline CSS is embedded in JS and bypasses the CSS asset minimizer.
           inlineRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
             .loader(loader)
+            .options(inlineOptions);
+          mainRule
+            .use(CHAIN_ID.USE.LIGHTNINGCSS)
+            .loader(loader)
             .options(
-              parseMinifyOptions(config).minifyCss
-                ? await getLightningCSSLoaderOptions(config, browserslist, true)
-                : { ...options },
+              minifyCss && exportType === 'link'
+                ? await getLightningCSSLoaderOptions(
+                    config,
+                    browserslist,
+                    false,
+                  )
+                : { ...inlineOptions },
             );
         }
         await applyPostCSS(utils, mainRule, inlineRule);

@@ -25,6 +25,22 @@ test('should inject the entry stylesheet with exportType set to style', async ({
   });
 
   expect(findFiles(rsbuild.getDistFiles(), '.css')).toHaveLength(0);
-  await expect(page.locator('head style')).toContainText('body');
+  await expect(page.locator('head style')).toContainText('body{color:red}');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(255, 0, 0)');
+});
+
+test('should keep injected styles unminified when CSS minification is disabled', async ({
+  buildPreview,
+  page,
+}) => {
+  await buildPreview({
+    config: {
+      css: { exportType: 'style' },
+      // This build uses the same fixture with a different minification setting.
+      performance: { buildCache: false },
+      output: { minify: { css: false } },
+    },
+  });
+
+  await expect(page.locator('head style')).toContainText('color: red;');
 });
