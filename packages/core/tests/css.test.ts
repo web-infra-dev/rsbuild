@@ -44,6 +44,17 @@ describe('plugin-css', () => {
     expect(config.output).toMatchSnapshot();
   });
 
+  it('should skip dependencies of non-emitted stylesheets with built-in CSS on Node', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        output: { target: 'node' },
+      },
+    });
+    const [config] = await rsbuild.initConfigs();
+    expect(matchRules(config, 'style.css')).toMatchSnapshot();
+  });
+
   it('should enable source map when output.sourceMap.css is true', async () => {
     const rsbuild = await createRsbuild({
       config: {
