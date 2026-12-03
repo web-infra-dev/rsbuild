@@ -23,6 +23,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "text",
         },
@@ -67,6 +68,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "link",
           "namedExports": false,
@@ -250,6 +252,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "text",
         },
@@ -279,6 +282,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "link",
           "namedExports": false,

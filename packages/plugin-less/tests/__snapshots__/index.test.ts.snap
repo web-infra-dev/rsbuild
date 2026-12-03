@@ -870,6 +870,7 @@ exports[`plugin-less > should use the built-in CSS rules for Less when css is en
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "text",
         },
@@ -922,6 +923,7 @@ exports[`plugin-less > should use the built-in CSS rules for Less when css is en
           "localIdentName": "[path][name]__[local]-[hash:base64:6]",
         },
         "parser": {
+          "container": false,
           "dashedIdents": false,
           "exportType": "link",
           "namedExports": false,

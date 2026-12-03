@@ -30,12 +30,16 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           modules: { exportsConvention, localIdentName, mode, namedExports },
         } = config.css;
 
-        // With dashedIdents: false, a CSS Module keeps names like --accent so
-        // other stylesheets can use var(--accent) and JS can set it by name.
-        const moduleParserOptions =
-          mode === 'pure'
-            ? { dashedIdents: false, pure: true }
-            : { dashedIdents: false };
+        const moduleParserOptions: Rspack.CssAutoOrModuleParserOptions = {
+          // Keep container names so a child can query a container declared in another CSS Module.
+          container: false,
+          // With dashedIdents: false, a CSS Module keeps names like --accent so
+          // other stylesheets can use var(--accent) and JS can set it by name.
+          dashedIdents: false,
+        };
+        if (mode === 'pure') {
+          moduleParserOptions.pure = true;
+        }
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });

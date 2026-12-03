@@ -1,0 +1,5 @@
+@container sidebar (min-width: 100px) {
+  .label {
+    color: red;
+  }
+}
