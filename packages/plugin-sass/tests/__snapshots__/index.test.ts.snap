@@ -786,6 +786,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
         },
         "parser": {
           "container": false,
+          "customIdents": false,
           "dashedIdents": false,
           "exportType": "text",
           "grid": false,
@@ -848,6 +849,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
         },
         "parser": {
           "container": false,
+          "customIdents": false,
           "dashedIdents": false,
           "exportType": "link",
           "grid": false,
