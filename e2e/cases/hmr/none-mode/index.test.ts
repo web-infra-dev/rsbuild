@@ -16,6 +16,12 @@ test('should apply hot updates in none mode with dev.hmr enabled', async ({
   await dev({
     config: {
       dev: { hmr: true },
+      performance: {
+        // TODO: Invalidate the build cache by default when the configuration changes.
+        buildCache: process.env.RSBUILD_E2E_CACHE === 'on' && {
+          cacheDirectory: 'node_modules/.cache/rspack-hmr',
+        },
+      },
       source: { entry: { index: entry } },
     },
   });
