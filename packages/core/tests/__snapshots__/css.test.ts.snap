@@ -26,6 +26,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "container": false,
           "dashedIdents": false,
           "exportType": "text",
+          "grid": false,
         },
         "resolve": {
           "preferRelative": true,
@@ -71,6 +72,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "container": false,
           "dashedIdents": false,
           "exportType": "link",
+          "grid": false,
           "namedExports": false,
         },
         "resolve": {
@@ -255,6 +257,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "container": false,
           "dashedIdents": false,
           "exportType": "text",
+          "grid": false,
         },
         "resolve": {
           "preferRelative": true,
@@ -285,6 +288,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "container": false,
           "dashedIdents": false,
           "exportType": "link",
+          "grid": false,
           "namedExports": false,
         },
         "resolve": {
