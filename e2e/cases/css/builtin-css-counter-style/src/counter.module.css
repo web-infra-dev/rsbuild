@@ -1,0 +1,9 @@
+@counter-style badge {
+  system: cyclic;
+  symbols: '★';
+  suffix: ' ';
+}
+
+.wrapper {
+  padding: 0;
+}

@@ -40,6 +40,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const moduleParserOptions: Rspack.CssAutoOrModuleParserOptions = {
           // Keep container names so a child can query a container declared in another CSS Module.
           container: false,
+          // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
+          customIdents: false,
           // With dashedIdents: false, a CSS Module keeps names like --accent so
           // other stylesheets can use var(--accent) and JS can set it by name.
           dashedIdents: false,
