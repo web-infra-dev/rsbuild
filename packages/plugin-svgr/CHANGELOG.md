@@ -1,5 +1,33 @@
 # @rsbuild/plugin-svgr
 
+## 2.0.6 (2026-12-03)
+
+### Performance
+
+- perf(plugin-svgr): defer loading SVGR dependencies by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9064
+- perf(plugin-svgr): skip `JSON.stringify` for base64 data URLs by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8907
+- perf(plugin-svgr): update duplicate plugin options in place by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8909
+- perf(plugins): check the core version without splitting by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8914
+
+### Bug fixes
+
+- fix(plugin-svgr): avoid redundant type assertion by @SoonIter in https://github.com/web-infra-dev/rsbuild/pull/8413
+- fix(deps): update `svgo` to 3.3.4 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8096
+
+### Refactor
+
+- refactor: improve type safety in core, plugins and tests by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8437
+
+### Document
+
+- docs: improve the SVGR plugin page description for discovery by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8636
+
+### Other changes
+
+- chore(deps): update `svgo` to 3.3.5 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8396
+- chore: migrate Rslib to Rstack CLI by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8170
+- chore: generate package exports with Rslib by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8934
+
 ## 2.0.5 (2026-07-02)
 
 ### New features
