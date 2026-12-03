@@ -10,6 +10,9 @@ import {
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
 
+// Match the same filenames as Rspack's css/auto module type.
+const CSS_MODULES_REGEX = /\.modules?\.[^.]+$/;
+
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
   setup(api) {
@@ -53,6 +56,18 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .generator({ exportsConvention, localIdentName });
         inlineRule.resolve.preferRelative(true);
 
+        const emitCss = config.output.emitCss ?? utils.target === 'web';
+        if (exportType === 'link' && !emitCss) {
+          // CSS imported by another stylesheet can still contribute to a ?inline string.
+          const rule = cssRule.oneOf('css-non-emitted');
+          rule.exclude.add(CSS_MODULES_REGEX);
+          rule
+            .dependency(['esm', 'commonjs'])
+            .type('css')
+            .parser({ namedExports, url: false, resolveImport: false })
+            .generator({ exportsOnly: true });
+        }
+
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
         mainRule
           .type('css/auto')
@@ -60,10 +75,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           .sideEffects(true)
           .resolve.preferRelative(true);
         if (mode === 'global') {
-          // Match the same filenames as Rspack's css/auto module type.
-          const cssModules = /\.modules?\.[^.]+$/;
           for (const rule of [mainRule, inlineRule]) {
-            rule.rule('css-modules').test(cssModules).type('css/global');
+            rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
           }
         }
         if (config.tools.lightningcssLoader !== false) {
