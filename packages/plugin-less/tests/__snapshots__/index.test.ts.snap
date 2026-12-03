@@ -873,6 +873,7 @@ exports[`plugin-less > should use the built-in CSS rules for Less when css is en
           "container": false,
           "dashedIdents": false,
           "exportType": "text",
+          "grid": false,
         },
         "resolve": {
           "preferRelative": true,
@@ -926,6 +927,7 @@ exports[`plugin-less > should use the built-in CSS rules for Less when css is en
           "container": false,
           "dashedIdents": false,
           "exportType": "link",
+          "grid": false,
           "namedExports": false,
         },
         "resolve": {
