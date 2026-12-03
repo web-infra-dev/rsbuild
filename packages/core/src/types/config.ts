@@ -2447,7 +2447,7 @@ export interface RsbuildConfig extends EnvironmentConfig {
 }
 
 export type MergedEnvironmentConfig = {
-  css?: EnvironmentConfig['css'];
+  css?: NonNullable<EnvironmentConfig['css']>;
   server?: NonNullable<EnvironmentConfig['server']>;
   mode: RsbuildMode;
   root: string;
