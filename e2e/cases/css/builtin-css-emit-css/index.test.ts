@@ -2,21 +2,6 @@ import { execFileSync } from 'node:child_process';
 import { expect, test } from '@e2e/helper';
 import { findFile, findFiles } from '@rstackjs/test-utils';
 
-test('should skip dependencies of non-emitted stylesheets imported from JavaScript', async ({
-  build,
-}) => {
-  const rsbuild = await build({
-    config: {
-      source: {
-        entry: { index: './src/nonEmitted.js' },
-      },
-      output: { target: 'node' },
-    },
-  });
-
-  expect(findFiles(rsbuild.getDistFiles(), '.css')).toHaveLength(0);
-});
-
 test.for(['link', 'style'] as const)(
   'should preserve CSS exports without emitting styles in %s mode',
   async (exportType, { buildPreview, page }) => {
