@@ -17,7 +17,7 @@ test('should apply hot updates in none mode with dev.hmr enabled', async ({
     config: {
       dev: { hmr: true },
       performance: {
-        // The default client for this fixture is compiled without HMR.
+        // TODO: Invalidate the build cache by default when the configuration changes.
         buildCache: process.env.RSBUILD_E2E_CACHE === 'on' && {
           cacheDirectory: 'node_modules/.cache/rspack-hmr',
         },
