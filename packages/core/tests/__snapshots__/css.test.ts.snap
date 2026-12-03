@@ -1,5 +1,99 @@
 // Rstest Snapshot v1
 
+exports[`plugin-css > should skip dependencies of non-emitted stylesheets with built-in CSS on Node 1`] = `
+[
+  {
+    "dependency": {
+      "not": "url",
+    },
+    "oneOf": [
+      {
+        "type": "asset/source",
+        "with": {
+          "type": "text",
+        },
+      },
+      {
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "asset/source",
+      },
+      {
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "dashedIdents": false,
+          "exportType": "text",
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+        ],
+      },
+      {
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "exclude": [
+          /\\\\\\.modules\\?\\\\\\.\\[\\^\\.\\]\\+\\$/,
+        ],
+        "generator": {
+          "exportsOnly": true,
+        },
+        "parser": {
+          "namedExports": false,
+          "resolveImport": false,
+          "url": false,
+        },
+        "type": "css",
+      },
+      {
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "dashedIdents": false,
+          "exportType": "link",
+          "namedExports": false,
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "sideEffects": true,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+        ],
+      },
+    ],
+    "test": /\\\\\\.css\\$/,
+  },
+]
+`;
+
 exports[`plugin-css > should use custom cssModules rule when using output.cssModules config 1`] = `
 [
   {
