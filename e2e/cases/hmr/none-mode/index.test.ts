@@ -16,8 +16,6 @@ test('should apply hot updates in none mode with dev.hmr enabled', async ({
   await dev({
     config: {
       dev: { hmr: true },
-      // The other none-mode cases cache a client compiled with HMR disabled.
-      performance: { buildCache: false },
       source: { entry: { index: entry } },
     },
   });
