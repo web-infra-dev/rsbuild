@@ -12,6 +12,13 @@ import { parseMinifyOptions } from './minimize';
 
 // Match the same filenames as Rspack's css/auto module type.
 const CSS_MODULES_REGEX = /\.modules?\.[^.]+$/;
+const CSS_FILE_REGEX = /\.css(?:\?|$)/;
+
+const ignoreCssConflictingOrderWarning: Rspack.IgnoreWarnings[number] = (
+  warning,
+) =>
+  warning.name === 'Conflicting order' &&
+  Boolean(warning.file && CSS_FILE_REGEX.test(warning.file));
 
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
@@ -136,6 +143,14 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
               'cssChunkFilename',
               getCSSChunkFilename(distPath, cssFilename),
             );
+          if (emitCss) {
+            const ignoreWarnings = chain.get('ignoreWarnings') as
+              Rspack.IgnoreWarnings | undefined;
+            chain.ignoreWarnings([
+              ...(ignoreWarnings ?? []),
+              ignoreCssConflictingOrderWarning,
+            ]);
+          }
         }
       },
     });
