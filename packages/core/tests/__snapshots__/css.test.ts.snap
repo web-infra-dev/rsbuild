@@ -60,8 +60,6 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
         },
         "parser": {
           "namedExports": false,
-          "resolveImport": false,
-          "url": false,
         },
         "type": "css",
         "use": [

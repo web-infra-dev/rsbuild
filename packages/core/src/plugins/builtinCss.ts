@@ -87,7 +87,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           rule
             .dependency(['esm', 'commonjs'])
             .type('css')
-            .parser({ namedExports, url: false, resolveImport: false })
+            .parser({ namedExports })
             .generator({ exportsOnly: true })
             .use(CHAIN_ID.USE.IGNORE_CSS)
             .loader(path.join(LOADER_PATH, 'ignoreCssLoader.mjs'));
