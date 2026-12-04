@@ -1,5 +1,6 @@
 @import './missing.css';
 
 body {
+  @import './nested.css';
   background: url('./missing.png');
 }
