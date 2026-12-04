@@ -28,7 +28,7 @@ test('should allow to filter files in manifest', async ({ build }) => {
 
   expect(manifest.entries.index).toEqual({
     initial: {
-      js: ['./static/js/index.js'],
+      js: ['static/js/index.js'],
     },
   });
 });
