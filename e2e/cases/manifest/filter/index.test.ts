@@ -2,36 +2,43 @@ import { expect, test } from '@e2e/helper';
 import type { ManifestData } from '@rsbuild/core';
 import { getFileContent } from '@rstackjs/test-utils';
 
-test('should allow to filter files in manifest', async ({ build }) => {
-  const rsbuild = await build({
-    config: {
-      output: {
-        assetPrefix: './',
-        sourceMap: { js: 'source-map' },
-        manifest: {
-          filter: (file) => file.name.endsWith('.js'),
+for (const [assetPrefix, manifestPath, entryPath] of [
+  [undefined, '/static/js/index.js', '/static/js/index.js'],
+  ['./', './static/js/index.js', 'static/js/index.js'],
+] as const) {
+  test(`should filter manifest files with assetPrefix ${assetPrefix ?? '(default)'}`, async ({
+    build,
+  }) => {
+    const rsbuild = await build({
+      config: {
+        output: {
+          ...(assetPrefix && { assetPrefix }),
+          sourceMap: { js: 'source-map' },
+          manifest: {
+            filter: (file) => file.name.endsWith('.js'),
+          },
+          filenameHash: false,
         },
-        filenameHash: false,
+        splitChunks: false,
       },
-      splitChunks: false,
-    },
+    });
+
+    const files = rsbuild.getDistFiles({ sourceMaps: true });
+
+    const manifestContent = getFileContent(files, 'manifest.json');
+    const manifest = JSON.parse(manifestContent) as ManifestData;
+
+    expect(getFileContent(files, 'index.css')).toBeTruthy();
+    expect(getFileContent(files, 'index.js.map')).toBeTruthy();
+    expect(manifest.allFiles).toEqual([manifestPath]);
+
+    expect(manifest.entries.index).toEqual({
+      initial: {
+        js: [entryPath],
+      },
+    });
   });
-
-  const files = rsbuild.getDistFiles({ sourceMaps: true });
-
-  const manifestContent = getFileContent(files, 'manifest.json');
-  const manifest = JSON.parse(manifestContent) as ManifestData;
-
-  expect(getFileContent(files, 'index.css')).toBeTruthy();
-  expect(getFileContent(files, 'index.js.map')).toBeTruthy();
-  expect(manifest.allFiles).toEqual(['./static/js/index.js']);
-
-  expect(manifest.entries.index).toEqual({
-    initial: {
-      js: ['static/js/index.js'],
-    },
-  });
-});
+}
 
 test('should allow to include license files in manifest', async ({ build }) => {
   const rsbuild = await build({
