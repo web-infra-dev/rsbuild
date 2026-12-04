@@ -45,6 +45,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           // With dashedIdents: false, a CSS Module keeps names like --accent so
           // other stylesheets can use var(--accent) and JS can set it by name.
           dashedIdents: false,
+          // Keep CSS @function names so functions declared in one CSS Module can be called from another.
+          function: false,
           // Keep grid area and line names so a child can target areas declared in another CSS Module.
           grid: false,
         };

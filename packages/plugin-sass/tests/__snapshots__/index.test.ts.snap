@@ -789,6 +789,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "text",
+          "function": false,
           "grid": false,
         },
         "resolve": {
@@ -852,6 +853,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "link",
+          "function": false,
           "grid": false,
           "namedExports": false,
         },

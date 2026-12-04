@@ -27,6 +27,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "text",
+          "function": false,
           "grid": false,
         },
         "resolve": {
@@ -74,6 +75,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "link",
+          "function": false,
           "grid": false,
           "namedExports": false,
         },
@@ -260,6 +262,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "text",
+          "function": false,
           "grid": false,
         },
         "resolve": {
@@ -292,6 +295,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
           "customIdents": false,
           "dashedIdents": false,
           "exportType": "link",
+          "function": false,
           "grid": false,
           "namedExports": false,
         },
