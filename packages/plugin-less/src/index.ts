@@ -212,11 +212,13 @@ export const pluginLess = (
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
+    const CSS_NON_EMITTED = 'css-non-emitted';
     const LESS_MAIN = 'less';
     const LESS_TEXT = 'less-text';
     const LESS_URL = 'less-url';
     const LESS_INLINE = 'less-inline';
     const LESS_RAW = 'less-raw';
+    const LESS_NON_EMITTED = 'less-non-emitted';
 
     api.modifyBundlerChain(async (chain, { CHAIN_ID, environment }) => {
       const { config } = environment;
@@ -260,15 +262,31 @@ export const pluginLess = (
         .type('asset/source')
         .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
 
-      // Main Less transform
-      const lessMainRule = getRule(LESS_MAIN);
-
       const { sourceMap } = config.output;
       const { excludes, options } = await getLessLoaderOptions(
         pluginOptions.lessLoaderOptions,
         typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css,
         api.context.rootPath,
       );
+
+      const applyExcludes = (rule: RspackChain.Rule<unknown>) => {
+        for (const item of excludes) {
+          rule.exclude.add(item);
+        }
+        if (pluginOptions.exclude) {
+          rule.exclude.add(pluginOptions.exclude);
+        }
+      };
+
+      const cssNonEmittedRule = cssRule.oneOfs.get(CSS_NON_EMITTED);
+      if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
+        const lessNonEmittedRule = getRule(LESS_NON_EMITTED);
+        lessNonEmittedRule.cloneFrom(cssNonEmittedRule);
+        applyExcludes(lessNonEmittedRule);
+      }
+
+      // Main Less transform
+      const lessMainRule = getRule(LESS_MAIN);
 
       const parallel = pluginOptions.parallel ?? canUseParallel(options);
 
@@ -319,12 +337,7 @@ export const pluginLess = (
           }
         }
 
-        for (const item of excludes) {
-          rule.exclude.add(item);
-        }
-        if (pluginOptions.exclude) {
-          rule.exclude.add(pluginOptions.exclude);
-        }
+        applyExcludes(rule);
 
         const loader = rule
           .use(CHAIN_ID.USE.LESS)
