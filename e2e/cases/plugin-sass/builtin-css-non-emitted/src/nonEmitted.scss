@@ -1,0 +1,9 @@
+@import './missing.scss';
+
+$color: red;
+
+.theme {
+  @import 'colors';
+  color: $color;
+  background: url('./missing.png');
+}

@@ -117,11 +117,13 @@ export const pluginSass = (
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
+    const CSS_NON_EMITTED = 'css-non-emitted';
     const SASS_MAIN = 'sass';
     const SASS_TEXT = 'sass-text';
     const SASS_URL = 'sass-url';
     const SASS_INLINE = 'sass-inline';
     const SASS_RAW = 'sass-raw';
+    const SASS_NON_EMITTED = 'sass-non-emitted';
 
     api.onAfterCreateCompiler(({ compiler }) => {
       patchCompilerGlobalLocation(compiler);
@@ -152,9 +154,19 @@ export const pluginSass = (
       const hasCssTextRule = cssTextRuleId && cssRule.oneOfs.has(cssTextRuleId);
       const cssUrlRuleId = CHAIN_ID.ONE_OF.CSS_URL;
       const hasCssUrlRule = cssUrlRuleId && cssRule.oneOfs.has(cssUrlRuleId);
+      const cssNonEmittedRule = cssRule.oneOfs.get(CSS_NON_EMITTED);
 
       const getRule = (id: string) => {
         return (id.startsWith('sass') ? sassRule : cssRule).oneOf(id);
+      };
+
+      const applyExcludes = (rule: RspackChain.Rule<unknown>) => {
+        for (const item of excludes) {
+          rule.exclude.add(item);
+        }
+        if (pluginOptions.exclude) {
+          rule.exclude.add(pluginOptions.exclude);
+        }
       };
 
       // Sass URL for `?url` imports.
@@ -174,6 +186,12 @@ export const pluginSass = (
       getRule(SASS_RAW)
         .type('asset/source')
         .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+
+      if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
+        const sassNonEmittedRule = getRule(SASS_NON_EMITTED);
+        sassNonEmittedRule.cloneFrom(cssNonEmittedRule);
+        applyExcludes(sassNonEmittedRule);
+      }
 
       // Main Sass transform
       const sassMainRule = getRule(SASS_MAIN);
@@ -241,12 +259,7 @@ export const pluginSass = (
           }
         }
 
-        for (const item of excludes) {
-          rule.exclude.add(item);
-        }
-        if (pluginOptions.exclude) {
-          rule.exclude.add(pluginOptions.exclude);
-        }
+        applyExcludes(rule);
 
         // use `resolve-url-loader` to rewrite urls
         if (rewriteUrls) {

@@ -772,6 +772,156 @@ exports[`plugin-sass > should allow to use legacy API and mute deprecation warni
 ]
 `;
 
+exports[`plugin-sass > should skip dependencies of non-emitted Sass stylesheets with built-in CSS on Node 1`] = `
+[
+  {
+    "dependency": {
+      "not": "url",
+    },
+    "oneOf": [
+      {
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "container": false,
+          "customIdents": false,
+          "dashedIdents": false,
+          "exportType": "text",
+          "function": false,
+          "grid": false,
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+          {
+            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "options": {
+              "join": [Function],
+              "sourceMap": false,
+            },
+          },
+          {
+            "loader": "<ROOT>/packages/plugin-sass/compiled/sass-loader/index.js",
+            "options": {
+              "api": "modern-compiler",
+              "implementation": "<PNPM_INNER>/sass-embedded/dist/lib/index.js",
+              "sassOptions": {
+                "quietDeps": true,
+                "silenceDeprecations": [
+                  "import",
+                ],
+              },
+              "sourceMap": true,
+            },
+          },
+        ],
+      },
+      {
+        "type": "asset/source",
+        "with": {
+          "type": "text",
+        },
+      },
+      {
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "asset/source",
+      },
+      {
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "exclude": [
+          /\\\\\\.modules\\?\\\\\\.\\[\\^\\.\\]\\+\\$/,
+        ],
+        "generator": {
+          "exportsOnly": true,
+        },
+        "parser": {
+          "namedExports": false,
+        },
+        "type": "css",
+        "use": [
+          {
+            "loader": "<ROOT>/packages/core/dist/ignoreCssLoader.mjs",
+          },
+        ],
+      },
+      {
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "container": false,
+          "customIdents": false,
+          "dashedIdents": false,
+          "exportType": "link",
+          "function": false,
+          "grid": false,
+          "namedExports": false,
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "sideEffects": true,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+          {
+            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "options": {
+              "join": [Function],
+              "sourceMap": false,
+            },
+          },
+          {
+            "loader": "<ROOT>/packages/plugin-sass/compiled/sass-loader/index.js",
+            "options": {
+              "api": "modern-compiler",
+              "implementation": "<PNPM_INNER>/sass-embedded/dist/lib/index.js",
+              "sassOptions": {
+                "quietDeps": true,
+                "silenceDeprecations": [
+                  "import",
+                ],
+              },
+              "sourceMap": true,
+            },
+          },
+        ],
+      },
+    ],
+    "resolve": {
+      "preferRelative": true,
+    },
+    "test": /\\\\\\.s\\(\\?:a\\|c\\)ss\\$/,
+  },
+]
+`;
+
 exports[`plugin-sass > should use the built-in CSS rules for Sass when css is enabled 1`] = `
 [
   {
