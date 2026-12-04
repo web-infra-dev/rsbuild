@@ -5,8 +5,7 @@ import type {
 } from 'rspack-manifest-plugin';
 import { color, isObject } from '../helpers';
 import { cachedImport } from '../helpers/cachedImport';
-import { getPublicPathFromCompiler } from '../helpers/compiler';
-import { ensureAssetPrefix } from '../helpers/url';
+import { addTrailingSlash } from '../helpers/url';
 import { recursiveChunkEntryNames } from '../rspack-plugins/resource-hints/doesChunkBelongToHtml';
 import type {
   EnvironmentContext,
@@ -39,7 +38,14 @@ const generateManifest =
     const chunkEntries = new Map<string, FileDescriptor[]>();
     const filePathByName = new Map<string, string>();
     const licenseMap = new Map<string, string>();
-    const publicPath = getPublicPathFromCompiler(compilation);
+    const publicPath = manifestOptions.prefix
+      ? compilation.getPath(compilation.outputOptions.publicPath || '')
+      : '';
+    const prefix =
+      publicPath && publicPath !== 'auto' ? addTrailingSlash(publicPath) : '';
+    // Match the paths in FileDescriptor.path, including a relative './' prefix.
+    const getFileURL = (name: string) => (prefix + name).replaceAll('\\', '/');
+
     const integrity: Record<string, string> = {};
 
     const allFiles = files.map((file) => {
@@ -71,6 +77,7 @@ const generateManifest =
       return file.path;
     });
 
+    const includedFiles = new Set(allFiles);
     const manifestEntries: ManifestData['entries'] = {};
 
     for (const [entryName, chunkFiles] of chunkEntries) {
@@ -86,9 +93,10 @@ const generateManifest =
       // order must be preserved).
       if (entries[entryName]) {
         for (const filePath of entries[entryName]) {
-          const fileURL = manifestOptions.prefix
-            ? ensureAssetPrefix(filePath, publicPath)
-            : filePath;
+          const fileURL = getFileURL(filePath);
+          if (!includedFiles.has(fileURL)) {
+            continue;
+          }
           if (isCSSPath(filePath)) {
             initialCSS.push(fileURL);
           } else {
@@ -114,11 +122,10 @@ const generateManifest =
 
         if (file.chunk) {
           for (const auxiliaryFile of file.chunk.auxiliaryFiles) {
-            assets.add(
-              manifestOptions.prefix
-                ? ensureAssetPrefix(auxiliaryFile, publicPath)
-                : auxiliaryFile,
-            );
+            const fileURL = getFileURL(auxiliaryFile);
+            if (includedFiles.has(fileURL)) {
+              assets.add(fileURL);
+            }
           }
         }
       }

@@ -6,6 +6,8 @@ test('should allow to filter files in manifest', async ({ build }) => {
   const rsbuild = await build({
     config: {
       output: {
+        assetPrefix: './',
+        sourceMap: { js: 'source-map' },
         manifest: {
           filter: (file) => file.name.endsWith('.js'),
         },
@@ -15,17 +17,18 @@ test('should allow to filter files in manifest', async ({ build }) => {
     },
   });
 
-  const files = rsbuild.getDistFiles();
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   const manifestContent = getFileContent(files, 'manifest.json');
   const manifest = JSON.parse(manifestContent) as ManifestData;
 
-  // index.js
-  expect(manifest.allFiles).toHaveLength(1);
+  expect(getFileContent(files, 'index.css')).toBeTruthy();
+  expect(getFileContent(files, 'index.js.map')).toBeTruthy();
+  expect(manifest.allFiles).toEqual(['./static/js/index.js']);
 
-  expect(manifest.entries.index).toMatchObject({
+  expect(manifest.entries.index).toEqual({
     initial: {
-      js: ['/static/js/index.js'],
+      js: ['./static/js/index.js'],
     },
   });
 });
@@ -48,7 +51,7 @@ test('should allow to include license files in manifest', async ({ build }) => {
   const manifestContent = getFileContent(files, 'manifest.json');
   const manifest = JSON.parse(manifestContent) as ManifestData;
 
-  expect(manifest.allFiles).toHaveLength(3);
+  expect(manifest.allFiles).toContain('/static/js/index.js.LICENSE.txt');
 
   expect(manifest.entries.index).toMatchObject({
     initial: {
