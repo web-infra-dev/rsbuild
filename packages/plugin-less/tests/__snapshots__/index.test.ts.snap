@@ -857,6 +857,147 @@ exports[`plugin-less > should allow to use Less plugins 1`] = `
 ]
 `;
 
+exports[`plugin-less > should skip dependencies of non-emitted Less stylesheets with built-in CSS on Node 1`] = `
+[
+  {
+    "dependency": {
+      "not": "url",
+    },
+    "oneOf": [
+      {
+        "exclude": [
+          /vendor/,
+        ],
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "container": false,
+          "customIdents": false,
+          "dashedIdents": false,
+          "exportType": "text",
+          "function": false,
+          "grid": false,
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+          {
+            "loader": "<PNPM_INNER>/less-loader/dist/cjs.js",
+            "options": {
+              "lessOptions": {
+                "javascriptEnabled": true,
+                "paths": [
+                  "<ROOT>/node_modules",
+                ],
+              },
+              "sourceMap": false,
+            },
+            "parallel": true,
+          },
+        ],
+      },
+      {
+        "type": "asset/source",
+        "with": {
+          "type": "text",
+        },
+      },
+      {
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "asset/source",
+      },
+      {
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "exclude": [
+          /\\\\\\.modules\\?\\\\\\.\\[\\^\\.\\]\\+\\$/,
+          /vendor/,
+        ],
+        "generator": {
+          "exportsOnly": true,
+        },
+        "parser": {
+          "namedExports": false,
+        },
+        "type": "css",
+        "use": [
+          {
+            "loader": "<ROOT>/packages/core/dist/ignoreCssLoader.mjs",
+          },
+        ],
+      },
+      {
+        "exclude": [
+          /vendor/,
+        ],
+        "generator": {
+          "exportsConvention": "camel-case",
+          "localIdentName": "[path][name]__[local]-[hash:base64:6]",
+        },
+        "parser": {
+          "container": false,
+          "customIdents": false,
+          "dashedIdents": false,
+          "exportType": "link",
+          "function": false,
+          "grid": false,
+          "namedExports": false,
+        },
+        "resolve": {
+          "preferRelative": true,
+        },
+        "sideEffects": true,
+        "type": "css/auto",
+        "use": [
+          {
+            "loader": "builtin:lightningcss-loader",
+            "options": {
+              "errorRecovery": true,
+              "targets": [
+                "node >= 20",
+              ],
+            },
+          },
+          {
+            "loader": "<PNPM_INNER>/less-loader/dist/cjs.js",
+            "options": {
+              "lessOptions": {
+                "javascriptEnabled": true,
+                "paths": [
+                  "<ROOT>/node_modules",
+                ],
+              },
+              "sourceMap": false,
+            },
+            "parallel": true,
+          },
+        ],
+      },
+    ],
+    "resolve": {
+      "preferRelative": true,
+    },
+    "test": /\\\\\\.less\\$/,
+  },
+]
+`;
+
 exports[`plugin-less > should use the built-in CSS rules for Less when css is enabled 1`] = `
 [
   {
