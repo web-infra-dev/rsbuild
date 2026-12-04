@@ -6,7 +6,7 @@ import type {
 import { color, isObject } from '../helpers';
 import { cachedImport } from '../helpers/cachedImport';
 import { getPublicPathFromCompiler } from '../helpers/compiler';
-import { ensureAssetPrefix } from '../helpers/url';
+import { addTrailingSlash, ensureAssetPrefix } from '../helpers/url';
 import { recursiveChunkEntryNames } from '../rspack-plugins/resource-hints/doesChunkBelongToHtml';
 import type {
   EnvironmentContext,
@@ -40,6 +40,13 @@ const generateManifest =
     const filePathByName = new Map<string, string>();
     const licenseMap = new Map<string, string>();
     const publicPath = getPublicPathFromCompiler(compilation);
+    const manifestPublicPath = manifestOptions.prefix
+      ? compilation.getPath(compilation.outputOptions.publicPath || '')
+      : '';
+    const manifestPrefix =
+      manifestPublicPath && manifestPublicPath !== 'auto'
+        ? addTrailingSlash(manifestPublicPath)
+        : '';
     const integrity: Record<string, string> = {};
 
     const allFiles = files.map((file) => {
@@ -71,6 +78,16 @@ const generateManifest =
       return file.path;
     });
 
+    const includedFiles = new Set(allFiles);
+    const getIncludedEntryURL = (name: string) => {
+      // FileDescriptor.path keeps the literal prefix (e.g. './') for filter matching.
+      if (!includedFiles.has((manifestPrefix + name).replaceAll('\\', '/'))) {
+        return;
+      }
+      return manifestOptions.prefix
+        ? ensureAssetPrefix(name, publicPath)
+        : name;
+    };
     const manifestEntries: ManifestData['entries'] = {};
 
     for (const [entryName, chunkFiles] of chunkEntries) {
@@ -86,9 +103,10 @@ const generateManifest =
       // order must be preserved).
       if (entries[entryName]) {
         for (const filePath of entries[entryName]) {
-          const fileURL = manifestOptions.prefix
-            ? ensureAssetPrefix(filePath, publicPath)
-            : filePath;
+          const fileURL = getIncludedEntryURL(filePath);
+          if (fileURL === undefined) {
+            continue;
+          }
           if (isCSSPath(filePath)) {
             initialCSS.push(fileURL);
           } else {
@@ -114,11 +132,10 @@ const generateManifest =
 
         if (file.chunk) {
           for (const auxiliaryFile of file.chunk.auxiliaryFiles) {
-            assets.add(
-              manifestOptions.prefix
-                ? ensureAssetPrefix(auxiliaryFile, publicPath)
-                : auxiliaryFile,
-            );
+            const fileURL = getIncludedEntryURL(auxiliaryFile);
+            if (fileURL !== undefined) {
+              assets.add(fileURL);
+            }
           }
         }
       }
