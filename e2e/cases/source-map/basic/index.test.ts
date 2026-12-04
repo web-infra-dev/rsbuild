@@ -185,3 +185,28 @@ test('should generate source maps only for CSS files', async ({ build }) => {
     version: 3,
   });
 });
+
+test('should generate only JavaScript source maps with built-in linked CSS', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      css: true,
+      output: {
+        filenameHash: false,
+        sourceMap: { js: 'source-map', css: false },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  const jsMap = JSON.parse(
+    getFileContent(files, 'index.js.map'),
+  ) as Rspack.RawSourceMap;
+  expect(jsMap.sources).toContain('../../../src/index.js');
+  expect(getFileContent(files, 'index.js')).toContain(
+    'sourceMappingURL=index.js.map',
+  );
+  expect(findFiles(files, '.css.map')).toHaveLength(0);
+  expect(getFileContent(files, 'index.css')).not.toContain('sourceMappingURL');
+});

@@ -8,6 +8,7 @@ import type {
   SourceMapExtractOptions,
   SourceMapExtractTarget,
 } from '../types';
+import { getCSSSourceMap } from './cssShared';
 
 type ExtractRuleConfig = {
   name: string;
@@ -31,15 +32,43 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
   return sourceMap.js;
 };
 
+class JsSourceMapPlugin {
+  apply(compiler: Rspack.Compiler): void {
+    const name = 'JsSourceMapPlugin';
+    compiler.hooks.afterEnvironment.tap({ name, stage: Infinity }, () => {
+      const { devtool, output } = compiler.options;
+      if (!devtool || devtool.startsWith('eval')) return;
+
+      // Use the resolved output options, including any tools.rspack overrides.
+      const cheap = devtool.includes('cheap');
+      new compiler.rspack.SourceMapDevToolPlugin({
+        test: /\.[cm]?js($|\?)/i,
+        filename: devtool.includes('inline') ? null : output.sourceMapFilename,
+        append: devtool.includes('hidden') ? false : undefined,
+        module: !cheap || devtool.includes('module'),
+        columns: !cheap,
+        noSources: devtool.includes('nosources'),
+        debugIds: devtool.includes('debugids'),
+        moduleFilenameTemplate: output.devtoolModuleFilenameTemplate,
+        fallbackModuleFilenameTemplate:
+          output.devtoolFallbackModuleFilenameTemplate,
+        namespace: output.devtoolNamespace,
+      }).apply(compiler);
+
+      // Skip Rspack's automatic JS + CSS plugin, then restore devtool for
+      // loaders and plugins that read it during compilation.
+      compiler.options.devtool = false;
+      compiler.hooks.afterPlugins.tap({ name, stage: -Infinity }, () => {
+        compiler.options.devtool = devtool;
+      });
+    });
+  }
+}
+
 export const pluginSourceMap = (): RsbuildPlugin => ({
   name: 'rsbuild:source-map',
 
   setup(api) {
-    const enableCssSourceMap = (config: NormalizedEnvironmentConfig) => {
-      const { sourceMap } = config.output;
-      return typeof sourceMap === 'object' && sourceMap.css;
-    };
-
     const normalizeExtractTarget = (
       target: boolean | SourceMapExtractTarget | undefined,
     ): false | SourceMapExtractTarget => {
@@ -150,9 +179,20 @@ export const pluginSourceMap = (): RsbuildPlugin => ({
         .devtoolModuleFilenameTemplate(sourceMapTemplate)
         .devtoolFallbackModuleFilenameTemplate(sourceMapFallbackTemplate);
 
+      const cssSourceMap = getCSSSourceMap(config);
+      if (
+        devtool &&
+        !cssSourceMap &&
+        config.css &&
+        config.css.exportType === 'link' &&
+        (config.output.emitCss ?? target === 'web')
+      ) {
+        chain.plugin('source-map-js').use(JsSourceMapPlugin);
+      }
+
       // When JS source map is disabled, but CSS source map is enabled,
       // add `SourceMapDevToolPlugin` to let Rspack generate CSS source map.
-      if (!devtool && enableCssSourceMap(config)) {
+      if (!devtool && cssSourceMap) {
         chain.plugin('source-map-css').use(rspack.SourceMapDevToolPlugin, [
           {
             test: /\.css$/,
