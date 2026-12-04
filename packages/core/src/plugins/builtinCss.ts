@@ -1,4 +1,10 @@
-import { CSS_REGEX, INLINE_QUERY_REGEX, RAW_QUERY_REGEX } from '../constants';
+import path from 'node:path';
+import {
+  CSS_REGEX,
+  INLINE_QUERY_REGEX,
+  LOADER_PATH,
+  RAW_QUERY_REGEX,
+} from '../constants';
 import { getFilename } from '../helpers';
 import type { RsbuildPlugin, Rspack } from '../types';
 import {
@@ -82,7 +88,9 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             .dependency(['esm', 'commonjs'])
             .type('css')
             .parser({ namedExports, url: false, resolveImport: false })
-            .generator({ exportsOnly: true });
+            .generator({ exportsOnly: true })
+            .use(CHAIN_ID.USE.IGNORE_CSS)
+            .loader(path.join(LOADER_PATH, 'ignoreCssLoader.mjs'));
         }
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);

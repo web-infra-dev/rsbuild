@@ -64,6 +64,11 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
           "url": false,
         },
         "type": "css",
+        "use": [
+          {
+            "loader": "<ROOT>/packages/core/src/ignoreCssLoader.mjs",
+          },
+        ],
       },
       {
         "generator": {
