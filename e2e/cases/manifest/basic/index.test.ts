@@ -32,6 +32,21 @@ test('should generate manifest file in output', async ({ build }) => {
   });
 });
 
+test('should keep the HTML entry in the manifest when all scripts are inlined', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      output: { manifest: true, inlineScripts: true },
+    },
+  });
+
+  const manifest = JSON.parse(
+    getFileContent(rsbuild.getDistFiles(), 'manifest.json'),
+  ) as ManifestData;
+  expect(manifest.entries).toEqual({ index: { html: ['/index.html'] } });
+});
+
 test('should always write manifest to disk when in dev', async ({ dev }) => {
   const rsbuild = await dev({
     config: {

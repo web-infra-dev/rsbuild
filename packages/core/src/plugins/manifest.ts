@@ -90,6 +90,16 @@ const generateManifest =
     };
     const manifestEntries: ManifestData['entries'] = {};
 
+    // An entry can still have HTML after all of its chunks have been inlined.
+    for (const entryName of Object.keys(entries)) {
+      if (
+        !chunkEntries.has(entryName) &&
+        filePathByName.has(htmlPaths[entryName])
+      ) {
+        chunkEntries.set(entryName, []);
+      }
+    }
+
     for (const [entryName, chunkFiles] of chunkEntries) {
       const assets = new Set<string>();
       const initialJS: string[] = [];
