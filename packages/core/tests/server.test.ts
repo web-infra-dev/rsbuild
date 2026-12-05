@@ -1,10 +1,16 @@
+import { once } from 'node:events';
+import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
+import { stripVTControlCharacters as stripAnsi } from 'node:util';
 import { defaultAllowedOrigins } from '../src/defaultConfig';
 import {
   formatRoutes,
   getAddressUrls,
+  getServerTerminator,
   isUrlPathUnderBase,
   joinUrlPath,
+  listenServer,
   printServerURLs,
   removeBasePath,
   resolvePort,
@@ -59,6 +65,118 @@ test('should resolve port 0 to an available port', async () => {
 
   expect(result.port).toBeGreaterThan(0);
   expect(result.portTip).toBeUndefined();
+});
+
+const occupyLocalPort = async (port = 0) => {
+  const server = net.createServer();
+  server.listen({ host: '127.0.0.1', port });
+  await once(server, 'listening');
+  const address = server.address();
+  return {
+    port: address && typeof address !== 'string' ? address.port : port,
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      }),
+  };
+};
+
+test('should not probe next port when strictPort is enabled', async () => {
+  const blocker1 = await occupyLocalPort();
+  let blocker2: Awaited<ReturnType<typeof occupyLocalPort>> | undefined;
+  try {
+    // Ensure `port + 1` is also occupied (either by us or already by the OS).
+    try {
+      blocker2 = await occupyLocalPort(blocker1.port + 1);
+    } catch {
+      // Already occupied.
+    }
+
+    const server = net.createServer();
+    const listenSpy = rstest.spyOn(server, 'listen');
+
+    await expect(
+      listenServer(server, {
+        host: '127.0.0.1',
+        port: blocker1.port,
+        strictPort: true,
+      }),
+    ).rejects.toThrow(`Port`);
+    expect(listenSpy).toHaveBeenCalledTimes(1);
+
+    let message = '';
+    try {
+      await resolvePort({
+        server: {
+          host: '127.0.0.1',
+          port: blocker1.port,
+          strictPort: true,
+        },
+      } as NormalizedConfig);
+    } catch (err) {
+      if (err instanceof Error) {
+        message = stripAnsi(err.message);
+      }
+    }
+    expect(message).toContain(
+      `Port ${blocker1.port} is occupied, please choose another one.`,
+    );
+  } finally {
+    await blocker2?.close();
+    await blocker1.close();
+  }
+});
+
+test('should bind server instance with retry and close via getServerTerminator', async () => {
+  const blocker = await occupyLocalPort();
+  const server = http.createServer();
+
+  try {
+    const result = await listenServer(server, {
+      host: '127.0.0.1',
+      port: blocker.port,
+      strictPort: false,
+    });
+
+    expect(server.listening).toBe(true);
+    expect(result.port).toBeGreaterThan(blocker.port);
+    expect(stripAnsi(result.portTip ?? '')).toBe(
+      `port ${blocker.port} is in use, using port ${result.port}.`,
+    );
+
+    const terminate = getServerTerminator(server);
+    await terminate();
+    expect(server.listening).toBe(false);
+  } finally {
+    if (server.listening) {
+      server.close();
+    }
+    await blocker.close();
+  }
+});
+
+test('should fall back to ephemeral port when inherited lastPort is occupied', async () => {
+  const blocker = await occupyLocalPort();
+  const server = net.createServer();
+
+  try {
+    const result = await listenServer(server, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+      lastPort: blocker.port,
+    });
+
+    expect(server.listening).toBe(true);
+    expect(result.port).toBeGreaterThan(0);
+    expect(result.port).not.toBe(blocker.port);
+    expect(result.portTip).toBeUndefined();
+  } finally {
+    if (server.listening) {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+    await blocker.close();
+  }
 });
 
 test('should format routes correctly', () => {
