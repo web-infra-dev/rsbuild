@@ -60,6 +60,11 @@ test('should resolve server.port 0 for preview server', async ({
       server: {
         port: 0,
         strictPort: true,
+        setup: ({ server }) => {
+          expect(server.httpServer?.address()).toMatchObject({
+            port: server.port,
+          });
+        },
       },
       plugins: [plugin],
     },

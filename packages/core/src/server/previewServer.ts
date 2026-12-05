@@ -1,6 +1,8 @@
 import { once } from 'node:events';
 import fs from 'node:fs';
+import type { AddressInfo, Server, Socket } from 'node:net';
 import { constants } from 'node:zlib';
+import { color } from '../helpers';
 import { isVerbose } from '../logger';
 import type {
   InternalContext,
@@ -22,7 +24,6 @@ import {
   isServingAssets,
   printServerURLs,
   type RsbuildServerBase,
-  resolvePort,
   type StartPreviewServerResult,
 } from './helper';
 import { historyApiFallbackMiddleware } from './historyApiFallback';
@@ -44,6 +45,37 @@ import { applyServerSetup } from './serverSetup';
 
 export type RsbuildPreviewServer = RsbuildServerBase;
 
+async function listenPreviewServer(
+  server: Server,
+  { host, port, strictPort }: NormalizedConfig['server'],
+): Promise<number> {
+  const maxAttempts = 21;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      server.listen({ host, port: Number(port) + attempt });
+      await once(server, 'listening');
+      return (server.address() as AddressInfo).port;
+    } catch (error) {
+      if (
+        (error as NodeJS.ErrnoException).code !== 'EADDRINUSE' ||
+        port === 0
+      ) {
+        throw error;
+      }
+      if (strictPort) {
+        throw new Error(
+          `${color.dim('[rsbuild:server]')} Port ${color.yellow(port)} is occupied, please choose another one.`,
+          { cause: error },
+        );
+      }
+    }
+  }
+
+  throw new Error(
+    `${color.dim('[rsbuild:server]')} Failed to find an available port after ${maxAttempts} attempts, starting from ${color.yellow(port)}.`,
+  );
+}
+
 export async function startPreviewServer(
   context: InternalContext,
   config: NormalizedConfig,
@@ -54,8 +86,6 @@ export async function startPreviewServer(
     /* rspackChunkName: "connect-next" */ 'connect-next'
   );
   const middlewares = connect();
-
-  const { port, portTip } = await resolvePort(config);
 
   const serverConfig = config.server;
   const { host, headers, proxy, historyApiFallback, compress, base, cors } =
@@ -78,7 +108,6 @@ export async function startPreviewServer(
   const isHttps = Boolean(serverConfig.https);
   const protocol = isHttps ? 'https' : 'http';
   const routes = getRoutes(context);
-  const urls = await getAddressUrls({ protocol, port, host });
   const cliShortcutsEnabled = isCliShortcutsEnabled(config);
 
   const httpServer = await createHttpServer({
@@ -106,161 +135,166 @@ export async function startPreviewServer(
     return closingPromise;
   };
 
-  const printUrls = (options?: { showAllRoutes?: boolean }) =>
-    printServerURLs({
-      urls,
-      port,
-      routes,
-      protocol,
-      printUrls: serverConfig.printUrls,
-      showAllRoutes: options?.showAllRoutes,
-      cliShortcutsEnabled,
-      originalConfig: context.originalConfig,
-      logger,
-    });
-
-  const openPage = async () => {
-    return open({
-      port,
-      routes,
-      config,
-      protocol,
-      clearCache: true,
-      logger,
-    });
-  };
-
-  const previewServer: RsbuildPreviewServer = {
-    httpServer,
-    port,
-    middlewares,
-    close: closeServer,
-    printUrls,
-    open: openPage,
-  };
-
-  const postSetupCallbacks = await applyServerSetup(serverConfig.setup, {
-    action: 'preview',
-    server: previewServer,
-    environments: context.environments,
-  });
-
-  await context.hooks.onBeforeStartPreviewServer.callBatch({
-    server: previewServer,
-    environments: context.environments,
-  });
-
-  const servedEnvironments = context.environmentList.filter((environment) =>
-    isServingAssets(environment.config),
-  );
-  const assetsMiddleware = createAssetsMiddleware(
-    context,
-    {
-      waitForAssets: (callback) => callback(),
-      waitForBuild: (callback) => callback(),
-    },
-    fs,
-  );
-  const htmlMiddlewareOptions = {
-    assetsMiddleware,
-    distPaths: [
-      ...new Set(servedEnvironments.map((environment) => environment.distPath)),
-    ],
-    outputFileSystem: fs,
-  };
-
-  if (isVerbose(logger)) {
-    middlewares.use(getRequestLoggerMiddleware(logger));
-  }
-
-  if (cors) {
-    const { default: corsMiddleware } = await import(
-      /* rspackChunkName: "cors" */ 'cors'
-    );
-    middlewares.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors));
-  }
-
-  // apply `server.headers` option
-  // `server.headers` can override `server.cors`
-  if (headers) {
-    middlewares.use((_req, res, next) => {
-      for (const [key, value] of Object.entries(headers)) {
-        res.setHeader(key, value);
-      }
-      next();
-    });
-  }
-
-  // Apply proxy middleware
-  // each proxy configuration creates its own middleware instance
-  if (proxy) {
-    const { middlewares: proxyMiddlewares, upgrade } =
-      await createProxyMiddleware(proxy, logger);
-
-    for (const middleware of proxyMiddlewares) {
-      middlewares.use(middleware);
-    }
-
-    httpServer.on(
-      'upgrade',
-      allowedHosts ? withHostCheck(upgrade, allowedHosts) : upgrade,
-    );
-  }
-
-  // compression is placed after proxy middleware to avoid breaking SSE (Server-Sent Events),
-  // but before other middlewares to ensure responses are properly compressed
-  if (compress) {
-    middlewares.use(
-      gzipMiddleware({
-        // simulates the common gzip compression rates
-        level: constants.Z_DEFAULT_COMPRESSION,
-        ...(typeof compress === 'object' ? compress : undefined),
-      }),
-    );
-  }
-
-  if (base && base !== '/') {
-    middlewares.use(getBaseUrlMiddleware({ base }));
-  }
-
-  middlewares.use(assetsMiddleware);
-  middlewares.use(getHtmlCompletionMiddleware(htmlMiddlewareOptions));
-
-  if (historyApiFallback) {
-    middlewares.use(
-      historyApiFallbackMiddleware(
-        logger,
-        historyApiFallback === true ? {} : historyApiFallback,
-      ),
-    );
-
-    // ensure fallback request can be handled by the built asset middleware
-    middlewares.use(assetsMiddleware);
-  }
-
-  for (const callback of postSetupCallbacks) {
-    await callback();
-  }
-
-  if (serverConfig.htmlFallback) {
-    middlewares.use(
-      getHtmlFallbackMiddleware({
-        ...htmlMiddlewareOptions,
-        logger,
-      }),
-    );
-  }
-
-  middlewares.use(faviconFallbackMiddleware);
-  middlewares.use(optionsFallbackMiddleware);
-  middlewares.use(notFoundMiddleware);
+  // Reserve the port for setup without serving a partially configured middleware stack.
+  const rejectConnection = (socket: Socket) => socket.destroy();
+  httpServer.prependListener('connection', rejectConnection);
 
   try {
-    httpServer.listen({
-      host,
+    const port = await listenPreviewServer(httpServer, serverConfig);
+    const urls = await getAddressUrls({ protocol, port, host });
+
+    const printUrls = (options?: { showAllRoutes?: boolean }) =>
+      printServerURLs({
+        urls,
+        port,
+        routes,
+        protocol,
+        printUrls: serverConfig.printUrls,
+        showAllRoutes: options?.showAllRoutes,
+        cliShortcutsEnabled,
+        originalConfig: context.originalConfig,
+        logger,
+      });
+
+    const openPage = async () => {
+      return open({
+        port,
+        routes,
+        config,
+        protocol,
+        clearCache: true,
+        logger,
+      });
+    };
+
+    const previewServer: RsbuildPreviewServer = {
+      httpServer,
       port,
+      middlewares,
+      close: closeServer,
+      printUrls,
+      open: openPage,
+    };
+
+    const postSetupCallbacks = await applyServerSetup(serverConfig.setup, {
+      action: 'preview',
+      server: previewServer,
+      environments: context.environments,
     });
-    await once(httpServer, 'listening');
+
+    await context.hooks.onBeforeStartPreviewServer.callBatch({
+      server: previewServer,
+      environments: context.environments,
+    });
+
+    const servedEnvironments = context.environmentList.filter((environment) =>
+      isServingAssets(environment.config),
+    );
+    const assetsMiddleware = createAssetsMiddleware(
+      context,
+      {
+        waitForAssets: (callback) => callback(),
+        waitForBuild: (callback) => callback(),
+      },
+      fs,
+    );
+    const htmlMiddlewareOptions = {
+      assetsMiddleware,
+      distPaths: [
+        ...new Set(
+          servedEnvironments.map((environment) => environment.distPath),
+        ),
+      ],
+      outputFileSystem: fs,
+    };
+
+    if (isVerbose(logger)) {
+      middlewares.use(getRequestLoggerMiddleware(logger));
+    }
+
+    if (cors) {
+      const { default: corsMiddleware } = await import(
+        /* rspackChunkName: "cors" */ 'cors'
+      );
+      middlewares.use(corsMiddleware(typeof cors === 'boolean' ? {} : cors));
+    }
+
+    // apply `server.headers` option
+    // `server.headers` can override `server.cors`
+    if (headers) {
+      middlewares.use((_req, res, next) => {
+        for (const [key, value] of Object.entries(headers)) {
+          res.setHeader(key, value);
+        }
+        next();
+      });
+    }
+
+    // Apply proxy middleware
+    // each proxy configuration creates its own middleware instance
+    if (proxy) {
+      const { middlewares: proxyMiddlewares, upgrade } =
+        await createProxyMiddleware(proxy, logger);
+
+      for (const middleware of proxyMiddlewares) {
+        middlewares.use(middleware);
+      }
+
+      httpServer.on(
+        'upgrade',
+        allowedHosts ? withHostCheck(upgrade, allowedHosts) : upgrade,
+      );
+    }
+
+    // compression is placed after proxy middleware to avoid breaking SSE (Server-Sent Events),
+    // but before other middlewares to ensure responses are properly compressed
+    if (compress) {
+      middlewares.use(
+        gzipMiddleware({
+          // simulates the common gzip compression rates
+          level: constants.Z_DEFAULT_COMPRESSION,
+          ...(typeof compress === 'object' ? compress : undefined),
+        }),
+      );
+    }
+
+    if (base && base !== '/') {
+      middlewares.use(getBaseUrlMiddleware({ base }));
+    }
+
+    middlewares.use(assetsMiddleware);
+    middlewares.use(getHtmlCompletionMiddleware(htmlMiddlewareOptions));
+
+    if (historyApiFallback) {
+      middlewares.use(
+        historyApiFallbackMiddleware(
+          logger,
+          historyApiFallback === true ? {} : historyApiFallback,
+        ),
+      );
+
+      // ensure fallback request can be handled by the built asset middleware
+      middlewares.use(assetsMiddleware);
+    }
+
+    for (const callback of postSetupCallbacks) {
+      await callback();
+    }
+
+    if (serverConfig.htmlFallback) {
+      middlewares.use(
+        getHtmlFallbackMiddleware({
+          ...htmlMiddlewareOptions,
+          logger,
+        }),
+      );
+    }
+
+    middlewares.use(faviconFallbackMiddleware);
+    middlewares.use(optionsFallbackMiddleware);
+    middlewares.use(notFoundMiddleware);
+
+    httpServer.removeListener('connection', rejectConnection);
 
     await context.hooks.onAfterStartPreviewServer.callBatch({
       port,
@@ -287,8 +321,14 @@ export async function startPreviewServer(
       });
     }
 
-    if (!getPortSilently && portTip) {
-      logger.info(portTip);
+    if (
+      !getPortSilently &&
+      serverConfig.port !== 0 &&
+      port !== serverConfig.port
+    ) {
+      logger.info(
+        `port ${serverConfig.port} is in use, ${color.yellow(`using port ${port}.`)}`,
+      );
     }
 
     return {
