@@ -3,6 +3,7 @@ import { COMPILED_PATH } from '../constants';
 
 type CompiledPackages = {
   'html-rspack-plugin': typeof import('../../compiled/html-rspack-plugin');
+  postcss: typeof import('postcss');
 };
 
 export const require: NodeJS.Require = createRequire(import.meta.url);

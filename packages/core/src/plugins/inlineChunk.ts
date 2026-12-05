@@ -3,6 +3,7 @@ import { CSS_REGEX, JS_REGEX } from '../constants';
 import { isFunction } from '../helpers';
 import { getPublicPathFromCompiler } from '../helpers/compiler';
 import { addTrailingSlash, ensureAssetPrefix } from '../helpers/url';
+import { requireCompiledPackage } from '../helpers/vendors';
 import type {
   HtmlBasicTag,
   InlineChunkTest,
@@ -10,6 +11,65 @@ import type {
   RsbuildPlugin,
   Rspack,
 } from '../types';
+
+// MatchSourceMapURL in ECMA-426. Capture the URL's prefix to locate it in the asset.
+const SOURCE_MAP_COMMENT = /^([@#]\s*sourceMappingURL=)(\S*?)\s*$/u;
+
+function getSourceMapURLStart(source: string, type: 'js' | 'css') {
+  if (type === 'css') {
+    // Only trailing CSS comments can contain the annotation. Use their source
+    // offsets so strings and the contents of ordinary comments stay untouched.
+    if (!source.trimEnd().endsWith('*/')) {
+      return;
+    }
+
+    const postcss = requireCompiledPackage('postcss');
+    let root;
+    try {
+      root = postcss.parse(source, { map: false });
+    } catch (error) {
+      if (error instanceof postcss.CssSyntaxError) {
+        return;
+      }
+      throw error;
+    }
+    for (let node = root.last; node?.type === 'comment'; node = node.prev()) {
+      const start =
+        node.source!.start!.offset + (node.source!.input.hasBOM ? 1 : 0) + 2;
+      const end = source.indexOf('*/', start);
+      const match = SOURCE_MAP_COMMENT.exec(source.slice(start, end));
+      if (match) {
+        return match[2] ? start + match[1].length : undefined;
+      }
+    }
+    return;
+  }
+
+  // ECMA-426 JavaScriptExtractSourceMapURL (without parsing). Only inspect
+  // trailing single-line comments, stopping at code or an ambiguous comment.
+  let end = source.length;
+  while (end > 0) {
+    let start = end;
+    while (start > 0 && !/[\r\n\u2028\u2029]/u.test(source[start - 1])) {
+      start--;
+    }
+    const line = source.slice(start, end).trimStart();
+    if (line) {
+      if (!line.startsWith('//')) {
+        return;
+      }
+      const body = line.slice(2);
+      if (/["'`]|\*\//u.test(body)) {
+        return;
+      }
+      const match = SOURCE_MAP_COMMENT.exec(body);
+      if (match) {
+        return match[2] ? end - body.length + match[1].length : undefined;
+      }
+    }
+    end = start - 1;
+  }
+}
 
 /**
  * If we inlined the chunk to HTML, we should update the value of sourceMappingURL,
@@ -31,21 +91,26 @@ function updateSourceMappingURL({
   const { devtool } = compilation.options;
 
   if (
-    devtool &&
-    // If the source map is inlined, we do not need to update the sourceMappingURL
-    !devtool.includes('inline') &&
-    source.includes('# sourceMappingURL')
+    !devtool ||
+    devtool.includes('inline') ||
+    !source.includes('sourceMappingURL=')
   ) {
-    const prefix = addTrailingSlash(
-      ensureAssetPrefix(config.output.distPath[type] || '', publicPath),
-    );
-    return source.replace(
-      /# sourceMappingURL=/,
-      `# sourceMappingURL=${prefix}`,
-    );
+    return source;
   }
 
-  return source;
+  const start = getSourceMapURLStart(source, type);
+  if (start === undefined) {
+    return source;
+  }
+  const suffix = source.slice(start);
+  // Only relative URLs need rebasing when their containing asset changes.
+  if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(suffix)) {
+    return source;
+  }
+  const prefix = addTrailingSlash(
+    ensureAssetPrefix(config.output.distPath[type] || '', publicPath),
+  );
+  return source.slice(0, start) + prefix + suffix;
 }
 
 function getMatchedAsset(
