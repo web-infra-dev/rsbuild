@@ -215,7 +215,7 @@ const rsbuildTest = base.extend<RsbuildFixture>({
       }
 
       // If the test failed, log the console output for debugging
-      if (task.result?.status === 'fail' && logHelper.originalLogs.length) {
+      if (task.result?.status === 'failed' && logHelper.originalLogs.length) {
         const { header, footer } = makeBox(task.name);
         console.log(header);
         logHelper.printCapturedLogs();
