@@ -117,6 +117,22 @@ export const recordPluginHooks = () => {
   return { plugin, hooks };
 };
 
+export const getGeneratedPosition = (code: string, search: string | RegExp) => {
+  const offset =
+    typeof search === 'string' ? code.indexOf(search) : code.search(search);
+
+  if (offset === -1) {
+    throw new Error(`Failed to find ${search} in generated output.`);
+  }
+
+  const lines = code.slice(0, offset).split('\n');
+
+  return {
+    line: lines.length,
+    column: lines[lines.length - 1].length,
+  };
+};
+
 export function mapSourceMapPositions(
   rawSourceMap: string,
   generatedPositions: {

@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import path, { join } from 'node:path';
-import { type Build, expect, mapSourceMapPositions, test } from '@e2e/helper';
+import {
+  type Build,
+  expect,
+  getGeneratedPosition,
+  mapSourceMapPositions,
+  test,
+} from '@e2e/helper';
 import { findFile, findFiles, getFileContent } from '@rstackjs/test-utils';
 import type { Rspack } from '@rsbuild/core';
 
@@ -35,18 +41,9 @@ async function testSourceMapType(
   const outputCode = getFileContent(files, 'index.js');
   const sourceMap = getFileContent(files, 'index.js.map');
 
-  const AppContentIndex = outputCode.indexOf('Hello Rsbuild!');
-  const indexContentIndex = outputCode.indexOf('window.test');
-
   const positions = await mapSourceMapPositions(sourceMap, [
-    {
-      line: 1,
-      column: AppContentIndex,
-    },
-    {
-      line: 1,
-      column: indexContentIndex,
-    },
+    getGeneratedPosition(outputCode, 'Hello Rsbuild!'),
+    getGeneratedPosition(outputCode, 'window.test'),
   ]);
 
   expect(positions).toEqual([
