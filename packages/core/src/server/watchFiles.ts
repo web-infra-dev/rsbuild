@@ -158,7 +158,7 @@ export async function createChokidar(
     const { glob } = await getTinyglobby();
     // interop default to make both CJS and ESM work
     const files = await glob(globPatterns, {
-      cwd: root,
+      cwd: options.cwd || root,
       absolute: true,
     });
     for (const file of files) {
