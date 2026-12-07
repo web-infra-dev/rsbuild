@@ -16,7 +16,7 @@
     "@rsbuild/core": "^2.3.8",
     "@rsbuild/plugin-svelte": "^2.0.1",
     "@types/node": "^26.6.11",
-    "svelte-check": "^4.7.8",
+    "svelte-check": "^4.7.9",
     "typescript": "^6.0.3"
   }
 }
