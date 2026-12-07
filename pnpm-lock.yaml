@@ -449,8 +449,8 @@ snapshots:
 				"postcss-load-config": "6.0.1",
 				"postcss-loader": "8.2.2",
 				"preact": {
-					"specifier": "^11.2.0",
-					"version": "11.2.0",
+					"specifier": "^11.3.0",
+					"version": "11.3.0",
 				},
 				"prebundle": "1.6.6",
 				"range-parser": {
@@ -2611,7 +2611,7 @@ snapshots:
 			"peerDependencies": {
 				"preact": {
 					"specifier": "^10.0.0 || ^11.0.0-0",
-					"version": "11.2.0",
+					"version": "11.3.0",
 				},
 			},
 		},
@@ -7591,8 +7591,8 @@ snapshots:
 			"engines": {"node": ">=20"},
 		},
 
-		"preact@11.2.0": {
-			"integrity": "sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==",
+		"preact@11.3.0": {
+			"integrity": "sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==",
 			"peerDependencies": {
 				"preact-render-to-string": {
 					"specifier": ">=6.7.0",
