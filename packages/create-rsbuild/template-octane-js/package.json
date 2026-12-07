@@ -9,7 +9,7 @@
     "preview": "rsbuild preview"
   },
   "dependencies": {
-    "octane": "^0.27.3"
+    "octane": "^0.31.0"
   },
   "devDependencies": {
     "@octanejs/rsbuild-plugin": "^0.2.10",
