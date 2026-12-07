@@ -1,4 +1,5 @@
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
+import { isNativeError } from 'node:util/types';
 import { expect, test } from '@e2e/helper';
 import { occupyPort } from '@rstackjs/test-utils';
 
@@ -21,7 +22,7 @@ test('should throw when strictPort is enabled and port is taken', async ({
       },
     });
   } catch (error) {
-    if (error instanceof Error) {
+    if (isNativeError(error)) {
       message = error.message;
     }
   } finally {

@@ -1,6 +1,7 @@
 import type { CopyOptions } from 'node:fs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isNativeError } from 'node:util/types';
 import { isDeno } from '../constants';
 import { color } from '../helpers';
 import { dedupeNestedPaths } from '../helpers/path';
@@ -70,7 +71,7 @@ const copyPublicDir = async (
       }),
     );
   } catch (err) {
-    if (err instanceof Error) {
+    if (isNativeError(err)) {
       err.message = `Failed to copy public directory '${color.yellow(publicDir)}' to output directory. To disable public directory copying, set \`${color.cyan('server.publicDir: false')}\` in your config.\n${err.message}`;
     }
 

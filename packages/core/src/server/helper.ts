@@ -3,6 +3,7 @@ import type { Http2SecureServer } from 'node:http2';
 import type { Socket } from 'node:net';
 import os from 'node:os';
 import { posix, relative, sep } from 'node:path';
+import { isNativeError } from 'node:util/types';
 import { ALL_INTERFACES_IPV4, LOCALHOST } from '../constants';
 import { color, isFunction, isWebTarget } from '../helpers';
 import { getCommonParentPath } from '../helpers/path';
@@ -470,12 +471,7 @@ export const getPort = async ({
         });
       });
     } catch (e) {
-      if (
-        !e ||
-        typeof e !== 'object' ||
-        !('code' in e) ||
-        e.code !== 'EADDRINUSE'
-      ) {
+      if (!isNativeError(e) || !('code' in e) || e.code !== 'EADDRINUSE') {
         throw e;
       }
       if (strictPort && original !== 0) {

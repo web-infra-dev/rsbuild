@@ -1,3 +1,4 @@
+import { isNativeError } from 'node:util/types';
 import { type CAC, type Command, cac } from 'cac';
 import { RSPACK_BUILD_ERROR } from '../build';
 import { color } from '../helpers';
@@ -157,7 +158,7 @@ export function setupCommands(argv: string[]): void {
         }
       } catch (err) {
         const isRspackError =
-          err instanceof Error && err.message === RSPACK_BUILD_ERROR;
+          isNativeError(err) && err.message === RSPACK_BUILD_ERROR;
         if (!isRspackError) {
           logger.error('Failed to build.');
         }
