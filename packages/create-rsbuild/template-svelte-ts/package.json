@@ -10,7 +10,7 @@
     "svelte-check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "svelte": "^5.59.2"
+    "svelte": "^5.60.2"
   },
   "devDependencies": {
     "@rsbuild/core": "^2.3.8",
