@@ -158,8 +158,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
               getCSSChunkFilename(distPath, cssFilename),
             );
           if (emitCss) {
-            const ignoreWarnings = chain.get('ignoreWarnings') as
-              Rspack.IgnoreWarnings | undefined;
+            const ignoreWarnings = chain.get('ignoreWarnings');
             chain.ignoreWarnings([
               ...(ignoreWarnings ?? []),
               ignoreCssConflictingOrderWarning,
