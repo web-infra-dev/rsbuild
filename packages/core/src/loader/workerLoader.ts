@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isNativeError } from 'node:util/types';
 import type {
   Compilation,
   LoaderContext,
@@ -227,7 +228,7 @@ const workerLoader: LoaderDefinition<WorkerLoaderOptions> =
       const source = await compileInlineWorker(this);
       callback(null, getInlineWorkerWrapper({ source, isModule }));
     } catch (error) {
-      callback(error instanceof Error ? error : new Error(String(error)));
+      callback(isNativeError(error) ? error : new Error(String(error)));
     }
   };
 

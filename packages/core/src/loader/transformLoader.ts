@@ -1,3 +1,4 @@
+import { isNativeError } from 'node:util/types';
 import type { SourceMapInput } from '@jridgewell/trace-mapping';
 import type { LoaderDefinition, RawSourceMap } from '@rspack/core';
 import { cachedImport } from '../helpers/cachedImport';
@@ -71,7 +72,7 @@ const transformLoader: LoaderDefinition<TransformLoaderOptions> =
           : (result.map ?? map);
       callback(null, result.code, mergedMap);
     } catch (error) {
-      if (error instanceof Error) {
+      if (isNativeError(error)) {
         callback(error);
       } else {
         callback(new Error(String(error)));

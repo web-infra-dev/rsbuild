@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isNativeError } from 'node:util/types';
 import type {
   InvalidOriginalMapping,
   OriginalMapping,
@@ -96,7 +97,7 @@ const parseFrame = async (
     const originalPosition = originalPositionFor(tracer, needle);
     return { sourceMapPath, originalPosition };
   } catch (error) {
-    if (error instanceof Error) {
+    if (isNativeError(error)) {
       context.logger.debug('failed to map source map position:', error);
     }
   }
