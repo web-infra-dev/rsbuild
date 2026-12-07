@@ -446,10 +446,6 @@ export const getPort = async ({
     port = Number.parseInt(port, 10);
   }
 
-  if (strictPort) {
-    tryLimits = 1;
-  }
-
   const { createServer } = await import('node:net');
   const original = port;
 
@@ -474,8 +470,21 @@ export const getPort = async ({
         });
       });
     } catch (e) {
-      if (!(e instanceof Error) || !('code' in e) || e.code !== 'EADDRINUSE') {
+      if (
+        !e ||
+        typeof e !== 'object' ||
+        !('code' in e) ||
+        e.code !== 'EADDRINUSE'
+      ) {
         throw e;
+      }
+      if (strictPort && original !== 0) {
+        throw new Error(
+          `${color.dim('[rsbuild:server]')} Port ${color.yellow(
+            original,
+          )} is occupied, please choose another one.`,
+          { cause: e },
+        );
       }
       port++;
       attempts++;
@@ -488,16 +497,6 @@ export const getPort = async ({
         tryLimits + 1
       } attempts, starting from ${color.yellow(original)}.`,
     );
-  }
-
-  if (original !== 0 && port !== original) {
-    if (strictPort) {
-      throw new Error(
-        `${color.dim('[rsbuild:server]')} Port ${color.yellow(
-          original,
-        )} is occupied, please choose another one.`,
-      );
-    }
   }
 
   return port;
