@@ -536,8 +536,8 @@ snapshots:
 					"version": "4.0.0",
 				},
 				"svelte": {
-					"specifier": "^5.59.2",
-					"version": "5.59.2",
+					"specifier": "^5.60.2",
+					"version": "5.60.2",
 				},
 				"svelte-loader": "3.2.4",
 				"svelte-preprocess": "6.0.6",
@@ -8804,7 +8804,7 @@ snapshots:
 			"peerDependencies": {
 				"svelte": {
 					"specifier": ">=3.19.0",
-					"version": "5.59.2",
+					"version": "5.60.2",
 				},
 			},
 		},
@@ -8814,7 +8814,7 @@ snapshots:
 			"peerDependencies": {
 				"svelte": {
 					"specifier": "^3.0.0 || ^4.0.0-next.0 || ^5.0.0-next.1",
-					"version": "5.59.2",
+					"version": "5.60.2",
 				},
 			},
 			"dependencies": {
@@ -8871,7 +8871,7 @@ snapshots:
 				},
 				"svelte": {
 					"specifier": "^4.0.0 || ^5.0.0-next.100 || ^5.0.0",
-					"version": "5.59.2",
+					"version": "5.60.2",
 				},
 				"typescript": {
 					"specifier": "^5.0.0 || ^6.0.0",
@@ -8881,8 +8881,8 @@ snapshots:
 			},
 		},
 
-		"svelte@5.59.2": {
-			"integrity": "sha512-XsSgJYzoRJ1GfD5IOJorwRy77eIEv8I1p+3wDQGkDIEbVd8BFXCy4PTQ8diPtuazRRHq6IWidBg2m3rDrqNtcA==",
+		"svelte@5.60.2": {
+			"integrity": "sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==",
 			"engines": {"node": ">=18"},
 			"dependencies": {
 				"@jridgewell/remapping": "2.3.5",
