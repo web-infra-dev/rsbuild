@@ -1,3 +1,5 @@
+import { once } from 'node:events';
+import net from 'node:net';
 import os from 'node:os';
 import { defaultAllowedOrigins } from '../src/defaultConfig';
 import {
@@ -59,6 +61,52 @@ test('should resolve port 0 to an available port', async () => {
 
   expect(result.port).toBeGreaterThan(0);
   expect(result.portTip).toBeUndefined();
+});
+
+test('should not probe next port when strictPort is enabled', async () => {
+  const occupy = async (port = 0) => {
+    const server = net.createServer();
+    server.listen({ host: '127.0.0.1', port });
+    await once(server, 'listening');
+    const address = server.address();
+    return {
+      port: address && typeof address !== 'string' ? address.port : port,
+      close: () =>
+        new Promise<void>((resolve, reject) => {
+          server.close((err) => (err ? reject(err) : resolve()));
+        }),
+    };
+  };
+
+  const blocker1 = await occupy();
+  let blocker2: Awaited<ReturnType<typeof occupy>> | undefined;
+  let listenSpy: ReturnType<typeof rstest.spyOn> | undefined;
+
+  try {
+    try {
+      blocker2 = await occupy(blocker1.port + 1);
+    } catch {
+      // `port + 1` is already occupied.
+    }
+
+    listenSpy = rstest.spyOn(net.Server.prototype, 'listen');
+
+    await expect(
+      resolvePort({
+        server: {
+          host: '127.0.0.1',
+          port: blocker1.port,
+          strictPort: true,
+        },
+      } as NormalizedConfig),
+    ).rejects.toThrow(/Port .* is occupied, please choose another one\./);
+
+    expect(listenSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    listenSpy?.mockRestore();
+    await blocker2?.close();
+    await blocker1.close();
+  }
 });
 
 test('should format routes correctly', () => {
