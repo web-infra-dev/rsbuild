@@ -115,6 +115,10 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             browserslist,
             minifyCss,
           );
+          const mainOptions =
+            minifyCss && exportType === 'link'
+              ? await getLightningCSSLoaderOptions(config, browserslist, false)
+              : { ...inlineOptions };
           inlineRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
             .loader(loader)
@@ -122,15 +126,21 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           mainRule
             .use(CHAIN_ID.USE.LIGHTNINGCSS)
             .loader(loader)
-            .options(
-              minifyCss && exportType === 'link'
-                ? await getLightningCSSLoaderOptions(
-                    config,
-                    browserslist,
-                    false,
-                  )
-                : { ...inlineOptions },
-            );
+            .options(mainOptions);
+
+          if (inlineOptions.minify && !mainOptions.minify) {
+            // Track nested @imports after the ?inline query drops off the request.
+            const inlineLayer = 'rsbuild-inline-css';
+            inlineRule.layer(inlineLayer);
+            mainRule
+              .rule('inline-import')
+              .dependency('css-import')
+              .issuerLayer(inlineLayer)
+              .enforce('post')
+              .use(CHAIN_ID.USE.LIGHTNINGCSS)
+              .loader(loader)
+              .options({ ...inlineOptions });
+          }
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
