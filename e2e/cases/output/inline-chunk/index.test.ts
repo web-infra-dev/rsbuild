@@ -388,6 +388,8 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
   page,
 }) => {
   const assetPrefix = 'https://example.com/base/';
+  const footer =
+    '// build footer\n/* build footer\n//# sourceMappingURL=footer-literal\n*/';
   const rsbuild = await buildPreview({
     config: {
       source: {
@@ -404,7 +406,7 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
         rspack(config, { rspack }) {
           config.plugins.push(
             new rspack.BannerPlugin({
-              banner: '// build footer',
+              banner: footer,
               raw: true,
               footer: true,
               test: /\.js$/,
@@ -426,7 +428,7 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
     ),
   ).toContain('# sourceMappingURL=css-literal');
   expect(html).toContain(
-    `//# sourceMappingURL=${assetPrefix}static/js/index.js.map\n// build footer`,
+    `//# sourceMappingURL=${assetPrefix}static/js/index.js.map\n${footer}`,
   );
   expect(html).toContain(
     `/*# sourceMappingURL=${assetPrefix}static/css/index.css.map`,

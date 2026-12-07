@@ -3,7 +3,6 @@ import { CSS_REGEX, JS_REGEX } from '../constants';
 import { isFunction } from '../helpers';
 import { getPublicPathFromCompiler } from '../helpers/compiler';
 import { addTrailingSlash, ensureAssetPrefix } from '../helpers/url';
-import { requireCompiledPackage } from '../helpers/vendors';
 import type {
   HtmlBasicTag,
   InlineChunkTest,
@@ -12,62 +11,58 @@ import type {
   Rspack,
 } from '../types';
 
-// MatchSourceMapURL in ECMA-426. Capture the URL's prefix to locate it in the asset.
-const SOURCE_MAP_COMMENT = /^([@#]\s*sourceMappingURL=)(\S*?)\s*$/u;
+const SOURCE_MAP_COMMENT = /^[@#]\s*sourceMappingURL=(\S*?)\s*$/u;
+const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 
 function getSourceMapURLStart(source: string, type: 'js' | 'css') {
-  if (type === 'css') {
-    // Only trailing CSS comments can contain the annotation. Use their source
-    // offsets so strings and the contents of ordinary comments stay untouched.
-    if (!source.trimEnd().endsWith('*/')) {
+  let tail = source.trimEnd();
+  while (tail) {
+    let start: number;
+    let body: string;
+    if (tail.endsWith('*/')) {
+      start = tail.lastIndexOf('/*', tail.length - 4);
+      if (start < 0 || tail.indexOf('*/', start + 2) !== tail.length - 2) {
+        return;
+      }
+      // An earlier unclosed opener could make this marker part of another comment.
+      const previous = start > 0 ? tail.lastIndexOf('/*', start - 1) : -1;
+      if (previous >= 0 && tail.indexOf('*/', previous + 2) + 2 > start) {
+        return;
+      }
+      body = tail.slice(start + 2, -2);
+      if (type === 'js') {
+        // Only skip standalone footers that cannot close a JS string or template.
+        const before = tail.slice(0, start);
+        const rest = before.trimEnd();
+        if (
+          /["'`]/u.test(body) ||
+          (rest && !LINE_BREAK.test(before.slice(rest.length)))
+        ) {
+          return;
+        }
+        tail = rest;
+        continue;
+      }
+    } else if (type === 'js') {
+      start = tail.length;
+      while (start > 0 && !LINE_BREAK.test(tail[start - 1])) {
+        start--;
+      }
+      const line = tail.slice(start).trimStart();
+      if (!line.startsWith('//') || /["'`]|\*\//u.test(line)) {
+        return;
+      }
+      start = tail.length - line.length;
+      body = line.slice(2);
+    } else {
       return;
     }
 
-    const postcss = requireCompiledPackage('postcss');
-    let root;
-    try {
-      root = postcss.parse(source, { map: false });
-    } catch (error) {
-      if (error instanceof postcss.CssSyntaxError) {
-        return;
-      }
-      throw error;
+    const match = SOURCE_MAP_COMMENT.exec(body);
+    if (match) {
+      return match[1] ? tail.indexOf('=', start) + 1 : undefined;
     }
-    for (let node = root.last; node?.type === 'comment'; node = node.prev()) {
-      const start =
-        node.source!.start!.offset + (node.source!.input.hasBOM ? 1 : 0) + 2;
-      const end = source.indexOf('*/', start);
-      const match = SOURCE_MAP_COMMENT.exec(source.slice(start, end));
-      if (match) {
-        return match[2] ? start + match[1].length : undefined;
-      }
-    }
-    return;
-  }
-
-  // ECMA-426 JavaScriptExtractSourceMapURL (without parsing). Only inspect
-  // trailing single-line comments, stopping at code or an ambiguous comment.
-  let end = source.length;
-  while (end > 0) {
-    let start = end;
-    while (start > 0 && !/[\r\n\u2028\u2029]/u.test(source[start - 1])) {
-      start--;
-    }
-    const line = source.slice(start, end).trimStart();
-    if (line) {
-      if (!line.startsWith('//')) {
-        return;
-      }
-      const body = line.slice(2);
-      if (/["'`]|\*\//u.test(body)) {
-        return;
-      }
-      const match = SOURCE_MAP_COMMENT.exec(body);
-      if (match) {
-        return match[2] ? end - body.length + match[1].length : undefined;
-      }
-    }
-    end = start - 1;
+    tail = tail.slice(0, start).trimEnd();
   }
 }
 
@@ -93,7 +88,7 @@ function updateSourceMappingURL({
   if (
     !devtool ||
     devtool.includes('inline') ||
-    !source.includes('sourceMappingURL=')
+    source.lastIndexOf('sourceMappingURL=') === -1
   ) {
     return source;
   }
