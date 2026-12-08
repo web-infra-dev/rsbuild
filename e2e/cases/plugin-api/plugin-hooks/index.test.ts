@@ -208,6 +208,33 @@ test('should close dev server when onAfterStartDevServer throws', async () => {
   }
 });
 
+test('should close dev server resources when startup fails before listen', async () => {
+  const sigtermListeners = process.listenerCount('SIGTERM');
+  let closeHookCalled = false;
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: HOST,
+        port: 0,
+        // Runs after the compiler has been created.
+        setup: () => () => {
+          throw new Error('Failed to set up dev server');
+        },
+      },
+    },
+  });
+  rsbuild.onCloseDevServer(() => {
+    closeHookCalled = true;
+  });
+
+  await expect(
+    rsbuild.startDevServer({ getPortSilently: true }),
+  ).rejects.toThrow('Failed to set up dev server');
+  expect(closeHookCalled).toBe(true);
+  expect(process.listenerCount('SIGTERM')).toBe(sigtermListeners);
+});
+
 test('should close preview server when onAfterStartPreviewServer throws', async () => {
   const port = await getRandomPort();
   let previewServer: RsbuildPreviewServer | undefined;

@@ -328,7 +328,7 @@ export async function createDevServer<
       cleanupGracefulShutdown?.();
       await context.hooks.onCloseDevServer.callBatch();
       await Promise.all([
-        state.devMiddlewares?.close(),
+        state.buildManager?.close(),
         state.fileWatcher?.close(),
       ]);
     })();
@@ -595,62 +595,72 @@ export async function createDevServer<
     open: openPage,
   };
 
-  const setupPostCallbacks = await applyServerSetup(config.server.setup, {
-    action: 'dev',
-    server: devServer,
-    environments: context.environments,
-  });
-
-  const hookPostCallbacks = (
-    await context.hooks.onBeforeStartDevServer.callBatch({
+  try {
+    const setupPostCallbacks = await applyServerSetup(config.server.setup, {
+      action: 'dev',
       server: devServer,
       environments: context.environments,
-    })
-  ).filter((item) => typeof item === 'function');
+    });
 
-  const postCallbacks = [...hookPostCallbacks, ...setupPostCallbacks];
+    const hookPostCallbacks = (
+      await context.hooks.onBeforeStartDevServer.callBatch({
+        server: devServer,
+        environments: context.environments,
+      })
+    ).filter((item) => typeof item === 'function');
 
-  if (runCompile) {
-    // print server url should between listen and beforeCompile
-    context.hooks.onBeforeCreateCompiler.tapOnce(beforeCreateCompiler);
-  } else {
-    await beforeCreateCompiler();
+    const postCallbacks = [...hookPostCallbacks, ...setupPostCallbacks];
+
+    if (runCompile) {
+      // print server url should between listen and beforeCompile
+      context.hooks.onBeforeCreateCompiler.tapOnce(beforeCreateCompiler);
+    } else {
+      await beforeCreateCompiler();
+    }
+
+    state.buildManager = runCompile ? await startCompile() : undefined;
+
+    state.fileWatcher = await setupWatchFiles({
+      config,
+      logger,
+      buildManager: state.buildManager,
+      root: context.rootPath,
+    });
+
+    state.devMiddlewares = await getDevMiddlewares({
+      buildManager: state.buildManager,
+      config,
+      devServer,
+      context,
+      postCallbacks,
+    });
+
+    if (allowedHosts) {
+      state.devMiddlewares.onUpgrade = withHostCheck(
+        state.devMiddlewares.onUpgrade,
+        allowedHosts,
+      );
+    }
+
+    // start watching
+    state.buildManager?.watch();
+
+    unregisterRestart =
+      context.restartManager.registerCleanup(closeServerResources);
+    state.restartWatcher = watchFilesForRestart({
+      watchFiles: config.dev.watchFiles,
+      context,
+      restartContext,
+    });
+  } catch (error) {
+    try {
+      await closeServer();
+    } catch (closeError) {
+      logger.error('Failed to close dev server after startup error.');
+      logger.error(closeError);
+    }
+    throw error;
   }
-
-  state.buildManager = runCompile ? await startCompile() : undefined;
-
-  state.fileWatcher = await setupWatchFiles({
-    config,
-    logger,
-    buildManager: state.buildManager,
-    root: context.rootPath,
-  });
-
-  state.devMiddlewares = await getDevMiddlewares({
-    buildManager: state.buildManager,
-    config,
-    devServer,
-    context,
-    postCallbacks,
-  });
-
-  if (allowedHosts) {
-    state.devMiddlewares.onUpgrade = withHostCheck(
-      state.devMiddlewares.onUpgrade,
-      allowedHosts,
-    );
-  }
-
-  // start watching
-  state.buildManager?.watch();
-
-  unregisterRestart =
-    context.restartManager.registerCleanup(closeServerResources);
-  state.restartWatcher = watchFilesForRestart({
-    watchFiles: config.dev.watchFiles,
-    context,
-    restartContext,
-  });
 
   logger.debug('create dev server done');
 

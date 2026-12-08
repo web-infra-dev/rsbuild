@@ -305,14 +305,13 @@ const applyDefaultMiddlewares = async ({
 };
 
 export type GetDevMiddlewaresResult = {
-  close: () => Promise<void>;
   onUpgrade: UpgradeEvent;
 };
 
 export const getDevMiddlewares = async (
   options: RsbuildDevMiddlewareOptions,
 ): Promise<GetDevMiddlewaresResult> => {
-  const { buildManager, context, devServer } = options;
+  const { context, devServer } = options;
   const { middlewares } = devServer;
   const { logger } = context;
 
@@ -340,10 +339,5 @@ export const getDevMiddlewares = async (
     middlewares.use(middleware);
   }
 
-  return {
-    close: async () => {
-      await buildManager?.close();
-    },
-    onUpgrade,
-  };
+  return { onUpgrade };
 };
