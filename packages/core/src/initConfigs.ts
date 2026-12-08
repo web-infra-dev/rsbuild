@@ -10,7 +10,7 @@ import {
   normalizePublicDirs,
 } from './defaultConfig';
 import { camelCase, color, pick } from './helpers';
-import { normalizeCssOptions } from './helpers/css';
+import { normalizeCssOptions, warnOnLegacyCssOptions } from './helpers/css';
 import { ensureAbsolutePath } from './helpers/path';
 import { inspectConfig } from './inspectConfig';
 import { isDebug } from './logger';
@@ -290,23 +290,12 @@ export async function initRsbuildConfig({
       name,
     );
 
-    const { css } = environmentConfig;
-    if (css && (css === true || css.modules?.localIdentName === undefined)) {
-      const { originalConfig } = context;
-      const legacyTemplate =
-        originalConfig.environments?.[name]?.output?.cssModules
-          ?.localIdentName ?? originalConfig.output?.cssModules?.localIdentName;
-      if (legacyTemplate !== undefined) {
-        context.logger.warn(
-          `[rsbuild:config] Built-in CSS ignores \`output.cssModules.localIdentName\` in the "${name}" environment. Use \`css.modules.localIdentName\` to set the class name template.`,
-        );
-      }
-    }
+    warnOnLegacyCssOptions(context, name, environmentConfig.css);
 
     const publicDir = environmentConfig.server?.publicDir;
     const normalizedEnvironmentConfig = {
       ...environmentConfig,
-      css: normalizeCssOptions(css, environmentConfig.mode),
+      css: normalizeCssOptions(environmentConfig.css, environmentConfig.mode),
       dev: {
         ...normalizedBaseConfig.dev,
         ...environmentConfig.dev,

@@ -2,6 +2,7 @@ import type { LoaderContext, NormalModule } from '@rspack/core';
 import type {
   CSSLoaderOptions,
   EnvironmentConfig,
+  InternalContext,
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
@@ -28,6 +29,27 @@ export const normalizeCssOptions = (
       namedExports: modules?.namedExports ?? false,
     },
   };
+};
+
+export const warnOnLegacyCssOptions = (
+  { originalConfig, logger }: InternalContext,
+  name: string,
+  css: EnvironmentConfig['css'],
+): void => {
+  if (!css) return;
+
+  const modules = css === true ? undefined : css.modules;
+  const environment = originalConfig.environments?.[name];
+  const rootCssModules = originalConfig.output?.cssModules;
+  const envCssModules = environment?.output?.cssModules;
+  const legacyTemplate =
+    envCssModules?.localIdentName ?? rootCssModules?.localIdentName;
+
+  if (legacyTemplate !== undefined && modules?.localIdentName === undefined) {
+    logger.warn(
+      `[rsbuild:config] Built-in CSS ignores \`output.cssModules.localIdentName\` in the "${name}" environment. Use \`css.modules.localIdentName\` to set the class name template.`,
+    );
+  }
 };
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
