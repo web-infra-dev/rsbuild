@@ -54,7 +54,7 @@ describe('environment config', () => {
       const rsbuild = await createRsbuild({
         config: {
           css: { modules: { namedExports: true } },
-          output: level === 'root' ? output : undefined,
+          output: level === 'root' ? { cssModules: {} } : undefined,
           environments: { web: environment, other: environment },
         },
       });
@@ -71,11 +71,10 @@ describe('environment config', () => {
     },
   );
 
-  it('should ignore empty, legacy-only and plugin-provided CSS Modules options', async () => {
+  it('should ignore legacy-only and plugin-provided CSS Modules options', async () => {
     const rsbuild = await createRsbuild({
       config: {
         css: true,
-        output: { cssModules: {} },
         environments: {
           web: {},
           legacy: { css: false, output: { cssModules: { namedExport: true } } },

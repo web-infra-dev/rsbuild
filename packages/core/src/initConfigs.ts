@@ -206,11 +206,10 @@ const validateRsbuildConfig = (
     return;
   }
 
-  warnOnLegacyCssOptions(context, config.environments);
-
   const environmentNames = Object.keys(config.environments);
   const environmentNameRegexp = /^[\w$-]+$/;
   const validTargets = ['web', 'node', 'web-worker'];
+  let warnedOnLegacyCss = false;
 
   for (const name of environmentNames) {
     // ensure environment names are filesystem and property access safe
@@ -220,7 +219,12 @@ const validateRsbuildConfig = (
       );
     }
 
-    const outputConfig = config.environments[name].output;
+    const environment = config.environments[name];
+    if (environment.css && !warnedOnLegacyCss) {
+      warnedOnLegacyCss = warnOnLegacyCssOptions(context, name);
+    }
+
+    const outputConfig = environment.output;
     if (outputConfig.target) {
       if (!validTargets.includes(outputConfig.target)) {
         throw new Error(

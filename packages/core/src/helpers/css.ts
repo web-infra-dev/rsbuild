@@ -3,7 +3,6 @@ import type {
   CSSLoaderOptions,
   EnvironmentConfig,
   InternalContext,
-  NormalizedConfig,
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
@@ -32,30 +31,18 @@ export const normalizeCssOptions = (
   };
 };
 
-const hasLegacyCssModulesOptions = (config?: EnvironmentConfig): boolean => {
-  const options = config?.output?.cssModules;
-  return Boolean(
-    options && Object.values(options).some((value) => value !== undefined),
-  );
-};
-
 export const warnOnLegacyCssOptions = (
   { originalConfig, logger }: InternalContext,
-  environments: NormalizedConfig['environments'],
-): void => {
-  const hasRootOptions = hasLegacyCssModulesOptions(originalConfig);
-  const usesLegacyOptions = Object.entries(environments).some(
-    ([name, config]) =>
-      config.css &&
-      (hasRootOptions ||
-        hasLegacyCssModulesOptions(originalConfig.environments?.[name])),
-  );
-
-  if (usesLegacyOptions) {
+  name: string,
+): boolean => {
+  const environment = originalConfig.environments?.[name];
+  if (originalConfig.output?.cssModules || environment?.output?.cssModules) {
     logger.warn(
       '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
     );
+    return true;
   }
+  return false;
 };
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
