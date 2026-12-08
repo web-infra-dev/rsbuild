@@ -271,3 +271,29 @@ test('should close preview server when onAfterStartPreviewServer throws', async 
     await previewServer?.close();
   }
 });
+
+test('should close preview server resources when startup fails before listen', async () => {
+  const sigtermListeners = process.listenerCount('SIGTERM');
+  let closeHookCalled = false;
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: HOST,
+        port: 0,
+        setup: () => () => {
+          throw new Error('Failed to set up preview server');
+        },
+      },
+    },
+  });
+  rsbuild.onClosePreviewServer(() => {
+    closeHookCalled = true;
+  });
+
+  await expect(
+    rsbuild.preview({ checkDistDir: false, getPortSilently: true }),
+  ).rejects.toThrow('Failed to set up preview server');
+  expect(closeHookCalled).toBe(true);
+  expect(process.listenerCount('SIGTERM')).toBe(sigtermListeners);
+});
