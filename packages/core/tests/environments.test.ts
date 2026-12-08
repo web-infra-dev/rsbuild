@@ -44,6 +44,33 @@ describe('environment config', () => {
     expect(environments.legacy.css).toBe(false);
   });
 
+  it.each(['root', 'environment'])(
+    'should warn once for legacy CSS Modules options set at the %s level',
+    async (level) => {
+      const output = {
+        cssModules: { namedExport: false, exportGlobals: true },
+      };
+      const environment = level === 'environment' ? { output } : {};
+      const rsbuild = await createRsbuild({
+        config: {
+          css: { modules: { namedExports: true } },
+          output: level === 'root' ? { cssModules: {} } : undefined,
+          environments: { web: environment, other: environment },
+        },
+      });
+      const warn = rs
+        .spyOn(rsbuild.logger, 'warn')
+        .mockImplementation(() => {});
+
+      await rsbuild.initConfigs();
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
+      );
+    },
+  );
+
   it('should inherit the global data URI limit for unspecified asset types', async () => {
     const rsbuild = await createRsbuild({
       config: {

@@ -2,6 +2,7 @@ import type { LoaderContext, NormalModule } from '@rspack/core';
 import type {
   CSSLoaderOptions,
   EnvironmentConfig,
+  InternalContext,
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
@@ -28,6 +29,20 @@ export const normalizeCssOptions = (
       namedExports: modules?.namedExports ?? false,
     },
   };
+};
+
+export const warnOnLegacyCssOptions = (
+  { originalConfig, logger }: InternalContext,
+  name: string,
+): boolean => {
+  const environment = originalConfig.environments?.[name];
+  if (originalConfig.output?.cssModules || environment?.output?.cssModules) {
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
+    );
+    return true;
+  }
+  return false;
 };
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
