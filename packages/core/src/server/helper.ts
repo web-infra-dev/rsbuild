@@ -637,7 +637,7 @@ export const getAddressUrls = async ({
 export function getServerTerminator(
   server: Server | Http2SecureServer,
 ): () => Promise<void> {
-  let listened = false;
+  let listened = server.listening;
   const pendingSockets = new Set<Socket>();
 
   const onConnection = (socket: Socket) => {
@@ -649,9 +649,11 @@ export function getServerTerminator(
 
   server.on('connection', onConnection);
   server.on('secureConnection', onConnection);
-  server.once('listening', () => {
-    listened = true;
-  });
+  if (!listened) {
+    server.once('listening', () => {
+      listened = true;
+    });
+  }
 
   return () =>
     new Promise<void>((resolve, reject) => {
