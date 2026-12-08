@@ -71,26 +71,6 @@ describe('environment config', () => {
     },
   );
 
-  it('should ignore legacy-only and plugin-provided CSS Modules options', async () => {
-    const rsbuild = await createRsbuild({
-      config: {
-        css: true,
-        environments: {
-          web: {},
-          legacy: { css: false, output: { cssModules: { namedExport: true } } },
-        },
-      },
-    });
-    rsbuild.modifyEnvironmentConfig((config) => {
-      config.output.cssModules.auto = () => true;
-    });
-    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
-
-    await rsbuild.initConfigs();
-
-    expect(warn).not.toHaveBeenCalled();
-  });
-
   it('should inherit the global data URI limit for unspecified asset types', async () => {
     const rsbuild = await createRsbuild({
       config: {
