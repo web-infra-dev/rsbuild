@@ -1,5 +1,5 @@
 import { updateSourceMappingURL } from '../src/plugins/inlineChunk';
-import type { NormalizedEnvironmentConfig, Rspack } from '../src/types';
+import type { Rspack } from '../src/types';
 
 const createOptions = (
   source: string,
@@ -12,14 +12,7 @@ const createOptions = (
   compilation: {
     options: { devtool },
   } as Rspack.Compilation,
-  config: {
-    output: {
-      distPath: {
-        js: 'static/js',
-        css: 'static/css',
-      },
-    },
-  } as NormalizedEnvironmentConfig,
+  assetName: `static/${type}/index.${type}`,
 });
 
 describe('updateSourceMappingURL', () => {

@@ -2,7 +2,6 @@ import { isRegExp } from 'node:util/types';
 import { CSS_REGEX, JS_REGEX } from '../constants';
 import { isFunction } from '../helpers';
 import { getPublicPathFromCompiler } from '../helpers/compiler';
-import { addTrailingSlash, ensureAssetPrefix } from '../helpers/url';
 import type {
   HtmlBasicTag,
   InlineChunkTest,
@@ -56,6 +55,14 @@ function getSourceMapURLStart(
   }
 }
 
+// A separate SourceMapDevToolPlugin can emit CSS maps when devtool is disabled.
+function hasRelatedCssMap(compilation: Rspack.Compilation, name: string) {
+  return (
+    CSS_REGEX.test(name) &&
+    Boolean(compilation.getAsset(name)?.info.related?.sourceMap)
+  );
+}
+
 /**
  * If we inlined the chunk to HTML, we should update the value of sourceMappingURL,
  * because the relative path of source code has been changed.
@@ -65,17 +72,21 @@ export function updateSourceMappingURL({
   compilation,
   publicPath,
   type,
-  config,
+  assetName,
 }: {
   source: string;
   compilation: Rspack.Compilation;
   publicPath: string;
   type: 'js' | 'css';
-  config: NormalizedEnvironmentConfig;
+  assetName: string;
 }): string {
   const { devtool } = compilation.options;
 
-  if (!devtool || devtool.includes('inline') || devtool.includes('hidden')) {
+  if (
+    devtool
+      ? devtool.includes('inline') || devtool.includes('hidden')
+      : !hasRelatedCssMap(compilation, assetName)
+  ) {
     return source;
   }
 
@@ -90,9 +101,8 @@ export function updateSourceMappingURL({
     return source;
   }
 
-  const prefix = addTrailingSlash(
-    ensureAssetPrefix(config.output.distPath[type] || '', publicPath),
-  );
+  const prefix =
+    publicPath + assetName.slice(0, assetName.lastIndexOf('/') + 1);
   return source.slice(0, start) + prefix + suffix;
 }
 
@@ -185,7 +195,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
       compilation: Rspack.Compilation,
       inlinedAssets: Set<string>,
       scriptTests: InlineChunkTest[],
-      config: NormalizedEnvironmentConfig,
     ) => {
       const { assets } = compilation;
 
@@ -210,7 +219,7 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
           compilation,
           publicPath,
           type: 'js',
-          config,
+          assetName: scriptName,
         }),
         attrs: {
           ...otherAttrs,
@@ -229,7 +238,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
       compilation: Rspack.Compilation,
       inlinedAssets: Set<string>,
       styleTests: InlineChunkTest[],
-      config: NormalizedEnvironmentConfig,
     ) => {
       const { assets } = compilation;
 
@@ -255,7 +263,7 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
           compilation,
           publicPath,
           type: 'css',
-          config,
+          assetName: linkName,
         }),
       };
 
@@ -272,7 +280,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
       inlinedAssets: Set<string>,
       scriptTests: InlineChunkTest[],
       styleTests: InlineChunkTest[],
-      config: NormalizedEnvironmentConfig,
     ) => {
       if (tag.tag === 'script') {
         return getInlinedScriptTag(
@@ -281,7 +288,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
           compilation,
           inlinedAssets,
           scriptTests,
-          config,
         );
       }
       if (tag.tag === 'link' && tag.attrs && tag.attrs.rel === 'stylesheet') {
@@ -291,7 +297,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
           compilation,
           inlinedAssets,
           styleTests,
-          config,
         );
       }
       return tag;
@@ -316,7 +321,10 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
         const hasSourceMap =
           devtool !== 'hidden-source-map' && devtool !== false;
         for (const name of inlinedAssets) {
-          if (hasSourceMap) {
+          if (
+            hasSourceMap ||
+            (!devtool && hasRelatedCssMap(compilation, name))
+          ) {
             const asset = compilation.assets[name];
             if (!asset) {
               continue;
@@ -365,7 +373,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
             inlinedAssets,
             scriptTests,
             styleTests,
-            environment.config,
           );
 
         return {

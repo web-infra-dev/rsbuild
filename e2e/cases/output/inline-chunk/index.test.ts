@@ -1,4 +1,4 @@
-import { expect, test } from '@e2e/helper';
+import { expect, gotoPage, test } from '@e2e/helper';
 import { findFiles, getFileContent } from '@rstackjs/test-utils';
 import type { ToolsConfig } from '@rsbuild/core';
 
@@ -411,4 +411,33 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
   expect(html).toContain(
     `/*# sourceMappingURL=${assetPrefix}static/css/index.css.map`,
   );
+});
+
+test('should load the source map of an inlined stylesheet when JS source maps are disabled', async ({
+  build,
+  page,
+}) => {
+  const rsbuild = await build({
+    runServer: true,
+    config: {
+      css: true,
+      output: {
+        distPath: { html: 'pages' },
+        filename: { css: 'nested/[name].css' },
+        inlineStyles: true,
+        sourceMap: { js: false, css: true },
+      },
+    },
+  });
+
+  await gotoPage(page, rsbuild, 'pages/index');
+  const css = await page.locator('style').innerText();
+  const mapUrl = css.match(/sourceMappingURL=([^\s*]+)/)?.[1];
+  expect(mapUrl).toBeTruthy();
+
+  const response = await page.request.get(new URL(mapUrl!, page.url()).href);
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({
+    sources: [expect.stringMatching(/\/src\/style\.css$/)],
+  });
 });
