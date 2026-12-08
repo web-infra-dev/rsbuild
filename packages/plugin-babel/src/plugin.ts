@@ -118,7 +118,7 @@ export const pluginBabel = (
       const { config } = environment;
       const baseOptions = getDefaultBabelOptions(config, api.context);
 
-      const mergedOptions = applyUserBabelConfig(
+      const mergedOptions = await applyUserBabelConfig(
         baseOptions,
         options.babelLoaderOptions,
       );

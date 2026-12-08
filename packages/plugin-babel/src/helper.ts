@@ -179,11 +179,11 @@ export const getBabelUtils = (
   };
 };
 
-export const applyUserBabelConfig = (
+export const applyUserBabelConfig = async (
   defaultOptions: BabelLoaderOptions,
   userBabelConfig?: PluginBabelOptions['babelLoaderOptions'],
   extraBabelUtils?: Partial<BabelConfigUtils>,
-): BabelLoaderOptions => {
+): Promise<BabelLoaderOptions> => {
   if (userBabelConfig) {
     const babelUtils = {
       ...getBabelUtils(defaultOptions),

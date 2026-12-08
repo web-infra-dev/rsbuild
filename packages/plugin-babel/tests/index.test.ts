@@ -124,6 +124,34 @@ describe('plugins/babel', () => {
     expect(matchRules(configs[0], 'a.tsx')[0]).toMatchSnapshot();
   });
 
+  it('should include merged Babel options in the cache identifier', async () => {
+    const rsbuild = await createRsbuild({
+      cwd: import.meta.dirname,
+      config: {
+        plugins: [
+          pluginBabel({
+            include: /example\.js$/,
+            babelLoaderOptions: { envName: 'custom-babel-env' },
+          }),
+        ],
+        performance: { buildCache: true },
+      },
+    });
+
+    const [config] = await rsbuild.initConfigs();
+    expect(matchRules(config, 'example.js')).toContainEqual(
+      expect.objectContaining({
+        use: [
+          expect.objectContaining({
+            options: expect.objectContaining({
+              cacheIdentifier: expect.stringContaining('custom-babel-env'),
+            }),
+          }),
+        ],
+      }),
+    );
+  });
+
   it('should allow to add multiple babel rules', async () => {
     const rsbuild = await createRsbuild({
       cwd: import.meta.dirname,
