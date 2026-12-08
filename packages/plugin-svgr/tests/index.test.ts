@@ -106,4 +106,51 @@ describe('svgr', () => {
       { name: 'prefixIds', params: { prefix: 'icon', delim: '__' } },
     ]);
   });
+
+  it('should enable loader cache only on SVGR loaders when `cache` is true', async () => {
+    const rsbuild = await createRsbuild({
+      cwd: import.meta.dirname,
+      config: {
+        mode: 'development',
+        plugins: [
+          pluginSvgr({
+            cache: true,
+            mixedImport: true,
+          }),
+          pluginReact(),
+        ],
+      },
+    });
+
+    const config = await rsbuild.initConfigs();
+    const svgRule = matchRules(config[0], 'a.svg')[0] as {
+      oneOf: Array<{
+        use?: Array<{ loader: string; cache?: boolean }>;
+      }>;
+    };
+
+    const usesWithLoaders = svgRule.oneOf.flatMap((rule) => rule.use ?? []);
+    const svgrUses = usesWithLoaders.filter((use) =>
+      use.loader.endsWith('loader.mjs'),
+    );
+    const assetUses = usesWithLoaders.filter((use) =>
+      use.loader.endsWith('assetLoader.mjs'),
+    );
+    const swcUses = usesWithLoaders.filter(
+      (use) => use.loader === 'builtin:swc-loader',
+    );
+
+    expect(svgrUses).toHaveLength(2);
+    for (const use of svgrUses) {
+      expect(use.cache).toBe(true);
+    }
+
+    expect(assetUses).toHaveLength(1);
+    expect(assetUses[0].cache).toBeUndefined();
+
+    expect(swcUses).toHaveLength(2);
+    for (const use of swcUses) {
+      expect(use.cache).toBeUndefined();
+    }
+  });
 });

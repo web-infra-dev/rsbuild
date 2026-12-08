@@ -106,6 +106,11 @@ type PluginSvgrOptions = {
    */
   parallel?: boolean;
   /**
+   * Whether to enable Rspack loader caching for SVGR transformations.
+   * @default false
+   */
+  cache?: boolean;
+  /**
    * Exclude specific SVG files from SVGR transformation.
    */
   exclude?: Rspack.RuleSetCondition;
@@ -310,6 +315,21 @@ pluginSvgr({
 ```
 
 > This feature is based on Rspack's parallel loader. Options transferred to worker threads must comply with the [HTML structured clone algorithm](https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist). Otherwise, transmission will fail. For example, functions cannot be passed as options. See [Rspack - Rule.use.parallel](https://rspack.rs/config/module-rules#rulesuseparallel) for more details.
+
+### cache
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Whether to enable Rspack loader caching (`rules[].use[].cache`) for SVGR transformations. When enabled, unchanged SVG compilation results can be reused across builds when Rspack caching is active (for example, via [performance.buildCache](/config/performance/build-cache) or dev mode memory cache).
+
+```ts
+pluginSvgr({
+  cache: true,
+});
+```
+
+> This feature is based on Rspack's loader cache (`rules[].use[].cache`) and requires Rspack >= 2.3 with `experiments.newCache` enabled (enabled by default starting in `@rsbuild/core` 2.3.8) along with Rspack caching enabled. In addition, `svgrOptions` should be JSON-serializable (avoid functions such as `template` or custom SVGO plugin functions, or non-plain objects such as `RegExp`), otherwise loader caching cannot serialize the options for cache keys. See [Rspack - Rule.use.cache](https://rspack.rs/config/module-rules#rulesusecache) for more details.
 
 ### exclude
 
