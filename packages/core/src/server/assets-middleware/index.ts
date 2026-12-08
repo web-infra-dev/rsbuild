@@ -465,7 +465,11 @@ export const assetsMiddleware = async ({
   };
 
   instance.close = ((callback = noop) => {
-    watching?.close(callback);
+    if (watching) {
+      watching.close(callback);
+    } else {
+      callback();
+    }
   }) satisfies AssetsMiddlewareClose;
 
   return instance;
