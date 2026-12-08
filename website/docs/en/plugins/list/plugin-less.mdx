@@ -135,6 +135,21 @@ pluginLess({
 
 See [Rspack parallel loaders](https://rspack.rs/config/module-rules#rulesuseparallel).
 
+### cache
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Controls whether to enable loader-level caching for `less-loader`. When enabled alongside [performance.buildCache](/config/performance/build-cache) (or memory cache in development), Rspack caches the compilation results of `less-loader` to skip recompiling unchanged Less modules.
+
+```ts
+pluginLess({
+  cache: true,
+});
+```
+
+See [Rspack - Rule.use](https://rspack.rs/config/module-rules#rulesuse).
+
 ## Modifying Less version
 
 In some scenarios, if you need to use a specific version of Less instead of the built-in Less v4 in Rsbuild, you can install the desired Less version in your project and set it up using the `implementation` option of the `less-loader`.

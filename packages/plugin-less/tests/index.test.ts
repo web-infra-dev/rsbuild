@@ -1,4 +1,4 @@
-import { createRsbuild } from '@rsbuild/core';
+import { createRsbuild, type Rspack } from '@rsbuild/core';
 import { matchRules } from '@scripts/test-helper';
 import { pluginLess } from '../src';
 
@@ -141,6 +141,63 @@ describe('plugin-less', () => {
         },
       });
       await rsbuild.initConfigs();
+    },
+  );
+
+  it.each([
+    ['default options', {}, false],
+    ['an explicit opt-in', { cache: true }, true],
+    ['an explicit opt-out', { cache: false }, false],
+  ] as const)(
+    'should configure loader cache for %s',
+    async (_name, options, expected) => {
+      const rsbuild = await createRsbuild({
+        config: {
+          plugins: [pluginLess(options)],
+          tools: {
+            bundlerChain(chain, { CHAIN_ID }) {
+              for (const oneOfId of [
+                'less',
+                'less-inline',
+                'less-url',
+              ] as const) {
+                const loader = chain.module
+                  .rule(CHAIN_ID.RULE.LESS)
+                  .oneOfs.get(oneOfId)
+                  .uses.get(CHAIN_ID.USE.LESS);
+                expect(loader.get('cache') ?? false).toBe(expected);
+              }
+            },
+          },
+        },
+      });
+
+      const rspackConfigs = await rsbuild.initConfigs();
+      const [lessRule] = matchRules(rspackConfigs[0], 'a.less');
+      const oneOfRules =
+        typeof lessRule === 'object' && lessRule !== null && lessRule.oneOf
+          ? lessRule.oneOf
+          : [];
+      const lessLoaderUses = oneOfRules
+        .flatMap((rule) =>
+          typeof rule === 'object' && rule !== null && Array.isArray(rule.use)
+            ? rule.use
+            : [],
+        )
+        .filter(
+          (use): use is Rspack.RuleSetLoaderWithOptions =>
+            typeof use === 'object' &&
+            use !== null &&
+            'loader' in use &&
+            typeof use.loader === 'string' &&
+            use.loader.includes('less-loader'),
+        );
+
+      expect(lessLoaderUses).toHaveLength(3);
+      for (const use of lessLoaderUses) {
+        expect(use.cache ?? false).toBe(expected);
+        expect(Object.hasOwn(use, 'cache')).toBe(expected);
+      }
     },
   );
 
