@@ -1,10 +1,12 @@
 import { once } from 'node:events';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import { defaultAllowedOrigins } from '../src/defaultConfig';
 import {
   formatRoutes,
   getAddressUrls,
+  getServerTerminator,
   isUrlPathUnderBase,
   joinUrlPath,
   printServerURLs,
@@ -759,6 +761,23 @@ test('should use Http2SecureServer when https and proxy are both enabled', async
   });
 
   expect(server.constructor.name).toBe('Http2SecureServer');
+});
+
+test('should close an already-listening server via getServerTerminator', async () => {
+  const server = http.createServer();
+  server.listen({ host: '127.0.0.1', port: 0 });
+  await once(server, 'listening');
+
+  try {
+    expect(server.listening).toBe(true);
+    const terminate = getServerTerminator(server);
+    await terminate();
+    expect(server.listening).toBe(false);
+  } finally {
+    if (server.listening) {
+      server.close();
+    }
+  }
 });
 
 test('should match local origins correctly', () => {
