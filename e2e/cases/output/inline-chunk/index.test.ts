@@ -383,25 +383,54 @@ test('should inline assets independently for multiple environments', async ({
   expect(countCss('/dist/web1/')).toEqual(0);
 });
 
-test('should update source mapping URL in build', async ({ build }) => {
+test('should rebase source map annotations and preserve sourceMappingURL literals', async ({
+  buildPreview,
+  page,
+}) => {
   const assetPrefix = 'https://example.com/base/';
-  const rsbuild = await build({
+  const footer =
+    "// Don't edit\n/* build footer\n//# sourceMappingURL=footer-literal\n*/";
+  const rsbuild = await buildPreview({
     config: {
+      source: {
+        entry: { index: './src/source-map.js' },
+      },
       output: {
         filenameHash: false,
         inlineScripts: true,
+        inlineStyles: true,
+        sourceMap: true,
         assetPrefix,
       },
-      tools: toolsConfig,
+      tools: {
+        rspack(config, { rspack }) {
+          config.plugins.push(
+            new rspack.BannerPlugin({
+              banner: footer,
+              raw: true,
+              footer: true,
+              test: /\.js$/,
+              stage: rspack.Compilation.PROCESS_ASSETS_STAGE_DEV_TOOLING + 1,
+            }),
+          );
+        },
+      },
     },
   });
 
-  const files = rsbuild.getDistFiles({ sourceMaps: true });
-  const indexHtml = getFileContent(files, '/index.html');
-
+  const html = getFileContent(rsbuild.getDistFiles(), '/index.html');
+  expect(await page.evaluate('window.mapMarker')).toBe(
+    '# sourceMappingURL=js-literal',
+  );
   expect(
-    indexHtml.includes(
-      `//# sourceMappingURL=${assetPrefix}static/js/index.js.map`,
+    await page.evaluate(() =>
+      getComputedStyle(document.body).getPropertyValue('--map-marker'),
     ),
-  ).toBeTruthy();
+  ).toContain('# sourceMappingURL=css-literal');
+  expect(html).toContain(
+    `//# sourceMappingURL=${assetPrefix}static/js/index.js.map\n${footer}`,
+  );
+  expect(html).toContain(
+    `/*# sourceMappingURL=${assetPrefix}static/css/index.css.map`,
+  );
 });
