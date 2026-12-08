@@ -3,6 +3,7 @@ import type {
   CSSLoaderOptions,
   EnvironmentConfig,
   InternalContext,
+  NormalizedConfig,
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
@@ -31,23 +32,28 @@ export const normalizeCssOptions = (
   };
 };
 
+const hasLegacyCssModulesOptions = (config?: EnvironmentConfig): boolean => {
+  const options = config?.output?.cssModules;
+  return Boolean(
+    options && Object.values(options).some((value) => value !== undefined),
+  );
+};
+
 export const warnOnLegacyCssOptions = (
   { originalConfig, logger }: InternalContext,
-  name: string,
-  css: EnvironmentConfig['css'],
+  environments: NormalizedConfig['environments'],
 ): void => {
-  if (!css) return;
+  const hasRootOptions = hasLegacyCssModulesOptions(originalConfig);
+  const usesLegacyOptions = Object.entries(environments).some(
+    ([name, config]) =>
+      config.css &&
+      (hasRootOptions ||
+        hasLegacyCssModulesOptions(originalConfig.environments?.[name])),
+  );
 
-  const modules = css === true ? undefined : css.modules;
-  const environment = originalConfig.environments?.[name];
-  const rootCssModules = originalConfig.output?.cssModules;
-  const envCssModules = environment?.output?.cssModules;
-  const legacyTemplate =
-    envCssModules?.localIdentName ?? rootCssModules?.localIdentName;
-
-  if (legacyTemplate !== undefined && modules?.localIdentName === undefined) {
+  if (usesLegacyOptions) {
     logger.warn(
-      `[rsbuild:config] Built-in CSS ignores \`output.cssModules.localIdentName\` in the "${name}" environment. Use \`css.modules.localIdentName\` to set the class name template.`,
+      '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
     );
   }
 };

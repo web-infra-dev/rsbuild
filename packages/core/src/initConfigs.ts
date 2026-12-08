@@ -206,6 +206,8 @@ const validateRsbuildConfig = (
     return;
   }
 
+  warnOnLegacyCssOptions(context, config.environments);
+
   const environmentNames = Object.keys(config.environments);
   const environmentNameRegexp = /^[\w$-]+$/;
   const validTargets = ['web', 'node', 'web-worker'];
@@ -289,8 +291,6 @@ export async function initRsbuildConfig({
       config,
       name,
     );
-
-    warnOnLegacyCssOptions(context, name, environmentConfig.css);
 
     const publicDir = environmentConfig.server?.publicDir;
     const normalizedEnvironmentConfig = {

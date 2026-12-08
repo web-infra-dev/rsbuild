@@ -44,52 +44,52 @@ describe('environment config', () => {
     expect(environments.legacy.css).toBe(false);
   });
 
-  it('should warn only in environments that still need to migrate the CSS Modules class name template', async () => {
+  it.each(['root', 'environment'])(
+    'should warn once for legacy CSS Modules options set at the %s level',
+    async (level) => {
+      const output = {
+        cssModules: { namedExport: false, exportGlobals: true },
+      };
+      const environment = level === 'environment' ? { output } : {};
+      const rsbuild = await createRsbuild({
+        config: {
+          css: { modules: { namedExports: true } },
+          output: level === 'root' ? output : undefined,
+          environments: { web: environment, other: environment },
+        },
+      });
+      const warn = rs
+        .spyOn(rsbuild.logger, 'warn')
+        .mockImplementation(() => {});
+
+      await rsbuild.initConfigs();
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
+      );
+    },
+  );
+
+  it('should ignore empty, legacy-only and plugin-provided CSS Modules options', async () => {
     const rsbuild = await createRsbuild({
       config: {
         css: true,
-        output: { cssModules: { localIdentName: 'app-[local]' } },
+        output: { cssModules: {} },
         environments: {
           web: {},
-          legacy: { css: false },
-          migrated: { css: { modules: { localIdentName: 'app-[local]' } } },
+          legacy: { css: false, output: { cssModules: { namedExport: true } } },
         },
       },
+    });
+    rsbuild.modifyEnvironmentConfig((config) => {
+      config.output.cssModules.auto = () => true;
     });
     const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
 
     await rsbuild.initConfigs();
 
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'Built-in CSS ignores `output.cssModules.localIdentName` in the "web" environment. Use `css.modules.localIdentName` to set the class name template.',
-      ),
-    );
-  });
-
-  it('should distinguish an environment-specific class name template from one set by a plugin', async () => {
-    const rsbuild = await createRsbuild({
-      config: {
-        css: true,
-        environments: {
-          web: { output: { cssModules: { localIdentName: 'app-[local]' } } },
-          other: {},
-        },
-      },
-    });
-    rsbuild.modifyEnvironmentConfig((config, { name }) => {
-      if (name === 'other')
-        config.output.cssModules.localIdentName = 'plugin-[local]';
-    });
-    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
-
-    await rsbuild.initConfigs();
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('"web" environment'),
-    );
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('should inherit the global data URI limit for unspecified asset types', async () => {
