@@ -9,6 +9,7 @@ import {
   getServerTerminator,
   isUrlPathUnderBase,
   joinUrlPath,
+  listenServer,
   printServerURLs,
   removeBasePath,
   resolvePort,
@@ -108,6 +109,36 @@ test('should not probe next port when strictPort is enabled', async () => {
     listenSpy?.mockRestore();
     await blocker2?.close();
     await blocker1.close();
+  }
+});
+
+test('should bind an HTTP server directly and retry on EADDRINUSE', async () => {
+  const blocker = net.createServer();
+  blocker.listen({ host: '127.0.0.1', port: 0 });
+  await once(blocker, 'listening');
+  const blockerAddress = blocker.address();
+  const occupiedPort =
+    blockerAddress && typeof blockerAddress !== 'string'
+      ? blockerAddress.port
+      : 0;
+
+  const server = http.createServer();
+  try {
+    const port = await listenServer(server, {
+      host: '127.0.0.1',
+      port: occupiedPort,
+      strictPort: false,
+    });
+
+    expect(server.listening).toBe(true);
+    expect(port).toBeGreaterThan(occupiedPort);
+    const address = server.address();
+    expect(address && typeof address !== 'string' ? address.port : 0).toBe(
+      port,
+    );
+  } finally {
+    await getServerTerminator(server)();
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
   }
 });
 

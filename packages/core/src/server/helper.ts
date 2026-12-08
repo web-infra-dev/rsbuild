@@ -1,6 +1,7 @@
+import { once } from 'node:events';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Http2SecureServer } from 'node:http2';
-import type { Socket } from 'node:net';
+import type { Server as NetServer, Socket } from 'node:net';
 import os from 'node:os';
 import { posix, relative, sep } from 'node:path';
 import { isNativeError } from 'node:util/types';
@@ -426,50 +427,42 @@ export function printServerURLs({
 }
 
 /**
- * Get available free port.
- * @param port - Current port want to use.
- * @param tryLimits - Maximum number of retries.
- * @param strictPort - Whether to throw an error when the port is occupied.
- * @returns Available port number.
+ * Bind a server instance to an available port, incrementing the port on `EADDRINUSE`
+ * unless `strictPort` is enabled.
  */
-export const getPort = async ({
-  host,
-  port,
-  strictPort,
-  tryLimits = 20,
-}: {
-  host: string;
-  port: string | number;
-  strictPort: boolean;
-  tryLimits?: number;
-}): Promise<number> => {
+export const listenServer = async (
+  server: NetServer,
+  {
+    host,
+    port,
+    strictPort,
+    tryLimits = 20,
+  }: {
+    host: string;
+    port: string | number;
+    strictPort: boolean;
+    tryLimits?: number;
+  },
+): Promise<number> => {
   if (typeof port === 'string') {
     port = Number.parseInt(port, 10);
   }
 
-  const { createServer } = await import('node:net');
   const original = port;
-
-  let found = false;
   let attempts = 0;
+  let lastError: unknown;
 
-  while (!found && attempts <= tryLimits) {
+  while (attempts <= tryLimits) {
     try {
-      await new Promise((resolve, reject) => {
-        const server = createServer();
-        server.unref();
-        server.on('error', reject);
-        server.listen({ port, host }, () => {
-          if (port === 0) {
-            const address = server.address();
-            if (address && typeof address !== 'string') {
-              port = address.port;
-            }
-          }
-          found = true;
-          server.close(resolve);
-        });
-      });
+      server.listen({ port, host });
+      await once(server, 'listening');
+      if (port === 0) {
+        const address = server.address();
+        if (address && typeof address !== 'string') {
+          return address.port;
+        }
+      }
+      return port;
     } catch (e) {
       if (!isNativeError(e) || !('code' in e) || e.code !== 'EADDRINUSE') {
         throw e;
@@ -482,20 +475,46 @@ export const getPort = async ({
           { cause: e },
         );
       }
+      lastError = e;
       port++;
       attempts++;
     }
   }
 
-  if (!found) {
-    throw new Error(
-      `${color.dim('[rsbuild:server]')} Failed to find an available port after ${
-        tryLimits + 1
-      } attempts, starting from ${color.yellow(original)}.`,
-    );
-  }
+  throw new Error(
+    `${color.dim('[rsbuild:server]')} Failed to find an available port after ${
+      tryLimits + 1
+    } attempts, starting from ${color.yellow(original)}.`,
+    { cause: lastError },
+  );
+};
 
-  return port;
+/**
+ * Get available free port.
+ * @param port - Current port want to use.
+ * @param tryLimits - Maximum number of retries.
+ * @param strictPort - Whether to throw an error when the port is occupied.
+ * @returns Available port number.
+ */
+export const getPort = async (options: {
+  host: string;
+  port: string | number;
+  strictPort: boolean;
+  tryLimits?: number;
+}): Promise<number> => {
+  const { createServer } = await import('node:net');
+  const server = createServer();
+  server.unref();
+
+  try {
+    return await listenServer(server, options);
+  } finally {
+    if (server.listening) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      });
+    }
+  }
 };
 
 export const resolvePort = async (
