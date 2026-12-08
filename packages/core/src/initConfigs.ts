@@ -209,7 +209,7 @@ const validateRsbuildConfig = (
   const environmentNames = Object.keys(config.environments);
   const environmentNameRegexp = /^[\w$-]+$/;
   const validTargets = ['web', 'node', 'web-worker'];
-  let warnedOnLegacyCss = false;
+  let warnedCssOptions: Set<string> | undefined;
 
   for (const name of environmentNames) {
     // ensure environment names are filesystem and property access safe
@@ -220,8 +220,9 @@ const validateRsbuildConfig = (
     }
 
     const environment = config.environments[name];
-    if (environment.css && !warnedOnLegacyCss) {
-      warnedOnLegacyCss = warnOnLegacyCssOptions(context, name);
+    if (environment.css) {
+      warnedCssOptions ??= new Set();
+      warnOnLegacyCssOptions(context, name, warnedCssOptions);
     }
 
     const outputConfig = environment.output;

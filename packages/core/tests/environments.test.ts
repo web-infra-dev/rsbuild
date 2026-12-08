@@ -71,6 +71,25 @@ describe('environment config', () => {
     },
   );
 
+  it('should warn once for tools.cssLoader even after warning about output.cssModules', async () => {
+    const tools = { cssLoader: { url: false } };
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        output: { cssModules: {} },
+        environments: { first: {}, second: { tools }, third: { tools } },
+      },
+    });
+    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
+
+    await rsbuild.initConfigs();
+
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(
+      '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
+    );
+  });
+
   it('should inherit the global data URI limit for unspecified asset types', async () => {
     const rsbuild = await createRsbuild({
       config: {
