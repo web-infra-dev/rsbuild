@@ -383,25 +383,32 @@ test('should inline assets independently for multiple environments', async ({
   expect(countCss('/dist/web1/')).toEqual(0);
 });
 
-test('should update source mapping URL in build', async ({ build }) => {
+test('should rebase source map annotations and preserve sourceMappingURL literals', async ({
+  build,
+}) => {
   const assetPrefix = 'https://example.com/base/';
   const rsbuild = await build({
     config: {
+      source: {
+        entry: { index: './src/source-map.js' },
+      },
       output: {
         filenameHash: false,
         inlineScripts: true,
+        inlineStyles: true,
+        sourceMap: true,
         assetPrefix,
       },
-      tools: toolsConfig,
     },
   });
 
-  const files = rsbuild.getDistFiles({ sourceMaps: true });
-  const indexHtml = getFileContent(files, '/index.html');
-
-  expect(
-    indexHtml.includes(
-      `//# sourceMappingURL=${assetPrefix}static/js/index.js.map`,
-    ),
-  ).toBeTruthy();
+  const html = getFileContent(rsbuild.getDistFiles(), '/index.html');
+  expect(html).toContain('# sourceMappingURL=js-literal');
+  expect(html).toContain('# sourceMappingURL=css-literal');
+  expect(html).toContain(
+    `//# sourceMappingURL=${assetPrefix}static/js/index.js.map`,
+  );
+  expect(html).toContain(
+    `/*# sourceMappingURL=${assetPrefix}static/css/index.css.map`,
+  );
 });

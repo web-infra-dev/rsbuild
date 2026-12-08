@@ -11,11 +11,56 @@ import type {
   Rspack,
 } from '../types';
 
+function getSourceMapURLStart(
+  source: string,
+  type: 'js' | 'css',
+): number | undefined {
+  let end = source.length;
+
+  while (end > 0) {
+    while (end > 0 && /\s/.test(source[end - 1])) {
+      end--;
+    }
+    if (end === 0) {
+      return;
+    }
+
+    let start: number;
+    let body: string;
+
+    if (end >= 4 && source.endsWith('*/', end)) {
+      start = source.lastIndexOf('/*', end - 4);
+      if (start < 0 || source.indexOf('*/', start + 2) !== end - 2) {
+        return;
+      }
+      body = source.slice(start + 2, end - 2);
+    } else if (type === 'js') {
+      start = source.lastIndexOf('\n', end - 1) + 1;
+      while (start < end && (source[start] === ' ' || source[start] === '\t')) {
+        start++;
+      }
+      if (!source.startsWith('//', start)) {
+        return;
+      }
+      body = source.slice(start + 2, end);
+    } else {
+      return;
+    }
+
+    const match = /^[@#][ \t]*sourceMappingURL=(\S*?)[ \t]*$/u.exec(body);
+    if (match) {
+      return match[1] ? source.indexOf('=', start) + 1 : undefined;
+    }
+
+    end = start;
+  }
+}
+
 /**
  * If we inlined the chunk to HTML, we should update the value of sourceMappingURL,
  * because the relative path of source code has been changed.
  */
-function updateSourceMappingURL({
+export function updateSourceMappingURL({
   source,
   compilation,
   publicPath,
@@ -27,25 +72,28 @@ function updateSourceMappingURL({
   publicPath: string;
   type: 'js' | 'css';
   config: NormalizedEnvironmentConfig;
-}) {
+}): string {
   const { devtool } = compilation.options;
 
-  if (
-    devtool &&
-    // If the source map is inlined, we do not need to update the sourceMappingURL
-    !devtool.includes('inline') &&
-    source.includes('# sourceMappingURL')
-  ) {
-    const prefix = addTrailingSlash(
-      ensureAssetPrefix(config.output.distPath[type] || '', publicPath),
-    );
-    return source.replace(
-      /# sourceMappingURL=/,
-      `# sourceMappingURL=${prefix}`,
-    );
+  if (!devtool || devtool.includes('inline') || devtool.includes('hidden')) {
+    return source;
   }
 
-  return source;
+  const start = getSourceMapURLStart(source, type);
+  if (start === undefined) {
+    return source;
+  }
+
+  const suffix = source.slice(start);
+  // Only relative URLs need rebasing when their containing asset changes.
+  if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(suffix)) {
+    return source;
+  }
+
+  const prefix = addTrailingSlash(
+    ensureAssetPrefix(config.output.distPath[type] || '', publicPath),
+  );
+  return source.slice(0, start) + prefix + suffix;
 }
 
 function getMatchedAsset(
