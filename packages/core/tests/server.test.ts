@@ -142,6 +142,66 @@ test('should bind an HTTP server directly and retry on EADDRINUSE', async () => 
   }
 });
 
+test('should inherit lastPort for port 0 and fall back to port 0 when occupied', async () => {
+  const blocker = net.createServer();
+  blocker.listen({ host: '127.0.0.1', port: 0 });
+  await once(blocker, 'listening');
+  const address = blocker.address();
+  const targetPort = address && typeof address !== 'string' ? address.port : 0;
+
+  let listenSpy: ReturnType<typeof rstest.spyOn> | undefined;
+
+  try {
+    listenSpy = rstest.spyOn(net.Server.prototype, 'listen');
+
+    const fallback = await resolvePort(
+      {
+        server: {
+          host: '127.0.0.1',
+          port: 0,
+          strictPort: true,
+        },
+      } as NormalizedConfig,
+      targetPort,
+    );
+
+    expect(listenSpy).toHaveBeenNthCalledWith(1, {
+      port: targetPort,
+      host: '127.0.0.1',
+    });
+    expect(listenSpy).toHaveBeenNthCalledWith(2, {
+      port: 0,
+      host: '127.0.0.1',
+    });
+    expect(fallback.port).toBeGreaterThan(0);
+    expect(fallback.port).not.toBe(targetPort);
+    expect(fallback.portTip).toBeUndefined();
+
+    listenSpy.mockRestore();
+    listenSpy = undefined;
+
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
+
+    const inherited = await resolvePort(
+      {
+        server: {
+          host: '127.0.0.1',
+          port: 0,
+          strictPort: true,
+        },
+      } as NormalizedConfig,
+      targetPort,
+    );
+    expect(inherited.port).toBe(targetPort);
+    expect(inherited.portTip).toBeUndefined();
+  } finally {
+    listenSpy?.mockRestore();
+    if (blocker.listening) {
+      await new Promise<void>((resolve) => blocker.close(() => resolve()));
+    }
+  }
+});
+
 test('should format routes correctly', () => {
   expect(
     formatRoutes(
