@@ -34,15 +34,27 @@ export const normalizeCssOptions = (
 export const warnOnLegacyCssOptions = (
   { originalConfig, logger }: InternalContext,
   name: string,
-): boolean => {
+  warned: Set<string>,
+): void => {
   const environment = originalConfig.environments?.[name];
-  if (originalConfig.output?.cssModules || environment?.output?.cssModules) {
+  if (
+    !warned.has('output.cssModules') &&
+    (originalConfig.output?.cssModules || environment?.output?.cssModules)
+  ) {
+    warned.add('output.cssModules');
     logger.warn(
       '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
     );
-    return true;
   }
-  return false;
+  if (
+    !warned.has('tools.cssLoader') &&
+    (originalConfig.tools?.cssLoader || environment?.tools?.cssLoader)
+  ) {
+    warned.add('tools.cssLoader');
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
+    );
+  }
 };
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
