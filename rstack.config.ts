@@ -41,6 +41,23 @@ define.lint(({ globalIgnores, importPlugin, js, rstestPlugin, ts }) => [
     },
   },
   {
+    files: ['e2e/cases/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@rstest/core', '@rstest/playwright'],
+              importNames: ['test', 'it'],
+              message: 'Import the Rsbuild test fixture from @e2e/helper.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.test.{ts,tsx}'],
     ...rstestPlugin.configs.recommended,
   },
