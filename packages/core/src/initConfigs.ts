@@ -290,10 +290,23 @@ export async function initRsbuildConfig({
       name,
     );
 
+    const { css } = environmentConfig;
+    if (css && (css === true || css.modules?.localIdentName === undefined)) {
+      const { originalConfig } = context;
+      const legacyTemplate =
+        originalConfig.environments?.[name]?.output?.cssModules
+          ?.localIdentName ?? originalConfig.output?.cssModules?.localIdentName;
+      if (legacyTemplate !== undefined) {
+        context.logger.warn(
+          `[rsbuild:config] Built-in CSS ignores \`output.cssModules.localIdentName\` in the "${name}" environment. Use \`css.modules.localIdentName\` to set the class name template.`,
+        );
+      }
+    }
+
     const publicDir = environmentConfig.server?.publicDir;
     const normalizedEnvironmentConfig = {
       ...environmentConfig,
-      css: normalizeCssOptions(environmentConfig.css, environmentConfig.mode),
+      css: normalizeCssOptions(css, environmentConfig.mode),
       dev: {
         ...normalizedBaseConfig.dev,
         ...environmentConfig.dev,
