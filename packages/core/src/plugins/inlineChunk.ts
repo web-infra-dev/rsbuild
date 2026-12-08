@@ -11,10 +11,6 @@ import type {
   Rspack,
 } from '../types';
 
-const SOURCE_MAP_COMMENT = /^[@#][ \t]*sourceMappingURL=(\S*?)[ \t]*$/u;
-const ABSOLUTE_OR_ROOT_URL = /^(?:[a-z][a-z\d+.-]*:|\/)/i;
-const WHITESPACE = /\s/;
-
 function getSourceMapURLStart(
   source: string,
   type: 'js' | 'css',
@@ -22,7 +18,7 @@ function getSourceMapURLStart(
   let end = source.length;
 
   while (end > 0) {
-    while (end > 0 && WHITESPACE.test(source[end - 1])) {
+    while (end > 0 && /\s/.test(source[end - 1])) {
       end--;
     }
     if (end === 0) {
@@ -51,7 +47,7 @@ function getSourceMapURLStart(
       return;
     }
 
-    const match = SOURCE_MAP_COMMENT.exec(body);
+    const match = /^[@#][ \t]*sourceMappingURL=(\S*?)[ \t]*$/u.exec(body);
     if (match) {
       return match[1] ? source.indexOf('=', start) + 1 : undefined;
     }
@@ -90,7 +86,7 @@ export function updateSourceMappingURL({
 
   const suffix = source.slice(start);
   // Only relative URLs need rebasing when their containing asset changes.
-  if (ABSOLUTE_OR_ROOT_URL.test(suffix)) {
+  if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(suffix)) {
     return source;
   }
 
