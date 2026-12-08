@@ -436,16 +436,30 @@ export const listenServer = async (
     host,
     port,
     strictPort,
+    lastPort,
     tryLimits = 20,
   }: {
     host: string;
     port: string | number;
     strictPort: boolean;
+    lastPort?: number;
     tryLimits?: number;
   },
 ): Promise<number> => {
   if (typeof port === 'string') {
     port = Number.parseInt(port, 10);
+  }
+
+  if (port === 0 && lastPort !== undefined) {
+    try {
+      server.listen({ port: lastPort, host });
+      await once(server, 'listening');
+      return lastPort;
+    } catch (e) {
+      if (!isNativeError(e) || !('code' in e) || e.code !== 'EADDRINUSE') {
+        throw e;
+      }
+    }
   }
 
   const original = port;
@@ -500,6 +514,7 @@ export const getPort = async (options: {
   host: string;
   port: string | number;
   strictPort: boolean;
+  lastPort?: number;
   tryLimits?: number;
 }): Promise<number> => {
   const { createServer } = await import('node:net');
@@ -525,11 +540,11 @@ export const resolvePort = async (
   portTip: string | undefined;
 }> => {
   const { host, port: originalPort, strictPort } = config.server;
-  const preferredPort = originalPort === 0 ? lastPort : undefined;
   const port = await getPort({
     host,
-    port: preferredPort ?? originalPort,
-    strictPort: preferredPort === undefined && strictPort,
+    port: originalPort,
+    strictPort,
+    lastPort,
   });
   const portTip =
     originalPort !== 0 && port !== originalPort
