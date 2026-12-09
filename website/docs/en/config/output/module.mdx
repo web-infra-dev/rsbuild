@@ -21,7 +21,7 @@ When building a web application, Rsbuild generates the output in the IIFE format
 
 If you want to output ES Modules instead, set `output.module` to `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     module: true,
@@ -37,7 +37,7 @@ When `output.module` is enabled, Rsbuild automatically adds `type="module"` to t
 
 When [output.target](/config/output/target) is `'web-worker'`, set `output.module` to `true` to output an ES module worker bundle, for example for runtimes that load workers with `type: 'module'`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',
@@ -50,7 +50,7 @@ export default {
 
 When building Node.js applications, Rsbuild outputs ES modules format by default. You can set `output.module` to `false` to output CommonJS format instead:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -65,7 +65,7 @@ Choose either of the following approaches to run ESM bundles in Node.js:
 
 1. Set the `type` field in package.json to `'module'`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module"
 }
@@ -73,7 +73,7 @@ Choose either of the following approaches to run ESM bundles in Node.js:
 
 2. Change the output JavaScript file extension to `.mjs`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filename: {

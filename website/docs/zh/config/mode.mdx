@@ -26,7 +26,7 @@ Rsbuild CLI 支持使用 `--env-mode` 选项来指定 env 模式，详见 ["Env 
 
 显式设置的 `mode` 会优先用于确定构建模式，但不会修改 Node.js 进程中的 `process.env.NODE_ENV`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   mode: 'production',
 };

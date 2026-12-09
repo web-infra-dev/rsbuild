@@ -42,7 +42,7 @@ Rsbuild 内置的 Rspack 配置会随着迭代而发生变化，这些变化不�
 
 `env` 参数是 `process.env.NODE_ENV` 的当前值，未设置时为空字符串，也可能包含 `'staging'` 等自定义值。比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { env }) => {
@@ -60,7 +60,7 @@ export default {
 
 一个布尔值，表示当前是否为开发模式构建，当 [mode](/config/mode) 为 `development` 时，值为 `true`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isDev }) => {
@@ -78,7 +78,7 @@ export default {
 
 一个布尔值，表示当前是否为生产模式构建，当 [mode](/config/mode) 为 `production` 时，值为 `true`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isProd }) => {
@@ -98,7 +98,7 @@ export default {
 
 你可以为不同的构建目标设置不同的 Rspack 配置，比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { target }) => {
@@ -117,7 +117,7 @@ export default {
 
 一个布尔值，表示当前 [构建目标](/config/output/target) 是否为 `node`，等价于 `target === 'node'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isServer }) => {
@@ -135,7 +135,7 @@ export default {
 
 一个布尔值，表示当前 [构建目标](/config/output/target) 是否为 `web-worker`，等价于 `target === 'web-worker'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isWebWorker }) => {
@@ -153,7 +153,7 @@ export default {
 
 Rspack 实例，等价于 `import { rspack } from '@rsbuild/core'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { rspack }) => {
@@ -175,7 +175,7 @@ export default {
 
 和当前环境有关的上下文信息。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environment }) => {
@@ -191,7 +191,7 @@ export default {
 
 所有环境的上下文信息。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environments }) => {
@@ -207,7 +207,7 @@ export default {
 
 对应 [html-rspack-plugin](https://github.com/rstackjs/html-rspack-plugin) 插件的默认导出。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { HtmlPlugin }) => {

@@ -15,7 +15,7 @@ Rsbuild supports compiling [Emotion](https://github.com/emotion-js/emotion). Add
 - [swcReactOptions.importSource](/plugins/list/plugin-react#swcreactoptions)
 - [@swc/plugin-emotion](https://npmjs.com/package/@swc/plugin-emotion)
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -45,7 +45,7 @@ export default defineConfig({
 
 You can use [styled-jsx](https://github.com/vercel/styled-jsx) through [@swc/plugin-styled-jsx](https://npmjs.com/package/@swc/plugin-styled-jsx):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -73,7 +73,7 @@ Rsbuild supports [@vanilla-extract/webpack-plugin](https://npmjs.com/package/@va
 
 Currently, Rspack has an [HMR issue](https://github.com/web-infra-dev/rsbuild/issues/6049) when `splitChunks` is used with `@vanilla-extract/webpack-plugin`. In development mode, you can use a dedicated `splitChunks` configuration to avoid the issue.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { VanillaExtractPlugin } from '@vanilla-extract/webpack-plugin';
@@ -111,7 +111,7 @@ export default defineConfig({
 
 When importing static assets, use import syntax:
 
-```ts title="src/App.css.ts"
+```ts filename="src/App.css.ts"
 import { style } from '@vanilla-extract/css';
 import logoUrl from './logo.png';
 
@@ -122,7 +122,7 @@ export const containerStyle = style({
 
 Since `logoUrl` already resolves to the dist directory, `css-loader` doesn't need to process it again. Disable CSS URL processing via [tools.cssLoader.url](/config/tools/css-loader) to avoid module resolution errors:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   // ... other config
   tools: {
@@ -139,7 +139,7 @@ export default defineConfig({
 
 You can use [StyleX](https://github.com/facebook/stylex) via [@stylexjs/unplugin](https://stylexjs.com/docs/api/configuration/unplugin#rspack):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import stylexPlugin from '@stylexjs/unplugin/rspack';
@@ -164,7 +164,7 @@ Rsbuild supports compiling styled-components, improving the debugging experience
 
 To use styled-components, we recommend using the [@rsbuild/plugin-styled-components](https://github.com/rsbuild-contrib/rsbuild-plugin-styled-components).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginStyledComponents } from '@rsbuild/plugin-styled-components';
 

@@ -22,7 +22,7 @@ Controls the priority of fields in a package.json used to locate a package's ent
 
 The value of `resolve.mainFields` overrides the default value of Rsbuild:
 
-```js title="rsbuild.config.ts"
+```js filename="rsbuild.config.ts"
 export default {
   resolve: {
     mainFields: ['custom', 'module', 'main'],
@@ -34,7 +34,7 @@ export default {
 
 Configure different `mainFields` for different [environments](/config/environments):
 
-```js title="rsbuild.config.ts"
+```js filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

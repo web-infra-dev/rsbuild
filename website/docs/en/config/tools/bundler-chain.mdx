@@ -42,7 +42,7 @@ Please refer to: [RspackChain examples](/guide/configuration/rspack#use-bundler-
 
 The `env` parameter is the current value of `process.env.NODE_ENV`, or an empty string when it is unset. It may also contain a custom value such as `'staging'`. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { env }) => {
@@ -60,7 +60,7 @@ export default {
 
 A boolean value indicating whether this is a development build. Set to `true` when the [mode](/config/mode) is `development`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isDev }) => {
@@ -78,7 +78,7 @@ export default {
 
 A boolean value indicating whether this is a production build. Set to `true` when the [mode](/config/mode) is `production`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isProd }) => {
@@ -98,7 +98,7 @@ The current [build target](/config/output/target).
 
 You can set different Rspack configurations for different build targets, for example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { target }) => {
@@ -117,7 +117,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `node`, equivalent to `target === 'node'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isServer }) => {
@@ -135,7 +135,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `web-worker`, equivalent to `target === 'web-worker'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isWebWorker }) => {
@@ -153,7 +153,7 @@ export default {
 
 The Rspack instance, the same as `import { rspack } from '@rsbuild/core'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { rspack }) => {
@@ -175,7 +175,7 @@ export default {
 
 Context information for the current environment.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environment }) => {
@@ -191,7 +191,7 @@ export default {
 
 Context information for all environments.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environments }) => {
@@ -207,7 +207,7 @@ export default {
 
 The default export of [html-rspack-plugin](https://github.com/rstackjs/html-rspack-plugin).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { HtmlPlugin }) => {

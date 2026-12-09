@@ -12,7 +12,7 @@ Rsbuild provides server APIs for both dev and preview servers, available through
 
 Rsbuild provides the [server.setup](/config/server/setup) option to access dev and preview server instances.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -268,7 +268,7 @@ rsbuildServer.connectWebSocket({ server: httpServer });
 
 Provides Rsbuild's [environment API](/api/javascript-api/environment-api#environment-api), which allows you to get the build outputs information for a specific environment in the server side.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const rsbuildServer = await rsbuild.createDevServer();
 const webStats = await rsbuildServer.environments.web.getStats();
 

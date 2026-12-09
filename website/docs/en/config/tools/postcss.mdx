@@ -15,7 +15,7 @@ When `tools.postcss` is a function, the default options will be passed in as the
 
 For example, to add a PostCSS plugin, you can call the [addPlugins](#addplugins) utility function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts, { addPlugins }) => {
@@ -27,7 +27,7 @@ export default {
 
 To pass parameters to the PostCSS plugin, call the PostCSS plugin as a function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts, { addPlugins }) => {
@@ -42,7 +42,7 @@ export default {
 
 You can also modify the default `postcss-loader` options:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -54,7 +54,7 @@ export default {
 
 `tools.postcss` can return a config object and completely replace the default config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: () => {
@@ -72,7 +72,7 @@ export default {
 
 When `tools.postcss` is an object, it will be merged with the default configuration using `Object.assign`. Note that `Object.assign` is a shallow copy and will completely overwrite the built-in `presets` or `plugins` array, please use it with caution.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: {
@@ -106,7 +106,7 @@ type AddPlugins = (
 
 For adding additional PostCSS plugins, You can pass in a single PostCSS plugin, or an array of PostCSS plugins.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (config, { addPlugins }) => {
@@ -121,7 +121,7 @@ export default {
 
 To add plugins before the existing plugins, set `order` option to `pre`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (config, { addPlugins }) => {
@@ -139,7 +139,7 @@ export default {
 
 For example, use `postcss-plugin-a` for file paths containing `foo`, and use `postcss-plugin-b` for other file paths:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: {

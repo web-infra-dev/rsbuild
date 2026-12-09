@@ -34,7 +34,7 @@ TanStack Start 管理 client 和 server entry、部署产物及框架特定插�
 
 下一步，你需要把 package.json 中的 npm scripts 更新为 Rsbuild 的 CLI 命令。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "vite", // [!code --]
@@ -51,7 +51,7 @@ TanStack Start 管理 client 和 server entry、部署产物及框架特定插�
 
 在 package.json 的同级目录下创建 Rsbuild 的配置文件 `rsbuild.config.ts`，并添加以下内容：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -67,14 +67,14 @@ Rsbuild 与 Vite 默认的构建入口不同，Vite 使用 `index.html` 作为�
 
 以一个新建的 Vite 项目为例，首先删除 `index.html` 中的 `<script>` 标签：
 
-```html title="index.html"
+```html filename="index.html"
 <!-- [!code --] -->
 <script type="module" src="/src/main.ts"></script>
 ```
 
 然后添加如下配置即可。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     template: './index.html',
@@ -190,7 +190,7 @@ Rsbuild 会在构建时自动注入 `<script>` 标签到生成的 HTML 文件中
 
 Vite 开发服务器的默认端口是 `5173`，而 Rsbuild 的默认端口是 `3000`。如果你的项目依赖 `5173`，可以通过以下配置保持 Vite 原有的端口：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 5173,
@@ -219,7 +219,7 @@ Rsbuild 默认注入了以下 [环境变量](/guide/advanced/env-vars)：
 
 Vite 通过 `vite/client` 提供了一些预设的类型定义，迁移到 Rsbuild 时，你可以将它替换为 `@rsbuild/core` 提供的 [预设类型](/guide/basic/typescript#preset-types)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["vite/client"], // [!code --]

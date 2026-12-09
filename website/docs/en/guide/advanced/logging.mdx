@@ -16,7 +16,7 @@ This guide explains how to control Rsbuild log output, customize the logger for 
 
 For example, when `logLevel` is set to `warn`, Rsbuild only outputs warning and error logs:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
 
 By default, `dev.client.logLevel` inherits the root [logLevel](/config/log-level).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -48,7 +48,7 @@ Each Rsbuild instance creates its own logger when it is initialized. You can cre
 
 For example, the following config makes the current instance output only `warn` and `error` logs:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger, defineConfig } from '@rsbuild/core';
 
 const customLogger = createLogger({
@@ -64,7 +64,7 @@ export default defineConfig({
 
 You can use `prefix` to add a fixed prefix to each log message:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger } from '@rsbuild/core';
 
 const logger = createLogger({
@@ -78,7 +78,7 @@ logger.info('hello'); // info    [web] hello
 
 You can use `override()` to replace some logger methods with a custom output format:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger } from '@rsbuild/core';
 
 const logger = createLogger();

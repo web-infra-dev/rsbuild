@@ -27,7 +27,7 @@ type BuildCacheConfig =
 
 设置 `performance.buildCache` 为 `true` 将启用持久化构建缓存：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     buildCache: true,
@@ -37,7 +37,7 @@ export default {
 
 或者仅在开发模式下启用缓存：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isDev = process.env.NODE_ENV === 'development';
 
 export default {
@@ -56,7 +56,7 @@ export default {
 
 设置缓存文件的存放目录。相对路径基于项目根目录解析。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -77,7 +77,7 @@ export default {
 
 `cacheDigest` 可以用于添加一些会对构建结果产生影响的变量，例如 `process.env.SOME_ENV`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     buildCache: {
@@ -114,7 +114,7 @@ Rsbuild 会将以下配置文件作为默认的构建依赖：
 
 当你添加其他构建依赖时，Rsbuild 会将这些自定义依赖与默认依赖合并，并传递给 Rspack。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     buildCache: {
@@ -128,7 +128,7 @@ export default {
 
 通过 [onAfterEnvironmentCompile](/plugins/dev/hooks#onafterenvironmentcompile) 钩子，可以在每次编译完成后读取缓存统计信息，查看缓存结果是否被复用。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({

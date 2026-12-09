@@ -34,7 +34,7 @@ TanStack Start manages client and server entries, deployment output, and framewo
 
 Next, update the npm scripts in your package.json to run Rsbuild CLI commands.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev": "vite", // [!code --]
@@ -51,7 +51,7 @@ Next, update the npm scripts in your package.json to run Rsbuild CLI commands.
 
 Create an Rsbuild configuration file named `rsbuild.config.ts` alongside package.json, and add the following content:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -67,14 +67,14 @@ When migrating from Vite to Rsbuild, use Rsbuild's [source.entry](/config/source
 
 Using a newly created Vite project as an example, first delete the `<script>` tags from `index.html`:
 
-```html title="index.html"
+```html filename="index.html"
 <!-- [!code --] -->
 <script type="module" src="/src/main.ts"></script>
 ```
 
 Then add the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     template: './index.html',
@@ -190,7 +190,7 @@ Notes:
 
 Vite's dev server uses port `5173` by default, while Rsbuild uses port `3000` by default. If your project depends on `5173`, you can keep Vite's original port with the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 5173,
@@ -219,7 +219,7 @@ Rsbuild injects the following [environment variables](/guide/advanced/env-vars) 
 
 Vite provides some preset type definitions through `vite/client`. When migrating to Rsbuild, replace it with the [preset types](/guide/basic/typescript#preset-types) provided by `@rsbuild/core`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["vite/client"], // [!code --]

@@ -38,7 +38,7 @@ type Auto =
 
 例如，为 `shared/` 目录下的文件额外启用 CSS Modules：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -52,7 +52,7 @@ export default {
 
 你也可以使用正则表达式替换默认匹配规则。例如，为以 `.module.*` 或自定义的 `.scoped.*` 后缀结尾的文件启用 CSS Modules：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -83,7 +83,7 @@ type CSSModulesLocalsConvention =
 - `dashes`：只有类名中的破折号会被驼峰化，然后被导出。原始类名也会被导出。
 - `dashesOnly`：类名中的破折号会被驼峰化，然后被导出。原始类名不会被导出。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -97,7 +97,7 @@ export default {
 
 假设你有以下 CSS 文件：
 
-```css title="src/style.module.css"
+```css filename="src/style.module.css"
 .dash-class {
   color: blue;
 }
@@ -111,7 +111,7 @@ export default {
 
 不同的 `exportLocalsConvention` 配置会产生不同的导出结果：
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import styles from './style.module.css';
 
 console.log(styles);
@@ -142,7 +142,7 @@ console.log(styles);
 
 将 `exportGlobals` 设置为 `true`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -154,7 +154,7 @@ export default {
 
 在 CSS Modules 中使用 `:global()`：
 
-```css title="style.module.css"
+```css filename="style.module.css"
 :global(.blue) {
   color: blue;
 }
@@ -166,7 +166,7 @@ export default {
 
 然后你可以导入 `:global()` 包裹的类名：
 
-```tsx title="Button.tsx"
+```tsx filename="Button.tsx"
 import styles from './style.module.css';
 
 console.log(styles.blue); // 'blue'
@@ -218,7 +218,7 @@ console.log(styles.header);
 
 将 `localIdentName` 设置为其他值，例如更简短的五位哈希值：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -266,7 +266,7 @@ type Mode =
 
 例如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -282,7 +282,7 @@ export default {
 
 例如，对 `.module.css` 文件使用局部作用域，对其他文件使用全局样式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -304,7 +304,7 @@ export default {
 
 是否具名导出 class names。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -316,7 +316,7 @@ export default {
 
 ### 示例
 
-```css title="style.module.css"
+```css filename="style.module.css"
 .foo {
   color: blue;
 }

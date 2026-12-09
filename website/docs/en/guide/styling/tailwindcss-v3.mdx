@@ -20,7 +20,7 @@ import { PackageManagerTabs } from '@theme';
 
 You can register the `tailwindcss` PostCSS plugin through a [PostCSS configuration file](https://github.com/webpack/postcss-loader#config) or [tools.postcss](/config/tools/postcss).
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     tailwindcss: {},
@@ -32,7 +32,7 @@ module.exports = {
 
 Create a `tailwind.config.js` file in the root directory of your project and add the following content:
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
@@ -49,7 +49,7 @@ The above configuration is for reference only and can be modified to suit the ne
 
 Note that the `content` option should include the paths to all source files that contain Tailwind class names. For details, see [tailwindcss - Content Configuration](https://v3.tailwindcss.com/docs/content-configuration).
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -67,7 +67,7 @@ module.exports = {
 
 - You can directly pass the Tailwind CSS configuration to the PostCSS configuration file:
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     tailwindcss: {
@@ -80,7 +80,7 @@ module.exports = {
 
 - You can also set the Tailwind CSS configuration through [tools.postcss](/config/tools/postcss):
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 import tailwindcss from 'tailwindcss';
 
 export default {
@@ -105,7 +105,7 @@ But we recommend placing the Tailwind CSS configuration in `tailwind.config.*` b
 
 Add the `@tailwind` directives in your CSS entry file:
 
-```css title="main.css"
+```css filename="main.css"
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -139,7 +139,7 @@ Therefore, we recommend that you specify the paths to be scanned accurately to a
 
 Here is a bad example of scanning the `node_modules`:
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -152,7 +152,7 @@ module.exports = {
 
 Sometimes, you may accidentally scan the `node_modules` directory, for example, when scanning files in a monorepo:
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 module.exports = {
   content: [
     './src/**/*.{html,js,ts,jsx,tsx}',
@@ -169,7 +169,7 @@ To optimize the size of Tailwind CSS styles, you can try [rsbuild-plugin-tailwin
 
 This plugin reads the module graph information of Rspack, automatically sets the accurate `content` configuration to generate minimal Tailwind CSS styles.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindCSS } from 'rsbuild-plugin-tailwindcss';
 
 export default {

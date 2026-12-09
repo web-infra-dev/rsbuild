@@ -37,7 +37,7 @@ type Environments = {
 
 分别为 `web` (client) 和 `node` (SSR) 环境配置 Rsbuild：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   // 所有环境共享配置
   resolve: {
@@ -140,7 +140,7 @@ const nodeConfig = {
 
 由于 environment 名称会用于目录名和对象属性名，因此建议只包含字母、数字、`-`、`_` 和 `$`，使用其他字符时，Rsbuild 会输出 warning 进行提示。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     someName: {}, // ✅

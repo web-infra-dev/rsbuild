@@ -27,7 +27,7 @@ Rsbuild supports defining different Rsbuild configurations for each environment 
 
 For example, if your project needs SSR support, you need to define different configurations for the client and server. You can define web and node environments.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     // Configure the web environment for browsers
@@ -107,7 +107,7 @@ config inspection completed, generated files:
 
 When `environments` is not specified, Rsbuild creates an environment by default with the same name as the current target type (the value of [output.target](/config/output/target)).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web',
@@ -117,7 +117,7 @@ export default {
 
 The above config is equivalent to a simplification of the following config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -153,7 +153,7 @@ Plugins configured through the [plugins](/config/plugins) field support running 
 
 For example, enable the React plugin only in the web environment:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 
 export default {
@@ -189,7 +189,7 @@ You can use [output.distPath.root](/config/output/dist-path) to set independent 
 
 For example, output the web bundles to `dist/client` and the node bundles to `dist/server`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -368,7 +368,7 @@ To control the build order between different environments, you can set build dep
 
 For example, if you need to build the `web` environment first, then build the `node` environment, you can add the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

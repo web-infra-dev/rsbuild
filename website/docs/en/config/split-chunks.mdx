@@ -67,7 +67,7 @@ The default splitting strategy in Rsbuild, with the following rules:
 - When the React plugin is used, React-related packages are automatically split into separate chunks. See [React plugin - splitChunks](/plugins/list/plugin-react#splitchunks)
 - When the Vue plugin is used, Vue-related packages are automatically split into separate chunks. See [Vue plugin - splitChunks](/plugins/list/plugin-vue#splitchunks)
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'default',
@@ -79,7 +79,7 @@ export default {
 
 `per-package` splits dependencies in `node_modules` by npm package. Each package is bundled into its own chunk, with names like `npm-react.js` or `npm-babel_runtime.js`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'per-package',
@@ -91,7 +91,7 @@ export default {
 
 `single-vendor` merges all third-party dependencies in `node_modules` into a single vendor chunk.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'single-vendor',
@@ -103,7 +103,7 @@ export default {
 
 `none` disables Rsbuild's built-in preset rules. This is useful when you want to rely on Rspack defaults or only use your custom options.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'none',
@@ -115,7 +115,7 @@ export default {
 
 Apart from the `preset` option, all other options behave the same as in Rspack. For detailed usage, see the [Rspack documentation](https://rspack.rs/plugins/split-chunks-plugin).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     // Rsbuild-specific option
@@ -142,7 +142,7 @@ Rsbuild first converts the preset rules into a configuration object, then merges
 
 To disable chunk splitting, set `splitChunks` to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: false,
 };
@@ -150,7 +150,7 @@ export default {
 
 With `splitChunks: false`, modules loaded with dynamic `import()` are still emitted as separate async chunks. To bundle these modules into existing chunks as well, also set Rspack's [output.asyncChunks](https://rspack.rs/config/output#outputasyncchunks) to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: false,
   tools: {

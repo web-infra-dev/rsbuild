@@ -26,7 +26,7 @@ import { PackageManagerTabs } from '@theme';
 
 Register the plugin in Rsbuild config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
@@ -41,7 +41,7 @@ export default {
 
 After registration, when a JavaScript import references an SVG with the `?react` suffix, Rsbuild calls SVGR to transform the SVG into a React component.
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import Logo from './logo.svg?react';
 
 export const App = () => <Logo />;
@@ -67,7 +67,7 @@ pluginSvgr({
 });
 ```
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import { ReactComponent as Logo } from './logo.svg';
 
 export const App = () => <Logo />;
@@ -289,7 +289,7 @@ pluginSvgr({
 });
 ```
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import Logo from './logo.svg?svgr';
 
 export const App = () => <Logo />;
@@ -331,7 +331,7 @@ pluginSvgr({
 
 When imported, `a.svg` will be transformed into a React component, while `b.svg` will be treated as a regular static asset:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import component from './a.svg';
 import url from './b.svg';
 
@@ -359,7 +359,7 @@ pluginSvgr({
 
 - SVGs referenced in page-a will be transformed to React components:
 
-```ts title="page-a/index.ts"
+```ts filename="page-a/index.ts"
 import Logo from './logo.svg';
 
 console.log(Logo); // => React component
@@ -367,7 +367,7 @@ console.log(Logo); // => React component
 
 - SVGs referenced in page-b will be treated as static assets:
 
-```ts title="page-b/index.ts"
+```ts filename="page-b/index.ts"
 import url from './logo.svg';
 
 console.log(url); // => Resource url

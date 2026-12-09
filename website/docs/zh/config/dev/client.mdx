@@ -56,7 +56,7 @@ const defaultConfig = {
 
 比如当你使用代理工具进行开发时，实际访问的可能是一个线上域名，此时你可以手动配置 `dev.client`，将 WebSocket URL 指向本地的开发服务器。下面是一个示例，WebSocket 请求的地址为 `ws://127.0.0.1:3000/rsbuild-hmr`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -80,7 +80,7 @@ export default {
 
 默认通过 `/rsbuild-hmr` 连接到 dev server，因此生成的 WebSocket URL 为 `ws://<host>:<port>/rsbuild-hmr`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -101,7 +101,7 @@ export default {
 
 你可以设置固定端口号：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -118,7 +118,7 @@ Rsbuild server 监听的端口号可能会发生变更。比如，当端口被�
 - 开启 [server.strictPort](/config/server/strict-port)。
 - 使用 `<port>` 占位符来指代当前端口号，Rsbuild 会将占位符替换为实际监听的端口号。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -137,7 +137,7 @@ export default {
 
 默认值为空字符串，浏览器会使用当前页面的 `location.hostname`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -156,7 +156,7 @@ export default {
 
 默认在 HTTPS 页面使用 `wss`，其他情况使用 `ws`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -189,7 +189,7 @@ type Overlay =
 
 如果需要禁用错误浮层，可以将其设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -210,7 +210,7 @@ export default {
 
 当禁用该选项时，构建错误仍会打印到浏览器控制台，但不会显示错误浮层：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -224,7 +224,7 @@ export default {
 
 你也可以传入一个过滤函数，用于控制哪些格式化后的构建错误会渲染到浮层中。当某个构建错误被过滤掉时，它仍会打印到浏览器控制台，但不会显示在错误浮层中：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -245,7 +245,7 @@ export default {
 
 当启用该选项时，Rsbuild 会在开发环境下捕获运行时错误，例如 JavaScript 执行错误和未处理的 Promise rejection，并将其显示在错误浮层中：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -259,7 +259,7 @@ export default {
 
 你也可以传入一个过滤函数，用于控制哪些运行时错误会渲染到浮层中。过滤函数在 Node.js 中执行，并且 `error.name` 会设置为浏览器端原始错误的名称。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -283,7 +283,7 @@ export default {
 
 `dev.client.logLevel` 用于控制 Rsbuild 在浏览器控制台输出的客户端日志级别。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -309,7 +309,7 @@ export default {
 
 当连接中断时，Rsbuild 会按递增的时间间隔进行重连尝试。达到最大次数后将停止重连。重连成功后，HMR 和相关功能会自动恢复。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -331,7 +331,7 @@ export default {
 
 该模块需要 default export 一个函数，签名为 `(url: string) => string`。Rsbuild 会传入生成好的 WebSocket URL，函数需要返回最终使用的 WebSocket URL 字符串。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -341,7 +341,7 @@ export default {
 };
 ```
 
-```ts title="src/resolveWebSocketUrl.ts"
+```ts filename="src/resolveWebSocketUrl.ts"
 export default function resolveWebSocketUrl(url: string): string {
   const resolved = new URL(url);
   const script = document.currentScript as HTMLScriptElement | null;

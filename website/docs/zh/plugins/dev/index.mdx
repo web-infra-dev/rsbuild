@@ -62,7 +62,7 @@ const rsbuildPlugin = () => ({
 
 ### 插件示例
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export type PluginFooOptions = {
@@ -83,7 +83,7 @@ export const pluginFoo = (options: PluginFooOptions = {}): RsbuildPlugin => ({
 
 注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginFoo } from './pluginFoo';
 
 export default {
@@ -110,7 +110,7 @@ export default {
 
 下面是一个例子：
 
-```ts title="pluginFooBar.ts"
+```ts filename="pluginFooBar.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export const pluginFooBar = (): RsbuildPlugin => ({
@@ -141,7 +141,7 @@ Rsbuild 支持同时为多个环境构建产物，并支持某个插件[仅在�
 
 下面是一个 Environment 插件例子：
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export type PluginFooOptions = {
@@ -294,7 +294,7 @@ export const pluginEslint = (options?: Options): RsbuildPlugin => ({
 
 例如，向插件暴露 `getState` 和 `setCount` 方法：
 
-```ts title="myToolkit.ts"
+```ts filename="myToolkit.ts"
 import { createRsbuild } from '@rsbuild/core';
 
 export const MY_TOOLKIT_ID = 'my-toolkit';
@@ -319,7 +319,7 @@ rsbuild.expose(MY_TOOLKIT_ID, {
 
 然后，插件可以通过 [api.useExposed()](/plugins/dev/core#apiuseexposed) 方法访问这些扩展 API：
 
-```ts title="myPlugin.ts"
+```ts filename="myPlugin.ts"
 import { MY_TOOLKIT_ID } from './myToolkit';
 
 const myPlugin = {

@@ -17,7 +17,7 @@ description: '控制在指定端口被占用时，Rsbuild 是否直接抛出错�
 
 启用严格端口模式，确保在指定端口被占用时开发服务器会失败：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     strictPort: true,
@@ -29,7 +29,7 @@ export default {
 
 当你需要确保应用运行在特定端口上时：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 3333,

@@ -67,7 +67,7 @@ Rsbuild 默认的拆包策略，包含如下规则：
 - 注册 React 插件时，自动拆分 React 相关包到独立的 chunks，详见 [React 插件 - splitChunks](/plugins/list/plugin-react#splitchunks)
 - 注册 Vue 插件时，自动拆分 Vue 相关包到独立的 chunks，详见 [Vue 插件 - splitChunks](/plugins/list/plugin-vue#splitchunks)
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'default',
@@ -79,7 +79,7 @@ export default {
 
 `per-package` 会按照 npm 包粒度对 `node_modules` 中的依赖进行拆分，每个包对应一个独立的 chunk，生成类似 `npm-react.js` 或 `npm-babel_runtime.js` 的 chunk 名。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'per-package',
@@ -91,7 +91,7 @@ export default {
 
 `single-vendor` 会将 `node_modules` 中的所有第三方依赖合并到一个统一的 vendor chunk 中。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'single-vendor',
@@ -103,7 +103,7 @@ export default {
 
 `none` 会关闭 Rsbuild 内置的预设规则。当你希望使用 Rspack 的默认行为或仅使用自定义配置时可以使用。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'none',
@@ -116,7 +116,7 @@ export default {
 
 除 `preset` 之外，其余配置项的行为与 Rspack 的 `optimization.splitChunks` 保持一致，详细用法请参考 [Rspack 文档](https://rspack.rs/zh/plugins/split-chunks-plugin)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     // Rsbuild 特有选项
@@ -143,7 +143,7 @@ Rsbuild 会先将预设规则转换为配置对象，再与你配置的 `splitCh
 
 如果你希望关闭 chunk 拆分，可以将 `splitChunks` 设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: false,
 };
@@ -151,7 +151,7 @@ export default {
 
 设置 `splitChunks: false` 后，动态 `import()` 引入的模块仍会生成独立的异步 chunk。若要将这些模块也打包到已有的 chunk 中，可以同时将 Rspack 的 [output.asyncChunks](https://rspack.rs/zh/config/output#outputasyncchunks) 设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: false,
   tools: {

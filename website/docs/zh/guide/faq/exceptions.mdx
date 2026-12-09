@@ -96,7 +96,7 @@ export type { Foo } from './utils'; // 显式导出类型（推荐）
 
 在个别情况下，以上报错是由第三方依赖引入的，你无法直接修改它。此时，如果你确定该问题不影响你的应用，那么可以添加以下配置，将 `error` 日志修改为 `warn` 级别：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -138,7 +138,7 @@ Rsbuild 在生产构建时会默认开启 Rspack 的 tree shaking 功能，tree 
 
 比如，在 `rsbuild build` 命令前添加参数：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build" // [!code --]

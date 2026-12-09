@@ -15,7 +15,7 @@ Rsbuild 默认集成 PostCSS，你可以通过 `tools.postcss` 对 [postcss-load
 
 例如，需要新增一个 PostCSS 插件，调用 [addPlugins](#addplugins) 工具函数即可：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts, { addPlugins }) => {
@@ -27,7 +27,7 @@ export default {
 
 需要给 PostCSS 插件传递参数时，可以将 PostCSS 插件作为一个函数调用：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts, { addPlugins }) => {
@@ -42,7 +42,7 @@ export default {
 
 也可以修改默认的 `postcss-loader` 选项：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -54,7 +54,7 @@ export default {
 
 `tools.postcss` 可以返回一个配置对象，并完全替换默认配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: () => {
@@ -72,7 +72,7 @@ export default {
 
 当 `tools.postcss` 是一个 object 时，它会与默认配置通过 `Object.assign` 合并。注意 `Object.assign` 是浅拷贝，它会完全覆盖内置的 `plugins` 数组，请谨慎使用。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: {
@@ -104,7 +104,7 @@ type AddPlugins = (
 
 用于添加额外的 PostCSS 插件，你可以传入单个 PostCSS 插件，也可以传入 PostCSS 插件数组。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (config, { addPlugins }) => {
@@ -119,7 +119,7 @@ export default {
 
 要在已有的插件之前添加插件，设置 `order` 选项为 `pre`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (config, { addPlugins }) => {
@@ -137,7 +137,7 @@ export default {
 
 例如，为路径中包含 `foo` 的文件使用 `postcss-plugin-a`，为其他文件使用 `postcss-plugin-b`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: {

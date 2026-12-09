@@ -38,7 +38,7 @@ description: '通过 html.inject 控制 script 标签的插入位置，支持按
 
 添加如下配置，可以将 `<script>` 插入至 `<body>` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     inject: 'body',
@@ -80,7 +80,7 @@ type InjectFunction = (context: {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称设置不同的 `inject` 方式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     inject({ entryName }) {
@@ -98,7 +98,7 @@ export default {
 
 例如，在 `a.js` 和 `b.js` 两个脚本之间插入 Rsbuild 生成的 `<script>` 标签：
 
-```html title="index.html"
+```html filename="index.html"
 <html>
   <head>
     <script src="https://example.com/a.js"></script>

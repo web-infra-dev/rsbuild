@@ -16,7 +16,7 @@ description: '系统了解 Rsbuild 中 logger、createLogger、customLogger、lo
 
 例如，将 `logLevel` 设置为 `warn` 后，Rsbuild 只会输出警告和错误日志：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
 
 默认情况下，`dev.client.logLevel` 会继承根级的 [logLevel](/config/log-level)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -48,7 +48,7 @@ export default defineConfig({
 
 例如，下面的配置会让当前实例只输出 `warn` 和 `error` 级别的日志：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger, defineConfig } from '@rsbuild/core';
 
 const customLogger = createLogger({
@@ -64,7 +64,7 @@ export default defineConfig({
 
 可以通过 `prefix` 为每条日志附加固定前缀：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger } from '@rsbuild/core';
 
 const logger = createLogger({
@@ -78,7 +78,7 @@ logger.info('hello'); // info    [web] hello
 
 可以通过 `override()` 覆盖 logger 的部分方法，以使用自定义的输出格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger } from '@rsbuild/core';
 
 const logger = createLogger();

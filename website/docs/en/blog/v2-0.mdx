@@ -62,7 +62,7 @@ For more details, see the [Rspack 2.0 announcement post](https://rspack.rs/blog/
 
 To make RSC easier to use in Rsbuild-based web apps and frameworks, we introduced the [rsbuild-plugin-rsc](https://github.com/rstackjs/rsbuild-plugin-rsc) plugin. It is built on top of Rspack's built-in RSC support and uses Rsbuild's [Environments API](/guide/advanced/environments) to organize multiple environments, such as client and server, in a unified way. This reduces both integration and configuration costs.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginRSC } from 'rsbuild-plugin-rsc';
@@ -104,7 +104,7 @@ For example, when server-side state changes, you can notify the client to update
 
 - Send a message from the server:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 server.environments.web.hot.send('data-change', {
   count: 1,
 });
@@ -112,7 +112,7 @@ server.environments.web.hot.send('data-change', {
 
 - Listen for the message on the client:
 
-```ts title="src/dev-sync.ts"
+```ts filename="src/dev-sync.ts"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('data-change', ({ count }) => {
     console.log('data updated:', count);
@@ -128,7 +128,7 @@ Compared with the existing `server.setupMiddlewares`, this option is more powerf
 
 For example, you can add a simple endpoint for local development and preview:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -150,7 +150,7 @@ With the new [customLogger](/config/custom-logger) option, you can define a diff
 
 This makes it possible to use different log levels, output prefixes, or custom logging systems without modifying the [global logger instance](/api/javascript-api/core#logger).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger, defineConfig } from '@rsbuild/core';
 
 const customLogger = createLogger({
@@ -173,7 +173,7 @@ For this reason, Rsbuild 2.0 introduces the new [splitChunks](/config/split-chun
 
 For example, you can use the `per-package` preset to split each package into a separate chunk:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'per-package',
@@ -211,7 +211,7 @@ This change follows a secure-by-default principle. In most local development sce
 
 If you need to access the page from devices on the local network, you can enable network access explicitly:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -276,7 +276,7 @@ This better matches common practice in modern Node.js applications. At the same 
 
 Note that the runtime must be able to load ESM. For example, you can set `"type": "module"` in `package.json`, or use `.mjs` as the output file extension. If your project still depends on CommonJS, you can switch back explicitly:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -292,7 +292,7 @@ With the underlying SWC now supporting the `2023-11` decorator version, Rsbuild 
 
 `2023-11` is the latest proposal version. It corresponds to the specification after the TC39 meeting in November 2023 and is also the default behavior in Babel 8. If you need to keep the old behavior, you can specify the version explicitly:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

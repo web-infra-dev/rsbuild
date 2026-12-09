@@ -43,7 +43,7 @@ type AppIcon = {
 
 最常用的图标大小是 `192x192` 和 `512x512`，你也可以根据需要来自定义图标大小和图标数量。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -135,7 +135,7 @@ export default {
 
 使用 `target` 选项来指定图标的目标：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -169,7 +169,7 @@ export default {
 
 manifest 文件的文件名。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -185,7 +185,7 @@ export default {
 
 `html.appIcon` 用于配置 Web 应用图标。如果你需要向 Web App Manifest 添加更多字段，请在 [public 目录](/guide/basic/static-assets#public-folder)下创建 `manifest.webmanifest` 文件，而不是使用 `html.appIcon` 来生成 manifest。
 
-```json title="public/manifest.webmanifest"
+```json filename="public/manifest.webmanifest"
 {
   "name": "My Website",
   "short_name": "Website",
@@ -203,7 +203,7 @@ export default {
 
 使用 [html.tags](/config/html/tags) 来引用 manifest 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [

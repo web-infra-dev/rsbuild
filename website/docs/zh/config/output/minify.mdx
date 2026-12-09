@@ -40,7 +40,7 @@ Rsbuild 默认使用 [SWC](/guide/configuration/swc) 压缩 JS 代码，使用 [
 
 为 `node` 目标开启代码压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -53,7 +53,7 @@ export default {
 
 将 `minify` 设置为 `false` 可以禁用 JS 和 CSS 代码的压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: false,
@@ -80,7 +80,7 @@ export default {
 
 例如禁用 JavaScript 压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -92,7 +92,7 @@ export default {
 
 在开发和生产模式下开启 JavaScript 压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -111,7 +111,7 @@ export default {
 
 例如，关闭变量和函数名的重命名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -129,7 +129,7 @@ export default {
 
 你可以传入一个选项数组，为不同文件设置不同的压缩配置。每一项都会注册一个独立的 `SwcJsMinimizerRspackPlugin` 实例：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -167,7 +167,7 @@ export default {
 
 例如禁用 CSS 压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -179,7 +179,7 @@ export default {
 
 在开发和生产模式下开启 CSS 压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -198,7 +198,7 @@ export default {
 
 例如，关闭 `errorRecovery` 选项：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -218,7 +218,7 @@ export default {
 
 你可以传入一个选项数组，为不同文件设置不同的压缩配置。每一项都会注册一个独立的 `LightningCssMinimizerRspackPlugin` 实例：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -253,7 +253,7 @@ export default {
 
 - 使用 [terser](https://github.com/terser/terser) 压缩 JS 代码：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 export default {
@@ -271,7 +271,7 @@ export default {
 
 - 使用 [esbuild](https://github.com/evanw/esbuild) 压缩 JS 代码时，需要安装 `esbuild` 包，并设置 `esbuildMinify`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 export default {

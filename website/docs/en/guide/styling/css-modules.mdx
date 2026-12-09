@@ -21,7 +21,7 @@ The following style files are considered CSS Modules:
 
 Write styles in a `*.module.css` file:
 
-```css title="button.module.css"
+```css filename="button.module.css"
 .red {
   background: red;
 }
@@ -29,7 +29,7 @@ Write styles in a `*.module.css` file:
 
 Import styles in a JavaScript file:
 
-```tsx title="Button.tsx"
+```tsx filename="Button.tsx"
 import styles from './button.module.css';
 
 export default () => {
@@ -59,7 +59,7 @@ See [Custom Class Names](#custom-class-names) to modify the class name generatio
 
 If you prefer to use named imports in CSS Modules, you can enable it through the [output.cssModules.namedExport](/config/output/css-modules#cssmodulesnamedexport) config.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -71,7 +71,7 @@ export default {
 
 If enabled, you can reference class names using named imports:
 
-```tsx title="Button.tsx"
+```tsx filename="Button.tsx"
 import { red } from './button.module.css';
 
 export default () => {
@@ -128,7 +128,7 @@ In some cases, you may need to use global styles in CSS Modules, such as overrid
 
 CSS Modules provides the `:global()` pseudo-class selector for this purpose. Selectors inside `:global()` retain their original class names, allowing them to correctly match global elements.
 
-```css title="styles.module.css"
+```css filename="styles.module.css"
 /* Local selectors, will be hashed */
 .container {
   padding: 20px;
@@ -147,7 +147,7 @@ CSS Modules provides the `:global()` pseudo-class selector for this purpose. Sel
 
 You can also nest `:global()`:
 
-```css title="card.module.css"
+```css filename="card.module.css"
 .card {
   /* Only affects .btn elements inside .card */
   :global(.btn) {
@@ -168,7 +168,7 @@ To fix this, use one of the following methods:
 
 - Method 1: If the `@rsbuild/core` package is installed, you can add the [preset types](/guide/basic/typescript#preset-types) provided by `@rsbuild/core` to `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -178,7 +178,7 @@ To fix this, use one of the following methods:
 
 - Method 2: Manually add the required type declarations:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.module.css' {
   const classes: { readonly [key: string]: string };
   export default classes;
@@ -207,7 +207,7 @@ declare module '*.module.stylus' {
 
 - Method 3: If you need to use **named imports** to reference class names, you can use a looser type declaration:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.module.css';
 declare module '*.module.scss';
 declare module '*.module.sass';
@@ -224,7 +224,7 @@ The above method provides types for CSS Modules, but cannot accurately indicate 
 
 Rsbuild supports generating accurate type declarations for CSS Modules. Register the [@rsbuild/plugin-typed-css-modules](https://github.com/rstackjs/rsbuild-plugin-typed-css-modules) plugin and run the build to generate type declaration files for all CSS Modules.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTypedCSSModules } from '@rsbuild/plugin-typed-css-modules';
 
 export default {
@@ -236,13 +236,13 @@ export default {
 
 For example, create two files named `src/index.ts` and `src/index.module.css`:
 
-```tsx title="src/index.ts"
+```tsx filename="src/index.ts"
 import styles from './index.module.css';
 
 console.log(styles.pageHeader);
 ```
 
-```css title="src/index.module.css"
+```css filename="src/index.module.css"
 .page-header {
   color: black;
 }
@@ -250,7 +250,7 @@ console.log(styles.pageHeader);
 
 After building, Rsbuild will generate a `src/index.module.css.d.ts` type declaration file:
 
-```ts title="src/index.module.css.d.ts"
+```ts filename="src/index.module.css.d.ts"
 interface CssExports {
   'page-header': string;
   pageHeader: string;

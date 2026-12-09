@@ -21,7 +21,7 @@ npx rsbuild --port 8080
 
 将端口设置为 `8080`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 8080,
@@ -31,7 +31,7 @@ export default {
 
 为开发服务器和预览服务器设置不同的端口号：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: process.env.NODE_ENV === 'development' ? 3000 : 8080,
@@ -43,7 +43,7 @@ export default {
 
 将 `server.port` 设置为 `0`，让操作系统自动分配一个可用端口：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 0,

@@ -21,7 +21,7 @@ description: '是否以 ES 模块格式输出 JavaScript 文件。'
 
 如果你希望输出 ES Modules 格式，可以将 `output.module` 设置为 `true`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     module: true,
@@ -37,7 +37,7 @@ export default {
 
 当 [output.target](/config/output/target) 为 `'web-worker'` 时，可以将 `output.module` 设置为 `true` 以输出 ES 模块格式的 worker 产物，例如用于通过 `type: 'module'` 加载 worker 的运行时：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',
@@ -50,7 +50,7 @@ export default {
 
 在构建 Node.js 应用时，Rsbuild 默认输出 ES modules 格式的产物，你可以将 `output.module` 设置为 `false` 来输出 CommonJS 格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -65,7 +65,7 @@ export default {
 
 1. 将 package.json 的 `type` 字段设置为 `'module'`：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module"
 }
@@ -73,7 +73,7 @@ export default {
 
 2. 将输出的 JavaScript 文件扩展名改为 `.mjs`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filename: {

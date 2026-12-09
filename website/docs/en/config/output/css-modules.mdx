@@ -38,7 +38,7 @@ Type descriptions:
 
 For example, to additionally enable CSS Modules for files in the `shared/` directory:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -52,7 +52,7 @@ export default {
 
 You can also use a regular expression to replace the default matching rule. For example, to enable CSS Modules for files ending in `.module.*` or a custom `.scoped.*` suffix:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -83,7 +83,7 @@ Type description:
 - `dashes`: Only dashes in class names will be camelized, the original class name will be exported.
 - `dashesOnly`: Dashes in class names will be camelized, the original class name will not be exported.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -97,7 +97,7 @@ export default {
 
 Suppose you have the following CSS file:
 
-```css title="src/style.module.css"
+```css filename="src/style.module.css"
 .dash-class {
   color: blue;
 }
@@ -111,7 +111,7 @@ Suppose you have the following CSS file:
 
 Different `exportLocalsConvention` configurations will produce different export results:
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import styles from './style.module.css';
 
 console.log(styles);
@@ -142,7 +142,7 @@ Allows exporting names from global class names, so you can use them via import.
 
 Set the `exportGlobals` to `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -154,7 +154,7 @@ export default {
 
 Use `:global()` in CSS Modules:
 
-```css title="style.module.css"
+```css filename="style.module.css"
 :global(.blue) {
   color: blue;
 }
@@ -166,7 +166,7 @@ Use `:global()` in CSS Modules:
 
 Then you can import the class name wrapped with `:global()`:
 
-```tsx title="Button.tsx"
+```tsx filename="Button.tsx"
 import styles from './style.module.css';
 
 console.log(styles.blue); // 'blue'
@@ -218,7 +218,7 @@ You can use the following placeholders in `localIdentName`:
 
 Set `localIdentName` to other value, for example, the shorter 5-character hash value:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -266,7 +266,7 @@ The `'local'` mode is the most common use case for CSS Modules, enabling modular
 
 For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -282,7 +282,7 @@ You can also pass a function to `cssModules.mode` that determines the mode based
 
 For example, to use local scoping for `.module.css` files and global styles for other files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -304,7 +304,7 @@ export default {
 
 Whether to enable ES modules named export for class names.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     cssModules: {
@@ -316,7 +316,7 @@ export default {
 
 ### Example
 
-```css title="style.module.css"
+```css filename="style.module.css"
 .foo {
   color: blue;
 }

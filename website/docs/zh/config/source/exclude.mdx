@@ -15,7 +15,7 @@ description: '排除不需要被 SWC 编译的 JavaScript 或 TypeScript 文件�
 
 比如:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -33,7 +33,7 @@ export default {
 
 例如，在下面的示例中，虽然 `source.include` 匹配了整个 `src` 目录，但 `src/foo` 目录下的 JavaScript 文件不会被 SWC 编译：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -50,7 +50,7 @@ export default {
 
 如果你希望某些文件在打包过程中被排除，不被打包到产物中，可以使用 Rspack 的 [IgnorePlugin](https://rspack.rs/zh/plugins/ignore-plugin)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { rspack }) => {

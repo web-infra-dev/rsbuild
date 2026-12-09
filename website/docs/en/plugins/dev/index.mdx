@@ -62,7 +62,7 @@ Plugins provide a function similar to `(options?: PluginOptions) => RsbuildPlugi
 
 ### Plugin example
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export type PluginFooOptions = {
@@ -83,7 +83,7 @@ export const pluginFoo = (options: PluginFooOptions = {}): RsbuildPlugin => ({
 
 Registering the plugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginFoo } from './pluginFoo';
 
 export default {
@@ -110,7 +110,7 @@ The naming convention for plugins is as follows:
 
 Here is an example:
 
-```ts title="pluginFooBar.ts"
+```ts filename="pluginFooBar.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export const pluginFooBar = (): RsbuildPlugin => ({
@@ -141,7 +141,7 @@ If you want the plugin you develop to support use as an Environment plugin, you 
 
 Here is an example:
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export type PluginFooOptions = {
@@ -296,7 +296,7 @@ This method works the same way as the plugin's [api.expose()](/plugins/dev/core#
 
 For example, you can expose `getState` and `setCount` methods:
 
-```ts title="myToolkit.ts"
+```ts filename="myToolkit.ts"
 import { createRsbuild } from '@rsbuild/core';
 
 export const MY_TOOLKIT_ID = 'my-toolkit';
@@ -321,7 +321,7 @@ rsbuild.expose(MY_TOOLKIT_ID, {
 
 Plugins can then access these extended APIs using the [api.useExposed()](/plugins/dev/core#apiuseexposed) method:
 
-```ts title="myPlugin.ts"
+```ts filename="myPlugin.ts"
 import { MY_TOOLKIT_ID } from './myToolkit';
 
 const myPlugin = {

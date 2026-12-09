@@ -45,7 +45,7 @@ Rsbuild 已将依赖的 Rspack 升级至 0.6 版本，并适配了 Rspack 0.6 �
 
 如果你不需要此功能，可以将 `dev.client.overlay` 设置为 `false` 来禁用：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   dev: {
     client: {
@@ -93,7 +93,7 @@ Rsbuild 已将 [server.port](/config/server/port) 的默认值从 `8080` 调整�
 
 如果你需要使用 8080 端口，可以手动设置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   server: {
     port: 8080,

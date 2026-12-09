@@ -41,13 +41,13 @@ Add test scripts to your `package.json`:
 
 Create test files, for example:
 
-```ts title="src/utils.ts"
+```ts filename="src/utils.ts"
 export function add(a: number, b: number) {
   return a + b;
 }
 ```
 
-```ts title="src/utils.test.ts"
+```ts filename="src/utils.test.ts"
 import { expect, test } from '@rstest/core';
 import { add } from './utils';
 
@@ -71,7 +71,7 @@ npm run test:watch
 
 Create an `rstest.config.ts` file in the root of your project, and use [@rstest/adapter-rsbuild](https://rstest.rs/integration/rsbuild/#reuse-rsbuild-config) to reuse your existing Rsbuild configuration:
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { defineConfig } from '@rstest/core';
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 

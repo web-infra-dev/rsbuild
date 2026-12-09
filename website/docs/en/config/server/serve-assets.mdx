@@ -11,7 +11,7 @@ Controls whether Rsbuild's dev and preview servers serve build output over HTTP,
 
 Set this option to `false` to stop serving build output over HTTP:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     serveAssets: false,
@@ -29,7 +29,7 @@ Each environment inherits the top-level `server.serveAssets` value and can overr
 
 For example, disable HTTP serving of a Worker's output while continuing to serve browser assets:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

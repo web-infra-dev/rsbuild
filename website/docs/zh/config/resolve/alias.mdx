@@ -26,7 +26,7 @@ const defaultAlias = {
 
 `resolve.alias` 的值可以传入一个对象，对象的 `key` 是源代码中需要被替换的模块路径，`value` 是模块实际映射到的目标路径。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: {
@@ -42,7 +42,7 @@ export default {
 
 `resolve.alias` 的值定义为函数时，可以接受预设的 alias 对象，并对其进行修改。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -54,7 +54,7 @@ export default {
 
 如果你需要移除 Rsbuild 内置的 `@swc/helpers` 别名，可以在函数中删除它：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -66,7 +66,7 @@ export default {
 
 你也可以在函数中返回一个新对象作为最终结果，新对象会覆盖预设的 alias 对象。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -84,7 +84,7 @@ Rsbuild 的 `resolve.alias` 与 Rspack 的 [resolve.alias](https://rspack.rs/zh/
 
 - 如果 `resolve.alias` 的值是一个相对路径，Rsbuild 会自动将其转换为绝对路径，以保证路径是相对于项目根目录的。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: {
@@ -103,7 +103,7 @@ export default {
 
 比如为 `web` 和 `node` 环境设置不同的 alias：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -134,7 +134,7 @@ export default {
 
 默认情况，`resolve.alias` 会自动匹配子路径，比如以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -155,7 +155,7 @@ import b from '@common/util'; // 解析为 `./src/common/util`
 
 你可以添加 `$` 符号来开启精确匹配，开启后将不会自动匹配子路径。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -180,7 +180,7 @@ import b from '@common/util'; // 保持 `@common/util` 不变
 
 比如项目中安装了多份 `react`，你可以将 `react` 统一指向根目录的 `node_modules` 中安装的版本，避免出现打包多份 React 代码的问题。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -200,7 +200,7 @@ export default {
 
 `resolve.alias` 不支持为 loader 设置别名。如果你需要为 loader 设置别名，可以使用 Rspack 的 [resolveLoader](https://rspack.rs/zh/config/resolve-loader) 配置项。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

@@ -14,7 +14,7 @@ WebAssembly (Wasm) is a portable, high-performance binary format designed to exe
 
 You can reference a WebAssembly module in a JavaScript file using named imports:
 
-```js title="index.js"
+```js filename="index.js"
 import { add } from './add.wasm';
 
 console.log(add); // [native code]
@@ -23,7 +23,7 @@ console.log(add(1, 2)); // 3
 
 WebAssembly modules can also be imported via dynamic import:
 
-```js title="index.js"
+```js filename="index.js"
 import('./add.wasm').then(({ add }) => {
   console.log('---- Async Wasm Module');
   console.log(add); // [native code]
@@ -33,7 +33,7 @@ import('./add.wasm').then(({ add }) => {
 
 You can also get the path of a WebAssembly module using the `new URL` syntax:
 
-```js title="index.js"
+```js filename="index.js"
 const wasmURL = new URL('./add.wasm', import.meta.url);
 
 console.log(wasmURL.pathname); // "/static/wasm/[contenthash:10].module.wasm"
@@ -43,7 +43,7 @@ console.log(wasmURL.pathname); // "/static/wasm/[contenthash:10].module.wasm"
 
 You can use [Source Phase Imports](https://github.com/tc39/proposal-source-phase-imports) to get a compiled `WebAssembly.Module` instead of the module exports:
 
-```js title="index.js"
+```js filename="index.js"
 import source wasmModule from './add.wasm';
 
 const instance = await WebAssembly.instantiate(wasmModule);
@@ -80,6 +80,6 @@ When you import a WebAssembly file in TypeScript code, you usually need to add t
 
 For example, if the `add.wasm` file exports an `add()` method, you can create an `add.wasm.d.ts` file in the same directory and add the corresponding type declaration:
 
-```ts title="add.wasm.d.ts"
+```ts filename="add.wasm.d.ts"
 export const add: (num1: number, num2: number) => number;
 ```

@@ -16,7 +16,7 @@ Rsbuild has built-in support for HMR, which is enabled by default in development
 
 If you don't need HMR, set [dev.hmr](/config/dev/hmr) to `false`. This disables HMR and React Refresh, and Rsbuild falls back to [dev.liveReload](/config/dev/live-reload).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     hmr: false,
@@ -26,7 +26,7 @@ export default {
 
 To disable both HMR and live reload, set [dev.hmr](/config/dev/hmr) and [dev.liveReload](/config/dev/live-reload) to `false`. This prevents WebSocket requests to the dev server, and the page won't refresh automatically when files change.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     hmr: false,
@@ -41,7 +41,7 @@ By default, Rsbuild uses the host and port number of the current page to constru
 
 If the HMR connection fails, specify the WebSocket URL using the [dev.client](/config/dev/client) config.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -60,7 +60,7 @@ To watch these directories, configure Rspack's [watchOptions.ignored](https://rs
 
 For example, to watch the `node_modules/` directory while ignoring `.git/`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

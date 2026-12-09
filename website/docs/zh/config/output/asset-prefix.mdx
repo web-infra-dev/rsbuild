@@ -19,7 +19,7 @@ description: '在 生产模式 下，可以使用该选项设置静态资源的 
 
 - 例如，设置为一个 CDN 地址：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://cdn.example.com/assets/',
@@ -38,7 +38,7 @@ export default {
 
 - 设置为相对路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: './',
@@ -60,7 +60,7 @@ export default {
 
 需要注意的是，当自定义 `output.assetPrefix` 选项时，如果希望静态资源能够通过 Rsbuild 预览服务器正常访问，`output.assetPrefix` 应和 `server.base` 包含相同的 URL 前缀，如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: '/foo/bar/',

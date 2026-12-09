@@ -28,7 +28,7 @@ import { PackageManagerTabs } from '@theme';
 
 Register the plugin in Rsbuild config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 
 export default {
@@ -121,7 +121,7 @@ Svelte preprocessors do not automatically use Rsbuild's path aliases. To use `@/
 
 The following example maps `@/` to the `src` directory next to the configuration file. It supports imports such as `@use '@/styles/variables.scss' as *` in SCSS and `@import '@/styles/variables.less'` in Less:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 import path from 'node:path';
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 

@@ -33,7 +33,7 @@ type Decorators = {
 
 `2023-11` 对应 2023 年 11 月版本的 Stage 3 装饰器提案。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -49,7 +49,7 @@ export default {
 
 `2022-03` 对应装饰器 Stage 3 提案，等价于 TypeScript 5.0 默认支持的装饰器语法。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -67,7 +67,7 @@ export default {
 
 它基于旧版的 Stage 1 装饰器提案，不会再引入新的特性更新，并且在一些边界场景下 Babel 与 TypeScript 的行为可能存在差异。建议在条件允许时迁移到 `2023-11`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

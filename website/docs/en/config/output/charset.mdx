@@ -13,7 +13,7 @@ The `charset` config sets the [character encoding](https://developer.mozilla.org
 
 By default, Rsbuild outputs files encoded in [UTF-8](https://developer.mozilla.org/en-US/docs/Glossary/UTF-8), the most common character encoding for web applications.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     charset: 'utf8', // This is the default
@@ -27,7 +27,7 @@ When your web server returns resources, ensure it sends the correct [Content-Typ
 
 To use [ASCII](https://developer.mozilla.org/en-US/docs/Glossary/ASCII) encoding for output files, configure it like this:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     charset: 'ascii',

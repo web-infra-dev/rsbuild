@@ -15,7 +15,7 @@ Rsbuild 提供两个命令，用于在本地启动应用服务：
 
 Rsbuild 支持通过 [server.base](/config/server/base) 修改服务端的基础路径。当我们希望通过 http://localhost:3000/foo/ 访问到这些资源时，可以添加如下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     base: '/foo',
@@ -47,7 +47,7 @@ Rsbuild server 会根据 [server.base](/config/server/base) 和 [source.entry](/
 
 当 server.base 为 `/base` 时，可通过 `/base` 访问 index 页面，通过 `/base/foo` 访问 foo 页面。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -69,7 +69,7 @@ export default {
 
 当 Rsbuild 默认的 [server.htmlFallback](/config/server/html-fallback) 配置无法满足你的需求，例如，希望在访问 `/` 时可以访问 `main.html`，可通过 [server.historyApiFallback](/config/server/history-api-fallback) 进行设置。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -149,7 +149,7 @@ Rsbuild 提供了三种方式来注册中间件：
 
 1. 通过 Rsbuild 的 [server.setup](/config/server/setup) 配置项。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -192,7 +192,7 @@ server.middlewares.use((req, res, next) => {
 
 如果你需要在 Rsbuild 中复用已有的中间件，可以通过以下方式，将服务端应用整体作为中间件引入：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import express from 'express';
 import expressMiddleware from 'my-express-middleware';
 

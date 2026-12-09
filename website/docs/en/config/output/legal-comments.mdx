@@ -35,7 +35,7 @@ You can control how legal comments are handled using these options:
 
 Extracts all legal comments to `*.LICENSE.txt` files and links to them with a comment.
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 export default {
   output: {
     legalComments: 'linked',
@@ -49,7 +49,7 @@ export default {
 
 Preserves legal comments in the minified JavaScript. This may increase the size of the output bundles.
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 export default {
   output: {
     legalComments: 'inline',
@@ -61,7 +61,7 @@ export default {
 
 Removes all legal comments.
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 export default {
   output: {
     legalComments: 'none',

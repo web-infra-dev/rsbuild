@@ -50,7 +50,7 @@ Rsbuild generates source maps using these rules by default:
 
 If `output.sourceMap` is `true`, source maps are generated according to the [mode](/config/mode), equivalent to:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -63,7 +63,7 @@ export default {
 
 If `output.sourceMap` is `false`, no source map will be generated, equivalent to:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -80,7 +80,7 @@ The source map for JS files is controlled by `sourceMap.js` and accepts any sour
 
 For example, to generate high-quality source maps in all environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -92,7 +92,7 @@ export default {
 
 You can also set different source map formats based on the environment.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -117,7 +117,7 @@ The source map for CSS files is controlled by `sourceMap.css`. Setting it to `tr
 
 To generate a source map for CSS files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -131,7 +131,7 @@ In production builds, it is not recommended to enable both [output.injectStyles]
 
 You can only enable the CSS file source map in development mode:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     injectStyles: true,
@@ -156,7 +156,7 @@ CSS source maps are handled by the CSS build pipeline when `output.sourceMap.css
 
 To enable extraction for all JavaScript files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -171,7 +171,7 @@ When `extract` is enabled, Rsbuild extracts existing source maps from JavaScript
 
 Use `include` or `exclude` to limit extraction to specific files, which can help reduce performance overhead:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -186,7 +186,7 @@ export default {
 
 Use `test` only when you need a custom file matcher:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {

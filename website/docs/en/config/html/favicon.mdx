@@ -32,7 +32,7 @@ It searches for the following files in order, and uses the first one it finds as
 
 Set as a relative path:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon: './src/assets/icon.png',
@@ -77,7 +77,7 @@ By default, favicons are output to the root path of the output directory, for ex
 
 You can customize the output path for favicons using the [output.distPath.favicon](/config/output/dist-path) option:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     distPath: {
@@ -106,7 +106,7 @@ When `html.favicon` is of type Function, the function receives an object as inpu
 
 In the context of MPA (Multi-Page Application), you can return different `favicon` based on the entry name, thus generating different tags for each page:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon({ entryName }) {

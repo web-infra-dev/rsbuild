@@ -24,7 +24,7 @@ import { PackageManagerTabs } from '@theme';
 
 下一步，将 package.json 中的 npm scripts 更新为 Rsbuild 的 CLI 命令。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "serve": "webpack serve -c webpack.config.js", // [!code --]
@@ -39,7 +39,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 package.json 的同级目录下创建 Rsbuild 的配置文件 `rsbuild.config.ts`，并添加以下内容：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -59,7 +59,7 @@ export default defineConfig({
 
 - 使用 [tools.rspack](/config/tools/rspack) 选项（Rspack 和 webpack 的配置基本上等价）。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -77,7 +77,7 @@ export default {
 
 webpack 使用 `entry` 字段设置构建入口，在 Rsbuild 中使用 [source.entry](/config/source/entry) 设置。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -121,7 +121,7 @@ Rsbuild 提供了丰富的插件，对常见场景提供开箱即用的支持。
 
 然后参考 [React 插件](/plugins/list/plugin-react) 文档，注册并使用即可：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react'; // [!code highlight]
 
@@ -186,7 +186,7 @@ Rsbuild 默认使用 SWC 编译代码，所以大部分常用的 Babel 插件不
 
 - Babel 配置：
 
-```js title="babel.config.js"
+```js filename="babel.config.js"
 module.exports = {
   plugins: [
     [
@@ -199,7 +199,7 @@ module.exports = {
 
 - Rsbuild 配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

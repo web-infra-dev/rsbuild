@@ -34,7 +34,7 @@ const defaultOptions = {
 
 - 为特定 origin 启用 CORS：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -47,7 +47,7 @@ export default {
 
 - 保留 Rsbuild 默认的 origin 配置，并添加额外的 origin：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 // `defaultAllowedOrigins` 为 Rsbuild 默认的 origin 值
 import { defaultAllowedOrigins } from '@rsbuild/core';
 
@@ -62,7 +62,7 @@ export default {
 
 - 仅为开发服务器启用 CORS：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isDev = process.env.NODE_ENV === 'development';
 
 export default {
@@ -74,7 +74,7 @@ export default {
 
 - 禁用 CORS：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: false,
@@ -84,7 +84,7 @@ export default {
 
 - 为所有 origin 启用 CORS（不推荐）：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     // 等价于 `{ origin: '*' }`
@@ -128,7 +128,7 @@ type Origin = StaticOrigin | CustomOrigin;
 
 `origin` 选项用于配置 `Access-Control-Allow-Origin` 头：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -140,7 +140,7 @@ export default {
 
 通过数组指定多个允许的 origin：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -155,7 +155,7 @@ export default {
 
 使用正则表达式来允许所有匹配的 origin：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -170,7 +170,7 @@ export default {
 - `origin`：当前请求的 origin，`undefined` 表示该请求没有 origin。
 - `callback`：一个回调函数，用于设置允许的 origin。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {

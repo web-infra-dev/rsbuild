@@ -176,7 +176,7 @@ Optional skills: rsbuild-best-practices, rstest-best-practices, vercel-react-bes
 
 Rsbuild 内置了一个轻量的命令行工具，包含 dev、build 等命令。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     // 启动开发服务器，等价于 "rsbuild dev"
@@ -195,7 +195,7 @@ Rsbuild 内置了一个轻量的命令行工具，包含 dev、build 等命令�
 
 Rsbuild CLI 默认会自动检测 `src/index.(ts|js|tsx|jsx|mts|cts|mjs|cjs)` 作为入口模块，可使用 [source.entry](/config/source/entry) 配置项修改入口模块。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {

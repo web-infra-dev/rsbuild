@@ -48,7 +48,7 @@ type PrintUrls =
 
 你可以通过 `maxRoutes` 修改这个限制：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls: {
@@ -70,7 +70,7 @@ export default {
 
 如果 `printUrls` 函数返回了一组新的 URLs，那么 Rsbuild 将会把这组 URLs 按照默认格式输出到 terminal：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls }) {
@@ -90,7 +90,7 @@ export default {
 你还可以返回一个同时包含字符串和对象的数组。
 每个对象都可以包含一个可选的 `label` 属性，用于覆盖默认的 `Local:` 或 `Network:` 标签；如果未提供，则会使用默认标签。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls }) {
@@ -112,7 +112,7 @@ export default {
 
 如果 `printUrls` 函数没有返回值，Rsbuild 将不会输出 server 的 URL 地址，你可以基于入参来自定义日志内容，并自行输出到 terminal。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls, port, protocol }) {
@@ -130,7 +130,7 @@ export default {
 
 比如项目包含 `index` 和 `detail` 两个页面时，routes 的内容如下：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ routes }) {
@@ -150,7 +150,7 @@ export default {
 
 将 `server.printUrls` 设置为 `false`，Rsbuild 将不会输出 server 的 URL 地址。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls: false,
@@ -166,7 +166,7 @@ export default {
 
 你仍然可以通过 `server.printUrls` 函数来自定义输出的 URL 地址，它具有更高的优先级。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin: false,

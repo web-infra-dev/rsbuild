@@ -62,7 +62,7 @@ Rsbuild 2.0 基于 Rspack 2.0 实现，因此也继承了 Rspack 2.0 在构建�
 
 为了帮助基于 Rsbuild 的 Web 应用或框架更便捷地使用 RSC，我们提供了 [rsbuild-plugin-rsc](https://github.com/rstackjs/rsbuild-plugin-rsc) 插件。该插件基于 Rspack 内置的 RSC 能力实现，并借助 Rsbuild 的 [Environments API](/guide/advanced/environments) 对 client 与 server 等多环境进行统一组织，降低了接入与配置成本。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginRSC } from 'rsbuild-plugin-rsc';
@@ -104,7 +104,7 @@ export default defineConfig({
 
 - 在服务端触发消息：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 server.environments.web.hot.send('data-change', {
   count: 1,
 });
@@ -112,7 +112,7 @@ server.environments.web.hot.send('data-change', {
 
 - 在客户端监听消息：
 
-```ts title="src/dev-sync.ts"
+```ts filename="src/dev-sync.ts"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('data-change', ({ count }) => {
     console.log('data updated:', count);
@@ -128,7 +128,7 @@ Rsbuild 2.0 新增了 [server.setup](/config/server/setup) 选项，用于在开
 
 例如，为本地开发和预览环境添加一个简单的接口：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -150,7 +150,7 @@ export default {
 
 这允许你为不同 Rsbuild 实例设置不同的日志级别、输出前缀，或者接入自定义的日志系统，而无需修改 [全局 logger 实例](/api/javascript-api/core#logger)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { createLogger, defineConfig } from '@rsbuild/core';
 
 const customLogger = createLogger({
@@ -173,7 +173,7 @@ export default defineConfig({
 
 例如，使用 `per-package` 预设将每个 package 拆分成一个独立的 chunk：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   splitChunks: {
     preset: 'per-package',
@@ -211,7 +211,7 @@ Rsbuild 2.0 对默认依赖进行了精简，将仅在特定场景下使用的�
 
 如果你需要在局域网设备上访问页面，可以显式开启网络访问：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -276,7 +276,7 @@ Rsbuild 2.0 调整了默认的目标环境，使产物面向更现代的浏览�
 
 需要注意的是，运行时需要具备加载 ESM 的能力。例如在 `package.json` 中设置 `"type": "module"`，或者使用 `.mjs` 作为输出文件扩展名。如果你的项目仍依赖 CommonJS，可以显式切回原有行为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -292,7 +292,7 @@ export default {
 
 `2023-11` 是当前最新的提案版本，对应 2023 年 11 月 TC39 会议后的规范，同时也是 Babel 8 的默认行为。如果你需要保留旧行为，可以显式指定版本：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

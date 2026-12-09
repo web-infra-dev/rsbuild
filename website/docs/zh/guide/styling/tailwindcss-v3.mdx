@@ -20,7 +20,7 @@ import { PackageManagerTabs } from '@theme';
 
 你可以通过 [PostCSS 配置文件](https://github.com/webpack/postcss-loader#config) 或 [tools.postcss](/config/tools/postcss) 来注册 `tailwindcss` 的 PostCSS 插件。
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     tailwindcss: {},
@@ -32,7 +32,7 @@ module.exports = {
 
 在当前项目的根目录创建 `tailwind.config.js` 文件，并添加以下内容：
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
@@ -49,7 +49,7 @@ module.exports = {
 
 需要注意的是，`content` 选项应包含所有用到 Tailwind 类名的源文件的路径。详情可参考 [tailwindcss - Content 配置](https://v3.tailwindcss.com/docs/content-configuration)。
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -67,7 +67,7 @@ module.exports = {
 
 - 你可以在 PostCSS 配置文件中直接传入 Tailwind CSS 的配置：
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     tailwindcss: {
@@ -80,7 +80,7 @@ module.exports = {
 
 - 也可以通过 [tools.postcss](/config/tools/postcss) 来设置 Tailwind CSS 的配置：
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 import tailwindcss from 'tailwindcss';
 
 export default {
@@ -105,7 +105,7 @@ export default {
 
 在 CSS 入口文件中添加 `@tailwind` 指令：
 
-```css title="main.css"
+```css filename="main.css"
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -139,7 +139,7 @@ Tailwind CSS 提供了 [Tailwind CSS IntelliSense](https://github.com/tailwindla
 
 下面是一个扫描 `node_modules` 的错误示例：
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -152,7 +152,7 @@ module.exports = {
 
 有时，你可能会不小心扫描 `node_modules` 目录，例如在 monorepo 中扫描其他包的文件时：
 
-```js title="tailwind.config.js"
+```js filename="tailwind.config.js"
 module.exports = {
   content: [
     './src/**/*.{html,js,ts,jsx,tsx}',
@@ -169,7 +169,7 @@ module.exports = {
 
 该插件读取了 Rspack 的模块图信息，自动设置准确的 `content` 配置，以生成尽可能少的 Tailwind CSS 样式。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindCSS } from 'rsbuild-plugin-tailwindcss';
 
 export default {

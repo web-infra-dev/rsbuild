@@ -31,7 +31,7 @@ In addition to `'web'`, `target` can also be set to the following values:
 
 For example, to build for the Node.js environment:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -45,7 +45,7 @@ You can use [environments](/config/environments) to build multiple targets in pa
 
 To build `web` and `node` outputs simultaneously, use [environments](/config/environments):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -87,7 +87,7 @@ When `target` is set to `'node'`, Rsbuild allows you to import Node.js [Addons](
 
 For example:
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import addon from './addon.node';
 
 addon.doSomething();
@@ -127,7 +127,7 @@ Rsbuild currently does not support these targets. You can configure these target
 
 For example, setting the `target` to `'electron-main'` will override the default `'web'` set by Rsbuild.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -143,7 +143,7 @@ Cloudflare Workers use a default export for event handlers and named exports for
 
 The following configuration builds an ES module Worker with the default chunk splitting settings:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',
@@ -165,7 +165,7 @@ This configuration covers bundling. Use Wrangler or a platform plugin for local 
 
 Built-in modules such as `cloudflare:workers` and `cloudflare:sockets` are provided by the Cloudflare Workers runtime. When importing these modules, use [output.externals](/config/output/externals) to exclude them from the bundle and preserve them as ES module imports loaded at runtime:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [/^cloudflare:/],
@@ -175,7 +175,7 @@ export default {
 
 If your code or dependencies also import Node.js built-in modules, add `/^node:/` to externalize imports such as `node:buffer`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [/^cloudflare:/, /^node:/],
@@ -191,7 +191,7 @@ The `/^node:/` rule does not match imports without the `node:` prefix. For examp
 
 Some dependencies, such as [postgres](https://github.com/porsager/postgres/blob/master/package.json), use the `workerd` export condition to provide an entry for Cloudflare Workers. Add `workerd` to [resolve.conditionNames](/config/resolve/condition-names) to use these entries:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     conditionNames: ['workerd', '...'],

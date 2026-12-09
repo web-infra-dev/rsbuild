@@ -45,7 +45,7 @@ Starting from Rsbuild 0.6, the default value of [dev.client.overlay](/config/dev
 
 If you do not need this feature, you can set `dev.client.overlay` to `false` to disable it.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   dev: {
     client: {
@@ -93,7 +93,7 @@ Port 3000 is commonly used for web development, and is also the default port use
 
 To use port 8080, set it manually as follows:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   server: {
     port: 8080,

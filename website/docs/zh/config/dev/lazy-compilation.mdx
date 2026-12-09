@@ -67,7 +67,7 @@ Rsbuild 已经默认开启了 `imports` 选项，即 lazy 编译动态引入的�
 
 将 `lazyCompilation` 设置为 `true` 即可开启完整的 lazy compilation 功能：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -77,7 +77,7 @@ export default {
 
 有多个入口时，`true` 等价于以下配置。只有一个入口时，它只启用 `imports`，入口仍会立即编译：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -92,7 +92,7 @@ export default {
 
 将 `lazyCompilation` 设置为 `false` 来禁用 lazy compilation:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: false,
@@ -104,7 +104,7 @@ export default {
 
 通过 `lazyCompilation.entries` 来控制是否延迟编译入口模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -125,7 +125,7 @@ export default {
 
 通过 `lazyCompilation.imports` 来控制是否延迟编译 [dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) 引入的异步模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -152,7 +152,7 @@ export default {
 
 示例如下：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {

@@ -12,7 +12,7 @@ Rsbuild 提供了面向 dev server 和 preview server 的 server API，可通过
 
 Rsbuild 提供了 [server.setup](/config/server/setup) 选项，可以访问 dev server 和 preview server 实例。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -266,7 +266,7 @@ rsbuildServer.connectWebSocket({ server: httpServer });
 
 提供 Rsbuild 的 [environment API](/api/javascript-api/environment-api#environment-api)，这允许你在服务端获取特定环境下的构建产物信息。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const rsbuildServer = await rsbuild.createDevServer();
 const webStats = await rsbuildServer.environments.web.getStats();
 

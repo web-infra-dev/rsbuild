@@ -46,7 +46,7 @@ speedscope CPU.date.000000.00000.0.001.cpuprofile
 
 Set the `RSPACK_PROFILE` environment variable to capture an Rspack build performance profile.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev:profile": "RSPACK_PROFILE=OVERVIEW rsbuild",
@@ -57,7 +57,7 @@ Set the `RSPACK_PROFILE` environment variable to capture an Rspack build perform
 
 Because Windows does not support this syntax, you can use [cross-env](https://npmjs.com/package/cross-env) to set environment variables across different systems:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "dev:profile": "cross-env RSPACK_PROFILE=OVERVIEW rsbuild",

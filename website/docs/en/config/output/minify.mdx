@@ -40,7 +40,7 @@ Rsbuild uses [SWC](/guide/configuration/swc) to minify JavaScript code and [Ligh
 
 Enable code minification for the `node` target:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -53,7 +53,7 @@ export default {
 
 Set `minify` to `false` to disable JavaScript and CSS code minification:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: false,
@@ -80,7 +80,7 @@ Whether to enable minification for JavaScript bundles:
 
 For example, to disable JavaScript minification:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -92,7 +92,7 @@ export default {
 
 To enable JavaScript minification in both development and production mode:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -111,7 +111,7 @@ export default {
 
 For example, disable the mangle feature:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -129,7 +129,7 @@ export default {
 
 You can pass an array of options to apply different minification settings to different files. Each item registers a separate `SwcJsMinimizerRspackPlugin` instance:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -167,7 +167,7 @@ Whether to enable minification for CSS bundles:
 
 For example, disable CSS minification:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -179,7 +179,7 @@ export default {
 
 Enable CSS minification in both development and production mode:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -198,7 +198,7 @@ export default {
 
 For example, disable error recovery:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -218,7 +218,7 @@ When you configure options in [tools.lightningcssLoader](/config/tools/lightning
 
 You can pass an array of options to apply different minification settings to different files. Each item registers a separate `LightningCssMinimizerRspackPlugin` instance:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {
@@ -253,7 +253,7 @@ For example, use [minimizer-webpack-plugin](https://github.com/webpack/minimizer
 
 - Use [terser](https://github.com/terser/terser) to minify JS code:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 export default {
@@ -271,7 +271,7 @@ export default {
 
 - Use [esbuild](https://github.com/evanw/esbuild) to minify JS code, you need to install the `esbuild` package and set `esbuildMinify`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 export default {

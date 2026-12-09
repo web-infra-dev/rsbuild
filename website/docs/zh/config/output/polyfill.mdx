@@ -25,7 +25,7 @@ import { PackageManagerTabs } from '@theme';
 
 当 `output.polyfill` 配置为 `'usage'` 时，Rsbuild 会检查每个经过 SWC 编译的文件中使用的 API，并注入目标浏览器所需的 polyfill。未经过 SWC 编译的文件不会被检查，可通过 [source.include](/config/source/include) 添加需要编译的文件。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'usage',
@@ -37,7 +37,7 @@ export default {
 
 当 `output.polyfill` 配置为 `'entry'` 时，Rsbuild 会在每个入口文件中注入 polyfills。注入的 core-js polyfill 根据目标浏览器选择，不取决于代码中使用了哪些 API，因此可能会增加产物体积。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'entry',
@@ -53,7 +53,7 @@ export default {
 
 当 `output.polyfill` 配置为 `'off'` 时，Rsbuild 不会注入 polyfills，你需要自行处理代码的兼容性。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'off',

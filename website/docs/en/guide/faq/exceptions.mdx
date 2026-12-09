@@ -96,7 +96,7 @@ export type { Foo } from './utils'; // Explicit type export (recommended)
 
 In some cases, a third-party dependency you can't modify causes this error. If you're sure it doesn't affect your application, you can downgrade the log level from `error` to `warn`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -134,7 +134,7 @@ If the machine or container has enough available memory, increase the V8 old-spa
 
 For example, add parameters before the `rsbuild build` command:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build" // [!code --]

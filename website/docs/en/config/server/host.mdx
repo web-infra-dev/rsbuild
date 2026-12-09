@@ -19,7 +19,7 @@ By default, the Rsbuild server listens on `localhost`. You can configure it in t
 
 To listen to all IPv4 network interfaces (including public network addresses), set it to `0.0.0.0` or `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -41,7 +41,7 @@ The priority of `--host` CLI option is higher than `server.host`.
 
 If you want the Rsbuild server to listen all IPv6 network interfaces, you can set it to:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '::',
@@ -51,7 +51,7 @@ export default {
 
 If you want the Rsbuild server to listen a specified IPv6 host, you can set it to:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '::1',

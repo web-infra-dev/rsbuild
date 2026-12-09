@@ -21,7 +21,7 @@ When `server.base` is `/foo`, `index.html` and other static assets can be access
 
 When you customize `dev.assetPrefix`, keep its URL prefix consistent with `server.base` so assets stay accessible through the Rsbuild dev server. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: '/foo/bar/',
@@ -39,7 +39,7 @@ export default {
 
 For example, when set to `true` with the default server configuration, the prefix is `http://localhost:<port>/`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: true,
@@ -59,7 +59,7 @@ When the value of `assetPrefix` is a `string` type, the string will be used as a
 
 - For example, set to a path relative to the root directory:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: '/example/',
@@ -75,7 +75,7 @@ The resource URL loaded in the browser is as follows:
 
 - For example, set to a complete URL:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: 'https://example.com/assets/',
@@ -98,7 +98,7 @@ To avoid `dev.assetPrefix` becoming invalid due to port changes, you can use one
 - Enable [server.strictPort](/config/server/strict-port).
 - Use the `<port>` placeholder to refer to the current port number. Rsbuild will replace the placeholder with the actual port number it is listening on.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: 'http://localhost:<port>/',

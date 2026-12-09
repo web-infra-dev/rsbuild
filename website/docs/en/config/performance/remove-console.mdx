@@ -15,7 +15,7 @@ Side effects in the arguments are preserved. For example, removing `console.log(
 
 When `removeConsole` is set to `true`, all types of `console.[methodName]` are removed:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: true,
@@ -27,7 +27,7 @@ export default {
 
 You can also specify to remove only certain types of `console.[methodName]`, such as `console.log` and `console.warn`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: ['log', 'warn'],

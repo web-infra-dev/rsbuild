@@ -22,7 +22,7 @@ You can use the [tools.rspack](/config/tools/rspack) option of Rsbuild to modify
 
 For example, registering a built-in Rspack plugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { rspack } from '@rsbuild/core';
 
 export default {
@@ -40,7 +40,7 @@ export default {
 
 Or registering a community webpack plugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { sentryWebpackPlugin } from '@sentry/webpack-plugin';
 
 export default {
@@ -58,7 +58,7 @@ export default {
 
 Or modify the built-in Rspack config with a function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { env }) => {
@@ -77,7 +77,7 @@ export default {
 
 If you need to access the API or plugins exported by [@rspack/core](https://npmjs.com/package/@rspack/core), you can directly import the [rspack](/api/javascript-api/core#rspack) object from `@rsbuild/core` without installing the `@rspack/core` package separately.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { rspack } from '@rsbuild/core';
 
 export default {
@@ -115,7 +115,7 @@ Rsbuild provides the [tools.bundlerChain](/config/tools/bundler-chain) config to
 
 Here is a basic example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { env }) => {
@@ -129,7 +129,7 @@ export default {
 
 `tools.bundlerChain` can also be an async function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: async (chain, { env }) => {
@@ -152,7 +152,7 @@ Rsbuild exports all internally defined IDs through the `CHAIN_ID` object, so you
 
 For example, you can remove the built-in CSS rule using `CHAIN_ID.RULE.CSS`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -181,7 +181,7 @@ Here are examples of adding, modifying, and removing Rspack loaders.
 
 - Add a loader to handle `.md` files:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain) => {
@@ -198,7 +198,7 @@ export default {
 
 - Modify options of the built-in SWC loader:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -217,7 +217,7 @@ export default {
 
 - Remove the built-in SWC loader:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -232,7 +232,7 @@ export default {
 
 - Insert a loader after the built-in SWC loader that executes earlier:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -255,7 +255,7 @@ export default {
 
 - Insert a loader before the built-in SWC loader that executes later:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -277,7 +277,7 @@ export default {
 
 - Remove the built-in CSS handling rule:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { CHAIN_ID }) => {
@@ -291,7 +291,7 @@ export default {
 
 Here are examples of adding, modifying, and deleting Rspack plugins.
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { rspack, CHAIN_ID }) => {
@@ -327,7 +327,7 @@ For example, use [tools.htmlPlugin](/config/tools/html-plugin) to change the opt
 
 In the `tools.bundlerChain` function, you can access various environment identifiers in the second parameter, such as development/production build, SSR build, Web Worker build, to achieve configuration modifications for different environments.
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   tools: {
     bundlerChain: (chain, { env, isProd, target, isServer, isWebWorker }) => {

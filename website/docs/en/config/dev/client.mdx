@@ -56,7 +56,7 @@ In some development scenarios, you may need to adjust the WebSocket URL to ensur
 
 For example, if you are developing using a proxy tool, you may actually be accessing an online domain. In this case, you can manually configure `dev.client` to point the WebSocket URL to your local dev server. Below is an example where the WebSocket request URL is `ws://127.0.0.1:3000/rsbuild-hmr`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -80,7 +80,7 @@ Sets the path for HMR WebSocket requests.
 
 By default, Rsbuild connects through `/rsbuild-hmr`, generating `ws://<host>:<port>/rsbuild-hmr`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -101,7 +101,7 @@ Default is an empty string, so the browser uses the current page's `location.por
 
 You can set a fixed port:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -118,7 +118,7 @@ To avoid `client.port` becoming invalid due to port changes, you can:
 - Enable [server.strictPort](/config/server/strict-port).
 - Use the `<port>` placeholder to refer to the current port number. Rsbuild will replace the placeholder with the actual port number it is listening on.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -137,7 +137,7 @@ Sets the host for HMR WebSocket requests.
 
 Default is an empty string, so the browser uses the current page's `location.hostname`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -156,7 +156,7 @@ Sets the protocol for HMR WebSocket requests.
 
 By default, Rsbuild uses `wss` for HTTPS pages and `ws` otherwise.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -189,7 +189,7 @@ By default, Rsbuild will display an error overlay in the browser when a compilat
 
 To disable the error overlay, set it to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -210,7 +210,7 @@ When `overlay` is configured as an object, it allows more fine-grained control o
 
 When this option is disabled, build errors will still be printed in the browser console, but the error overlay will not be displayed.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -224,7 +224,7 @@ export default {
 
 You can also pass a filter function to control which formatted build errors are rendered. When a build error is filtered out, it will still be printed in the browser console, but will not be displayed in the error overlay.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -245,7 +245,7 @@ export default {
 
 When this option is enabled, Rsbuild captures runtime errors during development, such as JavaScript execution errors and unhandled Promise rejections, and displays them in the error overlay.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -259,7 +259,7 @@ export default {
 
 You can also pass a filter function to control which runtime errors are rendered. The filter function runs in Node.js, and `error.name` is set to the original error name from the browser.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -283,7 +283,7 @@ The error overlay feature requires the current browser to support [Web Component
 
 The `dev.client.logLevel` option controls the log level for Rsbuild's client-side messages in the browser console.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -309,7 +309,7 @@ Controls the maximum number of automatic reconnection attempts after the WebSock
 
 When the connection is lost, Rsbuild will retry the connection at increasing time intervals. Once the maximum number of attempts is reached, it will stop reconnecting. After a successful reconnection, HMR and related features will be restored automatically.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -331,7 +331,7 @@ If the WebSocket URL must be resolved dynamically in the browser, use `dev.clien
 
 The module should default export a function with the signature `(url: string) => string`. Rsbuild passes in the generated WebSocket URL, and the function should return the final WebSocket URL string.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     client: {
@@ -341,7 +341,7 @@ export default {
 };
 ```
 
-```ts title="src/resolveWebSocketUrl.ts"
+```ts filename="src/resolveWebSocketUrl.ts"
 export default function resolveWebSocketUrl(url: string): string {
   const resolved = new URL(url);
   const script = document.currentScript as HTMLScriptElement | null;

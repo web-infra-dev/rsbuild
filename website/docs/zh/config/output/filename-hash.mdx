@@ -40,7 +40,7 @@ dist/static/js/index.18a568e5ab.js
 
 你可以将 `output.filenameHash` 设置为 false 来禁用这个行为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: false,
@@ -61,7 +61,7 @@ hash 的默认格式为 `contenthash:10`，即基于文件内容生成 10 位字
 
 你可以将 `output.filenameHash` 设置为 Rspack 支持的其他格式，并自定义长度。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: 'contenthash:16',
@@ -77,7 +77,7 @@ export default {
 
 你也可以通过对象格式来配置 hash 格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: {
@@ -93,7 +93,7 @@ export default {
 
 如果需要让 JavaScript 和 CSS 文件名始终包含 hash，可以将 `filenameHash.enable` 设置为 `'always'`。这也会影响开发模式构建和 Node.js 产物。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: {

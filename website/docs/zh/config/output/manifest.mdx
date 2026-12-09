@@ -20,7 +20,7 @@ manifest 文件包含所有构建产物的信息、以及 [入口模块](/config
 
 添加以下配置来开启：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: true,
@@ -30,7 +30,7 @@ export default {
 
 构建完成后，Rsbuild 会生成 `dist/manifest.json` 文件：
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": [
     "/static/css/index.[hash].css",
@@ -123,7 +123,7 @@ api.onAfterBuild(({ environments }) => {
 
 当启用 [security.sri](/config/security/sri) 选项后，manifest 文件会包含 `integrity` 字段，用于存储支持 SRI 的资源（例如 JavaScript 和 CSS 文件）的哈希值。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
@@ -136,7 +136,7 @@ export default {
 };
 ```
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["/static/js/index.[hash].js", "/index.html"],
   "integrity": {
@@ -158,7 +158,7 @@ export default {
 
 `filename` 可以是一个相对于 `dist` 目录的路径，比如输出为 `dist/static/my-manifest.json`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -170,7 +170,7 @@ export default {
 
 这可以简写为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: './static/my-manifest.json',
@@ -199,7 +199,7 @@ type ManifestGenerate = (params: {
 
 例如，仅保留 `allAssets` 字段：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -262,7 +262,7 @@ const files = [
 
 当 `prefix` 为 `true`（默认值）时，生成的 manifest 会包含完整的资源前缀。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -273,7 +273,7 @@ export default {
 
 生成的 manifest 文件示例：
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": [
     "https://example.com/static/js/index.[hash].js",
@@ -291,7 +291,7 @@ export default {
 
 如果将 `prefix` 设置为 `false`，manifest 中的路径将保持相对形式，不会附加静态资源前缀。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -304,7 +304,7 @@ export default {
 
 生成的 manifest 文件示例：
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["static/js/index.[hash].js", "index.html"],
   "entries": {
@@ -334,7 +334,7 @@ type ManifestFilter = (file: FileDescriptor) => boolean;
 
 例如，仅保留 `*.js` 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -346,7 +346,7 @@ export default {
 
 生成的 manifest 文件中仅会包含 `*.js` 文件：
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["/static/js/index.[hash].js"],
   "entries": {
@@ -361,7 +361,7 @@ export default {
 
 或者是包含所有文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -377,7 +377,7 @@ export default {
 
 例如，为 `web` 环境使用默认的 `manifest.json`，同时为 `node` 环境使用 `manifest-node.json`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -399,7 +399,7 @@ export default {
 
 你也可以选择性地仅为特定环境生成 manifest 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

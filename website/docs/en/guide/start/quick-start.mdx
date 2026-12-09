@@ -176,7 +176,7 @@ After installation, use the following documents to configure your project:
 
 Rsbuild includes a lightweight CLI with commands like `dev` and `build`.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     // start the dev server, equivalent to "rsbuild dev"
@@ -195,7 +195,7 @@ Refer to the [CLI](/guide/basic/cli) to learn about all available commands and o
 
 By default, Rsbuild CLI auto-detects `src/index.(ts|js|tsx|jsx|mts|cts|mjs|cjs)` as the entry module. You can modify the entry module using the [source.entry](/config/source/entry) option.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {

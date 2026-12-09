@@ -38,7 +38,7 @@ Rsbuild 提供了 Lightning CSS 插件，用于按需开启 Lightning CSS 能力
 
 只需要在 Rsbuild 配置中注册 Lightning CSS 插件，即可完成切换：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginLightningcss } from '@rsbuild/plugin-lightningcss';
 
 export default {
@@ -117,7 +117,7 @@ pluginSvgr({
 
 `output.disableMinimize` 选项已经被重命名为 [output.minify](/config/output/minify)，并允许自定义 JS 和 HTML 的压缩选项。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {

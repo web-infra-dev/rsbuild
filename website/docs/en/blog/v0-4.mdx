@@ -29,7 +29,7 @@ Rsbuild now provides a built-in [moduleFederation](/config/module-federation/opt
 
 - **Example:**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   moduleFederation: {
     options: {
@@ -117,7 +117,7 @@ Configurations related to the UI library should be provided in the UI library-sp
 
 - If your project is using `antd` v3 or v4, you can manually add the following config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [
@@ -133,7 +133,7 @@ export default {
 
 - If your project is using `@arco-design/web-react`, you can manually add the following config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

@@ -43,7 +43,7 @@ For display on different devices, you will need to prepare several icons of diff
 
 The most commonly used icon sizes are `192x192` and `512x512`, and you can customize the icon sizes and quantities to suit your needs.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -135,7 +135,7 @@ export default {
 
 Use `target` to specify the target for the icon:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -169,7 +169,7 @@ export default {
 
 The filename of the manifest file.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -185,7 +185,7 @@ export default {
 
 `html.appIcon` is designed for configuring web application icons. If you need to add more fields to the web app manifest, create a `manifest.webmanifest` file in the [public folder](/guide/basic/static-assets#public-folder) instead of using `html.appIcon` to generate the manifest.
 
-```json title="public/manifest.webmanifest"
+```json filename="public/manifest.webmanifest"
 {
   "name": "My Website",
   "short_name": "Website",
@@ -203,7 +203,7 @@ Icon files referenced in `icons` should also be placed in the `public` folder. F
 
 Use [html.tags](/config/html/tags) to reference the manifest file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [

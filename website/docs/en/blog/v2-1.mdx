@@ -47,7 +47,7 @@ Rspack 2.1 includes the [Rust implementation of React Compiler](https://github.c
 
 When measuring only the additional compilation time introduced by React Compiler, our benchmarks show that the Rust implementation is **7-13x** faster than the Babel implementation.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -62,7 +62,7 @@ export default defineConfig({
 
 For projects using React 17 or React 18, you need to install `react-compiler-runtime` and explicitly set the target React version for React Compiler:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   reactCompiler: {
     target: '18',
@@ -78,7 +78,7 @@ For more options, see the [React plugin documentation](/plugins/list/plugin-reac
 
 In the Rsbuild 2.0 announcement, we mentioned that we were working with the TanStack team to explore an integration. TanStack Start now officially supports using Rsbuild as the build tool. You can keep using familiar Rsbuild configuration and plugins, and only need to add the TanStack Start plugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild';
@@ -96,7 +96,7 @@ Rsbuild now provides the [Tailwind CSS plugin](/plugins/list/plugin-tailwindcss)
 
 Compared with using `@tailwindcss/postcss`, this avoids running Tailwind CSS compilation through PostCSS. In our tests, it improved build performance by up to **30%**.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
@@ -111,7 +111,7 @@ When building Node.js applications or SSR output, some dependencies are not suit
 
 Rsbuild now supports the [`output.autoExternal`](/config/output/auto-external) option. It reads dependency fields from `package.json` and automatically generates external rules. This capability was previously used mainly in Rslib, and can now be used directly in Rsbuild applications.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -126,7 +126,7 @@ Babel and SVGR both provide flexible transformation capabilities, but they can b
 
 [`@rsbuild/plugin-babel`](/plugins/list/plugin-babel#parallel) and [`@rsbuild/plugin-svgr`](/plugins/list/plugin-svgr#parallel) now provide the `parallel` option. This option uses Rspack's parallel loader to distribute transformation tasks to worker threads, reducing pressure on the main thread and improving overall build performance.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
@@ -150,7 +150,7 @@ Rsbuild now supports [CSS `?url` imports](/guide/styling/css-usage#url) to acces
 
 This is useful when runtime code needs to decide when to load styles, such as in micro-frontends, theme customization, or Web Components.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import darkThemeUrl from './dark-theme.css?url';
 
 const link = document.createElement('link');
@@ -163,7 +163,7 @@ document.head.appendChild(link);
 
 Rsbuild now supports importing a Worker constructor directly with the [`?worker` query](/guide/basic/web-workers). This lets Worker scripts be imported like regular modules, making it easier to preserve the existing code structure when migrating from tools such as Vite.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import MyWorker from './worker.js?worker';
 
 const worker = new MyWorker();
@@ -177,7 +177,7 @@ worker.postMessage(10);
 
 By default, Worker scripts are emitted as separate chunks in production builds. If you want to inline the Worker code into the main bundle, add the `inline` query:
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import InlineWorker from './worker.js?worker&inline';
 
 const worker = new InlineWorker();
@@ -191,7 +191,7 @@ Rsbuild 2.1 supports the [`import source`](/guide/basic/wasm-assets#source-impor
 
 Unlike a regular import, which returns the Wasm module's exports directly, `import source` is better suited for scenarios where you need to instantiate the module manually, provide different imports, create multiple instances, or pass the module to a Worker.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import source wasmModule from './add.wasm';
 
 const instance = await WebAssembly.instantiate(wasmModule);

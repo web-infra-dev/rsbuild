@@ -20,7 +20,7 @@ type TagsConfig = HtmlTag | HtmlTagHandler | Array<HtmlTag | HtmlTagHandler>;
 
 例如，在 `head` 中添加 `script` 标签，并插入到已有标签之后：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -73,7 +73,7 @@ type HtmlTag = {
 
 例如，注入一个 `script` 标签和一个 `link` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -105,7 +105,7 @@ export default {
 
 例如，注入一个带有 `src` 和 `type` 属性的 `script` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -130,7 +130,7 @@ export default {
 
 标签的 innerHTML 内容，内容会按原样插入，不进行 HTML 转义，因此请确保内容安全以避免 XSS 漏洞。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -156,7 +156,7 @@ export default {
 - `string`：使用自定义的 hash 字符串
 - `function`：根据资源 URL 和 Rspack 编译的 hash 返回 URL
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -183,7 +183,7 @@ export default {
 - `string`：使用自定义的前缀
 - `function`：通过函数自定义路径转换
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://cdn.example.com/',
@@ -211,7 +211,7 @@ export default {
 - `true`：在现有标签之后插入
 - `false`：在现有标签之前插入
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -237,7 +237,7 @@ export default {
 - `true`：注入到 `<head>` 中
 - `false`：注入到 `<body>` 中
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -275,7 +275,7 @@ export default {
 
 例如，Rsbuild 插件可以为标签添加元信息，用于标识标签的来源；在后续的流程中，你可以基于元信息对标签进行特殊处理：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const myPlugin = {
   name: 'my-plugin',
   setup(api) {
@@ -356,7 +356,7 @@ type HtmlTagHandler = (
 
 回调函数接受 tags 列表作为参数，并需要修改或直接返回新的 tags 数组：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -412,7 +412,7 @@ web-app
 └── rsbuild.config.ts
 ```
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -447,7 +447,7 @@ web-app
 └── rsbuild.config.ts
 ```
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 function report() {
   fetch('https://www.example.com/report');
 }

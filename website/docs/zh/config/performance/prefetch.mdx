@@ -36,7 +36,7 @@ const defaultOptions = {
 
 在 Rsbuild 配置中启用 prefetch：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: true,
@@ -46,7 +46,7 @@ export default {
 
 比如，在入口文件中动态引入了其他模块：
 
-```js title="index.js"
+```js filename="index.js"
 import('./foo');
 import('./bar');
 ```
@@ -69,7 +69,7 @@ import('./bar');
 
 `performance.prefetch` 只能为 Rsbuild 构建生成的静态资源注入 prefetch 标签，如果你需要 prefetch 其他资源，可以通过 [html.tags](/config/html/tags) 手动添加标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -115,7 +115,7 @@ type ResourceHintsIncludeType =
 
 例如，为了包含当前页面中所有 png 图片，可以配置为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: {
@@ -132,7 +132,7 @@ export default {
 
 你也可以将 `performance.prefetch` 设置为数组来应用多条 prefetch 规则，匹配到的资源会被合并并去重：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: [
@@ -166,7 +166,7 @@ type ResourceHintsFilter =
 
 - 当 `include` 为一个正则表达式时，它会被直接用于匹配文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: {
@@ -179,7 +179,7 @@ export default {
 
 - 当 `include` 为一个字符串时，它会被转换为正则表达式来匹配文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: {
@@ -191,7 +191,7 @@ export default {
 
 - 当 `include` 为函数时，它会被调用并传入文件名作为参数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: {
@@ -203,7 +203,7 @@ export default {
 
 - 当 `include` 为一个数组时，它可以包含多个过滤器，文件名只要匹配任何一个过滤器都会被包含：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     prefetch: {

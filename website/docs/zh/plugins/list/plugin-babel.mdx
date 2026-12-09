@@ -24,7 +24,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 Rsbuild 配置中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 
 export default {
@@ -38,7 +38,7 @@ export default {
 
 为了降低 Babel 转译的开销，`@rsbuild/plugin-babel` 默认开启了 Babel 编译缓存。如果你希望禁用缓存，可以将 [performance.buildCache](/config/performance/build-cache) 设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     buildCache: false,
@@ -334,7 +334,7 @@ export default {
 2. 安装 [@rsbuild/plugin-babel](/plugins/list/plugin-babel) 和 [babel-plugin-react-compiler](https://npmjs.com/package/babel-plugin-react-compiler)。
 3. 在你的 Rsbuild 配置文件中注册 Babel 插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -364,7 +364,7 @@ export default defineConfig({
 
 通过 Babel 配置 React Compiler 时，可以将编译选项传给 `babel-plugin-react-compiler`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -391,7 +391,7 @@ export default defineConfig({
 
 对于 React 17 和 18 的项目，除了安装 [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime)，还需要指定 `target`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const ReactCompilerConfig = {
   target: '18', // '17' | '18' | '19'
 };
@@ -444,7 +444,7 @@ type ModifyBabelLoadersOptions = {
 
 在自定义 Rsbuild 插件的 [`modifyBundlerChain`](/plugins/dev/hooks#modifybundlerchain) 钩子中调用此函数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, type RsbuildPlugin } from '@rsbuild/core';
 import { modifyBabelLoaders, pluginBabel } from '@rsbuild/plugin-babel';
 

@@ -29,7 +29,7 @@ Rsbuild 现在提供一个内置的 [moduleFederation](/config/module-federation
 
 - **示例：**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   moduleFederation: {
     options: {
@@ -117,7 +117,7 @@ React 插件已移除对 [antd](https://npmjs.com/package/antd) v4 和 [@arco-de
 
 - 如果你的项目正在使用 `antd` v3 或 v4，你可以手动添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [
@@ -133,7 +133,7 @@ export default {
 
 - 如果你的项目正在使用 `@arco-design/web-react` v3 或 v4，你可以手动添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

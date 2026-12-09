@@ -31,7 +31,7 @@ Steps:
 1. Set [tools.lightningcssLoader](/config/tools/lightningcss-loader) to `false` to disable the Lightning CSS loader.
 2. Use [@rsbuild/plugin-css-minimizer](https://github.com/rstackjs/rsbuild-plugin-css-minimizer) to switch the CSS minifier from Lightning CSS to cssnano or another CSS minifier.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginCssMinimizer } from '@rsbuild/plugin-css-minimizer';
 
 export default {
@@ -63,7 +63,7 @@ Rsbuild supports transforming CSS code through [PostCSS](https://postcss.org/). 
 
 Rsbuild uses [postcss-load-config](https://github.com/postcss/postcss-load-config) to load the PostCSS configuration file in the root directory of the current project, such as `postcss.config.js`:
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     'postcss-px-to-viewport': {
@@ -85,7 +85,7 @@ module.exports = {
 
 You can also configure the postcss-loader through Rsbuild's [tools.postcss](/config/tools/postcss) option, which supports modifying the built-in configuration through a function, for example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -141,7 +141,7 @@ Rsbuild supports importing CSS files from `node_modules`.
 
 - Import in a JS file:
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 /* reference normalize.css */
 /* https://github.com/necolas/normalize.css */
 import 'normalize.css';
@@ -149,7 +149,7 @@ import 'normalize.css';
 
 - Import in a CSS file:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'normalize.css';
 
 body {
@@ -159,7 +159,7 @@ body {
 
 In Sass and Less files, it is also allowed to add the `~` prefix to resolve style files in `node_modules`. However, this is a **deprecated feature** and it is recommended to remove the `~` prefix from the code.
 
-```scss title="src/index.scss"
+```scss filename="src/index.scss"
 @import 'normalize.css';
 ```
 
@@ -167,7 +167,7 @@ In Sass and Less files, it is also allowed to add the `~` prefix to resolve styl
 
 Rsbuild supports importing raw CSS source as a string in JavaScript by using import attributes with `type: 'text'`.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css' with { type: 'text' };
 
 console.log(rawCss); // Output the raw content of the CSS file
@@ -214,7 +214,7 @@ Using `import "*.css?inline"` has the following behaviors:
 
 Rsbuild also supports importing raw CSS files as strings in JavaScript by using the `?raw` query parameter.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css?raw';
 
 console.log(rawCss); // Output the raw content of the CSS file
@@ -237,7 +237,7 @@ Using `import "*.css?raw"` has the following behaviors:
 
 Rsbuild supports importing the URL of a compiled CSS file in JavaScript by using the `?url` query parameter.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import styleUrl from './style.css?url';
 
 console.log(styleUrl); // Output the URL of the compiled CSS file

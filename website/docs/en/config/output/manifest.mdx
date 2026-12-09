@@ -20,7 +20,7 @@ The manifest file contains information about all assets and the mapping between 
 
 Enable the asset manifest:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: true,
@@ -30,7 +30,7 @@ export default {
 
 After building, Rsbuild will generate a `dist/manifest.json` file:
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": [
     "/static/css/index.[hash].css",
@@ -123,7 +123,7 @@ api.onAfterBuild(({ environments }) => {
 
 When the [`security.sri`](/config/security/sri) option is enabled, the manifest file includes an `integrity` field that stores the SRI hash for assets that support Subresource Integrity, such as JavaScript and CSS files.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
@@ -136,7 +136,7 @@ export default {
 };
 ```
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["/static/js/index.[hash].js", "/index.html"],
   "integrity": {
@@ -158,7 +158,7 @@ Specify the name or path of the manifest file.
 
 `filename` can be a path relative to the `dist` directory, for example, output to `dist/static/my-manifest.json`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -170,7 +170,7 @@ export default {
 
 This can be simplified as:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: './static/my-manifest.json',
@@ -199,7 +199,7 @@ With the `manifest.generate` function, you can customize the content of the mani
 
 For example, only keep the `allAssets` field:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -262,7 +262,7 @@ Controls whether the generated manifest includes the static asset prefix in file
 
 When `prefix` is set to `true` (the default), the manifest will include the full asset prefix.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -273,7 +273,7 @@ export default {
 
 Example of the generated manifest:
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": [
     "https://example.com/static/js/index.[hash].js",
@@ -291,7 +291,7 @@ Example of the generated manifest:
 
 If `prefix` is set to `false`, the manifest will keep the file paths relative and no asset prefix will be added.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -304,7 +304,7 @@ export default {
 
 Example of the generated manifest:
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["static/js/index.[hash].js", "index.html"],
   "entries": {
@@ -334,7 +334,7 @@ By default, `*.LICENSE.txt` files are excluded from the manifest, as these licen
 
 For example, to only keep `*.js` files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -346,7 +346,7 @@ export default {
 
 The generated manifest file will only include `*.js` files:
 
-```json title="dist/manifest.json"
+```json filename="dist/manifest.json"
 {
   "allFiles": ["/static/js/index.[hash].js"],
   "entries": {
@@ -361,7 +361,7 @@ The generated manifest file will only include `*.js` files:
 
 Or include all files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: {
@@ -377,7 +377,7 @@ When using [environments](/config/environments) with multiple environments, plea
 
 For example, use the default `manifest.json` for the `web` environment and use `manifest-node.json` for the `node` environment:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -399,7 +399,7 @@ export default {
 
 You can also choose to generate the manifest file only for specific environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

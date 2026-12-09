@@ -26,7 +26,7 @@ This feature is particularly useful when working with AI coding agents that can 
 
 For example, if you have the following code in your application:
 
-```jsx title="src/App.jsx"
+```jsx filename="src/App.jsx"
 const App = () => {
   const item = undefined;
   return <div>{item.name}</div>;
@@ -55,7 +55,7 @@ Controls how the error stack trace is displayed in the terminal when forwarding 
 
 For example, setting `stackTrace` to `'full'`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     browserLogs: {
@@ -77,7 +77,7 @@ error   [browser] Uncaught TypeError: Cannot read properties of undefined (readi
 
 Set `dev.browserLogs` to `false` to disable this behavior.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     browserLogs: false,

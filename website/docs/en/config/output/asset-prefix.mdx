@@ -19,7 +19,7 @@ Setting `output.assetPrefix` will add the value as a prefix to the URLs of all s
 
 - For example, setting it to a CDN address:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://cdn.example.com/assets/',
@@ -38,7 +38,7 @@ After the build, the URL of the JS bundle in the HTML file will be:
 
 - Setting it to a relative path:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: './',
@@ -60,7 +60,7 @@ When `server.base` is `/foo`, `index.html` and static assets can be accessed thr
 
 When you customize `output.assetPrefix`, keep its URL prefix consistent with `server.base` so assets load correctly during [Rsbuild preview](/guide/basic/cli#rsbuild-preview). For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: '/foo/bar/',

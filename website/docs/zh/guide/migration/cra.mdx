@@ -43,7 +43,7 @@ import { PackageManagerTabs } from '@theme';
 
 下一步，将 package.json 中的 npm scripts 更新为 Rsbuild 的 CLI 命令。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "start": "react-scripts start", // [!code --]
@@ -64,7 +64,7 @@ Rsbuild 没有内置测试框架，因此没有提供用于替换 `react-scripts
 
 在 package.json 的同级目录下创建 Rsbuild 的配置文件 `rsbuild.config.ts`，并添加以下内容：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -77,7 +77,7 @@ export default defineConfig({
 
 CRA 默认使用 `public/index.html` 文件作为 HTML 模板。在 Rsbuild 中，通过 [html.template](/config/html/template) 指定 HTML 模板：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   html: {
     template: './public/index.html',
@@ -102,7 +102,7 @@ CRA 默认会将构建产物输出到 `build` 目录，而 Rsbuild 的默认构�
 
 配置 Rsbuild 的 [output.distPath.root](/config/output/dist-path) 选项，将目录修改为 `build`，与 CRA 保持一致：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     distPath: {
@@ -140,7 +140,7 @@ const App = () => (
 
 只需要安装和注册 `@rsbuild/plugin-svgr` 即可：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
 export default {
@@ -179,7 +179,7 @@ CRA 默认会使用 Babel 编译 node_modules 中的依赖，但 Rsbuild 则不�
 
 如果你需要处理 node_modules 中依赖引起的语法兼容性问题，可以使用 [source.include](/config/source/include#compile-node_modules) 配置项来编译 node_modules。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     // 编译所有 JS 文件并排除 core-js
@@ -194,7 +194,7 @@ CRA 默认会将 `REACT_APP_` 开头的环境变量注入到 client 代码中，
 
 为了兼容 CRA 的行为，可手动调用 Rsbuild 提供的 [loadEnv](/api/javascript-api/core#loadenv) 方法来读取 `REACT_APP_` 开头的环境变量，并通过 [source.define](/config/source/define) 配置项注入到 client 代码中。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, loadEnv } from '@rsbuild/core';
 
 const { publicVars } = loadEnv({ prefixes: ['REACT_APP_'] });
@@ -208,7 +208,7 @@ export default defineConfig({
 
 值得注意的是，CRA 允许在代码中访问完整的 `process.env` 对象，也允许对 `process.env` 进行解构。而 Rsbuild 出于包体积和安全的考虑，并没有注入完整的 `process.env` 对象。
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 // CRA 中可以这样访问
 const { REACT_APP_API_URL } = process.env;
 console.log(REACT_APP_API_URL);
@@ -217,7 +217,7 @@ console.log(process.env);
 
 在 Rsbuild 中，可通过 [source.define](/config/source/define) 配置项设置 `process.env`，读取 `loadEnv` 方法返回的 `rawPublicVars`，来允许以上用法：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, loadEnv } from '@rsbuild/core';
 
 const { publicVars, rawPublicVars } = loadEnv({ prefixes: ['REACT_APP_'] });
@@ -236,7 +236,7 @@ export default defineConfig({
 
 在 CRA 中，如果你引用了一个构建工具无法识别的资源，CRA 默认会将该文件输出到 `build/static/media` 目录下，比如 `model.gltf` 文件：
 
-```js title="index.js"
+```js filename="index.js"
 import model from './model.gltf';
 ```
 
@@ -253,7 +253,7 @@ You may need an appropriate loader to handle this file type.
 
 比如，可添加以下 asset modules 配置，来保持与 CRA 相同的输出结果：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -283,7 +283,7 @@ CRA 提供了 [react-app-polyfill](https://npmjs.com/package/react-app-polyfill)
 
 1. 移除 `react-app-polyfill` 引用：
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 import 'react-app-polyfill/ie11'; // [!code --]
 import 'react-app-polyfill/stable'; // [!code --]
 ```
@@ -294,7 +294,7 @@ import 'react-app-polyfill/stable'; // [!code --]
 
 3. 配置 [output.polyfill](/config/output/polyfill)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'usage',
@@ -314,7 +314,7 @@ CRA 默认使用 ESLint 检查代码质量。Rsbuild 默认不包含代码检查
 
 然后在 `package.json` 中添加 `lint` 命令，并确认项目中包含 `eslintConfig` 配置或独立的 ESLint 配置文件：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "lint": "eslint src"
@@ -333,7 +333,7 @@ CRA 默认使用 ESLint 检查代码质量。Rsbuild 默认不包含代码检查
 
 `@rsbuild/plugin-eslint` 插件允许你在构建过程中执行 ESLint 检查。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginEslint } from '@rsbuild/plugin-eslint';
 
 export default {
@@ -377,7 +377,7 @@ export default {
 
 - 迁移前：
 
-```js title="craco.config.js"
+```js filename="craco.config.js"
 const { whenDev } = require('@craco/craco');
 
 module.exports = {
@@ -394,7 +394,7 @@ module.exports = {
 
 - 迁移后：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

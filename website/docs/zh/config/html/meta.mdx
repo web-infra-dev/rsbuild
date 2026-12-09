@@ -38,7 +38,7 @@ type MetaOptions = {
 
 比如设置 `description`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta: {
@@ -75,7 +75,7 @@ type MetaOptions = {
 
 比如生成 `charset` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta: {
@@ -97,7 +97,7 @@ export default {
 
 生成 [Open Graph 标签](https://ogp.me/)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta: {
@@ -141,7 +141,7 @@ type MetaFunction = (context: {
 
 比如，你可以直接修改内置的 `meta` 配置对象：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta({ value }) {
@@ -154,7 +154,7 @@ export default {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称返回不同的 `meta` 配置，从而为每个页面生成不同的 `meta` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta({ entryName }) {
@@ -183,7 +183,7 @@ export default {
 
 比如移除 Rsbuild 预设的 `viewport`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta: {

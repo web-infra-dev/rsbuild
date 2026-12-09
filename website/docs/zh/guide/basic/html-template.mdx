@@ -12,7 +12,7 @@ Rsbuild 提供了一些配置项来对 HTML 模板进行设置。通过本章节
 
 Rsbuild 会为 [source.entry](/config/source/entry) 中定义的每个入口生成一个 HTML 文件。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -29,7 +29,7 @@ export default {
 
 在 Rsbuild 中，你可以使用 [html.template](/config/html/template) 配置项来设置自定义的 HTML 模板文件。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     template: './static/index.html',
@@ -39,7 +39,7 @@ export default {
 
 未设置 `html.template` 时，Rsbuild 会使用内置的 HTML 模板，内容如下：
 
-```html title="defaultTemplate.html"
+```html filename="defaultTemplate.html"
 <!DOCTYPE html>
 <html>
   <head></head>
@@ -57,7 +57,7 @@ export default {
 
 当你的项目中只有一个页面时，直接使用 `html.title` 设置即可：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     title: 'example',
@@ -67,7 +67,7 @@ export default {
 
 当你的项目中有多个页面时，可以基于入口名称，来为不同的页面设置对应的标题。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     title({ entryName }) {
@@ -91,7 +91,7 @@ Rsbuild 支持设置 [favicon](https://developer.mozilla.org/en-US/docs/Glossary
 
 默认情况下，Rsbuild 会自动从 [public 目录](/config/server/public-dir) 中查找 favicon 文件。如果你想自定义 favicon，可以通过 [html.favicon](/config/html/favicon) 配置项进行设置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon: './src/assets/icon.png',
@@ -101,7 +101,7 @@ export default {
 
 此外，还可以使用 [html.appIcon](/config/html/app-icon) 配置项来设置 Web 应用图标，用于在将网站添加到移动设备主屏幕时显示。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -128,7 +128,7 @@ Rsbuild 默认设置了 charset 和 viewport meta 标签：
 
 你也可以添加自定义的 meta 标签，比如设置 description：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     meta: {
@@ -187,7 +187,7 @@ type DefaultParameters = {
 
 你可以通过 [html.templateParameters](/config/html/template-parameters) 配置项来传入自定义的模板参数，比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -199,13 +199,13 @@ export default {
 
 接下来，你可以在 HTML 模板中，通过 `<%= text %>` 来读取参数：
 
-```html title="index.html"
+```html filename="index.html"
 <div>hello <%= text %>!</div>
 ```
 
 编译后的 HTML 代码如下：
 
-```html title="dist/index.html"
+```html filename="dist/index.html"
 <div>hello world!</div>
 ```
 
@@ -231,7 +231,7 @@ export default {
 
 - if 条件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -259,7 +259,7 @@ export default {
 
 - else if 条件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -281,7 +281,7 @@ export default {
 
 - 嵌套条件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -303,7 +303,7 @@ export default {
 
 - 三元运算符：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -322,7 +322,7 @@ export default {
 
 - for 循环：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -332,7 +332,7 @@ export default {
 };
 ```
 
-```ejs title="index.html"
+```ejs filename="index.html"
 <ul>
   <% for (let i = 0; i < items.length; i++) { %>
   <li><%= items[i] %></li>
@@ -342,7 +342,7 @@ export default {
 
 - forEach 循环：
 
-```ejs title="index.html"
+```ejs filename="index.html"
 <ul>
   <% items.forEach(function(item, index) { %>
   <li><%= item %> <%= index %></li>
@@ -352,7 +352,7 @@ export default {
 
 - for...of 循环：
 
-```ejs title="index.html"
+```ejs filename="index.html"
 <ul>
   <% for (let item of items) { %>
   <li><%= item %></li>
@@ -378,7 +378,7 @@ Rsbuild 通过插件来支持 [Pug](https://pugjs.org/) 模板引擎，详见 [@
 
 在 HTML 的模版中，可以通过 `htmlPlugin.tags` 变量来访问被注入到 HTML 的所有标签：
 
-```html title="index.html"
+```html filename="index.html"
 <html>
   <head>
     <%= htmlPlugin.tags.headTags %>
@@ -392,7 +392,7 @@ Rsbuild 通过插件来支持 [Pug](https://pugjs.org/) 模板引擎，详见 [@
 
 `html.tags` 的作用就是调整这些 tags 变量，从而修改 HTML 里的标签，下面是一个基本的例子：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -430,7 +430,7 @@ Rsbuild 内部基于 [html-rspack-plugin](https://github.com/rstackjs/html-rspac
 
 比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin(config, { entryName }) {
