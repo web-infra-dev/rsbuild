@@ -1,5 +1,11 @@
 # @rsbuild/plugin-tailwindcss
 
+## 2.0.5 (2026-12-09)
+
+### Bug fixes
+
+- fix(plugin-tailwindcss): ensure Tailwind loader runs after Less and Sass loaders by @intellild in https://github.com/web-infra-dev/rsbuild/pull/9112
+
 ## 2.0.4 (2026-12-02)
 
 ### New features
