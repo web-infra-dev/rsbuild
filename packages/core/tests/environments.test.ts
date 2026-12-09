@@ -71,12 +71,13 @@ describe('environment config', () => {
     },
   );
 
-  it('should warn once for tools.cssLoader even after warning about output.cssModules', async () => {
+  it('should warn once per ignored CSS loader option across environments', async () => {
     const tools = { cssLoader: { url: false } };
     const rsbuild = await createRsbuild({
       config: {
         css: true,
         output: { cssModules: {} },
+        tools: { styleLoader: { insert: 'body' } },
         environments: { first: {}, second: { tools }, third: { tools } },
       },
     });
@@ -84,7 +85,10 @@ describe('environment config', () => {
 
     await rsbuild.initConfigs();
 
-    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledWith(
+      '[rsbuild:config] Built-in CSS ignores `tools.styleLoader` because it does not use style-loader.',
+    );
     expect(warn).toHaveBeenCalledWith(
       '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
     );
