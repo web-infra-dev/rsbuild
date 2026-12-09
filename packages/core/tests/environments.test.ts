@@ -90,6 +90,24 @@ describe('environment config', () => {
     );
   });
 
+  it('should warn once for tools.styleLoader across built-in CSS environments', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        tools: { styleLoader: { insert: 'body' } },
+        environments: { web: {}, other: {} },
+      },
+    });
+    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
+
+    await rsbuild.initConfigs();
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      '[rsbuild:config] Built-in CSS ignores `tools.styleLoader` because it does not use style-loader.',
+    );
+  });
+
   it('should inherit the global data URI limit for unspecified asset types', async () => {
     const rsbuild = await createRsbuild({
       config: {

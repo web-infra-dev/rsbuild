@@ -55,6 +55,15 @@ export const warnOnLegacyCssOptions = (
       '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
     );
   }
+  if (
+    !warned.has('tools.styleLoader') &&
+    (originalConfig.tools?.styleLoader || environment?.tools?.styleLoader)
+  ) {
+    warned.add('tools.styleLoader');
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `tools.styleLoader` because it does not use style-loader.',
+    );
+  }
 };
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
