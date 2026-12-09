@@ -260,7 +260,7 @@ snapshots:
 				"@rspress/plugin-algolia": "2.1.6",
 				"@rspress/plugin-rss": "2.1.6",
 				"@rstackjs/create-toolkit": "2.2.11",
-				"@rstackjs/doc-ui": "1.14.12",
+				"@rstackjs/doc-ui": "1.15.0",
 				"@rstackjs/load-config": {
 					"specifier": "^1.0.2",
 					"version": "1.0.2",
@@ -3501,8 +3501,8 @@ snapshots:
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 		},
 
-		"@rstackjs/doc-ui@1.14.12": {
-			"integrity": "sha512-P7Ys2e5wm5b+na7T16THgMfSWKy+G5s7y/QwLr7gOKefFenkJgPDOu4BG0XTcfLu2sy9ZkMG82vaoR4i/qcHuQ==",
+		"@rstackjs/doc-ui@1.15.0": {
+			"integrity": "sha512-TKHnNcgA0BJ/APiDLdd9+hlq8Hgd2y/ovrJYyx41DdLW7XQNPPvN9VDH53kgFaHq5o81EiUAVj4JV+ELbKPGtQ==",
 			"peerDependencies": {
 				"@rspress/core": {
 					"specifier": ">=2.0.0",

@@ -6,7 +6,7 @@ export function ToolStack() {
   const lang = useLang();
   return (
     <section className={containerStyle}>
-      <BaseToolStack lang={lang} />
+      <BaseToolStack lang={lang} current="rsbuild" />
     </section>
   );
 }
