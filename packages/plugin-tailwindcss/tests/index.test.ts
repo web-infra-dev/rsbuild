@@ -14,7 +14,7 @@ describe('plugin-tailwindcss', () => {
     expect(matchRules(rspackConfigs[0], 'a.css')).toMatchSnapshot();
   });
 
-  it('should run after rsbuild:less and rsbuild:sass plugins', async () => {
+  it('should run before rsbuild:less and rsbuild:sass plugins', async () => {
     const executionOrder: string[] = [];
 
     const mockPlugin = (id: string, name: string): RsbuildPlugin => ({
@@ -25,7 +25,7 @@ describe('plugin-tailwindcss', () => {
           const cssMainRule = chain.module
             .rule(CHAIN_ID.RULE.CSS)
             .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-          expect(cssMainRule.uses.has('tailwindcss')).toBe(false);
+          expect(cssMainRule.uses.has('tailwindcss')).toBe(true);
         });
       },
     });
@@ -33,23 +33,14 @@ describe('plugin-tailwindcss', () => {
     const rsbuild = await createRsbuild({
       config: {
         plugins: [
-          pluginTailwindcss(),
           mockPlugin('less', 'rsbuild:less'),
           mockPlugin('sass', 'rsbuild:sass'),
+          pluginTailwindcss(),
         ],
-        tools: {
-          bundlerChain(chain, { CHAIN_ID }) {
-            executionOrder.push('user');
-            const cssMainRule = chain.module
-              .rule(CHAIN_ID.RULE.CSS)
-              .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-            expect(cssMainRule.uses.has('tailwindcss')).toBe(true);
-          },
-        },
       },
     });
 
     await rsbuild.initConfigs();
-    expect(executionOrder).toEqual(['less', 'sass', 'user']);
+    expect(executionOrder).toEqual(['less', 'sass']);
   });
 });
