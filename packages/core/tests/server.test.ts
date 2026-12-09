@@ -14,7 +14,10 @@ import {
   removeBasePath,
   resolvePort,
 } from '../src/server/helper';
-import { createHttpServer } from '../src/server/httpServer';
+import {
+  createGatedHttpServer,
+  createHttpServer,
+} from '../src/server/httpServer';
 import type { Connect, NormalizedConfig } from '../src/types';
 import { logger } from '../src';
 
@@ -852,6 +855,88 @@ test('should use Http2SecureServer when https and proxy are both enabled', async
   });
 
   expect(server.constructor.name).toBe('Http2SecureServer');
+});
+
+test('should queue HTTP requests until markReady is called', async () => {
+  let handledCount = 0;
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    handledCount++;
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const requestReceived = once(httpServer, 'request');
+    const firstResponsePromise = fetch(`http://127.0.0.1:${port}`);
+    await requestReceived;
+
+    expect(handledCount).toBe(0);
+
+    markReady();
+
+    const firstResponse = await firstResponsePromise;
+    expect(firstResponse.status).toBe(200);
+    expect(await firstResponse.text()).toBe('ok');
+    expect(handledCount).toBe(1);
+
+    const secondResponse = await fetch(`http://127.0.0.1:${port}`);
+    expect(secondResponse.status).toBe(200);
+    expect(await secondResponse.text()).toBe('ok');
+    expect(handledCount).toBe(2);
+  } finally {
+    await terminate();
+  }
+});
+
+test('should destroy queued HTTP requests when closeGate is called', async () => {
+  let handledCount = 0;
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    handledCount++;
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady, closeGate } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const requestReceived = once(httpServer, 'request');
+    const responsePromise = fetch(`http://127.0.0.1:${port}`);
+    await requestReceived;
+
+    closeGate();
+    markReady();
+
+    await expect(responsePromise).rejects.toThrow();
+    expect(handledCount).toBe(0);
+  } finally {
+    await terminate();
+  }
 });
 
 test('should close an already-listening server via getServerTerminator', async () => {
