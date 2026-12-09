@@ -64,8 +64,9 @@ export const pluginTailwindcss = (
   name: PLUGIN_TAILWINDCSS_NAME,
 
   setup(api) {
-    api.modifyBundlerChain(
-      (chain, { CHAIN_ID, environment, isProd, target }) => {
+    api.modifyBundlerChain({
+      order: 'pre',
+      handler: (chain, { CHAIN_ID, environment, isProd, target }) => {
         if (!chain.module.rules.has(CHAIN_ID.RULE.CSS)) {
           return;
         }
@@ -106,6 +107,6 @@ export const pluginTailwindcss = (
         }
         addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_INLINE));
       },
-    );
+    });
   },
 });
