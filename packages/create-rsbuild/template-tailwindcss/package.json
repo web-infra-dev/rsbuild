@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@rsbuild/plugin-tailwindcss": "^2.0.4",
+    "@rsbuild/plugin-tailwindcss": "^2.0.5",
     "tailwindcss": "^4.3.5"
   }
 }
