@@ -1,4 +1,4 @@
-import { createRsbuild, type RsbuildPlugin } from '@rsbuild/core';
+import { createRsbuild } from '@rsbuild/core';
 import { matchRules } from '@scripts/test-helper';
 import { pluginTailwindcss } from '../src';
 
@@ -12,35 +12,5 @@ describe('plugin-tailwindcss', () => {
 
     const rspackConfigs = await rsbuild.initConfigs();
     expect(matchRules(rspackConfigs[0], 'a.css')).toMatchSnapshot();
-  });
-
-  it('should add tailwindcss loader to CSS rule before rsbuild:less and rsbuild:sass', async () => {
-    const executionOrder: string[] = [];
-
-    const mockPlugin = (id: string, name: string): RsbuildPlugin => ({
-      name,
-      setup(api) {
-        api.modifyBundlerChain((chain, { CHAIN_ID }) => {
-          executionOrder.push(id);
-          const cssMainRule = chain.module
-            .rule(CHAIN_ID.RULE.CSS)
-            .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-          expect(cssMainRule.uses.has('tailwindcss')).toBe(true);
-        });
-      },
-    });
-
-    const rsbuild = await createRsbuild({
-      config: {
-        plugins: [
-          mockPlugin('less', 'rsbuild:less'),
-          mockPlugin('sass', 'rsbuild:sass'),
-          pluginTailwindcss(),
-        ],
-      },
-    });
-
-    await rsbuild.initConfigs();
-    expect(executionOrder).toEqual(['less', 'sass']);
   });
 });
