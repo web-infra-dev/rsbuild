@@ -202,7 +202,6 @@ minimumReleaseAgeExclude:
   - 'heading-case'
 
 patchedDependencies:
-  '@rstackjs/doc-ui@1.15.0': patches/@rstackjs__doc-ui@1.15.0.patch
   css-loader@7.1.5: patches/css-loader@7.1.5.patch
   dotenv-expand@13.0.0: patches/dotenv-expand@13.0.0.patch
   postcss-loader@8.2.2: patches/postcss-loader@8.2.2.patch
