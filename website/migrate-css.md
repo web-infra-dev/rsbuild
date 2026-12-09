@@ -118,3 +118,31 @@ export default {
 ```
 
 The legacy `'icss'` value and per-file mode callback have no direct equivalent in `css.modules.mode`.
+
+## Unused local classes in CSS Modules
+
+With the legacy CSS pipeline, importing `./button.module.css` for its side effects kept its local styles in the output. With `css: true`, production builds can remove rules for unused local classes. For example, if an HTML template uses a stable class name such as `button` directly, Rsbuild cannot track that use and may remove the `.button` rule.
+
+If JavaScript sets the class name, use the CSS Module export so Rsbuild can track it.
+
+```diff title="index.js"
+-import './button.module.css';
+-button.className = 'button';
++import styles from './button.module.css';
++button.className = styles.button;
+```
+
+If your templates rely on stable class names, set `removeUnusedLocalIdents` to `false` to preserve those rules and keep the rest of CSS minification enabled.
+
+```ts title="rsbuild.config.ts"
+export default {
+  css: true,
+  output: {
+    minify: {
+      cssOptions: {
+        removeUnusedLocalIdents: false,
+      },
+    },
+  },
+};
+```
