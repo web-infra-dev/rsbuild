@@ -119,6 +119,28 @@ export default {
 
 The legacy `'icss'` value and per-file mode callback have no direct equivalent in `css.modules.mode`.
 
+## Inline CSS Modules
+
+The legacy CSS pipeline kept class names such as `.button` unchanged in the CSS text returned by `.module.css?inline`. With `css: true`, that text uses the same scoped class names as the module's JavaScript export.
+
+**Fixed class names.** If your markup uses `class="button"` and the stylesheet only needs fixed class names, rename `button.module.css` to `button.css` and update the import.
+
+```diff title="index.js"
+-import cssText from './button.module.css?inline';
++import cssText from './button.css?inline';
+```
+
+**Locally scoped classes.** Keep the `?inline` import for the CSS text and read the class name from the same file without the query.
+
+```diff title="index.js"
+ import cssText from './button.module.css?inline';
++import styles from './button.module.css';
+
+ styleElement.textContent = cssText;
+-button.className = 'button';
++button.className = styles.button;
+```
+
 ## Unused local classes in CSS Modules
 
 With the legacy CSS pipeline, importing `./button.module.css` for its side effects kept its local styles in the output. With `css: true`, production builds can remove rules for unused local classes. For example, if an HTML template uses a stable class name such as `button` directly, Rsbuild cannot track that use and may remove the `.button` rule.
