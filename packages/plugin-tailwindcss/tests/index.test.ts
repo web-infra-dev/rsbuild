@@ -14,7 +14,7 @@ describe('plugin-tailwindcss', () => {
     expect(matchRules(rspackConfigs[0], 'a.css')).toMatchSnapshot();
   });
 
-  it('should run before rsbuild:less and rsbuild:sass plugins', async () => {
+  it('should add tailwindcss loader to CSS rule before rsbuild:less and rsbuild:sass', async () => {
     const executionOrder: string[] = [];
 
     const mockPlugin = (id: string, name: string): RsbuildPlugin => ({
