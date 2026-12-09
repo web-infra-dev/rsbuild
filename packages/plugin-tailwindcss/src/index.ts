@@ -63,6 +63,8 @@ export const pluginTailwindcss = (
 ): RsbuildPlugin => ({
   name: PLUGIN_TAILWINDCSS_NAME,
 
+  pre: ['rsbuild:less', 'rsbuild:sass'],
+
   setup(api) {
     api.modifyBundlerChain(
       (chain, { CHAIN_ID, environment, isProd, target }) => {
