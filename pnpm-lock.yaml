@@ -574,6 +574,7 @@ snapshots:
 			},
 		},
 		"patchedDependencies": {
+			"@rstackjs/doc-ui@1.15.0": "330eab614f1fde11e6ffe5f02beb4a7732f22ee6b78ad256125dff718fe9f2ca",
 			"css-loader@7.1.5": "b504d70330b6625a20bc0cb1428c9787350fe6413c2947f42bd88ff22123a019",
 			"dotenv-expand@13.0.0": "5ff37847fa487be2db4e4f14c2b21937f4e51cc7a43deea4506d4aaf3fa6149c",
 			"postcss-loader@8.2.2": "2ece48654aeaf90554e7760d5833c01aa83dd9df624f9585ca0aa366f3ff48ec",
