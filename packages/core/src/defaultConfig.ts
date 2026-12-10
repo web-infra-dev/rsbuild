@@ -21,7 +21,7 @@ import {
   WASM_DIST_DIR,
 } from './constants';
 import { getNodeEnv, require } from './helpers';
-import { findExists, isFileExists } from './helpers/fs';
+import { findExists, pathExists } from './helpers/fs';
 import { mergeRsbuildConfig } from './mergeConfig';
 import type {
   EnvironmentConfig,
@@ -292,7 +292,7 @@ export const withDefaultConfig = async (
   if (!config.source.tsconfigPath) {
     const tsconfigPath = join(rootPath, TS_CONFIG_FILE);
 
-    if (await isFileExists(tsconfigPath)) {
+    if (await pathExists(tsconfigPath)) {
       config.source.tsconfigPath = tsconfigPath;
     }
   }
