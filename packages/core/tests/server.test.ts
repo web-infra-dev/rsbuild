@@ -939,7 +939,7 @@ test('should destroy queued HTTP requests when closeGate is called', async () =>
   }
 });
 
-test('should buffer upgrade requests with head bytes until markReady is called', async () => {
+test('should buffer upgrade requests with head bytes and replay to newly registered listeners', async () => {
   const middlewares = ((
     _req: http.IncomingMessage,
     res: http.ServerResponse,
@@ -961,6 +961,11 @@ test('should buffer upgrade requests with head bytes until markReady is called',
       strictPort: false,
     });
 
+    let earlyCallCount = 0;
+    httpServer.on('upgrade', () => {
+      earlyCallCount += 1;
+    });
+
     const upgradeReceived = once(httpServer, 'upgrade');
     clientSocket = net.connect({ host: '127.0.0.1', port });
     await once(clientSocket, 'connect');
@@ -974,23 +979,32 @@ test('should buffer upgrade requests with head bytes until markReady is called',
     );
     await upgradeReceived;
 
+    let lateCallCount = 0;
     let capturedHead = '';
     const responsePromise = new Promise<string>((resolve) => {
       clientSocket!.once('data', (chunk) => resolve(chunk.toString()));
     });
 
-    markReady((_req, socket, head) => {
-      capturedHead = head.toString();
-      socket.write(
-        'HTTP/1.1 101 Switching Protocols\r\n' +
-          'Upgrade: websocket\r\n' +
-          'Connection: Upgrade\r\n' +
-          '\r\n',
-      );
-      socket.end();
-    });
+    httpServer.on(
+      'upgrade',
+      (_req: http.IncomingMessage, socket: net.Socket, head: Buffer) => {
+        lateCallCount += 1;
+        capturedHead = head.toString();
+        socket.write(
+          'HTTP/1.1 101 Switching Protocols\r\n' +
+            'Upgrade: websocket\r\n' +
+            'Connection: Upgrade\r\n' +
+            '\r\n',
+        );
+        socket.end();
+      },
+    );
 
-    expect(httpServer.listenerCount('upgrade')).toBe(0);
+    markReady();
+
+    expect(httpServer.listenerCount('upgrade')).toBe(2);
+    expect(earlyCallCount).toBe(1);
+    expect(lateCallCount).toBe(1);
     expect(capturedHead).toBe('payload');
     expect(await responsePromise).toContain('101 Switching Protocols');
   } finally {
@@ -999,7 +1013,7 @@ test('should buffer upgrade requests with head bytes until markReady is called',
   }
 });
 
-test('should destroy queued upgrade sockets when markReady has no upgrade handler or closeGate is called', async () => {
+test('should destroy queued upgrade sockets when no upgrade listener is registered or closeGate is called', async () => {
   const middlewares = ((
     _req: http.IncomingMessage,
     res: http.ServerResponse,
