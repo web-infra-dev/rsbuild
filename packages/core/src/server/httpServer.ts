@@ -1,4 +1,4 @@
-import type { Server } from 'node:http';
+import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type {
   Http2SecureServer,
   Http2ServerRequest,
@@ -32,4 +32,99 @@ export const createHttpServer = async ({
 
   const { createServer } = await import('node:http');
   return createServer(middlewares);
+};
+
+export type GatedHttpServer = {
+  httpServer: Http2SecureServer | Server;
+  markReady: () => void;
+  closeGate: () => void;
+};
+
+type PendingRequest = {
+  req: IncomingMessage;
+  res: ServerResponse;
+  cleanup: () => void;
+};
+
+/**
+ * Create an HTTP server that queues incoming requests until `markReady` is called,
+ * allowing callers to bind the port before all middlewares are registered.
+ */
+export const createGatedHttpServer = async ({
+  serverConfig,
+  middlewares,
+}: {
+  serverConfig: ServerConfig;
+  middlewares: Connect.Server;
+}): Promise<GatedHttpServer> => {
+  let ready = false;
+  let closed = false;
+  const pendingRequests = new Set<PendingRequest>();
+
+  const gatedMiddlewares = ((req: IncomingMessage, res: ServerResponse) => {
+    if (ready) {
+      middlewares(req, res);
+      return;
+    }
+
+    if (closed) {
+      res.destroy();
+      return;
+    }
+
+    const onClose = () => {
+      pendingRequests.delete(entry);
+    };
+    const entry: PendingRequest = {
+      req,
+      res,
+      cleanup: () => {
+        res.off('close', onClose);
+      },
+    };
+    res.once('close', onClose);
+    pendingRequests.add(entry);
+  }) as Connect.Server;
+
+  const httpServer = await createHttpServer({
+    serverConfig,
+    middlewares: gatedMiddlewares,
+  });
+
+  const markReady = () => {
+    if (ready || closed) {
+      return;
+    }
+    ready = true;
+    for (const entry of pendingRequests) {
+      entry.cleanup();
+      if (
+        !entry.req.destroyed &&
+        !entry.res.writableEnded &&
+        !entry.res.destroyed
+      ) {
+        middlewares(entry.req, entry.res);
+      }
+    }
+    pendingRequests.clear();
+  };
+
+  const closeGate = () => {
+    if (closed) {
+      return;
+    }
+    closed = true;
+    ready = false;
+    for (const entry of pendingRequests) {
+      entry.cleanup();
+      entry.res.destroy();
+    }
+    pendingRequests.clear();
+  };
+
+  return {
+    httpServer,
+    markReady,
+    closeGate,
+  };
 };
