@@ -38,7 +38,7 @@ export const createHttpServer = async ({
 
 export type GatedHttpServer = {
   httpServer: Http2SecureServer | Server;
-  markReady: (upgradeHandler?: UpgradeEvent) => void;
+  markReady: () => void;
   closeGate: () => void;
 };
 
@@ -48,11 +48,14 @@ type PendingRequest = {
   onClose: () => void;
 };
 
+type UpgradeListener = (...args: unknown[]) => void;
+
 type PendingUpgrade = {
   req: IncomingMessage;
   socket: Socket;
   head: Buffer;
   onClose: () => void;
+  seenListeners?: Set<UpgradeListener>;
 };
 
 /**
@@ -111,11 +114,18 @@ export const createGatedHttpServer = async ({
       socket.off('close', onClose);
       socket.off('error', onClose);
     };
+    // Track listeners that already received this upgrade event so `markReady`
+    // only replays it to listeners registered afterward.
+    const seenListeners =
+      httpServer.listenerCount('upgrade') > 1
+        ? new Set(httpServer.rawListeners('upgrade') as UpgradeListener[])
+        : undefined;
     const entry: PendingUpgrade = {
       req,
       socket,
       head: head.length > 0 ? Buffer.from(head) : head,
       onClose,
+      seenListeners,
     };
     socket.once('close', onClose);
     socket.once('error', onClose);
@@ -123,7 +133,7 @@ export const createGatedHttpServer = async ({
   };
   httpServer.on('upgrade', onUpgrade);
 
-  const markReady = (upgradeHandler?: UpgradeEvent) => {
+  const markReady = () => {
     if (ready || closed) {
       return;
     }
@@ -147,15 +157,31 @@ export const createGatedHttpServer = async ({
 
     const upgradeEntries = [...pendingUpgrades];
     pendingUpgrades.clear();
-    const shouldDestroyUnhandled =
-      !upgradeHandler && httpServer.listenerCount('upgrade') === 0;
     for (const entry of upgradeEntries) {
       entry.socket.off('close', entry.onClose);
       entry.socket.off('error', entry.onClose);
-      if (closed || shouldDestroyUnhandled) {
+      if (closed) {
         entry.socket.destroy();
-      } else if (upgradeHandler && !entry.socket.destroyed) {
-        upgradeHandler(entry.req, entry.socket, entry.head);
+        continue;
+      }
+      if (entry.socket.destroyed) {
+        continue;
+      }
+
+      const listeners = httpServer.rawListeners('upgrade') as UpgradeListener[];
+      if (listeners.length === 0) {
+        entry.socket.destroy();
+        continue;
+      }
+
+      const unseenListeners = entry.seenListeners
+        ? listeners.filter((listener) => !entry.seenListeners!.has(listener))
+        : listeners;
+      for (const listener of unseenListeners) {
+        if (closed || entry.socket.destroyed) {
+          break;
+        }
+        listener.call(httpServer, entry.req, entry.socket, entry.head);
       }
     }
   };
