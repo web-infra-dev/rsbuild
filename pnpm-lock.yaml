@@ -493,7 +493,7 @@ snapshots:
 					"specifier": "^2.4.0",
 					"version": "2.4.0",
 				},
-				"rspack-manifest-plugin": "5.2.2",
+				"rspack-manifest-plugin": "5.2.3",
 				"rspack-merge": "1.0.1",
 				"rspack-vue-loader": {
 					"specifier": "^17.7.2",
@@ -8168,8 +8168,8 @@ snapshots:
 			},
 		},
 
-		"rspack-manifest-plugin@5.2.2": {
-			"integrity": "sha512-vynki1FQjdRaPYHKuiu5vxa/CT6v6pa601Q1nXWOHgdJ1HGID7/bShwuD1c6K4GWboJYl590iD0i6hoUi4AAhA==",
+		"rspack-manifest-plugin@5.2.3": {
+			"integrity": "sha512-x9tD1orFONrvko629wdiKdVlGxb1Yft1pQLuSoDdc8gP4wTUkxSUqELoAUfOeURBneUMkr1wmRHc6c6qtTbQJg==",
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^1.0.0 || ^2.0.0",
