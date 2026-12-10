@@ -106,6 +106,11 @@ type PluginSvgrOptions = {
    */
   parallel?: boolean;
   /**
+   * Whether to enable loader-level caching for the SVGR loader.
+   * @default false
+   */
+  cache?: boolean;
+  /**
    * Exclude specific SVG files from SVGR transformation.
    */
   exclude?: Rspack.RuleSetCondition;
@@ -310,6 +315,21 @@ pluginSvgr({
 ```
 
 > This feature is based on Rspack's parallel loader. Options transferred to worker threads must comply with the [HTML structured clone algorithm](https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist). Otherwise, transmission will fail. For example, functions cannot be passed as options. See [Rspack - Rule.use.parallel](https://rspack.rs/config/module-rules#rulesuseparallel) for more details.
+
+### cache
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+Controls whether to enable loader-level caching for the SVGR loader. When enabled alongside [performance.buildCache](/config/performance/build-cache) (or memory cache in development), Rspack caches the transformation results of the SVGR loader to skip recompiling unchanged SVG modules.
+
+```ts
+pluginSvgr({
+  cache: true,
+});
+```
+
+See [Rspack - Rule.use](https://rspack.rs/config/module-rules#rulesuse).
 
 ### exclude
 
