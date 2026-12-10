@@ -1,3 +1,3 @@
-import url, { ReactComponent } from './icon.svg';
+import Icon from './icon.svg?react';
 
-console.log(url, ReactComponent);
+console.log(Icon);

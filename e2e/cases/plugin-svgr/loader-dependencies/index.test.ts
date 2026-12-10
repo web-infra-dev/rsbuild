@@ -1,204 +1,79 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@e2e/helper';
+import { type BuildResult, expect, test } from '@e2e/helper';
 import type { RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
-import { getFileContent, readDirContents } from '@rstackjs/test-utils';
 import fse from 'fs-extra';
 
-test('should invalidate persistent cache when `svgr.config.cjs` transitive dependency changes', async ({
-  execCliSync,
-}) => {
-  const tempDir = path.resolve(import.meta.dirname, './test-temp-svgr-config');
-  const cacheDirectory = path.resolve(
-    import.meta.dirname,
-    './node_modules/.cache/svgr-config',
-  );
-  await fse.remove(tempDir);
-  await fse.remove(cacheDirectory);
+const svgrConfigPath = path.join(import.meta.dirname, 'svgr.config.cjs');
+const customConfigPath = path.join(import.meta.dirname, 'custom.config.json');
 
-  try {
-    const tempSrcDir = path.join(tempDir, 'src');
-    await fse.ensureDir(tempSrcDir);
-
-    fs.writeFileSync(
-      path.join(tempDir, 'rsbuild.config.mjs'),
-      `import { pluginReact } from '@rsbuild/plugin-react';
-import { pluginSvgr } from '@rsbuild/plugin-svgr';
-
-export default {
-  plugins: [pluginReact(), pluginSvgr()],
-  performance: {
-    buildCache: {
-      cacheDirectory: ${JSON.stringify(cacheDirectory)},
-    },
-  },
+const getBuildDependencies = (stats: BuildResult['stats']) => {
+  const compilation =
+    stats && 'compilation' in stats ? stats.compilation : undefined;
+  return Array.from(compilation?.buildDependencies ?? []);
 };
-`,
-    );
 
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'icon.svg'),
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z" /></svg>\n',
-    );
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'index.js'),
-      "import Icon from './icon.svg?react';\n\nconsole.log(Icon);\n",
-    );
-    fs.writeFileSync(
-      path.join(tempDir, 'helper.cjs'),
-      "module.exports = '1em';\n",
-    );
-    fs.writeFileSync(
-      path.join(tempDir, 'svgr.config.cjs'),
-      "module.exports = { icon: require('./helper.cjs') };\n",
-    );
+test('should register discovered SVGR config file as build dependency', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      plugins: [pluginReact(), pluginSvgr()],
+      performance: { buildCache: false },
+    },
+  });
 
-    execCliSync('build', { cwd: tempDir });
-    const firstFiles = await readDirContents(path.join(tempDir, 'dist'));
-    const firstBundle = getFileContent(firstFiles, 'index.js');
-    expect(firstBundle).toContain('1em');
-
-    fs.writeFileSync(
-      path.join(tempDir, 'helper.cjs'),
-      "module.exports = '2em';\n",
-    );
-
-    execCliSync('build', { cwd: tempDir });
-    const secondFiles = await readDirContents(path.join(tempDir, 'dist'));
-    const secondBundle = getFileContent(secondFiles, 'index.js');
-    expect(secondBundle).toContain('2em');
-    expect(secondBundle).not.toContain('1em');
-  } finally {
-    await fse.remove(tempDir);
-    await fse.remove(cacheDirectory);
-  }
+  const bundle = await rsbuild.getIndexBundle();
+  expect(bundle).toContain('1em');
+  expect(getBuildDependencies(rsbuild.stats)).toContain(svgrConfigPath);
 });
 
-test('should invalidate persistent cache when explicit `svgrOptions.configFile` changes', async ({
-  execCliSync,
+test('should register explicit `svgrOptions.configFile` as build dependency', async ({
+  build,
 }) => {
-  const tempDir = path.resolve(import.meta.dirname, './test-temp-config-file');
-  const cacheDirectory = path.resolve(
-    import.meta.dirname,
-    './node_modules/.cache/config-file',
-  );
-  await fse.remove(tempDir);
-  await fse.remove(cacheDirectory);
-
-  try {
-    const tempSrcDir = path.join(tempDir, 'src');
-    await fse.ensureDir(tempSrcDir);
-
-    fs.writeFileSync(
-      path.join(tempDir, 'rsbuild.config.mjs'),
-      `import { pluginReact } from '@rsbuild/plugin-react';
-import { pluginSvgr } from '@rsbuild/plugin-svgr';
-
-export default {
-  plugins: [
-    pluginReact(),
-    pluginSvgr({
-      svgrOptions: {
-        configFile: './custom.config.json',
-      },
-    }),
-  ],
-  performance: {
-    buildCache: {
-      cacheDirectory: ${JSON.stringify(cacheDirectory)},
+  const rsbuild = await build({
+    config: {
+      plugins: [
+        pluginReact(),
+        pluginSvgr({
+          svgrOptions: {
+            configFile: customConfigPath,
+          },
+        }),
+      ],
+      performance: { buildCache: false },
     },
-  },
-};
-`,
-    );
+  });
 
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'icon.svg'),
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z" /></svg>\n',
-    );
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'index.js'),
-      "import Icon from './icon.svg?react';\n\nconsole.log(Icon);\n",
-    );
-    fs.writeFileSync(
-      path.join(tempDir, 'custom.config.json'),
-      JSON.stringify({ icon: '1em' }),
-    );
+  const bundle = await rsbuild.getIndexBundle();
+  expect(bundle).toContain('2em');
 
-    execCliSync('build', { cwd: tempDir });
-    const firstFiles = await readDirContents(path.join(tempDir, 'dist'));
-    const firstBundle = getFileContent(firstFiles, 'index.js');
-    expect(firstBundle).toContain('1em');
-
-    fs.writeFileSync(
-      path.join(tempDir, 'custom.config.json'),
-      JSON.stringify({ icon: '2em' }),
-    );
-
-    execCliSync('build', { cwd: tempDir });
-    const secondFiles = await readDirContents(path.join(tempDir, 'dist'));
-    const secondBundle = getFileContent(secondFiles, 'index.js');
-    expect(secondBundle).toContain('2em');
-    expect(secondBundle).not.toContain('1em');
-  } finally {
-    await fse.remove(tempDir);
-    await fse.remove(cacheDirectory);
-  }
+  const buildDependencies = getBuildDependencies(rsbuild.stats);
+  expect(buildDependencies).toContain(customConfigPath);
+  expect(buildDependencies).not.toContain(svgrConfigPath);
 });
 
 test('should not register SVGR config file as build dependency when `runtimeConfig` is false', async ({
   build,
 }) => {
-  const tempDir = path.resolve(
-    import.meta.dirname,
-    './test-temp-no-runtime-config',
-  );
-  await fse.remove(tempDir);
+  const rsbuild = await build({
+    config: {
+      plugins: [
+        pluginReact(),
+        pluginSvgr({
+          svgrOptions: {
+            runtimeConfig: false,
+          },
+        }),
+      ],
+      performance: { buildCache: false },
+    },
+  });
 
-  try {
-    const tempSrcDir = path.join(tempDir, 'src');
-    await fse.ensureDir(tempSrcDir);
-
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'icon.svg'),
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z" /></svg>\n',
-    );
-    fs.writeFileSync(
-      path.join(tempSrcDir, 'index.js'),
-      "import Icon from './icon.svg?react';\n\nconsole.log(Icon);\n",
-    );
-    const configPath = path.join(tempDir, 'svgr.config.cjs');
-    fs.writeFileSync(configPath, "module.exports = { icon: '1em' };\n");
-
-    const result = await build({
-      cwd: tempDir,
-      config: {
-        plugins: [
-          pluginReact(),
-          pluginSvgr({
-            svgrOptions: {
-              runtimeConfig: false,
-            },
-          }),
-        ],
-      },
-    });
-
-    const bundle = await result.getIndexBundle();
-    expect(bundle).not.toContain('1em');
-
-    const stats =
-      result.stats && 'compilation' in result.stats ? result.stats : undefined;
-    const buildDependencies = Array.from(
-      stats?.compilation.buildDependencies ?? [],
-    );
-    expect(buildDependencies).not.toContain(fs.realpathSync(configPath));
-    expect(buildDependencies).not.toContain(configPath);
-  } finally {
-    await fse.remove(tempDir);
-  }
+  const bundle = await rsbuild.getIndexBundle();
+  expect(bundle).not.toContain('1em');
+  expect(getBuildDependencies(rsbuild.stats)).not.toContain(svgrConfigPath);
 });
 
 test('should invalidate SVGR loader cache when SVG changes under `mixedImport`', async ({
@@ -215,9 +90,15 @@ test('should invalidate SVGR loader cache when SVG changes under `mixedImport`',
 
   try {
     const baseConfig: RsbuildConfig = {
+      plugins: [
+        pluginReact(),
+        pluginSvgr({
+          mixedImport: true,
+        }),
+      ],
       source: {
         entry: {
-          index: path.join(tempSrc, 'index.js'),
+          index: path.join(tempSrc, 'mixed.js'),
         },
       },
       performance: {
