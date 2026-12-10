@@ -939,6 +939,117 @@ test('should destroy queued HTTP requests when closeGate is called', async () =>
   }
 });
 
+test('should buffer upgrade requests with head bytes until markReady is called', async () => {
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  let clientSocket: net.Socket | undefined;
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const upgradeReceived = once(httpServer, 'upgrade');
+    clientSocket = net.connect({ host: '127.0.0.1', port });
+    await once(clientSocket, 'connect');
+    clientSocket.write(
+      'GET /ws HTTP/1.1\r\n' +
+        'Host: 127.0.0.1\r\n' +
+        'Connection: Upgrade\r\n' +
+        'Upgrade: websocket\r\n' +
+        '\r\n' +
+        'payload',
+    );
+    await upgradeReceived;
+
+    let capturedHead = '';
+    const responsePromise = new Promise<string>((resolve) => {
+      clientSocket!.once('data', (chunk) => resolve(chunk.toString()));
+    });
+
+    markReady((_req, socket, head) => {
+      capturedHead = head.toString();
+      socket.write(
+        'HTTP/1.1 101 Switching Protocols\r\n' +
+          'Upgrade: websocket\r\n' +
+          'Connection: Upgrade\r\n' +
+          '\r\n',
+      );
+      socket.end();
+    });
+
+    expect(httpServer.listenerCount('upgrade')).toBe(0);
+    expect(capturedHead).toBe('payload');
+    expect(await responsePromise).toContain('101 Switching Protocols');
+  } finally {
+    clientSocket?.destroy();
+    await terminate();
+  }
+});
+
+test('should destroy queued upgrade sockets when markReady has no upgrade handler or closeGate is called', async () => {
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  for (const mode of ['markReady', 'closeGate'] as const) {
+    const { httpServer, markReady, closeGate } = await createGatedHttpServer({
+      serverConfig: {},
+      middlewares,
+    });
+    const terminate = getServerTerminator(httpServer);
+
+    let clientSocket: net.Socket | undefined;
+    try {
+      const port = await listenServer(httpServer, {
+        host: '127.0.0.1',
+        port: 0,
+        strictPort: false,
+      });
+
+      const upgradeReceived = once(httpServer, 'upgrade');
+      clientSocket = net.connect({ host: '127.0.0.1', port });
+      await once(clientSocket, 'connect');
+      const socketClosed = once(clientSocket, 'close');
+      clientSocket.write(
+        'GET /ws HTTP/1.1\r\n' +
+          'Host: 127.0.0.1\r\n' +
+          'Connection: Upgrade\r\n' +
+          'Upgrade: websocket\r\n' +
+          '\r\n',
+      );
+      await upgradeReceived;
+
+      if (mode === 'markReady') {
+        markReady();
+      } else {
+        closeGate();
+      }
+
+      await socketClosed;
+      expect(httpServer.listenerCount('upgrade')).toBe(0);
+    } finally {
+      clientSocket?.destroy();
+      await terminate();
+    }
+  }
+});
+
 test('should close an already-listening server via getServerTerminator', async () => {
   const server = http.createServer();
   server.listen({ host: '127.0.0.1', port: 0 });

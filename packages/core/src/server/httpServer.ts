@@ -4,7 +4,9 @@ import type {
   Http2ServerRequest,
   Http2ServerResponse,
 } from 'node:http2';
+import type { Socket } from 'node:net';
 import type { Connect, ServerConfig } from '../types';
+import type { UpgradeEvent } from './helper';
 
 export const createHttpServer = async ({
   serverConfig,
@@ -36,7 +38,7 @@ export const createHttpServer = async ({
 
 export type GatedHttpServer = {
   httpServer: Http2SecureServer | Server;
-  markReady: () => void;
+  markReady: (upgradeHandler?: UpgradeEvent) => void;
   closeGate: () => void;
 };
 
@@ -46,9 +48,17 @@ type PendingRequest = {
   onClose: () => void;
 };
 
+type PendingUpgrade = {
+  req: IncomingMessage;
+  socket: Socket;
+  head: Buffer;
+  onClose: () => void;
+};
+
 /**
- * Create an HTTP server that queues incoming requests until `markReady` is called,
- * allowing callers to bind the port before all middlewares are registered.
+ * Create an HTTP server that queues incoming requests and upgrade events until
+ * `markReady` is called, allowing callers to bind the port before all
+ * middlewares and upgrade handlers are registered.
  */
 export const createGatedHttpServer = async ({
   serverConfig,
@@ -60,6 +70,7 @@ export const createGatedHttpServer = async ({
   let ready = false;
   let closed = false;
   const pendingRequests = new Set<PendingRequest>();
+  const pendingUpgrades = new Set<PendingUpgrade>();
 
   const gatedMiddlewares = ((req: IncomingMessage, res: ServerResponse) => {
     if (ready) {
@@ -89,14 +100,39 @@ export const createGatedHttpServer = async ({
     middlewares: gatedMiddlewares,
   });
 
-  const markReady = () => {
+  const onUpgrade: UpgradeEvent = (req, socket, head) => {
+    if (closed) {
+      socket.destroy();
+      return;
+    }
+
+    const onClose = () => {
+      pendingUpgrades.delete(entry);
+      socket.off('close', onClose);
+      socket.off('error', onClose);
+    };
+    const entry: PendingUpgrade = {
+      req,
+      socket,
+      head: head.length > 0 ? Buffer.from(head) : head,
+      onClose,
+    };
+    socket.once('close', onClose);
+    socket.once('error', onClose);
+    pendingUpgrades.add(entry);
+  };
+  httpServer.on('upgrade', onUpgrade);
+
+  const markReady = (upgradeHandler?: UpgradeEvent) => {
     if (ready || closed) {
       return;
     }
     ready = true;
-    const entries = [...pendingRequests];
+    httpServer.off('upgrade', onUpgrade);
+
+    const requestEntries = [...pendingRequests];
     pendingRequests.clear();
-    for (const entry of entries) {
+    for (const entry of requestEntries) {
       entry.res.off('close', entry.onClose);
       if (closed) {
         entry.res.destroy();
@@ -108,6 +144,20 @@ export const createGatedHttpServer = async ({
         middlewares(entry.req, entry.res);
       }
     }
+
+    const upgradeEntries = [...pendingUpgrades];
+    pendingUpgrades.clear();
+    const shouldDestroyUnhandled =
+      !upgradeHandler && httpServer.listenerCount('upgrade') === 0;
+    for (const entry of upgradeEntries) {
+      entry.socket.off('close', entry.onClose);
+      entry.socket.off('error', entry.onClose);
+      if (closed || shouldDestroyUnhandled) {
+        entry.socket.destroy();
+      } else if (upgradeHandler && !entry.socket.destroyed) {
+        upgradeHandler(entry.req, entry.socket, entry.head);
+      }
+    }
   };
 
   const closeGate = () => {
@@ -116,11 +166,21 @@ export const createGatedHttpServer = async ({
     }
     closed = true;
     ready = false;
-    const entries = [...pendingRequests];
+    httpServer.off('upgrade', onUpgrade);
+
+    const requestEntries = [...pendingRequests];
     pendingRequests.clear();
-    for (const entry of entries) {
+    for (const entry of requestEntries) {
       entry.res.off('close', entry.onClose);
       entry.res.destroy();
+    }
+
+    const upgradeEntries = [...pendingUpgrades];
+    pendingUpgrades.clear();
+    for (const entry of upgradeEntries) {
+      entry.socket.off('close', entry.onClose);
+      entry.socket.off('error', entry.onClose);
+      entry.socket.destroy();
     }
   };
 
