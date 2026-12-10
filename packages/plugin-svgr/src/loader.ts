@@ -6,7 +6,7 @@
  * modified from https://github.com/gregberge/svgr/blob/7595d378b73d4826a4cead165b3f32386b07315b/packages/webpack/src/index.ts
  */
 
-import { normalize } from 'node:path';
+import { normalize, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import type { Rspack } from '@rsbuild/core';
 import type { Config, Plugin } from '@svgr/core';
@@ -46,17 +46,33 @@ const svgrLoader: Rspack.LoaderDefinition<Config> = async function (contents) {
 
   if (previousExport) {
     const fs: NonNullable<Rspack.Compiler['inputFileSystem']> = this.fs;
+    this.addDependency(this.resourcePath);
     contents = String(await promisify(fs.readFile).call(fs, this.resourcePath));
   }
 
-  const [{ transform }, { default: jsx }, { default: svgo }] = await getSvgr();
+  const filePath = normalize(this.resourcePath);
+  const [
+    { transform, resolveConfigFile },
+    { default: jsx },
+    { default: svgo },
+  ] = await getSvgr();
+
+  if (options.runtimeConfig !== false) {
+    const configFile = options.configFile
+      ? resolve(options.configFile)
+      : await resolveConfigFile(filePath);
+    if (configFile) {
+      this.addBuildDependency(configFile);
+    }
+  }
+
   return transform(contents, options, {
     caller: {
       name: '@rsbuild/plugin-svgr',
       previousExport,
       defaultPlugins: [svgo, jsx] as unknown as Plugin[],
     },
-    filePath: normalize(this.resourcePath),
+    filePath,
   });
 };
 
