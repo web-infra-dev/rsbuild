@@ -40,7 +40,7 @@ dist/static/js/index.18a568e5ab.js
 
 You can set `output.filenameHash` to `false` to disable this behavior:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: false,
@@ -61,7 +61,7 @@ The default hash format is `contenthash:10`, which generates a 10-character hash
 
 You can set `output.filenameHash` to other formats supported by Rspack and customize the length.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: 'contenthash:16',
@@ -77,7 +77,7 @@ The optional hash formats are:
 
 You can also configure the hash format using an object:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: {
@@ -93,7 +93,7 @@ By default, JavaScript and CSS filenames include hash only in production mode fo
 
 If you need JavaScript and CSS filenames to always include hash, set `filenameHash.enable` to `'always'`. This also applies to development builds and Node.js bundles.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filenameHash: {

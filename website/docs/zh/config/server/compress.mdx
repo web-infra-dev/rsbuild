@@ -23,7 +23,7 @@ type Compress =
 
 如果你需要禁用 gzip 压缩，可以将 `compress` 设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: false,
@@ -43,7 +43,7 @@ export default {
 
 返回 `true` 表示需要压缩该 response，返回 `false` 表示跳过压缩。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: {
@@ -70,7 +70,7 @@ export default {
 
 Rsbuild 的开发服务器默认采用 [zlib.constants.Z_BEST_SPEED](https://nodejs.org/api/zlib.html#constants) 作为压缩级别，这提供了最佳的压缩性能；预览服务器默认将 `level` 设置为 [zlib.constants.Z_DEFAULT_COMPRESSION](https://nodejs.org/api/zlib.html#constants)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: {

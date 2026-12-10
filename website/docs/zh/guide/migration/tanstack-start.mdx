@@ -30,7 +30,7 @@ import { PackageManagerTabs } from '@theme';
 
 将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild';
@@ -58,7 +58,7 @@ export default defineConfig({
 
 将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginSolid } from '@rsbuild/plugin-solid';
 import { tanstackStart } from '@tanstack/solid-start/plugin/rsbuild';
@@ -76,7 +76,7 @@ export default defineConfig({
 
 将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
@@ -99,7 +99,7 @@ export default defineConfig({
 
 请保留 `package.json` 中的 `"type": "module"`，然后替换 Vite scripts：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module",
   "scripts": {
@@ -119,7 +119,7 @@ export default defineConfig({
 
 如果项目的 `generate-routes` script 运行 `tsr generate`，请将其替换为 `rsbuild build`：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "generate-routes": "tsr generate", // [!code --]
@@ -142,7 +142,7 @@ TanStack Start Rsbuild 插件会在构建期间生成 route tree，并向 `route
 
 对于通过 Babel 插件使用 React Compiler 的 React 应用，请改为配置内置的 Rspack 实现：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -161,7 +161,7 @@ export default defineConfig({
 
 请将 `tsconfig.json` 中 Vite 的预设类型替换为 Rsbuild 的预设类型。如果项目已定义 `types` 数组，请只替换 Vite 的条目，并保留其他必需的类型：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["vite/client", "vite-plugin-svgr/client"], // [!code --]
@@ -172,7 +172,7 @@ export default defineConfig({
 
 `@rsbuild/plugin-svgr` 不为 `*.svg?react` 导入提供 TypeScript 声明。如果应用使用该 query，请添加声明文件，例如 `src/types/svg.d.ts`：
 
-```ts title="src/types/svg.d.ts"
+```ts filename="src/types/svg.d.ts"
 declare module '*.svg?react' {
   import type { FunctionComponent, SVGProps } from 'react';
 
@@ -228,7 +228,7 @@ const handler = createStartHandler({
 
 如果使用 Sentry tunnel，请定义 TanStack Start 路由，并限制为你的公开 DSN：
 
-```ts title="src/routes/monitoring.ts"
+```ts filename="src/routes/monitoring.ts"
 import * as Sentry from '@sentry/tanstackstart-react';
 import { createFileRoute } from '@tanstack/react-router';
 
@@ -253,7 +253,7 @@ Vitest 通过 Vite 运行测试。如果希望从测试工具链中移除 Vite�
 
 创建 `rstest.config.ts` 并复用应用配置：
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 import { defineConfig } from '@rstest/core';
 
@@ -309,7 +309,7 @@ afterEach(cleanup);
 
 <PackageManagerTabs command="add srvx" />
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "start": "srvx --prod -s ../client dist/server/index.js"

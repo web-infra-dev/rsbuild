@@ -60,7 +60,7 @@ To compile React's JSX syntax, register the Rsbuild [React plugin](/plugins/list
 
 For example, register in `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -130,7 +130,7 @@ Rsbuild supports two ways to enable React Compiler:
 
 If you are using Rsbuild 2.1.0+, you can enable the Rust-based React Compiler directly through `@rsbuild/plugin-react`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -145,7 +145,7 @@ export default defineConfig({
 
 For React 17 and 18 projects, install [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime) and specify the `target`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   reactCompiler: {
     target: '18', // '17' | '18' | '19'
@@ -192,7 +192,7 @@ Configure through the `@rsbuild/plugin-react`'s [swcReactOptions](/plugins/list/
 
 - If `runtime` is `automatic`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -210,7 +210,7 @@ export default defineConfig({
 
 - If `runtime` is `classic`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -233,7 +233,7 @@ You can also customize JSX behavior by adding specific comments at the top of in
 
 - If the JSX runtime is `automatic`:
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsxImportSource custom-jsx-library */
 
 const App = () => {
@@ -243,7 +243,7 @@ const App = () => {
 
 - If the JSX runtime is `classic`:
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsx Preact.h */
 /** @jsxFrag Preact.Fragment */
 import * as Preact from 'preact';

@@ -21,7 +21,7 @@ Rsbuild CLI 支持使用 `--root` 选项来指定根目录，它可以影响 `.e
 
 - 相对路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   root: './foo',
 };
@@ -29,7 +29,7 @@ export default {
 
 - 绝对路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { join } from 'node:path';
 
 export default {

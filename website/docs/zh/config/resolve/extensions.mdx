@@ -26,7 +26,7 @@ description: '自动添加导入文件的扩展名。这意味着你可以导入
 
 `resolve.extensions` 配置的值会覆盖 Rsbuild 的默认值：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],
@@ -40,7 +40,7 @@ export default {
 
 事实上，你也可以使用 [tools.rspack](/config/tools/rspack) 来配置它：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

@@ -204,7 +204,7 @@ console.log(fooText); // foo.js 的原始内容
 
 使用 TypeScript 7.1 及以上版本时，在 `src/env.d.ts` 中添加以下声明，即可为 `type: 'text'` 导入提供 `string` 类型提示：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 /// <reference types="@rsbuild/core/types" />
 
 declare module '*' with { type: 'text' } {
@@ -248,7 +248,7 @@ Rsbuild 会将资源输出到构建产物目录，但内联资源和作为字符
 
 比如将 `output.assetPrefix` 设置为 `https://example.com`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com',
@@ -277,7 +277,7 @@ console.log(logo); // "https://example.com/static/image/logo.[hash].png"
 
 例如，在 HTML 模板中，`./public/favicon.ico` 文件可以被引用为 `/favicon.ico`，[BASE_URL](/guide/advanced/env-vars#processenvbase_url) 对应服务端的基础路径。
 
-```html title="index.html"
+```html filename="index.html"
 <link rel="icon" href="<%= process.env.BASE_URL %>/favicon.ico" />
 ```
 
@@ -287,7 +287,7 @@ console.log(logo); // "https://example.com/static/image/logo.[hash].png"
 
 - 通过 URL 引用 public 目录中的资源时，请使用绝对路径，而不是相对路径，以确保资源在部署后能够正确访问。
 
-```html title="src/index.html"
+```html filename="src/index.html"
 <!-- 错误 -->
 <link rel="icon" href="../public/favicon.ico" />
 
@@ -297,7 +297,7 @@ console.log(logo); // "https://example.com/static/image/logo.[hash].png"
 
 - 请避免在源代码中 import public 目录下的文件，正确的方式是通过 URL 引用。你可以将源代码中 import 的静态资源放在 `/src/assets` 目录下。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 // 错误
 import logo from '../public/logo.png';
 
@@ -311,7 +311,7 @@ import logo from './assets/logo.png';
 
 Rsbuild 提供了 [server.publicDir](/config/server/public-dir) 选项，可以用于自定义 public 目录的名称和行为，也可以用于禁用 public 目录。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: false,
@@ -331,7 +331,7 @@ TS2307: Cannot find module './logo.png' or its corresponding type declarations.
 
 - 方法一：如果项目里安装了 `@rsbuild/core` 包，你可以在 `tsconfig.json` 中添加 `@rsbuild/core` 提供的 [预设类型](/guide/basic/typescript#preset-types)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -341,7 +341,7 @@ TS2307: Cannot find module './logo.png' or its corresponding type declarations.
 
 - 方法二：手动添加需要的类型声明：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 // 以 png 图片为例
 declare module '*.png' {
   const content: string;
@@ -359,7 +359,7 @@ declare module '*.png' {
 
 通过 [source.assetsInclude](/config/source/assets-include) 配置项，你可以指定需要被视为静态资源的额外文件类型。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     assetsInclude: /\.gltf$/,
@@ -381,7 +381,7 @@ console.log(myFile); // "/static/model.[hash].gltf"
 
 比如，把 `*.gltf` 文件当做静态资源输出到产物目录，可以添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack(config, { addRules }) {
@@ -416,7 +416,7 @@ export default {
 1. 通过 [tools.bundlerChain](/config/tools/bundler-chain) 来修改内置的 Rspack 配置，通过 `exclude` 排除 `.png` 文件。
 2. 通过 [tools.rspack](/config/tools/rspack) 来添加自定义的静态资源处理规则。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {

@@ -26,7 +26,7 @@ type Externals = Rspack.Externals;
 
 例如，将 `react-dom` 从构建产物中排除，并在运行时通过全局变量 `ReactDOM` 来获取该模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: {
@@ -45,7 +45,7 @@ export default {
 
 使用数组来定义多个 `externals` 配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [
@@ -63,7 +63,7 @@ export default {
 
 一个常见的用法是从 CDN 加载一些库，将它们从构建产物中排除，通过 [html.tags](/config/html/tags) 配置将它们引入到 HTML 中。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: {
@@ -88,7 +88,7 @@ export default {
 
 然后，你可以在源代码中使用外部库：
 
-```js title="src/api.js"
+```js filename="src/api.js"
 const response = await window.axios.get('/api/users');
 ```
 
@@ -96,7 +96,7 @@ const response = await window.axios.get('/api/users');
 
 使用正则表达式来匹配具有特定模式的多个模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [
@@ -117,7 +117,7 @@ export default {
 
 对于 classic worker 产物（`output.module: false`），可以将依赖映射到 worker 内的全局变量。例如，将 `worker-sdk` 映射到 `self.WorkerSDK`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',

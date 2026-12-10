@@ -50,7 +50,7 @@ const defaultDatUriLimit = {
 
 - 内联不超过 10KiB 的所有静态资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     dataUriLimit: 10 * 1024,
@@ -60,7 +60,7 @@ export default {
 
 - 禁用静态资源内联：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     dataUriLimit: 0,
@@ -70,7 +70,7 @@ export default {
 
 - 内联所有静态资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     dataUriLimit: Number.MAX_SAFE_INTEGER,
@@ -80,7 +80,7 @@ export default {
 
 - 设置图片资源的阈值为 5KiB，不内联视频资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     dataUriLimit: {

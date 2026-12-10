@@ -19,7 +19,7 @@ description: '指定可以用来访问 Rsbuild 开发服务器和预览服务器
 
 允许指定的主机名，不包括它的子域名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     allowedHosts: ['app.example.test'],
@@ -29,7 +29,7 @@ export default {
 
 允许某个域名及其所有子域名，在域名前加上 `.`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     // 允许 example.test、app.example.test、a.b.example.test 等

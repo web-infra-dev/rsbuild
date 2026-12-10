@@ -28,7 +28,7 @@ Rsbuild 会默认将每条代理规则的 [`changeOrigin`](https://github.com/ch
 
 ### 基础用法
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -44,7 +44,7 @@ export default {
 
 你也可以代理到本地服务：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -60,7 +60,7 @@ export default {
 
 通过 `pathRewrite` 可以重写请求路径，例如把 `/foo` 的请求改写为目标服务的 `/bar`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -79,7 +79,7 @@ export default {
 
 如果需要代理 WebSocket 请求，可将 `ws` 设为 `true`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -99,7 +99,7 @@ export default {
 
 例如，将 `/auth` 与 `/api` 的请求代理到目标服务：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -138,7 +138,7 @@ type ProxyBypass = (
 
 例如，你可能希望浏览器请求返回 HTML 页面，而 API 请求则继续代理转发，可以这样配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {

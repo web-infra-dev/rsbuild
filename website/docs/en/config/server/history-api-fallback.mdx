@@ -19,7 +19,7 @@ The `server.historyApiFallback` option has a higher priority than [server.htmlFa
 
 Set `server.historyApiFallback` to `true` to serve `index.html` for unmatched requests that meet the conditions below.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: true,
@@ -47,7 +47,7 @@ Specifies the default HTML file to return when the History API fallback is enabl
 
 For example, if you set `historyApiFallback.index` to `/main.html`, the server will automatically serve `main.html` as the fallback page when users access any unmatched routes.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -79,7 +79,7 @@ type Rewrites = Array<{
 
 When no static asset matches the request, Rsbuild checks these rules in order and applies the first match. Rewrites run before the dot rule. They change the URL within the server without sending an HTTP redirect.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {
@@ -107,7 +107,7 @@ If you want to modify or forward requests outside of the fallback scenario, use 
 
 Specify the values to match in the request’s `Accept` header. Requests whose `Accept` header starts with `application/json` are skipped even if they also match this list.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {
@@ -126,7 +126,7 @@ By default, unmatched requests containing a dot (`.`) in the last path segment a
 
 Setting `disableDotRule` to `true` will disable this behavior and allow such requests to be rewritten to `index` as well.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {

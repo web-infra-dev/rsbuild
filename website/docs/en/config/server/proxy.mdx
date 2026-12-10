@@ -28,7 +28,7 @@ Rsbuild sets [`changeOrigin`](https://github.com/chimurai/http-proxy-middleware#
 
 ### Basic usage
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -44,7 +44,7 @@ A request to `/api/users` will now proxy the request to `https://example.com/api
 
 You can also proxy to a local service:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -60,7 +60,7 @@ export default {
 
 Use `pathRewrite` to rewrite request paths. For example, rewrite `/foo` to `/bar`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -79,7 +79,7 @@ export default {
 
 To proxy WebSocket requests, set `ws` to `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -99,7 +99,7 @@ export default {
 
 For example, proxy requests under `/auth` and `/api` to the target service:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -138,7 +138,7 @@ Inside the function, you have access to the request, response, and proxy options
 
 For example, you may want to serve HTML for browser requests, but keep proxying API requests:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {

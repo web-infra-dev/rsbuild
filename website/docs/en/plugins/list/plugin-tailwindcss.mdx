@@ -30,7 +30,7 @@ The Tailwind CSS plugin supports Rsbuild >= 2.0 and Tailwind CSS >= 4.0.
 
 Register the plugin in Rsbuild config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -42,13 +42,13 @@ export default {
 
 Add an `@import` to your CSS entry file that imports Tailwind CSS:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 
 Then import this CSS file in your JavaScript or TypeScript entry:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import './index.css';
 ```
 
@@ -68,13 +68,13 @@ By default, this plugin uses the [Rsbuild root directory](/config/root) as Tailw
 
 Tailwind CSS automatically detects class names from files under the scan base. You can narrow or customize the scan scope with Tailwind CSS's `source(...)` function and [`@source` directive](https://tailwindcss.com/docs/detecting-classes-in-source-files#explicitly-registering-sources) in your CSS entry file:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss' source('./');
 ```
 
 You can also disable automatic source detection and explicitly register source files:
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss' source(none);
 
 @source './pages/**/*.html';
@@ -107,7 +107,7 @@ In production mode, Tailwind CSS's built-in minification follows Rsbuild's CSS m
 
 When `optimize` is `false`, Tailwind CSS still compiles Tailwind directives and generates utilities, but skips Tailwind CSS's built-in Lightning CSS optimization step:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: false,
 });
@@ -115,7 +115,7 @@ pluginTailwindcss({
 
 If you want to always enable Tailwind CSS's built-in optimization and minification, set `optimize` to `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: true,
 });
@@ -123,7 +123,7 @@ pluginTailwindcss({
 
 If you want to enable Tailwind CSS's built-in optimization without enabling its minification, pass an object and omit `minify` or set it to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: {
     minify: false,
@@ -133,7 +133,7 @@ pluginTailwindcss({
 
 To explicitly enable Tailwind CSS's built-in minification:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: {
     minify: true,

@@ -14,7 +14,7 @@ Rsbuild uses [SWC](/guide/configuration/swc) by default for transforming TypeScr
 
 Unlike the native TypeScript compiler, tools like SWC and Babel compile each file separately and cannot determine whether an imported name is a type or value. When using TypeScript in Rsbuild, enable the [verbatimModuleSyntax](https://www.typescriptlang.org/tsconfig/#verbatimModuleSyntax) option in `tsconfig.json`, which enables the [isolatedModules](https://typescriptlang.org/tsconfig/#isolatedModules) option by default:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "verbatimModuleSyntax": true
@@ -40,7 +40,7 @@ export type { SomeType } from './types';
 
 Add the preset types to `compilerOptions.types` in `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -68,7 +68,7 @@ Refer to [@rsbuild/plugin-type-check](https://github.com/rstackjs/rsbuild-plugin
 
 You can also use [tsc](https://www.typescriptlang.org/docs/handbook/compiler-options.html) directly for type checking by adding a `type-check` step to your `build` script. This approach only performs type checking after the build and doesn't run during dev mode.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build && npm run type-check",
@@ -82,7 +82,7 @@ You can also use [tsc](https://www.typescriptlang.org/docs/handbook/compiler-opt
 
 For Vue applications, use [vue-tsc](https://github.com/vuejs/language-tools/tree/master/packages/tsc) instead of `tsc`. It supports Vue SFCs in addition to TypeScript files.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build && npm run type-check",
@@ -111,7 +111,7 @@ export default {
 
 When importing another module in a TypeScript module, TypeScript allows using the `.js` file extension:
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 // The actual referenced module could be `./some-module.ts` or `./some-module.tsx`
 import { someFn } from './some-module.js';
 ```
@@ -140,7 +140,7 @@ Rsbuild does not read the `experimentalDecorators` option in `tsconfig.json`. In
 
 By default, Rsbuild uses the `2023-11` decorators version. You can set it to `legacy` or other versions when needed:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

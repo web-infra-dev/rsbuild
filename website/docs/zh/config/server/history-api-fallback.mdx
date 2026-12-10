@@ -19,7 +19,7 @@ description: 'historyApiFallback 用于支持基于 history API 的路由，当�
 
 将 `server.historyApiFallback` 设置为 `true` 后，未匹配到资源且满足以下条件的请求会返回 `index.html`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: true,
@@ -47,7 +47,7 @@ export default {
 
 例如，设置 `historyApiFallback.index` 为 `/main.html` 后，当用户访问未命中的路由时，服务器会自动返回 `main.html` 作为回退页面。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -79,7 +79,7 @@ type Rewrites = Array<{
 
 当请求未匹配到静态资源时，Rsbuild 会按顺序检查这些规则，并应用第一条匹配的规则。重写规则在点号规则之前执行，只修改服务器内部的 URL，不会发送 HTTP 重定向。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {
@@ -107,7 +107,7 @@ export default {
 
 指定用于匹配 `Accept` 请求头的值。如果 `Accept` 请求头以 `application/json` 开头，即使同时匹配此列表，也会跳过该请求。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {
@@ -126,7 +126,7 @@ export default {
 
 将 `disableDotRule` 设置为 `true` 后，这一行为会被关闭，此类请求也会被重写为 `index`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     historyApiFallback: {

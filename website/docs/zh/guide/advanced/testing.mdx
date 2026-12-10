@@ -41,13 +41,13 @@ import { PackageManagerTabs } from '@theme';
 
 创建测试文件，例如：
 
-```ts title="src/utils.ts"
+```ts filename="src/utils.ts"
 export function add(a: number, b: number) {
   return a + b;
 }
 ```
 
-```ts title="src/utils.test.ts"
+```ts filename="src/utils.test.ts"
 import { expect, test } from '@rstest/core';
 import { add } from './utils';
 
@@ -71,7 +71,7 @@ npm run test:watch
 
 在项目根目录创建 `rstest.config.ts` 文件，并使用 [@rstest/adapter-rsbuild](https://rstest.rs/zh/integration/rsbuild/#%E5%A4%8D%E7%94%A8-rsbuild-%E9%85%8D%E7%BD%AE) 复用已有的 Rsbuild 配置：
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { defineConfig } from '@rstest/core';
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 

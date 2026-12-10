@@ -31,7 +31,7 @@ Rsbuild 会读取项目中的 [Browserslist 配置](https://github.com/browsersl
 
 比如构建出适用于 Node.js 环境的产物：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -45,7 +45,7 @@ export default {
 
 比如同时构建 `web` 产物和 `node` 产物：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -87,7 +87,7 @@ export default {
 
 例如：
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import addon from './addon.node';
 
 addon.doSomething();
@@ -126,7 +126,7 @@ Rspack 支持的 [target](https://rspack.rs/zh/config/target) 类型更为丰富
 
 例如设置 `target` 为 `'electron-main'`，这会覆盖 Rsbuild 默认设置的 `'web'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -142,7 +142,7 @@ Cloudflare Workers 使用默认导出提供事件处理函数，并通过具名�
 
 以下配置使用默认的拆包设置，构建 ES 模块 Worker：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',
@@ -164,7 +164,7 @@ export default {
 
 `cloudflare:workers`、`cloudflare:sockets` 等内置模块由 Cloudflare Workers 运行时提供。导入这些模块时，需要通过 [output.externals](/config/output/externals) 将它们排除在打包之外，保留为运行时加载的 ES 模块导入：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [/^cloudflare:/],
@@ -174,7 +174,7 @@ export default {
 
 如果代码或依赖还使用了 Node.js 内置模块，可以添加 `/^node:/`，将 `node:buffer` 等导入排除在打包之外：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [/^cloudflare:/, /^node:/],
@@ -190,7 +190,7 @@ export default {
 
 部分依赖（如 [postgres](https://github.com/porsager/postgres/blob/master/package.json)）通过 `workerd` 导出条件提供 Cloudflare Workers 专用入口。在 [resolve.conditionNames](/config/resolve/condition-names) 中添加 `workerd`，即可让 Rsbuild 使用这些入口：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     conditionNames: ['workerd', '...'],

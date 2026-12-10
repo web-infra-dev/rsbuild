@@ -24,7 +24,7 @@ import { PackageManagerTabs } from '@theme';
 
 Next, update the npm scripts in your package.json to use Rsbuild's CLI commands.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "serve": "webpack serve -c webpack.config.js", // [!code --]
@@ -39,7 +39,7 @@ Next, update the npm scripts in your package.json to use Rsbuild's CLI commands.
 
 Create an Rsbuild configuration file `rsbuild.config.ts` in the same directory as package.json, and add the following content:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -59,7 +59,7 @@ For the few webpack configurations that need to be migrated, choose from the fol
 
 - Use the [tools.rspack](/config/tools/rspack) option (Rspack and webpack configurations are basically equivalent).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -77,7 +77,7 @@ export default {
 
 webpack uses the `entry` field to set the build entry. In Rsbuild, use [source.entry](/config/source/entry) to set it.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -121,7 +121,7 @@ For example, in a React project, you can integrate Rsbuild plugins as follows. F
 
 Then follow the [React plugin](/plugins/list/plugin-react) documentation to register and use it as follows:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react'; // [!code highlight]
 
@@ -186,7 +186,7 @@ Note that Rsbuild does not inject polyfill by default. See [Polyfill mode](/guid
 
 - Babel configuration:
 
-```js title="babel.config.js"
+```js filename="babel.config.js"
 module.exports = {
   plugins: [
     [
@@ -199,7 +199,7 @@ module.exports = {
 
 - Rsbuild configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

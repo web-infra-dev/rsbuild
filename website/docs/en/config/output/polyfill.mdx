@@ -25,7 +25,7 @@ import { PackageManagerTabs } from '@theme';
 
 With `output.polyfill` set to `'usage'`, Rsbuild checks the APIs used in each file compiled by SWC and injects the polyfills needed by the target browsers. Files not compiled by SWC are not checked. Use [source.include](/config/source/include) to compile additional files.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'usage',
@@ -37,7 +37,7 @@ export default {
 
 With `output.polyfill` set to `'entry'`, Rsbuild injects polyfills in each entry file. The injected core-js polyfills are selected for the target browsers, regardless of which APIs your code uses. This can increase bundle size.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'entry',
@@ -53,7 +53,7 @@ It should be noted that when you bundle page with [Web Workers](/guide/basic/web
 
 With `output.polyfill` set to `'off'`, Rsbuild doesn't inject polyfills. You need to handle code compatibility yourself.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'off',

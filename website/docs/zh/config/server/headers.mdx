@@ -26,7 +26,7 @@ description: '向所有 Rsbuild 服务器发送的响应添加 headers。此配�
 - 键是 header 名称（不区分大小写）
 - 值可以是字符串或字符串数组
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     headers: {
@@ -40,7 +40,7 @@ export default {
 
 使用字符串数组可以发送具有相同名称的多个 header。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     headers: {

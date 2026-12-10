@@ -60,7 +60,7 @@ import { PackageManagerTabs } from '@theme';
 
 例如，在 `rsbuild.config.ts` 中注册：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -130,7 +130,7 @@ Rsbuild 支持两种方式启用 React Compiler：
 
 如果你使用 Rsbuild 2.1.0+，可以直接通过 `@rsbuild/plugin-react` 启用 Rust 版本的 React Compiler：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -145,7 +145,7 @@ export default defineConfig({
 
 对于 React 17 和 18 的项目，需要安装 [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime)，并指定 `target`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   reactCompiler: {
     target: '18', // '17' | '18' | '19'
@@ -192,7 +192,7 @@ Rsbuild 使用 SWC 来编译 JSX，你可以自定义编译后的 JSX 代码所�
 
 - 当 `runtime` 为 `automatic` 时：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -210,7 +210,7 @@ export default defineConfig({
 
 - 当 `runtime` 为 `classic` 时：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -233,7 +233,7 @@ export default defineConfig({
 
 - 当 JSX 的 runtime 为 `automatic` 时：
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsxImportSource custom-jsx-library */
 
 const App = () => {
@@ -243,7 +243,7 @@ const App = () => {
 
 - 当 JSX 的 runtime 为 `classic` 时：
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsx Preact.h */
 /** @jsxFrag Preact.Fragment */
 import * as Preact from 'preact';

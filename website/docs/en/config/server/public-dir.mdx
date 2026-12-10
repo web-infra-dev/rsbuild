@@ -42,7 +42,7 @@ The name of the public directory. The value of `name` can be set to a relative p
 
 - Relative path example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: {
@@ -91,7 +91,7 @@ During dev builds, if you need to copy some static assets to the output director
 
 For example, disable `copyOnBuild`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: {
@@ -109,7 +109,7 @@ By default, when [output.target](/config/output/target) is `'node'`, Rsbuild wil
 
 You can set `copyOnBuild` to `true` to copy files for the `node` target:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -133,7 +133,7 @@ This option only affects the copy behavior during build. It does not affect stat
 
 For example, ignore `foo.js` when copying the public directory:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: {
@@ -152,7 +152,7 @@ Whether to watch the public directory and reload the page when the files change.
 
 Setting `watch` to `true` allows the dev server to watch changes to files in the specified public directory and reload the page when the files are changed:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: {
@@ -168,7 +168,7 @@ Note that the `watch` option is only valid in development mode. If [dev.hmr](/co
 
 The `server.publicDir` can be configured as an array, allowing you to serve multiple directories as static assets folders:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: [
@@ -188,7 +188,7 @@ export default {
 
 You can set `publicDir` to `false` to disable the static assets serving:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: false,
@@ -204,7 +204,7 @@ export default {
 
 Set `server.publicDir` for each environment under `environments`. If an environment omits `publicDir`, it inherits the global `server.publicDir`. Set `publicDir: false` to disable public directories for that environment.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     client: {},
@@ -232,7 +232,7 @@ During development, all environments share one dev server, which serves the publ
 
 An environment's own `publicDir` replaces the global `publicDir`. Omitted options use their default values.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: {

@@ -377,7 +377,7 @@ environments.web.hot.send('custom', {
 
 Rsbuild extends the `on()` method on Rspack’s [import.meta.webpackHot](https://rspack.rs/api/runtime-api/hmr) object. It allows you to listen for custom events in the browser and handle the associated data:
 
-```ts title="client.js"
+```ts filename="client.js"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('count', (data) => {
     console.log('count update', data.value);
@@ -440,7 +440,7 @@ type HotOn = <Data = any>(
 
 Rsbuild extends Rspack's [import.meta.webpackHot](https://rspack.rs/api/runtime-api/hmr) object with a `send()` method. Use it in the browser to send a custom event with optional data to the dev server. The data must be JSON serializable. Events sent before the WebSocket connects are queued and sent once it connects.
 
-```ts title="client.js"
+```ts filename="client.js"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('pong', (data) => {
     console.log('server replied', data.value);

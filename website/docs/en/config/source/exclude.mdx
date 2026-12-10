@@ -15,7 +15,7 @@ The usage of `source.exclude` is similar to [source.include](/config/source/incl
 
 For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -33,7 +33,7 @@ When both `source.include` and `source.exclude` are set, `source.exclude` has hi
 
 For example, in the following example, although `source.include` matches the entire `src` directory, JavaScript files in the `src/foo` directory will not be compiled by SWC:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -50,7 +50,7 @@ export default {
 
 If you want certain files to be excluded and not bundled into the outputs, you can use Rspack's [IgnorePlugin](https://rspack.rs/plugins/ignore-plugin).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { rspack }) => {

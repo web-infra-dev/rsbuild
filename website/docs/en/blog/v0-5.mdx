@@ -38,7 +38,7 @@ Rsbuild provides the Lightning CSS plugin to use Lightning CSS on an opt-in basi
 
 All you need to do is register the Lightning CSS plugin in the Rsbuild configuration to complete the switch:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginLightningcss } from '@rsbuild/plugin-lightningcss';
 
 export default {
@@ -117,7 +117,7 @@ pluginSvgr({
 
 The `output.disableMinimize` option has been renamed to [output.minify](/config/output/minify), and it allows customizing JS and HTML minification options.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     minify: {

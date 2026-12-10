@@ -67,7 +67,7 @@ These methods improve performance in development mode.
 
 Enabling lazy compilation significantly reduces the number of modules compiled during dev server startup, improving startup time.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -81,7 +81,7 @@ export default {
 
 Enabling Rspack's [native watcher](https://rspack.rs/config/experiments#experimentsnativewatcher) improves HMR performance in development mode.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -101,7 +101,7 @@ You can improve build speed by adjusting the source map format using [output.sou
 
 For example, to disable source maps:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -113,7 +113,7 @@ export default {
 
 Or set the source map format to the fastest `eval` format in development mode:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -131,7 +131,7 @@ This strategy is similar to ["Adjust Browserslist"](/guide/optimization/optimize
 
 For example, you can add the following config to `.browserslistrc` to target only the latest browsers in development while supporting a broader range in production:
 
-```yaml title=".browserslistrc"
+```yaml filename=".browserslistrc"
 [production]
 chrome >= 107
 edge >= 107

@@ -41,7 +41,7 @@ dist/static/css/index.2960ac62ab.css      0.35 kB     0.26 kB
 
 如果不需要输出任何信息，可以将 `printFileSize` 置为 `false` 将其禁用：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: false,
@@ -76,7 +76,7 @@ type Total =
 
 当设置为 `false` 时，不输出总体积信息：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -92,7 +92,7 @@ export default {
 
 当设置为函数时，可以自定义总体积的输出格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -126,7 +126,7 @@ export default {
 
 例如，显示每个环境中最大的 20 个文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -151,7 +151,7 @@ Rsbuild 会先应用 `include` 和 `exclude` 筛选，再选取要显示的文�
 
 计算压缩体积需要额外时间。如果你不需要查看压缩后的体积，可以将 `compressed` 设置为 `false`，跳过这部分计算：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -183,7 +183,7 @@ export default {
 
 例如，以下配置会输出 Brotli 体积：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -209,7 +209,7 @@ Brotli 压缩可能比 gzip 更耗时，因此开启 Brotli 体积统计可能�
 
 例如，使用 Brotli 的最高等级，估算以等级 11 预压缩的产物体积：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -251,7 +251,7 @@ type Include = (asset: PrintFileSizeAsset) => boolean;
 
 例如，只输出体积大于 10kB 的静态资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -263,7 +263,7 @@ export default {
 
 或者只输出体积大于 10kB 的 `.js` 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -289,7 +289,7 @@ Rsbuild 默认排除 source map、许可证文件和 `.d.ts`、`.d.mts`、`.d.ct
 
 例如，额外再排除 `.html` 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -312,7 +312,7 @@ export default {
 
 启用方式如下：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {

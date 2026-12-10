@@ -21,7 +21,7 @@ Rsbuild 提供的构建命令：
 - [build 命令](/guide/basic/cli#rsbuild-build)，用于生成部署到生产环境的构建产物；
 - [preview 命令](/guide/basic/cli#rsbuild-preview)，用于在本地预览生产构建的产物, 注意你需要提前执行 `rsbuild build` 命令构建出对应产物。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build",
@@ -56,7 +56,7 @@ dist
 
 如果静态资源被部署到了服务器的某个子目录下，你可以将 [output.assetPrefix](/config/output/asset-prefix) 配置为一个 base 路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -68,7 +68,7 @@ export default defineConfig({
 
 你想要将静态资源放到 CDN 上，以保证更好的访问性能，而不是像 HTML 一样直接放到服务器上，那么你就需要将 [output.assetPrefix](/config/output/asset-prefix) 配置为 CDN 地址，使应用能够正确的引用到这些静态资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -125,7 +125,7 @@ Cloudflare Workers 属于运行时部署目标，而不是静态托管。
 
 1. 通过 [output.assetPrefix](/config/output/asset-prefix) 设置静态资源的 URL 前缀。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -141,7 +141,7 @@ export default defineConfig({
 3. 选择 "Source" -> "GitHub Actions"，点击 "create your own" 来创建 GitHub Action 配置文件。
 4. 将以下内容粘贴到输入框，将文件命名为 `github-pages.yml`（你可以根据需要来调整文件的内容和名称）。
 
-```yaml title="github-pages.yml"
+```yaml filename="github-pages.yml"
 # 用于构建和部署 Rsbuild 站点到 GitHub Pages 的示例工作流
 name: Rsbuild Deployment
 

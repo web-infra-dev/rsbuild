@@ -17,7 +17,7 @@ description: '通过 dev.hmr 控制模块热替换，了解禁用 HMR 后回退�
 
 当 `dev.hmr` 设置为 `false` 时，热更新和 react-refresh 将被禁用，Rsbuild 会自动降级到 [dev.liveReload](/config/dev/live-reload)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     hmr: false,

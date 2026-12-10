@@ -378,7 +378,7 @@ environments.web.hot.send('custom', {
 
 Rsbuild 在 Rspack 的 [import.meta.webpackHot](https://rspack.rs/zh/api/runtime-api/hmr) 对象上扩展了 `on()` 方法，它允许你在浏览器端监听自定义事件，并处理数据：
 
-```ts title="client.js"
+```ts filename="client.js"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('count', (data) => {
     console.log('count update', data.value);
@@ -441,7 +441,7 @@ type HotOn = <Data = any>(
 
 Rsbuild 在 Rspack 的 [import.meta.webpackHot](https://rspack.rs/zh/api/runtime-api/hmr) 对象上扩展了 `send()` 方法。你可以在浏览器端使用它向开发服务器发送自定义事件，并携带可选的 data。data 必须可以被 JSON 序列化。在 WebSocket 连接建立前发送的事件会被缓存，并在连接建立后发送。
 
-```ts title="client.js"
+```ts filename="client.js"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('pong', (data) => {
     console.log('server replied', data.value);

@@ -19,7 +19,7 @@ Host validation is disabled by default. Set this option to an array to enable it
 
 Allow a specific hostname without its subdomains:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     allowedHosts: ['app.example.test'],
@@ -29,7 +29,7 @@ export default {
 
 To allow a domain and all its subdomains, add a leading `.`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     // Allows example.test, app.example.test, a.b.example.test, etc.

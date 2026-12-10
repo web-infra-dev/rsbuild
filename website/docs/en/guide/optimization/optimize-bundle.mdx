@@ -90,7 +90,7 @@ For more details on polyfill usage, see [Browser compatibility](/guide/advanced/
 
 In typical front-end projects, images often account for a large portion of the total bundle size. Reducing image size can meaningfully lower the overall bundle size. Enable image compression by registering a plugin in Rsbuild:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginImageCompress } from '@rsbuild/plugin-image-compress';
 
 export default {

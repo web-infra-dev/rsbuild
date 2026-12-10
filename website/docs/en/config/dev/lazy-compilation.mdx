@@ -67,7 +67,7 @@ By default, Rsbuild already enables `imports` option, which means lazy compilati
 
 To enable full lazy compilation functionality, set `lazyCompilation` option to `true`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -77,7 +77,7 @@ export default {
 
 With multiple entries, `true` is equivalent to the configuration below. With a single entry, it enables only `imports`, so the entry is still compiled immediately:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -92,7 +92,7 @@ export default {
 
 To disable lazy compilation, set `lazyCompilation` to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: false,
@@ -104,7 +104,7 @@ export default {
 
 Use `lazyCompilation.entries` to control whether to lazily compile entry modules:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -125,7 +125,7 @@ When lazily compiling entry modules, please note:
 
 Use `lazyCompilation.imports` to control whether to lazily compile [dynamic imported](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) modules.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -152,7 +152,7 @@ An explicitly configured `lazyCompilation.serverUrl` always takes priority over 
 
 Example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {

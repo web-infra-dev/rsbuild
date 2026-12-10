@@ -15,7 +15,7 @@ description: '是否在 JavaScript 压缩时移除 console 调用。'
 
 当 `removeConsole` 被设置为 `true` 时，会移除所有类型的 `console.[methodName]`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: true,
@@ -27,7 +27,7 @@ export default {
 
 你也可以指定仅移除特定类型的 `console.[methodName]`，比如移除 `console.log` 和 `console.warn`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: ['log', 'warn'],

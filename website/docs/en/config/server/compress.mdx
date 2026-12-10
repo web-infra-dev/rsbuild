@@ -23,7 +23,7 @@ Configure whether to enable [gzip compression](https://developer.mozilla.org/en-
 
 To disable the gzip compression, set `compress` to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: false,
@@ -43,7 +43,7 @@ A function that determines whether a response should be compressed.
 
 Returns `true` to compress the response, `false` to skip compression.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: {
@@ -70,7 +70,7 @@ Used to set the level of zlib compression applied to responses. A higher level w
 
 Rsbuild dev server uses [zlib.constants.Z_BEST_SPEED](https://nodejs.org/api/zlib.html#constants) as the default compression level, which provides the best compression performance. The preview server sets `level` to [zlib.constants.Z_DEFAULT_COMPRESSION](https://nodejs.org/api/zlib.html#constants) by default.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     compress: {

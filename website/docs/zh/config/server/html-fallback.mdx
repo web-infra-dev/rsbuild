@@ -16,7 +16,7 @@ description: '通过 server.htmlFallback 控制未匹配到资源的 HTML 请求
 - 请求方法为 GET 或 HEAD
 - 请求头的 Accept 字段包含 `text/html` 或 `*/*`
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     htmlFallback: 'index',
@@ -28,7 +28,7 @@ export default {
 
 如果不想启用 HTML 页面回退功能，可以将 `server.htmlFallback` 设置为 `false`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     htmlFallback: false,

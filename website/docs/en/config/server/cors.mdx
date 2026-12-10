@@ -34,7 +34,7 @@ Using `cors: true` or `cors.origin: '*'` exposes your dev server to all origins 
 
 - Enable CORS for a specific origin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -47,7 +47,7 @@ export default {
 
 - Keep the default origin config of Rsbuild and add additional origins:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 // `defaultAllowedOrigins` is the default origin value of Rsbuild
 import { defaultAllowedOrigins } from '@rsbuild/core';
 
@@ -62,7 +62,7 @@ export default {
 
 - Only enable CORS for the dev server:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isDev = process.env.NODE_ENV === 'development';
 
 export default {
@@ -74,7 +74,7 @@ export default {
 
 - Disable CORS:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: false,
@@ -84,7 +84,7 @@ export default {
 
 - Enable CORS for all origins (not recommended):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     // Equivalent to `{ origin: '*' }`
@@ -128,7 +128,7 @@ type Origin = StaticOrigin | CustomOrigin;
 
 The `origin` option is used to configure the `Access-Control-Allow-Origin` header:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -140,7 +140,7 @@ export default {
 
 Specify multiple allowed origins using an array:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -155,7 +155,7 @@ export default {
 
 Use a regular expression to allow all matching origins:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {
@@ -170,7 +170,7 @@ Setting `origin` to a function allows you to dynamically determine the allowed o
 - `origin`：The origin of the incoming request, `undefined` if no origin is present.
 - `callback`：A function to set the allowed origin.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     cors: {

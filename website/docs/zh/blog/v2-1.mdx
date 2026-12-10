@@ -47,7 +47,7 @@ Rspack 2.1 内置了 [Rust 版本的 React Compiler](https://github.com/react/re
 
 在我们的基准测试中，针对 React Compiler 带来的额外编译耗时，Rust 版本比 Babel 版本快 **7-13 倍**。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -62,7 +62,7 @@ export default defineConfig({
 
 对于 React 17 或 React 18 项目，你需要安装 `react-compiler-runtime`，并显式设置 React Compiler 的目标 React 版本：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   reactCompiler: {
     target: '18',
@@ -78,7 +78,7 @@ pluginReact({
 
 在 Rsbuild 2.0 发布时，我们提到正在与 TanStack 团队合作探索集成。现在，TanStack Start 已经官方支持使用 Rsbuild 作为构建工具。你可以继续使用熟悉的 Rsbuild 配置与插件，只需额外注册 TanStack Start 插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild';
@@ -96,7 +96,7 @@ Rsbuild 现在提供了 [Tailwind CSS 插件](/plugins/list/plugin-tailwindcss)�
 
 相比通过 `@tailwindcss/postcss` 进行转换，这种方式不需要再经过 PostCSS 执行 Tailwind CSS 编译。在我们的测试中，它可以带来至多 **30%** 的构建性能提升。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
@@ -111,7 +111,7 @@ export default defineConfig({
 
 Rsbuild 现在支持 [`output.autoExternal`](/config/output/auto-external) 选项。它会读取 `package.json` 中的依赖字段，并自动生成 external 规则。这个能力此前主要用于 Rslib，现在也可以直接用于 Rsbuild 应用。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -126,7 +126,7 @@ Babel 和 SVGR 都提供了灵活的转换能力，但执行性能较差。当�
 
 [`@rsbuild/plugin-babel`](/plugins/list/plugin-babel#parallel) 和 [`@rsbuild/plugin-svgr`](/plugins/list/plugin-svgr#parallel) 现在新增了 `parallel` 选项，可以借助 Rspack 的 parallel loader 将转换任务分配到 worker 线程中执行，从而降低主线程压力，提升整体构建性能。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
@@ -150,7 +150,7 @@ Rsbuild 现在支持通过 [CSS `?url` 导入](/guide/styling/css-usage#url)来�
 
 这适用于需要由运行时代码决定何时加载样式的场景，例如微前端、主题定制或 Web Components 等。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import darkThemeUrl from './dark-theme.css?url';
 
 const link = document.createElement('link');
@@ -163,7 +163,7 @@ document.head.appendChild(link);
 
 Rsbuild 现在支持通过 [`?worker` query](/guide/basic/web-workers) 直接导入 Worker 构造器。这种写法让 Worker 脚本可以像普通模块一样被导入，在从 Vite 等工具迁移时也更容易保留原有代码结构。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import MyWorker from './worker.js?worker';
 
 const worker = new MyWorker();
@@ -177,7 +177,7 @@ worker.postMessage(10);
 
 默认情况下，Worker 脚本会在生产构建中输出为独立 chunk。如果你希望将 Worker 代码内联到主 bundle 中，可以添加 `inline` query：
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import InlineWorker from './worker.js?worker&inline';
 
 const worker = new InlineWorker();
@@ -191,7 +191,7 @@ Rsbuild 2.1 支持 [Source Phase Imports](https://github.com/tc39/proposal-sourc
 
 相比普通导入直接获取 Wasm 模块导出，`import source` 更适合需要手动实例化、传入不同 imports、创建多个实例，或将模块传递给 Worker 的场景。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import source wasmModule from './add.wasm';
 
 const instance = await WebAssembly.instantiate(wasmModule);

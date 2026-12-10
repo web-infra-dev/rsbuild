@@ -69,7 +69,7 @@ Rsbuild 2.0 更新了默认 browserslist，使构建产物面向更现代的浏�
 
 如果你希望保持之前的行为，可以在项目根目录创建一个 `.browserslistrc` 文件：
 
-```text title=".browserslistrc"
+```text filename=".browserslistrc"
 chrome >= 87
 edge >= 88
 firefox >= 78
@@ -84,7 +84,7 @@ Rsbuild 2.0 也更新了默认的 Node.js 产物版本。由于 Node.js 18 已�
 
 如果你希望保持之前的行为，可以通过 [output.overrideBrowserslist](/config/output/override-browserslist) 进行配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -129,7 +129,7 @@ Rsbuild 2.0 最低支持的 Node.js 版本为 20.19+ 或 22.12+，不再支持 N
 
 如果你需要从同一局域网内的其他设备访问服务器（例如进行移动端测试），可以将 host 手动设置为 `'0.0.0.0'`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -149,7 +149,7 @@ rsbuild --host
 
 对大多数项目来说，这一变化带来的实际影响很小。如果你的项目依赖此前的默认行为，可以显式指定 decorators 版本：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -169,7 +169,7 @@ export default {
 
 如果你希望恢复 v1 的行为，可以显式禁用 ESM 并开启压缩：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -183,7 +183,7 @@ export default {
 
 废弃的 `source.alias` 选项已被移除，使用 [resolve.alias](/config/resolve/alias) 进行替代。
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 - source: {
 + resolve: {
@@ -198,7 +198,7 @@ export default {
 
 废弃的 `source.aliasStrategy` 选项已被移除，使用 [resolve.aliasStrategy](/config/resolve/alias-strategy) 进行替代。
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 - source: {
 + resolve: {
@@ -215,7 +215,7 @@ export default {
 
 推荐使用 [Rsdoctor](/guide/debug/rsdoctor) 分析产物体积，或通过 [tools.rspack](/config/tools/rspack) 自行注册 [webpack-bundle-analyzer](https://www.npmjs.com/package/webpack-bundle-analyzer)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 
 export default {
@@ -243,7 +243,7 @@ export default {
 
 `performance.profile` 选项已被移除。如果你依赖它来输出 stats JSON 文件，可以在自定义插件中调用 [stats.toJson()](/api/javascript-api/instance#stats-object) 代替：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -274,7 +274,7 @@ export default {
 
 - `strategy: 'split-by-experience'` → `splitChunks.preset: 'default'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -289,7 +289,7 @@ export default {
 
 - `strategy: 'split-by-module'` → `splitChunks.preset: 'per-package'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -304,7 +304,7 @@ export default {
 
 - `strategy: 'single-vendor'` → `splitChunks.preset: 'single-vendor'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -319,7 +319,7 @@ export default {
 
 - `strategy: 'all-in-one'` → 关闭拆包
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -332,7 +332,7 @@ export default {
 
 - `strategy: 'custom'` + `splitChunks` → `splitChunks.preset: 'none'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -351,7 +351,7 @@ export default {
 
 - `strategy: 'split-by-size'` → 直接配置 `minSize` / `maxSize`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -370,7 +370,7 @@ export default {
 
 - `override` → 直接使用 `splitChunks`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -389,7 +389,7 @@ export default {
 
 `forceSplitting` 是对 `cacheGroups` 的语法糖，可以直接替换为 `cacheGroups`：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -420,7 +420,7 @@ Rsbuild 依赖的 [http-proxy-middleware](https://github.com/chimurai/http-proxy
 
 - `context` 选项替换为 `pathFilter`：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -436,7 +436,7 @@ export default {
 
 - Rsbuild 现在会对所有代理配置写法应用默认代理选项。在数组写法中，[`changeOrigin`](https://github.com/chimurai/http-proxy-middleware#httpxy-options) 现在默认值为 `true`，与对象写法保持一致。如果你依赖之前的 `false` 默认值，请显式设置：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -452,7 +452,7 @@ export default {
 
 - 事件改为使用 `on` 统一配置：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -516,7 +516,7 @@ Rsbuild 内置的 JS 和 CSS 转换规则现在使用了 [oneOf](https://rspack.
 
 如果你之前在 `CHAIN_ID.RULE.JS` 上添加 loader，需要迁移到 `JS_MAIN` 分支：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {
@@ -542,7 +542,7 @@ export default {
 
 如果你之前在 `CHAIN_ID.RULE.CSS` 上添加 loader，需要迁移到 `CSS_MAIN` 分支：
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {

@@ -16,7 +16,7 @@ By default, when the request meets the following conditions and the correspondin
 - The request is a `GET` or `HEAD` request
 - Which accepts `text/html` (the request header accept type is `text/html` or `*/*`)
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     htmlFallback: 'index',
@@ -28,7 +28,7 @@ export default {
 
 If you do not want to enable HTML fallback, you can set `server.htmlFallback` to `false`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     htmlFallback: false,

@@ -15,7 +15,7 @@ Rsbuild 支持编译 [Emotion](https://github.com/emotion-js/emotion)，你可�
 - [swcReactOptions.importSource](/plugins/list/plugin-react#swcreactoptions)
 - [@swc/plugin-emotion](https://npmjs.com/package/@swc/plugin-emotion)
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -45,7 +45,7 @@ export default defineConfig({
 
 你可以通过 [@swc/plugin-styled-jsx](https://npmjs.com/package/@swc/plugin-styled-jsx) 来使用 [styled-jsx](https://github.com/vercel/styled-jsx)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -73,7 +73,7 @@ Rsbuild 支持使用 [@vanilla-extract/webpack-plugin](https://npmjs.com/package
 
 目前，Rspack 在同时使用 `splitChunks` 和 `@vanilla-extract/webpack-plugin` 时存在一个 [HMR 问题](https://github.com/web-infra-dev/rsbuild/issues/6049)。在开发模式下，你可以使用特殊的 `splitChunks` 配置来规避这个问题。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { VanillaExtractPlugin } from '@vanilla-extract/webpack-plugin';
@@ -110,7 +110,7 @@ export default defineConfig({
 
 当导入静态资源时，使用 import 语法：
 
-```ts title="src/App.css.ts"
+```ts filename="src/App.css.ts"
 import { style } from '@vanilla-extract/css';
 import logoUrl from './logo.png';
 
@@ -121,7 +121,7 @@ export const containerStyle = style({
 
 由于 `logoUrl` 已经是一个指向 dist 目录的解析路径，`css-loader` 不需要再次处理它。通过 [tools.cssLoader.url](/config/tools/css-loader) 禁用 CSS URL 处理，以避免遇到模块解析错误：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   // ... 其他配置
   tools: {
@@ -138,7 +138,7 @@ export default defineConfig({
 
 你可以通过 [@stylexjs/unplugin](https://stylexjs.com/docs/api/configuration/unplugin#rspack) 来使用 [StyleX](https://github.com/facebook/stylex)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import stylexPlugin from '@stylexjs/unplugin/rspack';
@@ -163,7 +163,7 @@ Rsbuild 支持编译 styled-components，用于优化调试体验，并对 style
 
 如果你需要使用 styled-components，推荐使用 [@rsbuild/plugin-styled-components](https://github.com/rsbuild-contrib/rsbuild-plugin-styled-components)。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginStyledComponents } from '@rsbuild/plugin-styled-components';
 

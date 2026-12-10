@@ -204,7 +204,7 @@ console.log(fooText); // The original content of foo.js
 
 With TypeScript 7.1 or later, add the following declaration to `src/env.d.ts` to type imports using `type: 'text'` as `string`:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 /// <reference types="@rsbuild/core/types" />
 
 declare module '*' with { type: 'text' } {
@@ -248,7 +248,7 @@ The URL returned after importing an asset will automatically include the path pr
 
 For example, you can set `output.assetPrefix` to `https://example.com`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com',
@@ -277,7 +277,7 @@ You can reference files in the `public` directory via URL.
 
 For example, in an HTML template, the `./public/favicon.ico` file can be referenced as `/favicon.ico`. [BASE_URL](/guide/advanced/env-vars#processenvbase_url) is the base path of the server.
 
-```html title="index.html"
+```html filename="index.html"
 <link rel="icon" href="<%= process.env.BASE_URL %>/favicon.ico" />
 ```
 
@@ -287,7 +287,7 @@ Keep these points in mind when using the `public` folder:
 
 - When referencing assets in the public folder via URL, use absolute paths instead of relative paths to ensure assets can be accessed correctly after deployment.
 
-```html title="src/index.html"
+```html filename="src/index.html"
 <!-- Wrong -->
 <link rel="icon" href="../public/favicon.ico" />
 
@@ -297,7 +297,7 @@ Keep these points in mind when using the `public` folder:
 
 - Avoid importing files from the public directory into your source code. The correct approach is to reference them by URL. You can place static assets that need to be imported into source code in the `/src/assets` directory.
 
-```js title="src/index.js"
+```js filename="src/index.js"
 // Wrong
 import logo from '../public/logo.png';
 
@@ -311,7 +311,7 @@ import logo from './assets/logo.png';
 
 Rsbuild provides the [server.publicDir](/config/server/public-dir) option which can be used to customize the name and behavior of the public folder, as well as to disable it.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     publicDir: false,
@@ -331,7 +331,7 @@ To fix this, use one of the following methods:
 
 - Method 1: If the `@rsbuild/core` package is installed, you can add the [preset types](/guide/basic/typescript#preset-types) provided by `@rsbuild/core` to `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -341,7 +341,7 @@ To fix this, use one of the following methods:
 
 - Method 2: Manually add the required type declarations:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 // Taking png images as an example
 declare module '*.png' {
   const content: string;
@@ -359,7 +359,7 @@ If the built-in asset types in Rsbuild cannot meet your requirements, you can ex
 
 By using the [source.assetsInclude](/config/source/assets-include) config, you can specify additional file types to be treated as static assets.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     assetsInclude: /\.gltf$/,
@@ -381,7 +381,7 @@ You can modify the built-in Rspack configuration and add custom static assets ha
 
 For example, to treat `*.gltf` files as assets and output them to the dist directory, you can add the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack(config, { addRules }) {
@@ -416,7 +416,7 @@ Taking PNG image as an example, you need to:
 1. Modify the built-in Rspack config via [tools.bundlerChain](/config/tools/bundler-chain) to exclude `.png` files using the `exclude` method.
 2. Add custom asset processing rules via [tools.rspack](/config/tools/rspack).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {

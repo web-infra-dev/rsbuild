@@ -27,7 +27,7 @@ Run setup logic when the Rsbuild dev server or preview server starts, such as re
 
 Add middleware to print logs before request handling:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -46,7 +46,7 @@ In `server.setup`, you can distinguish between dev server and preview server wit
 
 For example, add middleware only for the dev server:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server, action }) => {
@@ -65,7 +65,7 @@ export default {
 
 `server.setup` allows passing an async function, for example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: async ({ server, action }) => {
@@ -103,7 +103,7 @@ When `server.setup` is called, the default Rsbuild middlewares are not registere
 
 `server.setup` allows you to return a callback function, which will be called when the default Rsbuild middlewares are registered. The middleware you register in the callback function will run after the default middlewares.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -123,7 +123,7 @@ export default {
 
 In development mode, you can access Rsbuild's [Environment API](/api/javascript-api/environment-api):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server, action }) => {
@@ -145,7 +145,7 @@ export default {
 
 `server.setup` also supports passing an array to run multiple functions:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: [

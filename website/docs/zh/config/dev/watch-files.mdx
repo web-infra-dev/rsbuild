@@ -33,7 +33,7 @@ type WatchFilesConfig = WatchFiles | WatchFiles[];
 
 - 监听单个文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -45,7 +45,7 @@ export default {
 
 - 使用 glob 匹配多个文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -57,7 +57,7 @@ export default {
 
 - 监听多个文件路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -88,7 +88,7 @@ Glob 模式会在 watcher 启动时展开，因此不会包含之后新建的匹
 
 例如，只在目录中新增或移除文件时触发重启：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -113,7 +113,7 @@ export default {
 
 这可以用于监听一些静态资源文件的变化，例如 [public 目录](/config/server/public-dir) 下的文件。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -134,7 +134,7 @@ export default {
 
 例如，你在 `config` 目录下维护了一些公共配置文件，例如 `common.ts`，你希望这些文件发生变化时重启 dev server 或监听构建：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { commonConfig } from './config/common';
 
 export default {
@@ -161,7 +161,7 @@ export default {
 
 `watchFiles` 是基于 [chokidar](https://github.com/paulmillr/chokidar#getting-started) 实现的，你可以通过 `options` 传入 chokidar 的选项。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -178,7 +178,7 @@ export default {
 
 向 `dev.watchFiles` 传入数组，可以为不同路径分别设置 `type` 和 `options`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: [

@@ -21,7 +21,7 @@ The build commands provided by Rsbuild are:
 - [build command](/guide/basic/cli#rsbuild-build), used to generate the build outputs for production deployment.
 - [preview command](/guide/basic/cli#rsbuild-preview), used to preview the production build outputs locally. Note that you must first execute the `rsbuild build` command to generate the build outputs.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build",
@@ -56,7 +56,7 @@ We can divide the build output into two parts: **HTML files** and **static asset
 
 If you deploy static assets to a subdirectory on the server, set [output.assetPrefix](/config/output/asset-prefix) as the base path:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -68,7 +68,7 @@ export default defineConfig({
 
 If you prefer to serve static assets from a CDN for better performance instead of alongside the HTML on your server, set [output.assetPrefix](/config/output/asset-prefix) to the CDN address so the application can reference the assets correctly.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -125,7 +125,7 @@ The following are step-by-step instructions for deploying to GitHub Pages.
 
 1. Configure the URL prefix for static assets using [output.assetPrefix](/config/output/asset-prefix).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -141,7 +141,7 @@ export default defineConfig({
 3. Select "Source" → "GitHub Actions" and click "create your own" to create a GitHub Action configuration file.
 4. Paste the following content into the editor and name the file `github-pages.yml` (you can adjust the content and filename as needed).
 
-```yaml title="github-pages.yml"
+```yaml filename="github-pages.yml"
 # Sample workflow for building and deploying a Rsbuild site to GitHub Pages
 name: Rsbuild Deployment
 

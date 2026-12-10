@@ -22,7 +22,7 @@ description: '控制用于定位包入口文件的 package.json 字段优先级�
 
 `resolve.mainFields` 配置的值会覆盖 Rsbuild 的默认值：
 
-```js title="rsbuild.config.ts"
+```js filename="rsbuild.config.ts"
 export default {
   resolve: {
     mainFields: ['custom', 'module', 'main'],
@@ -34,7 +34,7 @@ export default {
 
 为不同 [environments](/config/environments) 配置不同的 `mainFields`：
 
-```js title="rsbuild.config.ts"
+```js filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

@@ -41,7 +41,7 @@ dist/static/css/index.2960ac62ab.css      0.35 kB     0.26 kB
 
 If you do not want to print any information, you can disable it by setting `printFileSize` to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: false,
@@ -76,7 +76,7 @@ Whether to output the total size of all static assets, or provide a function to 
 
 When set to `false`, the total size will not be output:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -92,7 +92,7 @@ If the current build only generates one static asset, the total size will not be
 
 When set to a function, you can customize the total size output format:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -126,7 +126,7 @@ Controls how many files to display in each environment's size report:
 
 For example, display the 20 largest files in each environment:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -151,7 +151,7 @@ Controls whether to calculate and print compressed asset sizes after a build. Se
 
 Calculating compressed sizes adds to build time. If you do not need compressed size reporting, set `compressed` to `false` to skip these calculations:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -183,7 +183,7 @@ Selects the compression algorithm used to calculate asset sizes:
 
 For example, to report Brotli sizes:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -209,7 +209,7 @@ Sets the compression level. The valid range depends on the algorithm:
 
 For example, use Brotli's highest level to estimate the size of assets precompressed at level 11:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -251,7 +251,7 @@ If returned `false`, the static asset will be excluded and not included in the t
 
 For example, only output static assets larger than 10 kB:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -263,7 +263,7 @@ export default {
 
 Or only output `.js` files larger than 10 kB:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -289,7 +289,7 @@ Rsbuild defaults to excluding source map, license files, and `.d.ts`, `.d.mts`, 
 
 For example, exclude `.html` files in addition to the default:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {
@@ -312,7 +312,7 @@ When this option is enabled, Rsbuild records a snapshot of all output file sizes
 
 To enable diff output:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     printFileSize: {

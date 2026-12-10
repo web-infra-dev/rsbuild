@@ -48,7 +48,7 @@ Rsbuild prints up to 10 entry URLs by default. If the number of entries exceeds 
 
 You can configure `maxRoutes` to change this limit:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls: {
@@ -70,7 +70,7 @@ The `maxRoutes` option only applies to the built-in URL output. If `server.print
 
 If the `printUrls` function returns a URLs array, Rsbuild prints these URLs to the terminal in the default format:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls }) {
@@ -89,7 +89,7 @@ Output:
 
 You may also return an array containing both strings and objects. Each object may include an optional `label` that overrides the default `Local:` or `Network:` label; if omitted, the default label is used:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls }) {
@@ -111,7 +111,7 @@ Output:
 
 If the `printUrls` function does not return a value, Rsbuild will not print the server's URL addresses. You can customize the log content based on the parameters and output it to the terminal yourself.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ urls, port, protocol }) {
@@ -129,7 +129,7 @@ If the current project contains multiple pages, you can generate a separate URL 
 
 For example, when the project contains two pages, `index` and `detail`, the content of the `routes` would be:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls({ routes }) {
@@ -149,7 +149,7 @@ export default {
 
 Setting `server.printUrls` to `false` will prevent Rsbuild from printing the server URLs.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     printUrls: false,
@@ -165,7 +165,7 @@ In this case, if there is at least one environment with `output.target: 'web'`, 
 
 You can still customize the printed URLs using the `server.printUrls` function, which has a higher priority.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin: false,

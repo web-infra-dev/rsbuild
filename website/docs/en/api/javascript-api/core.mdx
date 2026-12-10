@@ -183,7 +183,7 @@ const rsbuild = await createRsbuild({
 });
 ```
 
-```ts title="myPlugin.ts"
+```ts filename="myPlugin.ts"
 export const myPlugin = {
   name: 'my-plugin',
   setup(api) {
@@ -298,7 +298,7 @@ const { content } = await loadConfig({
 
 By default, `loadConfig` reads the default export from the config file. Use `exportName` to read a named export instead:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export const rsbuildConfig = {
   // ...
 };
@@ -338,7 +338,7 @@ const { content } = await loadConfig({
 
 In the `defineConfig` configuration function, you can access the `foo` variable through the `meta` object:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig(({ meta }) => {

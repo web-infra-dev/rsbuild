@@ -26,7 +26,7 @@ In `@rsbuild/core < 1.4.0`, the progress bar is enabled by default in production
 
 Enable the progress bar:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: true,
@@ -36,7 +36,7 @@ export default {
 
 Disable the progress bar:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: false,
@@ -46,7 +46,7 @@ export default {
 
 Only enable the progress bar in development mode:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isDev = process.env.NODE_ENV === 'development';
 
 export default {
@@ -60,7 +60,7 @@ export default {
 
 To modify the text displayed on the left side of the progress bar, set the `id` option:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: {
@@ -72,7 +72,7 @@ export default {
 
 When using [environments](/guide/advanced/environments), you can set different progress bar `id` for different environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

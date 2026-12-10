@@ -28,7 +28,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 Rsbuild 配置中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 
 export default {
@@ -121,7 +121,7 @@ Svelte 预处理器不会自动使用 Rsbuild 的路径别名。要在样式导�
 
 以下示例将 `@/` 映射到配置文件同级的 `src` 目录，支持在 SCSS 中使用 `@use '@/styles/variables.scss' as *`，以及在 Less 中使用 `@import '@/styles/variables.less'`：
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 import path from 'node:path';
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 

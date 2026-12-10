@@ -26,7 +26,7 @@ It is not recommended to omit `.vue` or other custom import extension names usin
 
 The value of `resolve.extensions` overrides the default value of Rsbuild:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],
@@ -40,7 +40,7 @@ export default {
 
 You can also configure it using [tools.rspack](/config/tools/rspack):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

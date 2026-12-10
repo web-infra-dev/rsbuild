@@ -26,7 +26,7 @@ This is commonly used in library development, and is also useful in app scenario
 
 For example, you can exclude `react-dom` from the output bundle and access the module at runtime through the global `ReactDOM` variable:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: {
@@ -45,7 +45,7 @@ If you need to match a group of similar import patterns, use [regular expression
 
 Use an array to define multiple external configurations:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [
@@ -63,7 +63,7 @@ export default {
 
 A common use case is to load libraries from CDN and exclude them from your bundle, then use [html.tags](/config/html/tags) to include them in your HTML.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: {
@@ -88,7 +88,7 @@ export default {
 
 Then you can use the external libraries in your source code:
 
-```js title="src/api.js"
+```js filename="src/api.js"
 const response = await window.axios.get('/api/users');
 ```
 
@@ -96,7 +96,7 @@ const response = await window.axios.get('/api/users');
 
 Use regular expressions to match multiple modules with a pattern:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     externals: [
@@ -117,7 +117,7 @@ For module worker output ([output.module](/config/output/module) is `true`), ext
 
 For classic worker output (`output.module: false`), you can map dependencies to global variables in the worker. For example, map `worker-sdk` to `self.WorkerSDK`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',

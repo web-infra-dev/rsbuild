@@ -31,7 +31,7 @@ To compile Vue SFC (Single File Components), register the Rsbuild [Vue plugin](/
 
 For example, register in `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
@@ -62,7 +62,7 @@ To compile Vue SFC (Single File Components), you need to register the Rsbuild [V
 
 For example, register in `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginVue2 } from '@rsbuild/plugin-vue2';
 
@@ -88,7 +88,7 @@ In a TypeScript project, you need to add type definitions for `*.vue` files so t
 
 Create `env.d.ts` in the `src` directory and add the following content:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.vue' {
   import Vue from 'vue';
 

@@ -8,7 +8,7 @@ description: '路径别名（alias）允许开发者为模块定义别名，以�
 
 例如，假如你在项目中经常引用 `src/common/request.ts` 模块，你可以为它定义一个别名 `@request`，然后在代码中通过 `import request from '@request'` 来引用它，而不需要每次都写出完整的相对路径。这也允许你将模块移动到不同的位置，而不需要更新代码中的所有 import 语法。
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import request from '@request'; // 解析为 `src/common/request.ts`
 ```
 
@@ -24,7 +24,7 @@ import request from '@request'; // 解析为 `src/common/request.ts`
 
 比如：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -46,7 +46,7 @@ import request from '@request'; // 解析为 `src/common/request.ts`
 
 添加以下配置后，Rsbuild 会识别 `jsconfig.json` 中的 `paths` 字段。
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   source: {
     tsconfigPath: './jsconfig.json',
@@ -58,7 +58,7 @@ export default {
 
 你也可以使用 Node.js 的 [`imports` 字段](https://nodejs.org/api/packages.html#imports)，通过 `#` 前缀来定义路径别名。该方式是开箱即用的，并且不需要额外的 Rsbuild 配置。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module",
   "imports": {
@@ -67,7 +67,7 @@ export default {
 }
 ```
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import { message } from '#app/foo';
 ```
 

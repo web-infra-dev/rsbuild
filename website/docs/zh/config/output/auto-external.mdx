@@ -48,7 +48,7 @@ type AutoExternal =
 
 它等价于如下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     autoExternal: {
@@ -76,7 +76,7 @@ import { jsx } from 'react/jsx-runtime';
 
 将 `autoExternal` 设置为 `true`，即可 external `package.json` 中默认的依赖类型。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -89,7 +89,7 @@ export default {
 
 使用对象写法可以控制哪些依赖字段会被 external。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -107,7 +107,7 @@ export default {
 
 将某个依赖字段设置为 `false`，可以让该字段中的包继续被打进 bundle。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -172,7 +172,7 @@ type PackageJson = string | string[];
 
 当指定多个文件时，Rsbuild 会合并它们的依赖字段，并对包名去重。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -195,7 +195,7 @@ type Exclude = string | RegExp | (string | RegExp)[];
 
 使用 `exclude` 可以从 `output.autoExternal` 自动生成的 external 规则中排除指定包。它支持包名、正则表达式或由两者组成的数组。字符串会精确匹配包名；如果某个包被排除，它的子路径导入也不会被 external。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -212,7 +212,7 @@ export default {
 
 `output.externals` 的优先级高于 `output.autoExternal`。你可以通过 `output.externals` 手动定制特定包的 external 格式，再通过 `output.autoExternal` 自动处理 `package.json` 中剩余的依赖。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',

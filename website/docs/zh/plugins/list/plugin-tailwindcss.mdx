@@ -30,7 +30,7 @@ Tailwind CSS 插件支持 Rsbuild >= 2.0 和 Tailwind CSS >= 4.0。
 
 在 Rsbuild 配置中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -42,13 +42,13 @@ export default {
 
 在 CSS 入口文件中添加 `@import` 指令，引入 Tailwind CSS：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 
 然后在 JavaScript 或 TypeScript 入口中引入这个 CSS 文件：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import './index.css';
 ```
 
@@ -68,13 +68,13 @@ Tailwind CSS v4 不能与 Sass、Less 或 Stylus 等 CSS 预处理器一起使�
 
 Tailwind CSS 会自动从扫描基准目录下的文件中检测类名。你可以在 CSS 入口文件中使用 Tailwind CSS 的 `source(...)` 函数和 [`@source` 指令](https://tailwindcss.com/docs/detecting-classes-in-source-files#explicitly-registering-sources) 来收窄或自定义扫描范围：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss' source('./');
 ```
 
 也可以禁用自动源文件检测，并显式注册需要扫描的源文件：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss' source(none);
 
 @source './pages/**/*.html';
@@ -107,7 +107,7 @@ type Optimize =
 
 当 `optimize` 为 `false` 时，Tailwind CSS 仍然会编译 Tailwind directives 并生成 utilities，但会跳过 Tailwind CSS 自带的 Lightning CSS optimization 步骤：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: false,
 });
@@ -115,7 +115,7 @@ pluginTailwindcss({
 
 如果你希望始终启用 Tailwind CSS 自带的 optimization 和 minify，可以将 `optimize` 设置为 `true`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: true,
 });
@@ -123,7 +123,7 @@ pluginTailwindcss({
 
 如果你希望启用 Tailwind CSS 自带的 optimization，但不启用其中的 minify，可以传入对象并省略 `minify`，或者将其设置为 `false`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: {
     minify: false,
@@ -133,7 +133,7 @@ pluginTailwindcss({
 
 如果你需要显式启用 Tailwind CSS 自带的 minify：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginTailwindcss({
   optimize: {
     minify: true,

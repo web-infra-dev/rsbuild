@@ -67,7 +67,7 @@ Rsbuild 提供了 [performance.buildCache](/config/performance/build-cache) 配�
 
 启用 lazy compilation 可以显著减少开发启动时编译的模块数量，从而提升启动时间。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -81,7 +81,7 @@ export default {
 
 启用 Rspack 的 [native watcher](https://rspack.rs/zh/config/experiments#experimentsnativewatcher) 可以提升开发模式下的 HMR 性能。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -101,7 +101,7 @@ export default {
 
 比如禁用 source map：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -113,7 +113,7 @@ export default {
 
 或是把开发模式的 source map 格式设置为开销最小的 `eval` 格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -131,7 +131,7 @@ export default {
 
 比如，你可以在 `.browserslistrc` 中添加以下配置，表示在开发模式下只兼容最新的浏览器，在生产模式下兼容实际需要的浏览器：
 
-```yaml title=".browserslistrc"
+```yaml filename=".browserslistrc"
 [production]
 chrome >= 107
 edge >= 107

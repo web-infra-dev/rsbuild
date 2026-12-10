@@ -69,7 +69,7 @@ If your project defines its own browserslist configuration, for example via `.br
 
 To keep the previous behavior, create a `.browserslistrc` file in your project root:
 
-```text title=".browserslistrc"
+```text filename=".browserslistrc"
 chrome >= 87
 edge >= 88
 firefox >= 78
@@ -84,7 +84,7 @@ Rsbuild 2.0 also updates the default Node.js target. Since Node.js 18 reached en
 
 To keep the previous behavior, use [output.overrideBrowserslist](/config/output/override-browserslist):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -129,7 +129,7 @@ This change prevents the dev server from being exposed to the local network by d
 
 If you need to access the server from other devices on the same network (e.g., for mobile testing), you can manually set the host to `'0.0.0.0'`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -149,7 +149,7 @@ The default value of [source.decorators.version](/config/source/decorators#decor
 
 For most projects, this change has little practical impact. If your project depends on the previous default behavior, set the decorators version explicitly:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -169,7 +169,7 @@ As a result, your runtime needs to load ESM bundles (for example, set `"type": "
 
 To restore v1 behavior, explicitly disable ESM output and enable minification:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'node',
@@ -183,7 +183,7 @@ export default {
 
 The deprecated `source.alias` option has been removed. Use [resolve.alias](/config/resolve/alias) instead.
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 - source: {
 + resolve: {
@@ -198,7 +198,7 @@ export default {
 
 The deprecated `source.aliasStrategy` option has been removed. Use [resolve.aliasStrategy](/config/resolve/alias-strategy) instead.
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 - source: {
 + resolve: {
@@ -215,7 +215,7 @@ In earlier versions, Rsbuild bundled `webpack-bundle-analyzer` by default. Rsdoc
 
 Use [Rsdoctor](/guide/debug/rsdoctor) to analyze bundle size, or register [webpack-bundle-analyzer](https://www.npmjs.com/package/webpack-bundle-analyzer) yourself via [tools.rspack](/config/tools/rspack):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 
 export default {
@@ -243,7 +243,7 @@ This option existed to drop Moment.js locale data from the bundle, but Rspack v2
 
 The `performance.profile` option has been removed. If you relied on it to emit a stats JSON file, use [stats.toJson()](/api/javascript-api/instance#stats-object) in a custom plugin instead:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -274,7 +274,7 @@ We recommend migrating to the new [splitChunks](/config/split-chunks) option. It
 
 - `strategy: 'split-by-experience'` → `splitChunks.preset: 'default'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -289,7 +289,7 @@ export default {
 
 - `strategy: 'split-by-module'` → `splitChunks.preset: 'per-package'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -304,7 +304,7 @@ export default {
 
 - `strategy: 'single-vendor'` → `splitChunks.preset: 'single-vendor'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -319,7 +319,7 @@ export default {
 
 - `strategy: 'all-in-one'` → disable chunk splitting
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -332,7 +332,7 @@ export default {
 
 - `strategy: 'custom'` + `splitChunks` → `splitChunks.preset: 'none'`
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -351,7 +351,7 @@ export default {
 
 - `strategy: 'split-by-size'` → configure `minSize` / `maxSize` directly
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -370,7 +370,7 @@ export default {
 
 - `override` → `splitChunks` directly
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -389,7 +389,7 @@ export default {
 
 `forceSplitting` is syntactic sugar for `cacheGroups`, so you can replace it directly with `cacheGroups`:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
 -  performance: {
 -    chunkSplit: {
@@ -420,7 +420,7 @@ You can follow the examples below to migrate your config, or check the [http-pro
 
 - The `context` option is replaced by `pathFilter`:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -436,7 +436,7 @@ export default {
 
 - Rsbuild now applies default proxy options to all config styles. In array-style proxy config, [`changeOrigin`](https://github.com/chimurai/http-proxy-middleware#httpxy-options) now defaults to `true`, matching the record-style config. If you relied on the previous `false` default, set it explicitly:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: [
@@ -452,7 +452,7 @@ export default {
 
 - Proxy events are now configured in a unified way using the `on` option:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   server: {
     proxy: {
@@ -516,7 +516,7 @@ The built-in JS rule is now split into two `oneOf` branches:
 
 If you previously added loaders on `CHAIN_ID.RULE.JS`, move them to the `JS_MAIN` branch:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {
@@ -542,7 +542,7 @@ The built-in CSS rule is split into three `oneOf` branches:
 
 If you previously added loaders on `CHAIN_ID.RULE.CSS`, move them to the `CSS_MAIN` branch:
 
-```diff title="rsbuild.config.ts"
+```diff filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain(chain, { CHAIN_ID }) {

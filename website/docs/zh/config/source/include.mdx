@@ -30,7 +30,7 @@ const defaultInclude = [
 
 比如:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -50,7 +50,7 @@ export default {
 
 以 `query-string` 为例，你可以做如下的配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -81,7 +81,7 @@ export default {
 
 以 `query-string` 为例，它依赖的 `decode-uri-component` 包中同样存在 ESNext 代码，因此你需要将 `decode-uri-component` 也加入到 `source.include` 中：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     include: [
@@ -102,7 +102,7 @@ export default {
 
 通常来说，`source.include` 不应该用于编译整个 `node_modules` 目录，比如下面的写法是不推荐的：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     include: [/[\\/]node_modules[\\/]/],
@@ -114,7 +114,7 @@ export default {
 
 如果你可以接受编译时间的增加，可以通过下面的配置来编译所有 JavaScript 文件，但是需要排除 `core-js`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     include: [{ not: /[\\/]core-js[\\/]/ }],

@@ -34,7 +34,7 @@ This is because Rsbuild provides some internal optimization processing for these
 
 When `tools.htmlPlugin` is `Object` type, the value will be merged with the default config via `Object.assign`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin: {
@@ -54,7 +54,7 @@ When `tools.htmlPlugin` is a Function:
 
 If the returned options omit both `template` and `templateContent`, Rsbuild uses its default HTML template.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin(config, { entryName, entryValue }) {
@@ -70,7 +70,7 @@ export default {
 
 Setting `tools.htmlPlugin` to `false` can disable the built-in `html-rspack-plugin` in Rsbuild, and no HTML files will be generated.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin: false,
@@ -86,7 +86,7 @@ The `filename` option can be used to modify the file name of the HTML output.
 
 For example, in production mode, a `hash` can be added to the file name:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     htmlPlugin(config, { entryName }) {

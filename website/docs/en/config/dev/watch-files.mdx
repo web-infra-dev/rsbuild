@@ -33,7 +33,7 @@ Paths of the files or directories to watch, supports glob syntax. It can be a si
 
 - Watching a single file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -45,7 +45,7 @@ export default {
 
 - Using glob to match multiple files:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -57,7 +57,7 @@ export default {
 
 - Watching multiple file paths:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -88,7 +88,7 @@ Specifies the file events that trigger the configured action:
 
 For example, to restart only when files are added to or removed from a directory:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -113,7 +113,7 @@ Specifies whether to trigger a page reload or restart the dev server or watch bu
 
 This can be used to watch changes to static assets, such as files in the [public directory](/config/server/public-dir).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -134,7 +134,7 @@ This can be used to watch configuration files whose changes require Rsbuild to b
 
 For example, if you maintain some common configuration files in the `config` directory, such as `common.ts`, you may want changes to these files to restart the dev server or watch build:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { commonConfig } from './config/common';
 
 export default {
@@ -161,7 +161,7 @@ export default {
 
 `watchFiles` is implemented based on [chokidar](https://github.com/paulmillr/chokidar#getting-started), and you can pass chokidar options through `options`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: {
@@ -178,7 +178,7 @@ export default {
 
 Pass an array to `dev.watchFiles` to watch different paths with their own `type` and `options`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     watchFiles: [

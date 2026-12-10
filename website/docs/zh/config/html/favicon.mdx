@@ -32,7 +32,7 @@ Rsbuild 会按以下优先级依次搜索文件，并在找到第一个匹配项
 
 设置为相对路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon: './src/assets/icon.png',
@@ -77,7 +77,7 @@ export default {
 
 你可以通过 [output.distPath.favicon](/config/output/dist-path) 选项来自定义 favicon 的输出路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     distPath: {
@@ -106,7 +106,7 @@ type FaviconFunction = (context: {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称返回不同的 `favicon`，从而为每个页面生成不同的标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon({ entryName }) {

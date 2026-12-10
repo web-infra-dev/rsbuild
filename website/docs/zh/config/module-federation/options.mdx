@@ -29,7 +29,7 @@ import { PackageManagerTabs } from '@theme';
 
 `moduleFederation.options` 的类型与 Rspack 的 ModuleFederationPlugin 插件完全一致：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -54,7 +54,7 @@ export default defineConfig({
 
 - Remote App
 
-```ts title="remote/rsbuild.config.ts"
+```ts filename="remote/rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -75,7 +75,7 @@ export default defineConfig({
 
 - Host App
 
-```ts title="host/rsbuild.config.ts"
+```ts filename="host/rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({

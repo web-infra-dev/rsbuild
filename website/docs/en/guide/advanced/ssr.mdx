@@ -48,7 +48,7 @@ In SSR scenarios, you need to generate web and node outputs at the same time for
 
 You can then use Rsbuild's [multi-environment builds](/guide/advanced/environments) capability to define the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     // Configure the web environment for browsers
@@ -95,7 +95,7 @@ SSR server bundles usually run in Node.js. If your deployment installs `node_mod
 
 For this setup, prefer [output.autoExternal](/config/output/auto-external):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     node: {
@@ -118,7 +118,7 @@ Rsbuild provides the [Server API](/api/javascript-api/server-api) and [environme
 
 Here is a basic example:
 
-```ts title="server.mjs"
+```ts filename="server.mjs"
 import express from 'express';
 import {
   createRsbuild,
@@ -179,7 +179,7 @@ When you use a custom server, change the startup command from `rsbuild dev` to `
 
 To preview the production SSR output, update the preview command as well. For an example of a production SSR server, see [Example](https://github.com/rstackjs/rstack-examples/blob/main/rsbuild/ssr-express/prod-server.js).
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build",
@@ -197,7 +197,7 @@ By default, Rsbuild automatically inserts the scripts and links for the current 
 
 When you need to dynamically generate HTML on the server side, you will need to inject the URLs of JavaScript and CSS assets into the HTML. By configuring [output.manifest](/config/output/manifest), you can easily obtain the manifest information of these assets. Here is an example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: true,
@@ -205,7 +205,7 @@ export default {
 };
 ```
 
-```ts title="server.ts"
+```ts filename="server.ts"
 async function renderHtmlPage(): Promise<string> {
   const manifest = await fs.promises.readFile(
     './dist/client/manifest.json',
@@ -296,7 +296,7 @@ export const myPlugin = () => ({
 
 In multi-environment SSR, keep [output.assetPrefix](/config/output/asset-prefix) and public asset [output.distPath](/config/output/dist-path) values consistent between server and client builds. This helps ensure that the server gets the same asset path as the client when using queries such as `?url`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const assetPaths = {
   css: 'assets/css',
   image: 'assets/image',

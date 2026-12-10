@@ -11,7 +11,7 @@ description: '控制开发服务器和预览服务器是否提供构建产物，
 
 将此选项设为 `false`，即可停止通过 HTTP 提供构建产物：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     serveAssets: false,
@@ -29,7 +29,7 @@ export default {
 
 例如，停止通过 HTTP 提供 Worker 环境的产物，同时继续提供浏览器资源：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

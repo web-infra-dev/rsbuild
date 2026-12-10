@@ -12,7 +12,7 @@ When you need to customize build behavior, use the options below.
 
 The Rsbuild configuration structure looks like this:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   plugins: [
     // configure Rsbuild plugins
@@ -74,7 +74,7 @@ We recommend using `rsbuild.config.ts` and importing the `defineConfig` utility 
 
 For example, in `rsbuild.config.ts`, you can define the Rsbuild [resolve.alias](/config/resolve/alias) configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -92,7 +92,7 @@ If Node.js shows the `[MODULE_TYPELESS_PACKAGE_JSON]` warning for `rsbuild.confi
 
 If you are developing a non-TypeScript project, you can use the `.mjs` format for the configuration file:
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -110,7 +110,7 @@ The Rsbuild CLI uses the `--config` option to specify the config file. It can be
 
 For example, if you need to use the `rsbuild.prod.config.mjs` file when running `build`, add the following scripts to `package.json`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build --config rsbuild.prod.config.mjs"
@@ -168,7 +168,7 @@ When using Node.js's native loader, note the following limitations:
 
 In the configuration file, you can use Node.js environment variables such as `process.env.NODE_ENV` to dynamically set different configurations:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -187,7 +187,7 @@ export default defineConfig({
 
 Rsbuild supports exporting a function in the config file, which allows you to dynamically compute the config and return it to Rsbuild.
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig(({ env, command, envMode }) => ({
@@ -234,7 +234,7 @@ The current CLI command, such as `dev`, `build`, `preview`.
 
 Rsbuild also supports exporting an async function in the config file, which lets you perform async work:
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig(async ({ env, command }) => {
@@ -252,7 +252,7 @@ export default defineConfig(async ({ env, command }) => {
 
 You can use the [mergeRsbuildConfig](/api/javascript-api/core#mergersbuildconfig) function exported by `@rsbuild/core` to merge multiple configurations.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core';
 
 const config1 = defineConfig({

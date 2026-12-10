@@ -26,7 +26,7 @@ For TypeScript projects, configure [compilerOptions.paths](https://typescriptlan
 
 `resolve.alias` accepts an object where the `key` is the module path in your source code to replace, and the `value` is the target path for the module mapping.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: {
@@ -42,7 +42,7 @@ With this configuration, importing `@common/Foo.tsx` in your code maps to `<proj
 
 `resolve.alias` can also be a function that receives the previous alias object, which you can modify:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -54,7 +54,7 @@ export default {
 
 To remove the built-in `@swc/helpers` alias, delete it in the function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -66,7 +66,7 @@ export default {
 
 You can also return a new object as the final result in the function, which will replace the preset alias object.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: (alias) => {
@@ -84,7 +84,7 @@ Rsbuild's `resolve.alias` is similar to Rspack's [resolve.alias](https://rspack.
 
 - If the value of `resolve.alias` is a relative path, Rsbuild will automatically convert it to an absolute path to ensure that the path is relative to the project root.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   resolve: {
     alias: {
@@ -103,7 +103,7 @@ When you build for multiple [environments](/config/environments), you can set di
 
 For example, set different alias for `web` and `node` environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -134,7 +134,7 @@ export default {
 
 By default, `resolve.alias` will automatically match sub-paths, for example, with the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -155,7 +155,7 @@ import b from '@common/util'; // resolved to `./src/common/util`
 
 You can add the `$` symbol to enable exact matching, which will not automatically match sub-paths.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -180,7 +180,7 @@ You can use `alias` to resolve an npm package to a specific directory.
 
 For example, if multiple versions of the `react` are installed in the project, you can alias `react` to the version installed in the root `node_modules` directory to avoid bundling multiple copies of the React code.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -202,7 +202,7 @@ For example, if a module or npm dependency in your project uses the React 19 API
 
 To create aliases for loaders, use Rspack's [resolveLoader](https://rspack.rs/config/resolve-loader) configuration.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {

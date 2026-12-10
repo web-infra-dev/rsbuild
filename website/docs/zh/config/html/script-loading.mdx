@@ -46,7 +46,7 @@ description: '指定由 Rsbuild 生成的 script 标签的加载方式。'
 
 将 `scriptLoading` 设置为 `module` 时，可以让脚本支持 ES modules 语法，同时浏览器也会自动默认延迟执行这些脚本，效果与 `defer` 类似。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     scriptLoading: 'module',
@@ -65,7 +65,7 @@ export default {
 
 将 `scriptLoading` 设置为 `blocking` 可以移除 `defer` 属性，此时脚本是同步执行的，这意味着它会阻塞浏览器的解析和渲染过程，直到脚本文件被下载并执行完毕。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     inject: 'body',

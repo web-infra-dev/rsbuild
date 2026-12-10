@@ -19,7 +19,7 @@ The built-in Rspack config in Rsbuild may change with iterations, and these chan
 
 For example, add `resolve.alias` configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -37,7 +37,7 @@ export default {
 
 When merging configurations, `rspack-merge` will automatically concatenate arrays such as `plugins`, `module.rules`, `resolve.extensions`, etc.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -56,7 +56,7 @@ If you need to override a configuration rather than merge it with the default va
 
 `tools.rspack` can be configured as a function. The first parameter of this function is the built-in Rspack configuration object, you can modify this object, and then return it. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 
 export default {
@@ -79,7 +79,7 @@ The object returned by the `tools.rspack` function is used directly as the final
 
 `tools.rspack` can also be an async function:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: async (config) => {
@@ -101,7 +101,7 @@ The second parameter of this function is an object, which contains some utility 
 
 The `env` parameter is the current value of `process.env.NODE_ENV`, or an empty string when it is unset. It may also contain a custom value such as `'staging'`. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { env }) => {
@@ -120,7 +120,7 @@ export default {
 
 A boolean value indicating whether this is a development build. Set to `true` when the [mode](/config/mode) is `development`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { isDev }) => {
@@ -139,7 +139,7 @@ export default {
 
 A boolean value indicating whether this is a production build. Set to `true` when the [mode](/config/mode) is `production`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { isProd }) => {
@@ -160,7 +160,7 @@ The current [build target](/config/output/target).
 
 You can set different Rspack configurations for different build targets, for example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { target }) => {
@@ -181,7 +181,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `node`, equivalent to `target === 'node'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { isServer }) => {
@@ -200,7 +200,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `web-worker`, equivalent to `target === 'web-worker'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { isWebWorker }) => {
@@ -219,7 +219,7 @@ export default {
 
 The Rspack instance, the same as `import { rspack } from '@rsbuild/core'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { rspack }) => {
@@ -238,7 +238,7 @@ export default {
 
 Context information for the current environment.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { environment }) => {
@@ -254,7 +254,7 @@ export default {
 
 Context information for all environments.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { environments }) => {
@@ -270,7 +270,7 @@ export default {
 
 The default export of [html-rspack-plugin](https://github.com/rstackjs/html-rspack-plugin).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { HtmlPlugin }) => {
@@ -290,7 +290,7 @@ It should be noted that Rspack loaders will be executed in right-to-left order. 
 
 For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { addRules }) => {
@@ -324,7 +324,7 @@ Add additional [Rspack rules](https://rspack.rs/config/module-rules) to the end 
 
 For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { appendRules }) => {
@@ -360,7 +360,7 @@ function prependPlugins(plugins: Rspack.Plugin | Rspack.Plugin[]): void;
 
 Add additional plugins to the head of the internal Rspack plugins array, and the plugin will be executed first.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { prependPlugins }) => {
@@ -384,7 +384,7 @@ function appendPlugins(plugins: Rspack.Plugin | Rspack.Plugin[]): void;
 
 Add additional plugins at the end of the internal Rspack plugins array, the plugin will be executed last.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { appendPlugins }) => {
@@ -406,7 +406,7 @@ Remove the internal Rspack plugin, the parameter is the `constructor.name` of th
 
 For example, remove the internal ProgressPlugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { removePlugin }) => {
@@ -422,7 +422,7 @@ export default {
 
 Used to merge multiple Rspack configs, the same as [rspack-merge](https://github.com/rstackjs/rspack-merge).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: (config, { mergeConfig }) => {

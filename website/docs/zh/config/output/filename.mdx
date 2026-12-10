@@ -81,7 +81,7 @@ Rsbuild 会基于 `output.filename` 和 [output.distPath](/config/output/dist-pa
 
 修改 JavaScript 文件的名称为 `[name]_script.js`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filename: {
@@ -93,7 +93,7 @@ export default {
 
 为开发和生产构建设置不同的文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isProd = process.env.NODE_ENV === 'production';
 
 export default {
@@ -138,13 +138,13 @@ export default {
 - 在开发模式下会基于模块路径生成名称，比如 `dist/static/js/async/src_add_ts.js`。
 - 在生产模式下，文件名默认包含基于哈希生成的简短 chunk ID，例如 `dist/static/js/async/a1b.27e3083eab.js`。这可以缩短文件名，并避免直接暴露源码路径。
 
-```js title="src/index.ts"
+```js filename="src/index.ts"
 const { add } = await import('./add.ts');
 ```
 
 如果你希望为异步模块指定一个固定的名称，可以通过 Rspack 提供的 [magic comments](https://rspack.rs/zh/api/runtime-api/module-methods#magic-comments) 来实现，通过 `rspackChunkName` 指定模块名称：
 
-```js title="src/index.ts"
+```js filename="src/index.ts"
 const { add } = await import(/* rspackChunkName: "my-chunk-name" */ './add.ts');
 ```
 
@@ -161,7 +161,7 @@ const { add } = await import(/* rspackChunkName: "my-chunk-name" */ './add.ts');
 
 为 JavaScript 文件动态设置文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isProd = process.env.NODE_ENV === 'production';
 
 export default {
@@ -182,7 +182,7 @@ export default {
 
 为 CSS 文件动态设置文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isProd = process.env.NODE_ENV === 'production';
 
 export default {
@@ -201,7 +201,7 @@ export default {
 
 为图片文件动态设置文件名：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     filename: {
@@ -224,7 +224,7 @@ export default {
 
 如果你需要在资源的 URL query 上生成 hash 值，可以参考以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isProd = process.env.NODE_ENV === 'production';
 
 export default {

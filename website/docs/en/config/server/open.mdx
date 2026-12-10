@@ -29,7 +29,7 @@ type Open =
 
 - Open the project's default preview page (`http://localhost:<port>`, or `http://<host>:<port>` if [server.host](/config/server/host) is configured):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: true,
@@ -39,7 +39,7 @@ export default {
 
 - Open the specified page:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: 'http://localhost:3000',
@@ -49,7 +49,7 @@ export default {
 
 - Open the specified path, equivalent to `http://localhost:<port>/home`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: '/home',
@@ -59,7 +59,7 @@ export default {
 
 - Open multiple pages:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: ['/', '/about'],
@@ -69,7 +69,7 @@ export default {
 
 - Open a non-localhost URL (used with proxy):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: 'http://www.example.com',
@@ -86,7 +86,7 @@ To avoid `server.open` becoming invalid due to port changes, you can use one of 
 - Enable [server.strictPort](/config/server/strict-port).
 - Use the `<port>` placeholder to refer to the current port number. Rsbuild will replace the placeholder with the actual port number it is listening on.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: 'http://localhost:<port>/home',
@@ -173,7 +173,7 @@ BROWSER=chrome
 
 By using `open.before`, you can trigger a callback function before opening the page.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: {
@@ -187,7 +187,7 @@ export default {
 
 When using `open.before`, the page URLs can be configured via `open.target`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     open: {
