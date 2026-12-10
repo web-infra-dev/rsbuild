@@ -38,13 +38,6 @@ export async function pathExists(path: string): Promise<boolean> {
     .catch(() => false);
 }
 
-export async function isFileExists(file: string): Promise<boolean> {
-  return fs.promises
-    .access(file, fs.constants.F_OK)
-    .then(() => true)
-    .catch(() => false);
-}
-
 export function fileExistsByCompilation(
   { inputFileSystem }: Rspack.Compilation,
   filePath: string,

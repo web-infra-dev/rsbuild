@@ -388,8 +388,3 @@ export type ModifyBundlerChainFn = (
   chain: RspackChain,
   utils: ModifyBundlerChainUtils,
 ) => MaybePromise<void>;
-
-export type CreateAsyncHook<Callback extends (...args: any[]) => any> = {
-  tap: (cb: Callback) => void;
-  call: (...args: Parameters<Callback>) => Promise<Parameters<Callback>>;
-};

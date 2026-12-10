@@ -1,6 +1,6 @@
 import { isAbsolute, join } from 'node:path';
 import { hash } from '../helpers';
-import { findExists, isFileExists } from '../helpers/fs';
+import { findExists, pathExists } from '../helpers/fs';
 import type {
   BuildCacheOptions,
   EnvironmentContext,
@@ -34,7 +34,7 @@ async function getBuildDependencies(
 
   const buildDependencies: Record<string, string[]> = {};
 
-  if (await isFileExists(rootPackageJson)) {
+  if (await pathExists(rootPackageJson)) {
     buildDependencies.packageJson = [rootPackageJson];
   }
   const { tsconfigPath } = environmentContext;
@@ -50,7 +50,7 @@ async function getBuildDependencies(
     ];
   }
 
-  if (await isFileExists(browserslistConfig)) {
+  if (await pathExists(browserslistConfig)) {
     buildDependencies.browserslistrc = [browserslistConfig];
   }
 

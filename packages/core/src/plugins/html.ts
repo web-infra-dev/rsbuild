@@ -6,7 +6,7 @@ import {
   reduceConfigsWithContext,
 } from 'reduce-configs';
 import { castArray, color, isPlainObject } from '../helpers';
-import { findExists, isFileExists } from '../helpers/fs';
+import { findExists, pathExists } from '../helpers/fs';
 import { getPublicPathFromChain } from '../helpers/url';
 import {
   entryNameSymbol,
@@ -64,7 +64,7 @@ export async function getTemplate(
 
   if (!existTemplatePath.has(absolutePath)) {
     // Check if custom template exists
-    if (!(await isFileExists(absolutePath))) {
+    if (!(await pathExists(absolutePath))) {
       throw new Error(
         `${color.dim('[rsbuild:html]')} Failed to resolve HTML template, check if the file exists: ${color.yellow(
           absolutePath,
