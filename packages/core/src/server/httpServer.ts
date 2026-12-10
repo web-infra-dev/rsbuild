@@ -43,7 +43,7 @@ export type GatedHttpServer = {
 type PendingRequest = {
   req: IncomingMessage;
   res: ServerResponse;
-  cleanup: () => void;
+  onClose: () => void;
 };
 
 /**
@@ -78,9 +78,7 @@ export const createGatedHttpServer = async ({
     const entry: PendingRequest = {
       req,
       res,
-      cleanup: () => {
-        res.off('close', onClose);
-      },
+      onClose,
     };
     res.once('close', onClose);
     pendingRequests.add(entry);
@@ -96,9 +94,13 @@ export const createGatedHttpServer = async ({
       return;
     }
     ready = true;
-    for (const entry of pendingRequests) {
-      entry.cleanup();
-      if (
+    const entries = [...pendingRequests];
+    pendingRequests.clear();
+    for (const entry of entries) {
+      entry.res.off('close', entry.onClose);
+      if (closed) {
+        entry.res.destroy();
+      } else if (
         !entry.req.destroyed &&
         !entry.res.writableEnded &&
         !entry.res.destroyed
@@ -106,7 +108,6 @@ export const createGatedHttpServer = async ({
         middlewares(entry.req, entry.res);
       }
     }
-    pendingRequests.clear();
   };
 
   const closeGate = () => {
@@ -115,11 +116,12 @@ export const createGatedHttpServer = async ({
     }
     closed = true;
     ready = false;
-    for (const entry of pendingRequests) {
-      entry.cleanup();
+    const entries = [...pendingRequests];
+    pendingRequests.clear();
+    for (const entry of entries) {
+      entry.res.off('close', entry.onClose);
       entry.res.destroy();
     }
-    pendingRequests.clear();
   };
 
   return {
