@@ -165,6 +165,7 @@ export async function createDevServer<
     : undefined;
 
   let gatedServer: GatedHttpServer | undefined;
+  let serverTerminator: (() => Promise<void>) | undefined;
   let httpServer: HTTPServer | null;
   let port: number;
   let portTip: string | undefined;
@@ -175,7 +176,7 @@ export async function createDevServer<
       middlewares,
     });
     httpServer = gatedServer.httpServer;
-    const serverTerminator = getServerTerminator(httpServer);
+    serverTerminator = getServerTerminator(httpServer);
 
     try {
       port = await listenServer(httpServer, {
@@ -189,7 +190,6 @@ export async function createDevServer<
       throw error;
     }
 
-    context.hooks.onCloseDevServer.tapOnce(serverTerminator);
     portTip = getPortTip(config.server.port, port);
   } else {
     httpServer = middlewareMode
@@ -392,11 +392,15 @@ export async function createDevServer<
     closingPromise = (async () => {
       removeCleanup(closeServer);
       cleanupGracefulShutdown?.();
-      await context.hooks.onCloseDevServer.callBatch();
-      await Promise.all([
-        state.buildManager?.close(),
-        state.fileWatcher?.close(),
-      ]);
+      try {
+        await context.hooks.onCloseDevServer.callBatch();
+      } finally {
+        await Promise.all([
+          serverTerminator?.(),
+          state.buildManager?.close(),
+          state.fileWatcher?.close(),
+        ]);
+      }
     })();
 
     return closingPromise;
@@ -581,8 +585,7 @@ export async function createDevServer<
 
       try {
         if (!gatedServer) {
-          const serverTerminator = getServerTerminator(httpServer);
-          context.hooks.onCloseDevServer.tapOnce(serverTerminator);
+          serverTerminator = getServerTerminator(httpServer);
 
           httpServer.listen({
             host,
