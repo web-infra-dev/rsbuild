@@ -183,9 +183,11 @@ export const pluginSass = (
       }
 
       // Raw Sass for `?raw` imports
+      const cssRawRule = getRule(CSS_RAW);
       getRule(SASS_RAW)
         .type('asset/source')
-        .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+        .resourceQuery(cssRawRule.get('resourceQuery'))
+        .set('as', cssRawRule.get('as'));
 
       if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
         const sassNonEmittedRule = getRule(SASS_NON_EMITTED);

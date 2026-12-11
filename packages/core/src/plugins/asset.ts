@@ -10,6 +10,7 @@ import {
   FONT_EXTENSIONS,
   IMAGE_EXTENSIONS,
   INLINE_QUERY_REGEX,
+  RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
   TRACK_EXTENSIONS,
   URL_QUERY_REGEX,
@@ -64,7 +65,8 @@ const chainStaticAssetRule = ({
   rule
     .oneOf(`${assetType}-asset-raw`)
     .type('asset/source')
-    .resourceQuery(RAW_QUERY_REGEX);
+    .resourceQuery(RAW_QUERY_REGEX)
+    .set('as', RAW_MATCH_PATH);
 
   rule
     .oneOf(`${assetType}-asset`)
@@ -169,7 +171,8 @@ export const pluginAsset = (): RsbuildPlugin => ({
       rule
         .oneOf('json-asset-raw')
         .type('asset/source')
-        .resourceQuery(RAW_QUERY_REGEX);
+        .resourceQuery(RAW_QUERY_REGEX)
+        .set('as', RAW_MATCH_PATH);
 
       // assets
       const assetsFilename = getMergedFilename('assets');

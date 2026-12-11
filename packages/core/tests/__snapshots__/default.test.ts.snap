@@ -142,6 +142,7 @@ exports[`should apply default plugins correctly 1`] = `
             ],
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -213,6 +214,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -329,6 +331,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -366,6 +369,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -403,6 +407,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -440,6 +445,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -477,6 +483,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -503,6 +510,7 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -715,6 +723,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             ],
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -785,6 +794,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -901,6 +911,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -938,6 +949,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -975,6 +987,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1012,6 +1025,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1049,6 +1063,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1075,6 +1090,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1307,6 +1323,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             ],
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1376,6 +1393,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1486,6 +1504,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1523,6 +1542,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1560,6 +1580,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1597,6 +1618,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1634,6 +1656,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1660,6 +1683,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1885,6 +1909,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             ],
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -1956,6 +1981,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2072,6 +2098,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2109,6 +2136,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2146,6 +2174,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2183,6 +2212,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2220,6 +2250,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -2246,6 +2277,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },

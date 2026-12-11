@@ -6,6 +6,7 @@ import {
   CSS_REGEX,
   INLINE_QUERY_REGEX,
   LOADER_PATH,
+  RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
   URL_QUERY_REGEX,
 } from '../constants';
@@ -256,7 +257,8 @@ export const pluginCss = (): RsbuildPlugin => ({
         cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .type('asset/source')
-          .resourceQuery(RAW_QUERY_REGEX);
+          .resourceQuery(RAW_QUERY_REGEX)
+          .set('as', RAW_MATCH_PATH);
 
         // Default CSS handling
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);

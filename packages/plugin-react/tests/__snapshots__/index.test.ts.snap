@@ -36,6 +36,7 @@ exports[`plugins/react > should configuring \`tools.swc\` to override react runt
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -177,6 +178,7 @@ exports[`plugins/react > should work with swc-loader 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },

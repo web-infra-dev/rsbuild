@@ -14,6 +14,7 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -192,6 +193,7 @@ exports[`plugin-css > should use custom cssModules rule when using output.cssMod
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -252,6 +254,7 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -428,6 +431,7 @@ exports[`plugin-css injectStyles > should apply ignoreCssLoader when injectStyle
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -560,6 +564,7 @@ exports[`plugin-css injectStyles > should use css-loader + style-loader when inj
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -723,6 +728,7 @@ exports[`should ensure isolation of PostCSS config objects between different bui
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -901,6 +907,7 @@ exports[`should ensure isolation of PostCSS config objects between different bui
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
