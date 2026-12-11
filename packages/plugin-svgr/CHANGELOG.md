@@ -1,5 +1,11 @@
 # @rsbuild/plugin-svgr
 
+## 2.0.7 (2026-12-11)
+
+### Bug fixes
+
+- fix(plugin-svgr): register missing loader dependencies by @intellild in https://github.com/web-infra-dev/rsbuild/pull/9129
+
 ## 2.0.6 (2026-12-03)
 
 ### Performance
