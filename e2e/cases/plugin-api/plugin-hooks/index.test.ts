@@ -299,6 +299,7 @@ test('should close preview server when onAfterStartPreviewServer throws', async 
 });
 
 test('should close preview server resources when startup fails before listen', async () => {
+  const port = await getRandomPort();
   const sigtermListeners = process.listenerCount('SIGTERM');
   let closeHookCalled = false;
   const rsbuild = await createRsbuild({
@@ -306,7 +307,7 @@ test('should close preview server resources when startup fails before listen', a
     config: {
       server: {
         host: HOST,
-        port: 0,
+        port,
         setup: () => () => {
           throw new Error('Failed to set up preview server');
         },
@@ -322,4 +323,5 @@ test('should close preview server resources when startup fails before listen', a
   ).rejects.toThrow('Failed to set up preview server');
   expect(closeHookCalled).toBe(true);
   expect(process.listenerCount('SIGTERM')).toBe(sigtermListeners);
+  await expectPortAvailable(port);
 });

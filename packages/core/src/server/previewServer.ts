@@ -1,4 +1,3 @@
-import { once } from 'node:events';
 import fs from 'node:fs';
 import { constants } from 'node:zlib';
 import { isVerbose } from '../logger';
@@ -17,16 +16,18 @@ import {
 import { gzipMiddleware } from './gzipMiddleware';
 import {
   getAddressUrls,
+  getPortTip,
   getRoutes,
   getServerTerminator,
   isServingAssets,
+  listenServer,
   printServerURLs,
   type RsbuildServerBase,
-  resolvePort,
   type StartPreviewServerResult,
+  type UpgradeEvent,
 } from './helper';
 import { historyApiFallbackMiddleware } from './historyApiFallback';
-import { createHttpServer } from './httpServer';
+import { createGatedHttpServer } from './httpServer';
 import { createHostCheckMiddleware, withHostCheck } from './hostCheck';
 import {
   faviconFallbackMiddleware,
@@ -55,8 +56,6 @@ export async function startPreviewServer(
   );
   const middlewares = connect();
 
-  const { port, portTip } = await resolvePort(config);
-
   const serverConfig = config.server;
   const { host, headers, proxy, historyApiFallback, compress, base, cors } =
     serverConfig;
@@ -70,6 +69,25 @@ export async function startPreviewServer(
     middlewares.use(createHostCheckMiddleware(allowedHosts));
   }
 
+  const { httpServer, markReady, closeGate } = await createGatedHttpServer({
+    serverConfig,
+    middlewares,
+  });
+  const serverTerminator = getServerTerminator(httpServer);
+
+  let port: number;
+  try {
+    port = await listenServer(httpServer, {
+      host,
+      port: serverConfig.port,
+      strictPort: serverConfig.strictPort,
+    });
+  } catch (error) {
+    closeGate();
+    throw error;
+  }
+  const portTip = getPortTip(serverConfig.port, port);
+
   const assetPrefixes = context.environmentList.map(
     (environment) => environment.config.output.assetPrefix,
   );
@@ -78,16 +96,10 @@ export async function startPreviewServer(
   const isHttps = Boolean(serverConfig.https);
   const protocol = isHttps ? 'https' : 'http';
   const routes = getRoutes(context);
-  const urls = await getAddressUrls({ protocol, port, host });
+  let urls: Awaited<ReturnType<typeof getAddressUrls>> = [];
   const cliShortcutsEnabled = isCliShortcutsEnabled(config);
 
-  const httpServer = await createHttpServer({
-    serverConfig,
-    middlewares,
-  });
-
   const cleanupGracefulShutdown = setupGracefulShutdown();
-  const serverTerminator = getServerTerminator(httpServer);
 
   let closingPromise: Promise<void> | null = null;
   let cleanupCliShortcuts: (() => void) | undefined;
@@ -96,6 +108,7 @@ export async function startPreviewServer(
     if (!closingPromise) {
       closingPromise = (async () => {
         // ensure closeServer is only called once
+        closeGate();
         removeCleanup(closeServer);
         cleanupGracefulShutdown();
         cleanupCliShortcuts?.();
@@ -105,6 +118,7 @@ export async function startPreviewServer(
     }
     return closingPromise;
   };
+  registerCleanup(closeServer);
 
   const printUrls = (options?: { showAllRoutes?: boolean }) =>
     printServerURLs({
@@ -140,6 +154,8 @@ export async function startPreviewServer(
   };
 
   try {
+    urls = await getAddressUrls({ protocol, port, host });
+
     const postSetupCallbacks = await applyServerSetup(serverConfig.setup, {
       action: 'preview',
       server: previewServer,
@@ -196,6 +212,7 @@ export async function startPreviewServer(
 
     // Apply proxy middleware
     // each proxy configuration creates its own middleware instance
+    let proxyUpgrade: UpgradeEvent | undefined;
     if (proxy) {
       const { middlewares: proxyMiddlewares, upgrade } =
         await createProxyMiddleware(proxy, logger);
@@ -204,10 +221,9 @@ export async function startPreviewServer(
         middlewares.use(middleware);
       }
 
-      httpServer.on(
-        'upgrade',
-        allowedHosts ? withHostCheck(upgrade, allowedHosts) : upgrade,
-      );
+      proxyUpgrade = allowedHosts
+        ? withHostCheck(upgrade, allowedHosts)
+        : upgrade;
     }
 
     // compression is placed after proxy middleware to avoid breaking SSE (Server-Sent Events),
@@ -258,11 +274,10 @@ export async function startPreviewServer(
     middlewares.use(optionsFallbackMiddleware);
     middlewares.use(notFoundMiddleware);
 
-    httpServer.listen({
-      host,
-      port,
-    });
-    await once(httpServer, 'listening');
+    if (proxyUpgrade) {
+      httpServer.on('upgrade', proxyUpgrade);
+    }
+    markReady();
 
     await context.hooks.onAfterStartPreviewServer.callBatch({
       port,
@@ -270,7 +285,6 @@ export async function startPreviewServer(
       environments: context.environments,
     });
 
-    registerCleanup(closeServer);
     printUrls();
 
     if (cliShortcutsEnabled) {
