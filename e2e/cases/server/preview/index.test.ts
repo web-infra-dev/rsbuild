@@ -2,7 +2,6 @@ import { once } from 'node:events';
 import type http from 'node:http';
 import net from 'node:net';
 import { basename } from 'node:path';
-import { setTimeout } from 'node:timers/promises';
 import { expect, test } from '@e2e/helper';
 import {
   createRsbuild,
@@ -153,6 +152,12 @@ test('should serve multi-environment assets before returned setup middleware', a
 
 test('should assign distinct ports to concurrent preview calls', async () => {
   const basePort = await getRandomPort();
+  let enteredSetupCount = 0;
+  let releaseSetup!: () => void;
+  const allEnteredSetup = new Promise<void>((resolve) => {
+    releaseSetup = resolve;
+  });
+
   const createInstance = (port: number) =>
     createRsbuild({
       cwd: import.meta.dirname,
@@ -161,7 +166,11 @@ test('should assign distinct ports to concurrent preview calls', async () => {
           host: '127.0.0.1',
           port,
           setup: async ({ server }) => {
-            await setTimeout(50);
+            enteredSetupCount += 1;
+            if (enteredSetupCount === 4) {
+              releaseSetup();
+            }
+            await allEnteredSetup;
             server.middlewares.use('/ping', (_req, res) => {
               res.end('ok');
             });
@@ -208,6 +217,7 @@ test('should assign distinct ports to concurrent preview calls', async () => {
       expect(await res.text()).toBe('ok');
     }
   } finally {
+    releaseSetup();
     await Promise.all(servers.map((server) => server.close()));
   }
 });
