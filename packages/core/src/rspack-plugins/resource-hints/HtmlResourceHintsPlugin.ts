@@ -16,13 +16,9 @@
  * limitations under the License.
  */
 
-import type {
-  Chunk,
-  Compilation,
-  Compiler,
-  RspackPluginInstance,
-} from '@rspack/core';
+import type { Compilation, Compiler, RspackPluginInstance } from '@rspack/core';
 import { castArray, isFunction, upperFirst } from '../../helpers';
+import { getAssetNames } from '../../helpers/compilation';
 import { ensureAssetPrefix } from '../../helpers/url';
 import type {
   HtmlRspackPlugin,
@@ -172,6 +168,49 @@ function mergeResourceHints(
   return links;
 }
 
+function isHintableFile(file: string, isDev: boolean): boolean {
+  return !file.endsWith('.map') && !(isDev && file.endsWith('.hot-update.js'));
+}
+
+function collectHintFiles(
+  options: ResourceHintsOptions,
+  compilation: Compilation,
+  data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
+  HTMLCount: number,
+  isDev: boolean,
+): string[] {
+  if (options.type === 'all-assets') {
+    return getAssetNames(compilation).filter(
+      (file) => !file.endsWith('.LICENSE.txt') && isHintableFile(file, isDev),
+    );
+  }
+
+  const chunks = extractChunks(compilation, options.type);
+  const htmlChunks =
+    HTMLCount === 1
+      ? chunks
+      : chunks.filter((chunk) =>
+          doesChunkBelongToHtml({
+            chunk,
+            compilation,
+            htmlPluginData: data,
+            pluginOptions: options,
+          }),
+        );
+
+  const uniqueFiles = new Set<string>();
+  for (const chunk of htmlChunks) {
+    for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
+      for (const file of files) {
+        if (isHintableFile(file, isDev)) {
+          uniqueFiles.add(file);
+        }
+      }
+    }
+  }
+  return [...uniqueFiles];
+}
+
 function generateLinks(
   options: ResourceHintsOptions,
   type: LinkType,
@@ -180,46 +219,8 @@ function generateLinks(
   HTMLCount: number,
   isDev: boolean,
 ): HtmlRspackPlugin.HtmlTagObject[] {
-  // get all chunks
-  const extractedChunks = extractChunks(compilation, options.type);
-
-  const htmlChunks =
-    // Handle all chunks.
-    options.type === 'all-assets' || HTMLCount === 1
-      ? extractedChunks
-      : // Only handle chunks imported by this HtmlRspackPlugin.
-        extractedChunks.filter((chunk) =>
-          doesChunkBelongToHtml({
-            chunk: chunk as Chunk,
-            compilation,
-            htmlPluginData: data,
-            pluginOptions: options,
-          }),
-        );
-
-  const uniqueFiles = new Set<string>();
-
-  for (const chunk of htmlChunks) {
-    // Related assets are inside auxiliaryFiles.
-    for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
-      for (const file of files) {
-        // Exclude source maps and development hot-update files.
-        if (
-          (isDev && file.endsWith('.hot-update.js')) ||
-          file.endsWith('.map')
-        ) {
-          continue;
-        }
-        uniqueFiles.add(file);
-      }
-    }
-  }
-
-  const filteredFiles = applyFilter(
-    [...uniqueFiles],
-    options.include,
-    options.exclude,
-  );
+  const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
+  const filteredFiles = applyFilter(files, options.include, options.exclude);
 
   // Sort to ensure the output is predictable.
   const sortedFilteredFiles = filteredFiles.sort();
