@@ -3,6 +3,11 @@ import { expect, test } from '@e2e/helper';
 import type { RsbuildConfig } from '@rsbuild/core';
 import fse from 'fs-extra';
 
+const circleAssetPath = path.resolve(
+  import.meta.dirname,
+  '../../../assets/circle.svg',
+);
+
 test('should transform and render SVG React components when `cache` is enabled', async ({
   page,
   runBothServe,
@@ -25,6 +30,10 @@ test('should reuse and selectively invalidate SVGR loader cache when `cache` is 
   );
   await fse.remove(cacheDirectory);
   const tempSrc = await copySrcDir();
+  await fse.copy(circleAssetPath, path.join(tempSrc, 'circle.svg'));
+  await editFile(path.join(tempSrc, 'App.jsx'), (code) =>
+    code.replace('@e2e/assets/circle.svg?react', './circle.svg?react'),
+  );
 
   try {
     const baseConfig: RsbuildConfig = {
@@ -41,6 +50,11 @@ test('should reuse and selectively invalidate SVGR loader cache when `cache` is 
     };
 
     const firstBuild = await build({ config: baseConfig });
+    const firstBundle = await firstBuild.getIndexBundle();
+    expect(firstBundle).toContain('fill:"red"');
+    expect(firstBundle).toContain(
+      'App-Internet of Things-Application-Internet-Smartphone',
+    );
     expect(
       firstBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
         'web|loader'
@@ -79,17 +93,17 @@ test('should reuse and selectively invalidate SVGR loader cache when `cache` is 
       stores: 0,
     });
 
-    await editFile(
-      path.join(tempSrc, 'a.svg'),
-      () =>
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect data-shape="rect-a" width="12" height="12" /></svg>\n',
+    await editFile(path.join(tempSrc, 'circle.svg'), (code) =>
+      code.replace('red', 'blue'),
     );
 
     const thirdBuild = await build({ config: loaderOnlyCacheConfig });
     const thirdBundle = await thirdBuild.getIndexBundle();
-    expect(thirdBundle).toContain('rect-a');
-    expect(thirdBundle).toContain('circle-b');
-    expect(thirdBundle).not.toContain('circle-a');
+    expect(thirdBundle).toContain('fill:"#00f"');
+    expect(thirdBundle).not.toContain('fill:"red"');
+    expect(thirdBundle).toContain(
+      'App-Internet of Things-Application-Internet-Smartphone',
+    );
     expect(
       thirdBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
         'web|loader'

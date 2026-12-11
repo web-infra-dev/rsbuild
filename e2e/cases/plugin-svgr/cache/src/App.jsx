@@ -1,5 +1,5 @@
-import IconA from './a.svg?react';
-import IconB from './b.svg?react';
+import IconA from '@e2e/assets/circle.svg?react';
+import IconB from '@e2e/assets/mobile.svg?react';
 
 function App() {
   return (
