@@ -81,14 +81,21 @@ const generateManifest =
     });
 
     const includedFiles = new Set(allFiles);
+    const entryURLs = new Map<string, string>();
     const getIncludedEntryURL = (name: string) => {
+      const cached = entryURLs.get(name);
+      if (cached !== undefined) {
+        return cached;
+      }
       // FileDescriptor.path keeps the literal prefix (e.g. './') for filter matching.
       if (!includedFiles.has((manifestPrefix + name).replaceAll('\\', '/'))) {
         return;
       }
-      return manifestOptions.prefix
+      const url = manifestOptions.prefix
         ? ensureAssetPrefix(name, publicPath)
         : name;
+      entryURLs.set(name, url);
+      return url;
     };
     const manifestEntries: ManifestData['entries'] = {};
 
