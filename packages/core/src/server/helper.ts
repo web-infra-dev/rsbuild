@@ -532,6 +532,14 @@ export const getPort = async (options: {
   }
 };
 
+export const getPortTip = (
+  originalPort: number,
+  port: number,
+): string | undefined =>
+  originalPort !== 0 && port !== originalPort
+    ? `port ${originalPort} is in use, ${color.yellow(`using port ${port}.`)}`
+    : undefined;
+
 export const resolvePort = async (
   config: NormalizedConfig,
   lastPort?: number,
@@ -546,13 +554,9 @@ export const resolvePort = async (
     strictPort,
     lastPort,
   });
-  const portTip =
-    originalPort !== 0 && port !== originalPort
-      ? `port ${originalPort} is in use, ${color.yellow(`using port ${port}.`)}`
-      : undefined;
   return {
     port,
-    portTip,
+    portTip: getPortTip(originalPort, port),
   };
 };
 
