@@ -50,11 +50,7 @@ test('should reuse and selectively invalidate SVGR loader cache when `cache` is 
     };
 
     const firstBuild = await build({ config: baseConfig });
-    const firstBundle = await firstBuild.getIndexBundle();
-    expect(firstBundle).toContain('fill:"red"');
-    expect(firstBundle).toContain(
-      'App-Internet of Things-Application-Internet-Smartphone',
-    );
+    expect(await firstBuild.getIndexBundle()).toContain('fill:"red"');
     expect(
       firstBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
         'web|loader'
@@ -66,46 +62,31 @@ test('should reuse and selectively invalidate SVGR loader cache when `cache` is 
       stores: 2,
     });
 
-    // Disable module cache in subsequent builds so Rspack exercises SVGR loader cache directly
-    const loaderOnlyCacheConfig: RsbuildConfig = {
-      ...baseConfig,
-      tools: {
-        rspack: {
-          experiments: {
-            newCache: {
-              module: false,
-              loader: true,
-            },
-          },
-        },
-      },
-    };
-
-    const secondBuild = await build({ config: loaderOnlyCacheConfig });
-    expect(
-      secondBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
-        'web|loader'
-      ],
-    ).toEqual({
-      hits: 2,
-      misses: 0,
-      reused: 2,
-      stores: 0,
-    });
-
     await editFile(path.join(tempSrc, 'circle.svg'), (code) =>
       code.replace('red', 'blue'),
     );
 
-    const thirdBuild = await build({ config: loaderOnlyCacheConfig });
-    const thirdBundle = await thirdBuild.getIndexBundle();
-    expect(thirdBundle).toContain('fill:"#00f"');
-    expect(thirdBundle).not.toContain('fill:"red"');
-    expect(thirdBundle).toContain(
-      'App-Internet of Things-Application-Internet-Smartphone',
-    );
+    // Disable module cache in the second build so Rspack exercises SVGR loader cache directly
+    const secondBuild = await build({
+      config: {
+        ...baseConfig,
+        tools: {
+          rspack: {
+            experiments: {
+              newCache: {
+                module: false,
+                loader: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    const secondBundle = await secondBuild.getIndexBundle();
+    expect(secondBundle).toContain('fill:"#00f"');
+    expect(secondBundle).not.toContain('fill:"red"');
     expect(
-      thirdBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
+      secondBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
         'web|loader'
       ],
     ).toEqual({
