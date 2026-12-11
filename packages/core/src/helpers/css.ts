@@ -20,14 +20,17 @@ export const normalizeCssOptions = (
   const modules = options?.modules;
   return {
     exportType: options?.exportType ?? 'link',
-    modules: {
-      exportsConvention: modules?.exportsConvention ?? 'camel-case',
-      localIdentName:
-        modules?.localIdentName ??
-        getDefaultLocalIdentName(mode === 'production'),
-      mode: modules?.mode ?? 'local',
-      namedExports: modules?.namedExports ?? false,
-    },
+    modules:
+      modules === false
+        ? false
+        : {
+            exportsConvention: modules?.exportsConvention ?? 'camel-case',
+            localIdentName:
+              modules?.localIdentName ??
+              getDefaultLocalIdentName(mode === 'production'),
+            mode: modules?.mode ?? 'local',
+            namedExports: modules?.namedExports ?? false,
+          },
   };
 };
 
