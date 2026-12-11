@@ -1,5 +1,6 @@
 import { once } from 'node:events';
 import type http from 'node:http';
+import type http2 from 'node:http2';
 import net from 'node:net';
 import { basename } from 'node:path';
 import { expect, test } from '@e2e/helper';
@@ -222,10 +223,26 @@ test('should assign distinct ports to concurrent preview calls', async () => {
   }
 });
 
+const waitForUpgradePacket = (server: http.Server | http2.Http2SecureServer) =>
+  new Promise<void>((resolve) => {
+    const onConnection = (socket: net.Socket) => {
+      socket.once('data', (chunk: Buffer) => {
+        if (chunk.toString('latin1').toLowerCase().includes('upgrade:')) {
+          server.off('connection', onConnection);
+          queueMicrotask(resolve);
+        }
+      });
+    };
+    server.on('connection', onConnection);
+  });
+
 test('should buffer early HTTP and upgrade requests until preview server is ready', async () => {
   let earlyHttpPromise: Promise<Response> | undefined;
   let earlyUpgradeResponsePromise: Promise<string> | undefined;
   let earlySocket: net.Socket | undefined;
+  let setupCompleted = false;
+  let upgradeCalledBeforeSetupCompleted = false;
+  let upgradeCallCount = 0;
 
   const rsbuild = await createRsbuild({
     cwd: import.meta.dirname,
@@ -234,8 +251,27 @@ test('should buffer early HTTP and upgrade requests until preview server is read
         host: '127.0.0.1',
         port: 0,
         setup: async ({ server }) => {
+          // Register the upgrade listener before async setup completes to verify
+          // it is not invoked until the preview server is ready.
+          server.httpServer!.on(
+            'upgrade',
+            (_req: http.IncomingMessage, socket: net.Socket) => {
+              upgradeCallCount += 1;
+              if (!setupCompleted) {
+                upgradeCalledBeforeSetupCompleted = true;
+              }
+              socket.write(
+                'HTTP/1.1 101 Switching Protocols\r\n' +
+                  'Upgrade: websocket\r\n' +
+                  'Connection: Upgrade\r\n' +
+                  '\r\n',
+              );
+              socket.end();
+            },
+          );
+
           const requestQueued = once(server.httpServer!, 'request');
-          const upgradeQueued = once(server.httpServer!, 'upgrade');
+          const upgradeQueued = waitForUpgradePacket(server.httpServer!);
 
           earlyHttpPromise = fetch(
             `http://127.0.0.1:${server.port}/early-check`,
@@ -255,23 +291,12 @@ test('should buffer early HTTP and upgrade requests until preview server is read
           );
 
           await Promise.all([requestQueued, upgradeQueued]);
+          setupCompleted = true;
 
           return () => {
             server.middlewares.use('/early-check', (_req, res) => {
               res.end('ready');
             });
-            server.httpServer!.on(
-              'upgrade',
-              (_req: http.IncomingMessage, socket: net.Socket) => {
-                socket.write(
-                  'HTTP/1.1 101 Switching Protocols\r\n' +
-                    'Upgrade: websocket\r\n' +
-                    'Connection: Upgrade\r\n' +
-                    '\r\n',
-                );
-                socket.end();
-              },
-            );
           };
         },
       },
@@ -290,6 +315,8 @@ test('should buffer early HTTP and upgrade requests until preview server is read
     expect(earlyRes.status).toBe(200);
     expect(await earlyRes.text()).toBe('ready');
 
+    expect(upgradeCalledBeforeSetupCompleted).toBe(false);
+    expect(upgradeCallCount).toBe(1);
     expect(await earlyUpgradeResponsePromise!).toContain(
       '101 Switching Protocols',
     );

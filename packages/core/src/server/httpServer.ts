@@ -6,7 +6,6 @@ import type {
 } from 'node:http2';
 import type { Socket } from 'node:net';
 import type { Connect, ServerConfig } from '../types';
-import type { UpgradeEvent } from './helper';
 
 export const createHttpServer = async ({
   serverConfig,
@@ -48,14 +47,11 @@ type PendingRequest = {
   onClose: () => void;
 };
 
-type UpgradeListener = (...args: unknown[]) => void;
-
 type PendingUpgrade = {
   req: IncomingMessage;
   socket: Socket;
   head: Buffer;
   onClose: () => void;
-  seenListeners?: Set<UpgradeListener>;
 };
 
 /**
@@ -103,10 +99,31 @@ export const createGatedHttpServer = async ({
     middlewares: gatedMiddlewares,
   });
 
-  const onUpgrade: UpgradeEvent = (req, socket, head) => {
+  // Keep Node.js from destroying early upgrade sockets before real
+  // `upgrade` listeners are attached.
+  const keepUpgradeOpen = () => {};
+  httpServer.on('upgrade', keepUpgradeOpen);
+
+  const originalEmit = Reflect.get(httpServer, 'emit') as (
+    this: Http2SecureServer | Server,
+    event: string | symbol,
+    ...args: unknown[]
+  ) => boolean;
+  const hasOwnEmit = Object.hasOwn(httpServer, 'emit');
+
+  const gatedEmit = function (
+    this: Http2SecureServer | Server,
+    event: string | symbol,
+    ...args: unknown[]
+  ): boolean {
+    if (event !== 'upgrade' || ready) {
+      return originalEmit.call(this, event, ...args);
+    }
+
+    const [req, socket, head] = args as [IncomingMessage, Socket, Buffer];
     if (closed) {
       socket.destroy();
-      return;
+      return true;
     }
 
     const onClose = () => {
@@ -114,31 +131,37 @@ export const createGatedHttpServer = async ({
       socket.off('close', onClose);
       socket.off('error', onClose);
     };
-    // Track listeners that already received this upgrade event so `markReady`
-    // only replays it to listeners registered afterward.
-    const seenListeners =
-      httpServer.listenerCount('upgrade') > 1
-        ? new Set(httpServer.rawListeners('upgrade') as UpgradeListener[])
-        : undefined;
     const entry: PendingUpgrade = {
       req,
       socket,
       head: head.length > 0 ? Buffer.from(head) : head,
       onClose,
-      seenListeners,
     };
     socket.once('close', onClose);
     socket.once('error', onClose);
     pendingUpgrades.add(entry);
+    return true;
+  } as typeof httpServer.emit;
+
+  httpServer.emit = gatedEmit;
+
+  const detachUpgradeGate = () => {
+    httpServer.off('upgrade', keepUpgradeOpen);
+    if (httpServer.emit === gatedEmit) {
+      if (hasOwnEmit) {
+        httpServer.emit = originalEmit as typeof httpServer.emit;
+      } else {
+        delete (httpServer as { emit?: typeof httpServer.emit }).emit;
+      }
+    }
   };
-  httpServer.on('upgrade', onUpgrade);
 
   const markReady = () => {
     if (ready || closed) {
       return;
     }
     ready = true;
-    httpServer.off('upgrade', onUpgrade);
+    detachUpgradeGate();
 
     const requestEntries = [...pendingRequests];
     pendingRequests.clear();
@@ -160,28 +183,10 @@ export const createGatedHttpServer = async ({
     for (const entry of upgradeEntries) {
       entry.socket.off('close', entry.onClose);
       entry.socket.off('error', entry.onClose);
-      if (closed) {
+      if (closed || httpServer.listenerCount('upgrade') === 0) {
         entry.socket.destroy();
-        continue;
-      }
-      if (entry.socket.destroyed) {
-        continue;
-      }
-
-      const listeners = httpServer.rawListeners('upgrade') as UpgradeListener[];
-      if (listeners.length === 0) {
-        entry.socket.destroy();
-        continue;
-      }
-
-      const unseenListeners = entry.seenListeners
-        ? listeners.filter((listener) => !entry.seenListeners!.has(listener))
-        : listeners;
-      for (const listener of unseenListeners) {
-        if (closed || entry.socket.destroyed) {
-          break;
-        }
-        listener.call(httpServer, entry.req, entry.socket, entry.head);
+      } else if (!entry.socket.destroyed) {
+        httpServer.emit('upgrade', entry.req, entry.socket, entry.head);
       }
     }
   };
@@ -192,7 +197,7 @@ export const createGatedHttpServer = async ({
     }
     closed = true;
     ready = false;
-    httpServer.off('upgrade', onUpgrade);
+    detachUpgradeGate();
 
     const requestEntries = [...pendingRequests];
     pendingRequests.clear();
