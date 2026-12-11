@@ -7,6 +7,9 @@ export default defineConfig({
     pluginReact(),
     pluginSvgr({
       cache: true,
+      svgrOptions: {
+        exportType: 'default',
+      },
     }),
   ],
 });
