@@ -5,7 +5,8 @@ import type {
   Http2ServerResponse,
 } from 'node:http2';
 import type { Socket } from 'node:net';
-import type { Connect, ServerConfig } from '../types';
+import type { Connect, NormalizedServerConfig, ServerConfig } from '../types';
+import { getPortTip, getServerTerminator, listenServer } from './helper';
 
 export const createHttpServer = async ({
   serverConfig,
@@ -219,5 +220,47 @@ export const createGatedHttpServer = async ({
     httpServer,
     markReady,
     closeGate,
+  };
+};
+
+export type ListeningGatedHttpServer = GatedHttpServer & {
+  port: number;
+  portTip: string | undefined;
+  serverTerminator: () => Promise<void>;
+};
+
+export const listenGatedHttpServer = async ({
+  serverConfig,
+  middlewares,
+  lastPort,
+}: {
+  serverConfig: NormalizedServerConfig;
+  middlewares: Connect.Server;
+  lastPort?: number;
+}): Promise<ListeningGatedHttpServer> => {
+  const gatedServer = await createGatedHttpServer({
+    serverConfig,
+    middlewares,
+  });
+  const serverTerminator = getServerTerminator(gatedServer.httpServer);
+
+  let port: number;
+  try {
+    port = await listenServer(gatedServer.httpServer, {
+      host: serverConfig.host,
+      port: serverConfig.port,
+      strictPort: serverConfig.strictPort,
+      lastPort,
+    });
+  } catch (error) {
+    gatedServer.closeGate();
+    throw error;
+  }
+
+  return {
+    ...gatedServer,
+    port,
+    portTip: getPortTip(serverConfig.port, port),
+    serverTerminator,
   };
 };

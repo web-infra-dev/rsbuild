@@ -16,18 +16,15 @@ import {
 import { gzipMiddleware } from './gzipMiddleware';
 import {
   getAddressUrls,
-  getPortTip,
   getRoutes,
-  getServerTerminator,
   isServingAssets,
-  listenServer,
   printServerURLs,
   type RsbuildServerBase,
   type StartPreviewServerResult,
   type UpgradeEvent,
 } from './helper';
 import { historyApiFallbackMiddleware } from './historyApiFallback';
-import { createGatedHttpServer } from './httpServer';
+import { listenGatedHttpServer } from './httpServer';
 import { createHostCheckMiddleware, withHostCheck } from './hostCheck';
 import {
   faviconFallbackMiddleware,
@@ -69,24 +66,11 @@ export async function startPreviewServer(
     middlewares.use(createHostCheckMiddleware(allowedHosts));
   }
 
-  const { httpServer, markReady, closeGate } = await createGatedHttpServer({
-    serverConfig,
-    middlewares,
-  });
-  const serverTerminator = getServerTerminator(httpServer);
-
-  let port: number;
-  try {
-    port = await listenServer(httpServer, {
-      host,
-      port: serverConfig.port,
-      strictPort: serverConfig.strictPort,
+  const { httpServer, port, portTip, markReady, closeGate, serverTerminator } =
+    await listenGatedHttpServer({
+      serverConfig,
+      middlewares,
     });
-  } catch (error) {
-    closeGate();
-    throw error;
-  }
-  const portTip = getPortTip(serverConfig.port, port);
 
   const assetPrefixes = context.environmentList.map(
     (environment) => environment.config.output.assetPrefix,

@@ -34,19 +34,17 @@ import {
 } from './gracefulShutdown';
 import {
   getAddressUrls,
-  getPortTip,
   getRoutes,
   getServerTerminator,
-  listenServer,
   printServerURLs,
   type RsbuildServerBase,
   resolvePort,
   type StartDevServerResult,
 } from './helper';
 import {
-  createGatedHttpServer,
   createHttpServer,
   type GatedHttpServer,
+  listenGatedHttpServer,
 } from './httpServer';
 import { createHostCheckMiddleware, withHostCheck } from './hostCheck';
 import { notFoundMiddleware, optionsFallbackMiddleware } from './middlewares';
@@ -171,26 +169,16 @@ export async function createDevServer<
   let portTip: string | undefined;
 
   if (eagerListen) {
-    gatedServer = await createGatedHttpServer({
+    const listeningServer = await listenGatedHttpServer({
       serverConfig: config.server,
       middlewares,
+      lastPort,
     });
-    httpServer = gatedServer.httpServer;
-    serverTerminator = getServerTerminator(httpServer);
-
-    try {
-      port = await listenServer(httpServer, {
-        host,
-        port: config.server.port,
-        strictPort: config.server.strictPort,
-        lastPort,
-      });
-    } catch (error) {
-      gatedServer.closeGate();
-      throw error;
-    }
-
-    portTip = getPortTip(config.server.port, port);
+    gatedServer = listeningServer;
+    httpServer = listeningServer.httpServer;
+    serverTerminator = listeningServer.serverTerminator;
+    port = listeningServer.port;
+    portTip = listeningServer.portTip;
   } else {
     httpServer = middlewareMode
       ? null
