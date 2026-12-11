@@ -6,6 +6,7 @@
  * modified from https://github.com/gregberge/svgr/blob/7595d378b73d4826a4cead165b3f32386b07315b/packages/webpack/src/index.ts
  */
 
+import { existsSync } from 'node:fs';
 import { normalize, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import type { Rspack } from '@rsbuild/core';
@@ -58,11 +59,18 @@ const svgrLoader: Rspack.LoaderDefinition<Config> = async function (contents) {
   ] = await getSvgr();
 
   if (options.runtimeConfig !== false) {
-    const configFile = options.configFile
-      ? resolve(options.configFile)
-      : await resolveConfigFile(filePath);
-    if (configFile) {
-      this.addBuildDependency(configFile);
+    if (options.configFile) {
+      const configFile = resolve(options.configFile);
+      if (existsSync(configFile)) {
+        this.addBuildDependency(configFile);
+      } else {
+        this.addMissingDependency(configFile);
+      }
+    } else {
+      const configFile = await resolveConfigFile(filePath);
+      if (configFile) {
+        this.addBuildDependency(configFile);
+      }
     }
   }
 

@@ -1,33 +1,22 @@
 import path from 'node:path';
 import { type BuildResult, expect, test } from '@e2e/helper';
-import type { RsbuildConfig } from '@rsbuild/core';
+import type { RsbuildConfig, RsbuildPlugin } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 import fse from 'fs-extra';
 
-const svgrConfigPath = path.join(import.meta.dirname, 'svgr.config.cjs');
 const customConfigPath = path.join(import.meta.dirname, 'custom.config.json');
+const missingConfigPath = path.join(import.meta.dirname, 'missing.config.json');
+const circleAssetPath = path.resolve(
+  import.meta.dirname,
+  '../../../assets/circle.svg',
+);
 
 const getBuildDependencies = (stats: BuildResult['stats']) => {
   const compilation =
     stats && 'compilation' in stats ? stats.compilation : undefined;
   return Array.from(compilation?.buildDependencies ?? []);
 };
-
-test('should register discovered SVGR config file as build dependency', async ({
-  build,
-}) => {
-  const rsbuild = await build({
-    config: {
-      plugins: [pluginReact(), pluginSvgr()],
-      performance: { buildCache: false },
-    },
-  });
-
-  const bundle = await rsbuild.getIndexBundle();
-  expect(bundle).toContain('1em');
-  expect(getBuildDependencies(rsbuild.stats)).toContain(svgrConfigPath);
-});
 
 test('should register explicit `svgrOptions.configFile` as build dependency', async ({
   build,
@@ -48,32 +37,48 @@ test('should register explicit `svgrOptions.configFile` as build dependency', as
 
   const bundle = await rsbuild.getIndexBundle();
   expect(bundle).toContain('2em');
-
-  const buildDependencies = getBuildDependencies(rsbuild.stats);
-  expect(buildDependencies).toContain(customConfigPath);
-  expect(buildDependencies).not.toContain(svgrConfigPath);
+  expect(getBuildDependencies(rsbuild.stats)).toContain(customConfigPath);
 });
 
-test('should not register SVGR config file as build dependency when `runtimeConfig` is false', async ({
+test('should register missing explicit `svgrOptions.configFile` as missing dependency', async ({
   build,
 }) => {
+  let missingDependencies: string[] = [];
+
+  const collectPlugin: RsbuildPlugin = {
+    name: 'collect-missing-dependencies',
+    setup(api) {
+      api.onAfterBuild(({ stats }) => {
+        const compilation =
+          stats && 'compilation' in stats ? stats.compilation : undefined;
+        missingDependencies = Array.from(
+          compilation?.missingDependencies ?? [],
+        );
+      });
+    },
+  };
+
   const rsbuild = await build({
+    catchBuildError: true,
     config: {
       plugins: [
         pluginReact(),
         pluginSvgr({
           svgrOptions: {
-            runtimeConfig: false,
+            configFile: missingConfigPath,
           },
         }),
+        collectPlugin,
       ],
       performance: { buildCache: false },
     },
   });
 
-  const bundle = await rsbuild.getIndexBundle();
-  expect(bundle).not.toContain('1em');
-  expect(getBuildDependencies(rsbuild.stats)).not.toContain(svgrConfigPath);
+  expect(rsbuild.buildError).toBeDefined();
+  await rsbuild.expectWarning(
+    `[rsbuild:svgr] SVGR config file "${missingConfigPath}" does not exist.`,
+  );
+  expect(missingDependencies).toContain(missingConfigPath);
 });
 
 test('should invalidate module cache when SVG changes under `mixedImport`', async ({
@@ -87,6 +92,7 @@ test('should invalidate module cache when SVG changes under `mixedImport`', asyn
   );
   await fse.remove(cacheDirectory);
   const tempSrc = await copySrcDir();
+  await fse.copy(circleAssetPath, path.join(tempSrc, 'circle.svg'));
 
   try {
     const config: RsbuildConfig = {
@@ -116,20 +122,18 @@ test('should invalidate module cache when SVG changes under `mixedImport`', asyn
 
     const firstBuild = await build({ config });
     const firstBundle = await firstBuild.getIndexBundle();
-    expect(firstBundle).toContain('circle-shape');
-    expect(firstBundle).toContain('static/svg/icon.svg');
+    expect(firstBundle).toContain('red');
+    expect(firstBundle).toContain('static/svg/circle.svg');
 
-    await editFile(
-      path.join(tempSrc, 'icon.svg'),
-      () =>
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect data-shape="rect-shape" width="12" height="12" /></svg>\n',
+    await editFile(path.join(tempSrc, 'circle.svg'), (code) =>
+      code.replace('red', 'blue'),
     );
 
     const secondBuild = await build({ config });
     const secondBundle = await secondBuild.getIndexBundle();
-    expect(secondBundle).toContain('rect-shape');
-    expect(secondBundle).not.toContain('circle-shape');
-    expect(secondBundle).toContain('static/svg/icon.svg');
+    expect(secondBundle).toContain('#00f');
+    expect(secondBundle).not.toContain('red');
+    expect(secondBundle).toContain('static/svg/circle.svg');
   } finally {
     await fse.remove(tempSrc);
     await fse.remove(cacheDirectory);

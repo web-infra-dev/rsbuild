@@ -1,3 +1,3 @@
-import Icon from './icon.svg?react';
+import Icon from '@e2e/assets/circle.svg?react';
 
 console.log(Icon);

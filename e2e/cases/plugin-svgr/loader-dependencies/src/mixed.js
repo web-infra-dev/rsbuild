@@ -1,3 +1,3 @@
-import url, { ReactComponent } from './icon.svg';
+import url, { ReactComponent } from './circle.svg';
 
 console.log(url, ReactComponent);
