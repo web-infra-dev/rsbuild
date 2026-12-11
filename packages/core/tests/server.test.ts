@@ -939,7 +939,20 @@ test('should destroy queued HTTP requests when closeGate is called', async () =>
   }
 });
 
-test('should buffer upgrade requests with head bytes and replay to newly registered listeners', async () => {
+const waitForUpgradePacket = (server: net.Server) =>
+  new Promise<void>((resolve) => {
+    const onConnection = (socket: net.Socket) => {
+      socket.once('data', (chunk: Buffer) => {
+        if (chunk.toString('latin1').toLowerCase().includes('upgrade:')) {
+          server.off('connection', onConnection);
+          queueMicrotask(resolve);
+        }
+      });
+    };
+    server.on('connection', onConnection);
+  });
+
+test('should buffer upgrade requests with head bytes for both pre-registered and late listeners', async () => {
   const middlewares = ((
     _req: http.IncomingMessage,
     res: http.ServerResponse,
@@ -961,12 +974,12 @@ test('should buffer upgrade requests with head bytes and replay to newly registe
       strictPort: false,
     });
 
-    let earlyCallCount = 0;
+    const callOrder: string[] = [];
     httpServer.on('upgrade', () => {
-      earlyCallCount += 1;
+      callOrder.push('early');
     });
 
-    const upgradeReceived = once(httpServer, 'upgrade');
+    const upgradeQueued = waitForUpgradePacket(httpServer);
     clientSocket = net.connect({ host: '127.0.0.1', port });
     await once(clientSocket, 'connect');
     clientSocket.write(
@@ -977,9 +990,11 @@ test('should buffer upgrade requests with head bytes and replay to newly registe
         '\r\n' +
         'payload',
     );
-    await upgradeReceived;
+    await upgradeQueued;
 
-    let lateCallCount = 0;
+    // Pre-registered listeners must not run before `markReady` is called.
+    expect(callOrder).toEqual([]);
+
     let capturedHead = '';
     const responsePromise = new Promise<string>((resolve) => {
       clientSocket!.once('data', (chunk) => resolve(chunk.toString()));
@@ -988,7 +1003,7 @@ test('should buffer upgrade requests with head bytes and replay to newly registe
     httpServer.on(
       'upgrade',
       (_req: http.IncomingMessage, socket: net.Socket, head: Buffer) => {
-        lateCallCount += 1;
+        callOrder.push('late');
         capturedHead = head.toString();
         socket.write(
           'HTTP/1.1 101 Switching Protocols\r\n' +
@@ -1002,9 +1017,9 @@ test('should buffer upgrade requests with head bytes and replay to newly registe
 
     markReady();
 
+    expect(Object.hasOwn(httpServer, 'emit')).toBe(false);
     expect(httpServer.listenerCount('upgrade')).toBe(2);
-    expect(earlyCallCount).toBe(1);
-    expect(lateCallCount).toBe(1);
+    expect(callOrder).toEqual(['early', 'late']);
     expect(capturedHead).toBe('payload');
     expect(await responsePromise).toContain('101 Switching Protocols');
   } finally {
@@ -1036,7 +1051,7 @@ test('should destroy queued upgrade sockets when no upgrade listener is register
         strictPort: false,
       });
 
-      const upgradeReceived = once(httpServer, 'upgrade');
+      const upgradeQueued = waitForUpgradePacket(httpServer);
       clientSocket = net.connect({ host: '127.0.0.1', port });
       await once(clientSocket, 'connect');
       const socketClosed = once(clientSocket, 'close');
@@ -1047,7 +1062,7 @@ test('should destroy queued upgrade sockets when no upgrade listener is register
           'Upgrade: websocket\r\n' +
           '\r\n',
       );
-      await upgradeReceived;
+      await upgradeQueued;
 
       if (mode === 'markReady') {
         markReady();
@@ -1056,6 +1071,7 @@ test('should destroy queued upgrade sockets when no upgrade listener is register
       }
 
       await socketClosed;
+      expect(Object.hasOwn(httpServer, 'emit')).toBe(false);
       expect(httpServer.listenerCount('upgrade')).toBe(0);
     } finally {
       clientSocket?.destroy();
