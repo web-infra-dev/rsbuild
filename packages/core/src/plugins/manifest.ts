@@ -1,4 +1,4 @@
-import type { Chunk } from '@rspack/core';
+import type { Chunk, ChunkGroup } from '@rspack/core';
 import type {
   FileDescriptor,
   InternalOptions,
@@ -37,6 +37,7 @@ const generateManifest =
     entries: Record<string, string[]>,
     { compilation },
   ) => {
+    const rootNames = new Map<ChunkGroup, string>();
     const chunkEntries = new Map<string, FileDescriptor[]>();
     const filePathByName = new Map<string, string>();
     const licenseMap = new Map<string, string>();
@@ -60,7 +61,7 @@ const generateManifest =
       }
 
       if (file.chunk) {
-        const entryNames = recursiveChunkEntryNames(file.chunk);
+        const entryNames = recursiveChunkEntryNames(file.chunk, rootNames);
 
         for (const entryName of entryNames) {
           const chunkFiles = chunkEntries.get(entryName);

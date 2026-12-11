@@ -30,7 +30,14 @@ function recursiveChunkGroup(
   chunkGroup: ChunkGroup,
   visited: Set<ChunkGroup>,
   names: Set<string>,
+  rootNames?: Map<ChunkGroup, string>,
 ): void {
+  const cachedName = rootNames?.get(chunkGroup);
+  if (cachedName !== undefined) {
+    names.add(cachedName);
+    return;
+  }
+
   // Check shared ancestors and circular references only once per chunk.
   if (visited.has(chunkGroup)) {
     return;
@@ -41,22 +48,26 @@ function recursiveChunkGroup(
   if (!parents.length) {
     const { name } = chunkGroup;
     if (name) {
+      rootNames?.set(chunkGroup, name);
       names.add(name);
     }
     return;
   }
 
   for (const parent of parents) {
-    recursiveChunkGroup(parent, visited, names);
+    recursiveChunkGroup(parent, visited, names, rootNames);
   }
 }
 
-export function recursiveChunkEntryNames(chunk: Chunk): string[] {
+export function recursiveChunkEntryNames(
+  chunk: Chunk,
+  rootNames?: Map<ChunkGroup, string>,
+): string[] {
   const names = new Set<string>();
   const visited = new Set<ChunkGroup>();
 
   for (const chunkGroup of chunk.groupsIterable) {
-    recursiveChunkGroup(chunkGroup, visited, names);
+    recursiveChunkGroup(chunkGroup, visited, names, rootNames);
   }
 
   return [...names];
