@@ -306,6 +306,7 @@ export async function createRsbuild(
         context,
         pluginManager,
         rsbuildOptions: resolvedOptions,
+        eagerListen: true,
       },
       createCompiler,
       config,
