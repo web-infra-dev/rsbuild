@@ -130,6 +130,28 @@ export async function createDevServer<
   const { logger } = context;
   logger.debug('create dev server');
 
+  const { middlewareMode, host } = config.server;
+  const { connect } = await import(
+    /* rspackChunkName: "connect-next" */ 'connect-next'
+  );
+  const middlewares = connect();
+  const allowedHosts =
+    config.server.allowedHosts === true
+      ? undefined
+      : [...config.server.allowedHosts, host];
+
+  // Validate before server.setup and plugin hooks can register middleware.
+  if (allowedHosts) {
+    middlewares.use(createHostCheckMiddleware(allowedHosts));
+  }
+
+  const httpServer = middlewareMode
+    ? null
+    : await createHttpServer({
+        serverConfig: config.server,
+        middlewares,
+      });
+
   const isDynamicPort = config.server.port === 0;
   const lastPort = isDynamicPort
     ? context.restartManager.inheritPort(devServerOptions)
@@ -138,7 +160,6 @@ export async function createDevServer<
   if (isDynamicPort) {
     context.restartManager.setPort(port);
   }
-  const { middlewareMode, host } = config.server;
   const isHttps = Boolean(config.server.https);
   const routes = getRoutes(context);
 
@@ -494,27 +515,6 @@ export async function createDevServer<
       },
     };
   });
-
-  const { connect } = await import(
-    /* rspackChunkName: "connect-next" */ 'connect-next'
-  );
-  const middlewares = connect();
-  const allowedHosts =
-    config.server.allowedHosts === true
-      ? undefined
-      : [...config.server.allowedHosts, host];
-
-  // Validate before server.setup and plugin hooks can register middleware.
-  if (allowedHosts) {
-    middlewares.use(createHostCheckMiddleware(allowedHosts));
-  }
-
-  const httpServer = middlewareMode
-    ? null
-    : await createHttpServer({
-        serverConfig: config.server,
-        middlewares,
-      });
 
   const sockWrite = createHotSend();
 
