@@ -1,3 +1,4 @@
+import type { Chunk } from '@rspack/core';
 import type {
   FileDescriptor,
   InternalOptions,
@@ -100,6 +101,8 @@ const generateManifest =
       }
     }
 
+    // Rspack creates a new set on each read, including for chunks shared by entries.
+    const auxiliaryFilesByChunk = new Map<Chunk, ReadonlySet<string>>();
     for (const [entryName, chunkFiles] of chunkEntries) {
       const assets = new Set<string>();
       const initialJS: string[] = [];
@@ -141,7 +144,12 @@ const generateManifest =
         }
 
         if (file.chunk) {
-          for (const auxiliaryFile of file.chunk.auxiliaryFiles) {
+          let auxiliaryFiles = auxiliaryFilesByChunk.get(file.chunk);
+          if (!auxiliaryFiles) {
+            auxiliaryFiles = file.chunk.auxiliaryFiles;
+            auxiliaryFilesByChunk.set(file.chunk, auxiliaryFiles);
+          }
+          for (const auxiliaryFile of auxiliaryFiles) {
             const fileURL = getIncludedEntryURL(auxiliaryFile);
             if (fileURL !== undefined) {
               assets.add(fileURL);
