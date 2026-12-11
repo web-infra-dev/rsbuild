@@ -1,3 +1,4 @@
+import { access } from 'node:fs/promises';
 import path from 'node:path';
 import type { RsbuildPlugin, Rspack } from '@rsbuild/core';
 import { PLUGIN_REACT_NAME } from '@rsbuild/plugin-react';
@@ -140,7 +141,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
     assertCoreVersion(api.context.version);
     const { parallel = false } = options;
 
-    api.modifyBundlerChain((chain, { CHAIN_ID, environment }) => {
+    api.modifyBundlerChain(async (chain, { CHAIN_ID, environment }) => {
       const { config } = environment;
       const { dataUriLimit } = config.output;
       const maxSize =
@@ -172,6 +173,18 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
       );
 
       svgrOptions.svgoConfig = dedupeSvgoPlugins(svgrOptions.svgoConfig);
+
+      if (svgrOptions.runtimeConfig !== false && svgrOptions.configFile) {
+        const configFile = path.resolve(svgrOptions.configFile);
+        const exists = await access(configFile)
+          .then(() => true)
+          .catch(() => false);
+        if (!exists) {
+          api.logger.warn(
+            `[rsbuild:svgr] SVGR config file "${configFile}" does not exist.`,
+          );
+        }
+      }
 
       // get asset URL: "foo.svg?url"
       rule
