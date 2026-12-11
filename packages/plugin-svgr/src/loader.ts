@@ -6,7 +6,6 @@
  * modified from https://github.com/gregberge/svgr/blob/7595d378b73d4826a4cead165b3f32386b07315b/packages/webpack/src/index.ts
  */
 
-import { access } from 'node:fs/promises';
 import { normalize, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import type { Rspack } from '@rsbuild/core';
@@ -59,21 +58,16 @@ const svgrLoader: Rspack.LoaderDefinition<Config> = async function (contents) {
   ] = await getSvgr();
 
   if (options.runtimeConfig !== false) {
-    if (options.configFile) {
-      const configFile = resolve(options.configFile);
-      const exists = await access(configFile)
-        .then(() => true)
-        .catch(() => false);
-      if (exists) {
-        this.addBuildDependency(configFile);
-      } else {
-        this.addMissingDependency(configFile);
-      }
-    } else {
-      const configFile = await resolveConfigFile(filePath);
-      if (configFile) {
-        this.addBuildDependency(configFile);
-      }
+    // Only register resolved config files as build dependencies.
+    // `@svgr/core` keeps a process-wide cosmiconfig explorer with in-memory
+    // search/load caches (including rejected ENOENT promises), so registering
+    // missing config files via `addMissingDependency` would not recover on
+    // rebuild within the same process without a restart.
+    const configFile = options.configFile
+      ? resolve(options.configFile)
+      : await resolveConfigFile(filePath);
+    if (configFile) {
+      this.addBuildDependency(configFile);
     }
   }
 

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { type BuildResult, expect, test } from '@e2e/helper';
-import type { RsbuildConfig, RsbuildPlugin } from '@rsbuild/core';
+import type { RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 import fse from 'fs-extra';
@@ -40,24 +40,9 @@ test('should register explicit `svgrOptions.configFile` as build dependency', as
   expect(getBuildDependencies(rsbuild.stats)).toContain(customConfigPath);
 });
 
-test('should register missing explicit `svgrOptions.configFile` as missing dependency', async ({
+test('should warn when explicit `svgrOptions.configFile` does not exist', async ({
   build,
 }) => {
-  let missingDependencies: string[] = [];
-
-  const collectPlugin: RsbuildPlugin = {
-    name: 'collect-missing-dependencies',
-    setup(api) {
-      api.onAfterBuild(({ stats }) => {
-        const compilation =
-          stats && 'compilation' in stats ? stats.compilation : undefined;
-        missingDependencies = Array.from(
-          compilation?.missingDependencies ?? [],
-        );
-      });
-    },
-  };
-
   const rsbuild = await build({
     catchBuildError: true,
     config: {
@@ -68,7 +53,6 @@ test('should register missing explicit `svgrOptions.configFile` as missing depen
             configFile: missingConfigPath,
           },
         }),
-        collectPlugin,
       ],
       performance: { buildCache: false },
     },
@@ -78,7 +62,6 @@ test('should register missing explicit `svgrOptions.configFile` as missing depen
   await rsbuild.expectWarning(
     `[rsbuild:svgr] SVGR config file "${missingConfigPath}" does not exist.`,
   );
-  expect(missingDependencies).toContain(missingConfigPath);
 });
 
 test('should invalidate module cache when SVG changes under `mixedImport`', async ({
