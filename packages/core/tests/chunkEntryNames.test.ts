@@ -20,9 +20,20 @@ test('should preserve entry names across shared and cyclic chunk groups', () => 
     createGroup(undefined),
   ]);
 
-  expect(
-    recursiveChunkEntryNames({
-      groupsIterable: new Set([firstGroup, secondGroup]),
-    } as unknown as Chunk),
-  ).toEqual(['first', 'second']);
+  const chunk = (...groups: ChunkGroup[]) =>
+    ({ groupsIterable: new Set(groups) }) as unknown as Chunk;
+  const roots = new Map<ChunkGroup, string>();
+
+  expect(recursiveChunkEntryNames(chunk(firstGroup, secondGroup))).toEqual([
+    'first',
+    'second',
+  ]);
+  expect(recursiveChunkEntryNames(chunk(secondGroup), roots)).toEqual([
+    'second',
+    'first',
+  ]);
+  expect(recursiveChunkEntryNames(chunk(firstGroup), roots)).toEqual([
+    'first',
+    'second',
+  ]);
 });
