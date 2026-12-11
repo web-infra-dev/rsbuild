@@ -1,5 +1,4 @@
 import { once } from 'node:events';
-import { setTimeout } from 'node:timers/promises';
 import { expect, test } from '@e2e/helper';
 import { createRsbuild, type RsbuildPlugin } from '@rsbuild/core';
 import { getRandomPort } from '@rstackjs/test-utils';
@@ -73,6 +72,12 @@ test('should resolve server.port 0 to the actual port', async ({
 
 test('should assign distinct ports to concurrent startDevServer calls', async () => {
   const basePort = await getRandomPort();
+  let enteredSetupCount = 0;
+  let releaseSetup!: () => void;
+  const allEnteredSetup = new Promise<void>((resolve) => {
+    releaseSetup = resolve;
+  });
+
   const createInstance = () =>
     createRsbuild({
       cwd: import.meta.dirname,
@@ -81,7 +86,11 @@ test('should assign distinct ports to concurrent startDevServer calls', async ()
           host: '127.0.0.1',
           port: basePort,
           setup: async () => {
-            await setTimeout(50);
+            enteredSetupCount += 1;
+            if (enteredSetupCount === 2) {
+              releaseSetup();
+            }
+            await allEnteredSetup;
           },
         },
       },
@@ -110,6 +119,7 @@ test('should assign distinct ports to concurrent startDevServer calls', async ()
     expect(res1.status).toBe(200);
     expect(res2.status).toBe(200);
   } finally {
+    releaseSetup();
     await Promise.all(servers.map((server) => server.close()));
   }
 });
