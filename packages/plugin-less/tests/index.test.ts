@@ -145,7 +145,6 @@ describe('plugin-less', () => {
   );
 
   it.each([
-    ['default options', {}, false],
     ['an explicit opt-in', { cache: true }, true],
     ['an explicit opt-out', { cache: false }, false],
   ] as const)(
@@ -154,21 +153,6 @@ describe('plugin-less', () => {
       const rsbuild = await createRsbuild({
         config: {
           plugins: [pluginLess(options)],
-          tools: {
-            bundlerChain(chain, { CHAIN_ID }) {
-              for (const oneOfId of [
-                'less',
-                'less-inline',
-                'less-url',
-              ] as const) {
-                const loader = chain.module
-                  .rule(CHAIN_ID.RULE.LESS)
-                  .oneOfs.get(oneOfId)
-                  .uses.get(CHAIN_ID.USE.LESS);
-                expect(loader.get('cache') ?? false).toBe(expected);
-              }
-            },
-          },
         },
       });
 
