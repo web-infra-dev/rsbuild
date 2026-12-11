@@ -26,6 +26,8 @@ import {
   VIDEO_EXTENSIONS,
 } from '../../constants';
 
+const PLAIN_ASSET_PATH = /^[\w./-]+\.[a-zA-Z0-9]+$/;
+
 export type ResourceType =
   | 'audio'
   | 'document'
@@ -50,11 +52,13 @@ export function getResourceType({
   // If `as` value is not provided in option, dynamically determine the correct
   // value based on the suffix of filename.
 
-  // We only care about the pathname, so just use any domain when constructing the URL.
-  // Use file instead of href option because the publicPath part may be malformed.
-  // See https://github.com/vuejs/vue-cli/issues/5672
-  const url = new URL(file || href, 'https://example.com');
-  const extension = path.extname(url.pathname).slice(1);
+  // Prefer the filename because publicPath may not be a valid URL.
+  const input = file || href;
+  const pathname =
+    !input.startsWith('//') && PLAIN_ASSET_PATH.test(input)
+      ? input
+      : new URL(input, 'https://example.com').pathname;
+  const extension = path.extname(pathname).slice(1);
 
   if (['css'].includes(extension)) {
     return 'style';

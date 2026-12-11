@@ -27,4 +27,11 @@ describe('getResourceType', () => {
       }),
     ).toBe('track');
   });
+  it.each([
+    ['assets/theme.css?v=1#main', 'style'],
+    ['//example.css', 'script'],
+    ['assets/theme.css/nested/..', 'style'],
+  ])('should resolve the URL pathname of %s', (file, type) => {
+    expect(getResourceType({ file, href: file })).toBe(type);
+  });
 });
