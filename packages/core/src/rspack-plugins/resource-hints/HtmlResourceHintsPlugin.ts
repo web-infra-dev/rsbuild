@@ -168,7 +168,7 @@ function mergeResourceHints(
   return links;
 }
 
-function isHintableFile(file: string, isDev: boolean): boolean {
+function shouldHintFile(file: string, isDev: boolean): boolean {
   return !file.endsWith('.map') && !(isDev && file.endsWith('.hot-update.js'));
 }
 
@@ -180,8 +180,10 @@ function collectHintFiles(
   isDev: boolean,
 ): string[] {
   if (options.type === 'all-assets') {
+    // Linked legal comments are emitted as separate *.LICENSE.txt assets and
+    // should not be hinted.
     return getAssetNames(compilation).filter(
-      (file) => !file.endsWith('.LICENSE.txt') && isHintableFile(file, isDev),
+      (file) => !file.endsWith('.LICENSE.txt') && shouldHintFile(file, isDev),
     );
   }
 
@@ -202,7 +204,7 @@ function collectHintFiles(
   for (const chunk of htmlChunks) {
     for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
       for (const file of files) {
-        if (isHintableFile(file, isDev)) {
+        if (shouldHintFile(file, isDev)) {
           uniqueFiles.add(file);
         }
       }
