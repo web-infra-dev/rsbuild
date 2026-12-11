@@ -105,14 +105,17 @@ type SizeSnapshot = {
 
 type SizeSnapshots = Record<string, SizeSnapshot>;
 
-type FormattedAsset = {
+type AssetSize = {
   filePath: string;
+  size: number;
+  compressedSize: number | null;
+};
+
+type FormattedAsset = AssetSize & {
   filenameLabel: string;
   filenameLength: number;
-  size: number;
   sizeLabel: string;
   sizeLabelLength: number;
-  compressedSize: number | null;
   compressedSizeLabel: string | null;
 };
 
@@ -292,7 +295,7 @@ const getFilePath = (assetName: string) => {
   return queryIndex === -1 ? assetName : assetName.slice(0, queryIndex);
 };
 
-const calcTotalSize = (assets: FormattedAsset[], compressed?: boolean) => {
+const calcTotalSize = (assets: AssetSize[], compressed?: boolean) => {
   let totalSize = 0;
   let totalCompressedSize = 0;
 
@@ -323,11 +326,7 @@ async function getFileSizes(
 
   const { exclude, include } = options;
   const compression = getCompression(options.compressed);
-  const fileSizes: {
-    filePath: string;
-    size: number;
-    compressedSize: number | null;
-  }[] = [];
+  const fileSizes: AssetSize[] = [];
   const compilationAssets = compilation.assets;
 
   const names = getAssetNames(compilation);
@@ -414,40 +413,20 @@ function printFileSizes(
       }
     : null;
 
-  const formatAsset = (
-    filePath: string,
-    size: number,
-    compressedSize: number | null,
-  ): FormattedAsset => {
-    let normalizedPath = '';
-
-    // Store current size for next build
-    if (snapshot || (showDetail && showDiff)) {
-      // Normalize filename for comparison (remove hash)
-      normalizedPath = normalizeFilePath(filePath);
-
-      if (snapshot) {
-        snapshot.files[normalizedPath] = {
-          size,
-          [compression.sizeKey]: compressedSize ?? undefined,
-        };
-      }
-    }
-
-    // Skip per-file labels when only the total is displayed.
-    if (!showDetail) {
-      return {
-        filePath,
-        filenameLabel: '',
-        filenameLength: 0,
+  if (snapshot) {
+    for (const { filePath, size, compressedSize } of fileSizes) {
+      snapshot.files[normalizeFilePath(filePath)] = {
         size,
-        sizeLabel: '',
-        sizeLabelLength: 0,
-        compressedSize,
-        compressedSizeLabel: null,
+        [compression.sizeKey]: compressedSize ?? undefined,
       };
     }
+  }
 
+  const formatAsset = ({
+    filePath,
+    size,
+    compressedSize,
+  }: AssetSize): FormattedAsset => {
     // Append inline diff to sizeLabel
     let sizeLabel = calcFileSize(size);
     let sizeLabelLength = sizeLabel.length;
@@ -457,7 +436,7 @@ function printFileSizes(
 
     // Calculate size differences for inline display
     if (showDiff) {
-      const sizeData = prev?.files[normalizedPath];
+      const sizeData = prev?.files[normalizeFilePath(filePath)];
       const sizeDiff = size - (sizeData?.size ?? 0);
       if (isSignificantDiff(sizeDiff)) {
         const { label, length } = formatDiff(sizeDiff);
@@ -496,11 +475,12 @@ function printFileSizes(
     };
   };
 
-  const assets = fileSizes
-    .map(({ filePath, size, compressedSize }) =>
-      formatAsset(filePath, size, compressedSize),
-    )
-    .sort((a, b) => a.size - b.size);
+  const compareSize = (a: AssetSize, b: AssetSize) => a.size - b.size;
+  const allRows =
+    showDetail && detailLimit >= fileSizes.length
+      ? fileSizes.map(formatAsset).sort(compareSize)
+      : undefined;
+  const assets = allRows ?? fileSizes.slice().sort(compareSize);
 
   if (assets.length === 0) {
     return { logs };
@@ -587,9 +567,8 @@ function printFileSizes(
   };
 
   if (showDetail) {
-    const displayedAssets = assets.slice(
-      Math.max(0, assets.length - detailLimit),
-    );
+    const displayedAssets =
+      allRows ?? assets.slice(-detailLimit).map(formatAsset);
     let maxFileLength = Math.max(
       showTotal ? totalSizeTitle.length : 0,
       fileHeader.length,
