@@ -1,7 +1,14 @@
+import { once } from 'node:events';
+import type http from 'node:http';
+import net from 'node:net';
 import { basename } from 'node:path';
 import { expect, test } from '@e2e/helper';
+import {
+  createRsbuild,
+  type RsbuildPlugin,
+  type RsbuildPreviewServer,
+} from '@rsbuild/core';
 import { findFile, getRandomPort } from '@rstackjs/test-utils';
-import type { RsbuildPlugin, RsbuildPreviewServer } from '@rsbuild/core';
 
 test('should preview dist files correctly', async ({ page, buildPreview }) => {
   await buildPreview();
@@ -141,4 +148,153 @@ test('should serve multi-environment assets before returned setup middleware', a
   );
   expect(nestedServerBundleRes.status).toBe(404);
   expect(await nestedServerBundleRes.text()).toBe('<html>SSR fallback</html>');
+});
+
+test('should assign distinct ports to concurrent preview calls', async () => {
+  const basePort = await getRandomPort();
+  let enteredSetupCount = 0;
+  let releaseSetup!: () => void;
+  const allEnteredSetup = new Promise<void>((resolve) => {
+    releaseSetup = resolve;
+  });
+
+  const createInstance = (port: number) =>
+    createRsbuild({
+      cwd: import.meta.dirname,
+      config: {
+        server: {
+          host: '127.0.0.1',
+          port,
+          setup: async ({ server }) => {
+            enteredSetupCount += 1;
+            if (enteredSetupCount === 4) {
+              releaseSetup();
+            }
+            await allEnteredSetup;
+            server.middlewares.use('/ping', (_req, res) => {
+              res.end('ok');
+            });
+          },
+        },
+      },
+    });
+
+  const [rsbuild1, rsbuild2, rsbuild3, rsbuild4] = await Promise.all([
+    createInstance(basePort),
+    createInstance(basePort),
+    createInstance(0),
+    createInstance(0),
+  ]);
+
+  const servers: Array<{ close: () => Promise<void> }> = [];
+  try {
+    const [result1, result2, result3, result4] = await Promise.all([
+      rsbuild1.preview({ checkDistDir: false, getPortSilently: true }),
+      rsbuild2.preview({ checkDistDir: false, getPortSilently: true }),
+      rsbuild3.preview({ checkDistDir: false, getPortSilently: true }),
+      rsbuild4.preview({ checkDistDir: false, getPortSilently: true }),
+    ]);
+    servers.push(
+      result1.server,
+      result2.server,
+      result3.server,
+      result4.server,
+    );
+
+    expect(result1.port).not.toBe(result2.port);
+    expect([result1.port, result2.port]).toContain(basePort);
+    expect(result3.port).toBeGreaterThan(0);
+    expect(result4.port).toBeGreaterThan(0);
+    expect(result3.port).not.toBe(result4.port);
+
+    const responses = await Promise.all(
+      [result1, result2, result3, result4].map((result) =>
+        fetch(`http://127.0.0.1:${result.port}/ping`),
+      ),
+    );
+    for (const res of responses) {
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe('ok');
+    }
+  } finally {
+    releaseSetup();
+    await Promise.all(servers.map((server) => server.close()));
+  }
+});
+
+test('should buffer early HTTP and upgrade requests until preview server is ready', async () => {
+  let earlyHttpPromise: Promise<Response> | undefined;
+  let earlyUpgradeResponsePromise: Promise<string> | undefined;
+  let earlySocket: net.Socket | undefined;
+
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: '127.0.0.1',
+        port: 0,
+        setup: async ({ server }) => {
+          const requestQueued = once(server.httpServer!, 'request');
+          const upgradeQueued = once(server.httpServer!, 'upgrade');
+
+          earlyHttpPromise = fetch(
+            `http://127.0.0.1:${server.port}/early-check`,
+          );
+
+          earlySocket = net.connect({ host: '127.0.0.1', port: server.port });
+          await once(earlySocket, 'connect');
+          earlyUpgradeResponsePromise = new Promise<string>((resolve) => {
+            earlySocket!.once('data', (chunk) => resolve(chunk.toString()));
+          });
+          earlySocket.write(
+            'GET /early-ws HTTP/1.1\r\n' +
+              'Host: 127.0.0.1\r\n' +
+              'Connection: Upgrade\r\n' +
+              'Upgrade: websocket\r\n' +
+              '\r\n',
+          );
+
+          await Promise.all([requestQueued, upgradeQueued]);
+
+          return () => {
+            server.middlewares.use('/early-check', (_req, res) => {
+              res.end('ready');
+            });
+            server.httpServer!.on(
+              'upgrade',
+              (_req: http.IncomingMessage, socket: net.Socket) => {
+                socket.write(
+                  'HTTP/1.1 101 Switching Protocols\r\n' +
+                    'Upgrade: websocket\r\n' +
+                    'Connection: Upgrade\r\n' +
+                    '\r\n',
+                );
+                socket.end();
+              },
+            );
+          };
+        },
+      },
+    },
+  });
+
+  let previewServer: { close: () => Promise<void> } | undefined;
+  try {
+    const result = await rsbuild.preview({
+      checkDistDir: false,
+      getPortSilently: true,
+    });
+    previewServer = result.server;
+
+    const earlyRes = await earlyHttpPromise!;
+    expect(earlyRes.status).toBe(200);
+    expect(await earlyRes.text()).toBe('ready');
+
+    expect(await earlyUpgradeResponsePromise!).toContain(
+      '101 Switching Protocols',
+    );
+  } finally {
+    earlySocket?.destroy();
+    await previewServer?.close();
+  }
 });
