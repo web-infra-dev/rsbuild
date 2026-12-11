@@ -1,4 +1,4 @@
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
@@ -143,6 +143,40 @@ test('should bind an HTTP server directly and retry on EADDRINUSE', async () => 
     await getServerTerminator(server)();
     await new Promise<void>((resolve) => blocker.close(() => resolve()));
   }
+});
+
+test('should keep retrying port 0 on EADDRINUSE instead of incrementing to port 1', async () => {
+  const attemptedPorts: number[] = [];
+  const fakeServer = Object.assign(new EventEmitter(), {
+    listen(options: { port: number }) {
+      attemptedPorts.push(options.port);
+      if (attemptedPorts.length === 1) {
+        const error = Object.assign(new Error('address already in use'), {
+          code: 'EADDRINUSE',
+        });
+        queueMicrotask(() => {
+          fakeServer.emit('error', error);
+        });
+      } else {
+        queueMicrotask(() => {
+          fakeServer.emit('listening');
+        });
+      }
+      return fakeServer;
+    },
+    address() {
+      return { port: 43210 };
+    },
+  }) as unknown as net.Server;
+
+  const port = await listenServer(fakeServer, {
+    host: '127.0.0.1',
+    port: 0,
+    strictPort: true,
+  });
+
+  expect(port).toBe(43210);
+  expect(attemptedPorts).toEqual([0, 0]);
 });
 
 test('should inherit lastPort for port 0 and fall back to port 0 when occupied', async () => {
