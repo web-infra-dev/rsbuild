@@ -1184,43 +1184,47 @@ export type SourceMap = {
   extract?: SourceMapExtract;
 };
 
+export interface CSSModulesConfig {
+  /**
+   * Controls which JavaScript keys CSS Modules export for local class names.
+   * @default 'camel-case'
+   */
+  exportsConvention?: Rspack.CssGeneratorExportsConvention;
+  /**
+   * The template for generated CSS Modules class names.
+   * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
+   */
+  localIdentName?: string;
+  /**
+   * The default scope of selectors in CSS Modules. In pure mode, each
+   * selector must contain at least one local class or ID.
+   * @default 'local'
+   */
+  mode?: 'local' | 'global' | 'pure';
+  /**
+   * CSS Modules always provide named exports for class names.
+   * Set to true to expose only named exports. By default, the module also
+   * provides a default export containing the class name mapping.
+   * @default false
+   */
+  namedExports?: boolean;
+}
+
 export interface CSSConfig {
   /**
    * Emit CSS as a linked stylesheet or inject it into a style element at runtime.
    * @default 'link'
    */
   exportType?: 'link' | 'style';
-  /** Configure CSS Modules behavior for built-in CSS. */
-  modules?: {
-    /**
-     * Controls which JavaScript keys CSS Modules export for local class names.
-     * @default 'camel-case'
-     */
-    exportsConvention?: Rspack.CssGeneratorExportsConvention;
-    /**
-     * The template for generated CSS Modules class names.
-     * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
-     */
-    localIdentName?: string;
-    /**
-     * The default scope of selectors in CSS Modules. In pure mode, each
-     * selector must contain at least one local class or ID.
-     * @default 'local'
-     */
-    mode?: 'local' | 'global' | 'pure';
-    /**
-     * CSS Modules always provide named exports for class names.
-     * Set to true to expose only named exports. By default, the module also
-     * provides a default export containing the class name mapping.
-     * @default false
-     */
-    namedExports?: boolean;
-  };
+  /**
+   * Configure CSS Modules behavior for built-in CSS, or set to `false` to disable CSS Modules.
+   */
+  modules?: false | CSSModulesConfig;
 }
 
 export type NormalizedCSSConfig = {
   exportType: NonNullable<CSSConfig['exportType']>;
-  modules: Required<NonNullable<CSSConfig['modules']>>;
+  modules: false | Required<CSSModulesConfig>;
 };
 
 export type CSSModulesLocalsConvention =

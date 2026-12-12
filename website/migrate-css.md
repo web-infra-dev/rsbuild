@@ -119,6 +119,22 @@ export default {
 
 The legacy `'icss'` value and per-file mode callback have no direct equivalent in `css.modules.mode`.
 
+## Migrate `output.cssModules.auto: false`
+
+Replace `output.cssModules.auto: false` with `css.modules: false` to disable CSS Modules for built-in CSS.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      auto: false,
+-    },
++  css: {
++    modules: false,
+  },
+};
+```
+
 ## Inline CSS Modules
 
 The legacy CSS pipeline kept class names such as `.button` unchanged in the CSS text returned by `.module.css?inline`. With `css: true`, that text uses the same scoped class names as the module's JavaScript export.
