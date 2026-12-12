@@ -18,6 +18,7 @@
 
 import type {
   Chunk,
+  ChunkGroup,
   Compilation,
   Compiler,
   RspackPluginInstance,
@@ -183,9 +184,13 @@ function generateLinks(
   // get all chunks
   const extractedChunks = extractChunks(compilation, options.type);
 
+  const rootNames =
+    HTMLCount !== 1 && options.type !== 'all-assets'
+      ? new Map<ChunkGroup, string>()
+      : undefined;
   const htmlChunks =
     // Handle all chunks.
-    options.type === 'all-assets' || HTMLCount === 1
+    rootNames === undefined
       ? extractedChunks
       : // Only handle chunks imported by this HtmlRspackPlugin.
         extractedChunks.filter((chunk) =>
@@ -193,6 +198,7 @@ function generateLinks(
             chunk: chunk as Chunk,
             compilation,
             htmlPluginData: data,
+            rootNames,
             pluginOptions: options,
           }),
         );

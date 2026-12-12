@@ -23,6 +23,7 @@ interface DoesChunkBelongToHtmlOptions {
   chunk: Chunk;
   compilation?: Compilation;
   htmlPluginData: HtmlRspackPlugin.BeforeAssetTagGenerationData;
+  rootNames?: Map<ChunkGroup, string>;
   pluginOptions?: ResourceHintsOptions;
 }
 
@@ -94,11 +95,12 @@ function isChunksFiltered(
 export function doesChunkBelongToHtml({
   chunk,
   htmlPluginData,
+  rootNames,
 }: DoesChunkBelongToHtmlOptions): boolean {
   const { options } = htmlPluginData.plugin;
 
   // find the chunk belongs
-  const chunkNames = recursiveChunkEntryNames(chunk);
+  const chunkNames = recursiveChunkEntryNames(chunk, rootNames);
 
   return chunkNames.some((chunkName) =>
     isChunksFiltered(chunkName, options?.chunks, options?.excludeChunks),
