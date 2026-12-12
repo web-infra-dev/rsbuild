@@ -16,7 +16,12 @@
  * limitations under the License.
  */
 
-import type { Compilation, Compiler, RspackPluginInstance } from '@rspack/core';
+import type {
+  ChunkGroup,
+  Compilation,
+  Compiler,
+  RspackPluginInstance,
+} from '@rspack/core';
 import { castArray, isFunction, upperFirst } from '../../helpers';
 import { getAssetNames } from '../../helpers/compilation';
 import { ensureAssetPrefix } from '../../helpers/url';
@@ -188,14 +193,16 @@ function collectHintFiles(
   }
 
   const chunks = extractChunks(compilation, options.type);
+  const rootNames = HTMLCount === 1 ? undefined : new Map<ChunkGroup, string>();
   const htmlChunks =
-    HTMLCount === 1
+    rootNames === undefined
       ? chunks
       : chunks.filter((chunk) =>
           doesChunkBelongToHtml({
             chunk,
             compilation,
             htmlPluginData: data,
+            rootNames,
             pluginOptions: options,
           }),
         );
