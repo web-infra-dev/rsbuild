@@ -27,37 +27,44 @@ interface DoesChunkBelongToHtmlOptions {
   pluginOptions?: ResourceHintsOptions;
 }
 
-function recursiveChunkGroup(
-  chunkGroup: ChunkGroup,
-  visited: Set<ChunkGroup>,
-  names: Set<string>,
+function someChunkEntryName(
+  chunk: Chunk,
+  match: (name: string) => boolean,
   rootNames?: Map<ChunkGroup, string>,
-): void {
-  const cachedName = rootNames?.get(chunkGroup);
-  if (cachedName !== undefined) {
-    names.add(cachedName);
-    return;
-  }
+): boolean {
+  const visited = new Set<ChunkGroup>();
 
-  // Check shared ancestors and circular references only once per chunk.
-  if (visited.has(chunkGroup)) {
-    return;
-  }
-  visited.add(chunkGroup);
-
-  const parents = chunkGroup.getParents();
-  if (!parents.length) {
-    const { name } = chunkGroup;
-    if (name) {
-      rootNames?.set(chunkGroup, name);
-      names.add(name);
+  function visit(group: ChunkGroup): boolean {
+    const cachedName = rootNames?.get(group);
+    if (cachedName !== undefined) {
+      return match(cachedName);
     }
-    return;
+
+    // Parent groups may be shared or cyclic.
+    if (visited.has(group)) {
+      return false;
+    }
+    visited.add(group);
+
+    const parents = group.getParents();
+    if (parents.length) {
+      return parents.some(visit);
+    }
+
+    const { name } = group;
+    if (!name) {
+      return false;
+    }
+    rootNames?.set(group, name);
+    return match(name);
   }
 
-  for (const parent of parents) {
-    recursiveChunkGroup(parent, visited, names, rootNames);
+  for (const group of chunk.groupsIterable) {
+    if (visit(group)) {
+      return true;
+    }
   }
+  return false;
 }
 
 export function recursiveChunkEntryNames(
@@ -65,12 +72,14 @@ export function recursiveChunkEntryNames(
   rootNames?: Map<ChunkGroup, string>,
 ): string[] {
   const names = new Set<string>();
-  const visited = new Set<ChunkGroup>();
-
-  for (const chunkGroup of chunk.groupsIterable) {
-    recursiveChunkGroup(chunkGroup, visited, names, rootNames);
-  }
-
+  someChunkEntryName(
+    chunk,
+    (name) => {
+      names.add(name);
+      return false;
+    },
+    rootNames,
+  );
   return [...names];
 }
 
@@ -99,10 +108,9 @@ export function doesChunkBelongToHtml({
 }: DoesChunkBelongToHtmlOptions): boolean {
   const { options } = htmlPluginData.plugin;
 
-  // find the chunk belongs
-  const chunkNames = recursiveChunkEntryNames(chunk, rootNames);
-
-  return chunkNames.some((chunkName) =>
-    isChunksFiltered(chunkName, options?.chunks, options?.excludeChunks),
+  return someChunkEntryName(
+    chunk,
+    (name) => isChunksFiltered(name, options?.chunks, options?.excludeChunks),
+    rootNames,
   );
 }
