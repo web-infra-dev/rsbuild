@@ -480,7 +480,12 @@ function printFileSizes(
     showDetail && detailLimit >= fileSizes.length
       ? fileSizes.map(formatAsset).sort(compareSize)
       : undefined;
-  const assets = allRows ?? fileSizes.slice().sort(compareSize);
+  // Custom total callbacks receive the assets in size order.
+  const assets =
+    allRows ??
+    (showDetail || typeof options.total === 'function'
+      ? fileSizes.slice().sort(compareSize)
+      : fileSizes);
 
   if (assets.length === 0) {
     return { logs };
