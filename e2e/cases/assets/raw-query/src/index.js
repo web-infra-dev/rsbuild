@@ -1,5 +1,6 @@
 import normalSvg from '@e2e/assets/circle.svg?not-raw';
 import rawSvg from '@e2e/assets/circle.svg?raw';
+import { bar } from './bar.ts';
 import rawTs4 from './bar.ts?other=value&raw';
 import rawTs1 from './bar.ts?raw';
 import rawTs2 from './bar.ts?raw=1';
@@ -15,5 +16,6 @@ window.rawTs1 = rawTs1;
 window.rawTs2 = rawTs2;
 window.rawTs3 = rawTs3;
 window.rawTs4 = rawTs4;
+window.normalTs = bar();
 window.rawTsx = rawTsx;
 window.normalJs = normalJs;

@@ -3,6 +3,7 @@ import {
   CSS_REGEX,
   INLINE_QUERY_REGEX,
   LOADER_PATH,
+  RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
 } from '../constants';
 import { getFilename } from '../helpers';
@@ -69,7 +70,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .resourceQuery(RAW_QUERY_REGEX)
-          .type('asset/source');
+          .type('asset/source')
+          .set('as', RAW_MATCH_PATH);
 
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
