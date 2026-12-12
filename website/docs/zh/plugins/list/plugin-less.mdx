@@ -135,6 +135,21 @@ pluginLess({
 
 详见 [Rspack 并行 loader](https://rspack.rs/zh/config/module-rules#rulesuseparallel)。
 
+### cache
+
+- **类型：** `boolean`
+- **默认值：** `false`
+
+控制是否为 `less-loader` 开启 loader 级别缓存。在配合 [performance.buildCache](/config/performance/build-cache)（或开发模式下的内存缓存）启用时，Rspack 会缓存 `less-loader` 的编译结果，从而跳过未变更 Less 模块的重复编译。
+
+```ts
+pluginLess({
+  cache: true,
+});
+```
+
+详见 [Rspack - Loader cache](https://rspack.rs/zh/guide/features/loader#loader-cache)。
+
 ## 修改 Less 版本
 
 在某些场景下，如果你需要使用特定的 Less 版本，而不是使用 Rsbuild 内置的 Less v4，可以在项目中安装需要使用的 Less 版本，并通过 `less-loader` 的 `implementation` 选项设置。
