@@ -17,13 +17,13 @@
  */
 
 import type {
-  Chunk,
   ChunkGroup,
   Compilation,
   Compiler,
   RspackPluginInstance,
 } from '@rspack/core';
 import { castArray, isFunction, upperFirst } from '../../helpers';
+import { getAssetNames } from '../../helpers/compilation';
 import { ensureAssetPrefix } from '../../helpers/url';
 import type {
   HtmlRspackPlugin,
@@ -173,29 +173,33 @@ function mergeResourceHints(
   return links;
 }
 
-function generateLinks(
+function shouldHintFile(file: string, isDev: boolean): boolean {
+  return !file.endsWith('.map') && !(isDev && file.endsWith('.hot-update.js'));
+}
+
+function collectHintFiles(
   options: ResourceHintsOptions,
-  type: LinkType,
   compilation: Compilation,
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
-): HtmlRspackPlugin.HtmlTagObject[] {
-  // get all chunks
-  const extractedChunks = extractChunks(compilation, options.type);
+): string[] {
+  if (options.type === 'all-assets') {
+    // Linked legal comments are emitted as separate *.LICENSE.txt assets and
+    // should not be hinted.
+    return getAssetNames(compilation).filter(
+      (file) => !file.endsWith('.LICENSE.txt') && shouldHintFile(file, isDev),
+    );
+  }
 
-  const rootNames =
-    HTMLCount !== 1 && options.type !== 'all-assets'
-      ? new Map<ChunkGroup, string>()
-      : undefined;
+  const chunks = extractChunks(compilation, options.type);
+  const rootNames = HTMLCount === 1 ? undefined : new Map<ChunkGroup, string>();
   const htmlChunks =
-    // Handle all chunks.
     rootNames === undefined
-      ? extractedChunks
-      : // Only handle chunks imported by this HtmlRspackPlugin.
-        extractedChunks.filter((chunk) =>
+      ? chunks
+      : chunks.filter((chunk) =>
           doesChunkBelongToHtml({
-            chunk: chunk as Chunk,
+            chunk,
             compilation,
             htmlPluginData: data,
             rootNames,
@@ -204,28 +208,28 @@ function generateLinks(
         );
 
   const uniqueFiles = new Set<string>();
-
   for (const chunk of htmlChunks) {
-    // Related assets are inside auxiliaryFiles.
     for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
       for (const file of files) {
-        // Exclude source maps and development hot-update files.
-        if (
-          (isDev && file.endsWith('.hot-update.js')) ||
-          file.endsWith('.map')
-        ) {
-          continue;
+        if (shouldHintFile(file, isDev)) {
+          uniqueFiles.add(file);
         }
-        uniqueFiles.add(file);
       }
     }
   }
+  return [...uniqueFiles];
+}
 
-  const filteredFiles = applyFilter(
-    [...uniqueFiles],
-    options.include,
-    options.exclude,
-  );
+function generateLinks(
+  options: ResourceHintsOptions,
+  type: LinkType,
+  compilation: Compilation,
+  data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
+  HTMLCount: number,
+  isDev: boolean,
+): HtmlRspackPlugin.HtmlTagObject[] {
+  const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
+  const filteredFiles = applyFilter(files, options.include, options.exclude);
 
   // Sort to ensure the output is predictable.
   const sortedFilteredFiles = filteredFiles.sort();
