@@ -422,6 +422,9 @@ function printFileSizes(
     }
   }
 
+  let lastFolder:
+    { path: string | undefined; label: string; length: number } | undefined;
+
   const formatAsset = ({
     filePath,
     size,
@@ -454,14 +457,23 @@ function printFileSizes(
     }
 
     const separatorIndex = filePath.lastIndexOf('/');
-    const folderLabel =
-      separatorIndex === -1
-        ? rootFolderLabel
-        : `${path.join(relativeDistPath, filePath.slice(0, separatorIndex))}${path.sep}`;
+    const folder =
+      separatorIndex === -1 ? undefined : filePath.slice(0, separatorIndex);
+    if (!lastFolder || lastFolder.path !== folder) {
+      const label =
+        folder === undefined
+          ? rootFolderLabel
+          : `${path.join(relativeDistPath, folder)}${path.sep}`;
+      lastFolder = {
+        path: folder,
+        label: color.dim(label),
+        length: label.length,
+      };
+    }
     const filename =
       separatorIndex === -1 ? filePath : filePath.slice(separatorIndex + 1);
-    const filenameLabel = color.dim(folderLabel) + coloringAssetName(filename);
-    const filenameLength = folderLabel.length + filename.length;
+    const filenameLabel = lastFolder.label + coloringAssetName(filename);
+    const filenameLength = lastFolder.length + filename.length;
 
     return {
       filePath,
