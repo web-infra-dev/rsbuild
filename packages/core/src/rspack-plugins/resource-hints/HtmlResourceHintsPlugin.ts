@@ -137,18 +137,13 @@ function filterResourceHints(
   );
 }
 
-function getResourceHintKey(
-  resourceHint: HtmlRspackPlugin.HtmlTagObject,
-): string {
-  return `${resourceHint.attributes.rel}:${resourceHint.attributes.href}`;
-}
-
 function mergeResourceHints(
   resourceHintGroups: ResourceHintGroup[],
   scripts: HtmlRspackPlugin.HtmlTagObject[],
 ): HtmlRspackPlugin.HtmlTagObject[] {
   const links: HtmlRspackPlugin.HtmlTagObject[] = [];
-  const seen = new Set<string>();
+  // Each plugin instance generates hints for a single rel.
+  const seen = new Set<HtmlRspackPlugin.HtmlTagObject['attributes']['href']>();
   let scriptSources: Set<string | boolean | null | undefined> | undefined;
 
   for (const { links: groupLinks, dedupe } of resourceHintGroups) {
@@ -160,12 +155,12 @@ function mergeResourceHints(
     }
 
     for (const link of filteredLinks) {
-      const key = getResourceHintKey(link);
-      if (seen.has(key)) {
+      const { href } = link.attributes;
+      if (seen.has(href)) {
         continue;
       }
 
-      seen.add(key);
+      seen.add(href);
       links.push(link);
     }
   }
