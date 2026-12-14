@@ -142,9 +142,8 @@ function mergeResourceHints(
   scripts: HtmlRspackPlugin.HtmlTagObject[],
 ): HtmlRspackPlugin.HtmlTagObject[] {
   const links: HtmlRspackPlugin.HtmlTagObject[] = [];
-  type Href = HtmlRspackPlugin.HtmlTagObject['attributes']['href'];
-  const preload = new Set<Href>();
-  const prefetch = new Set<Href>();
+  // Each plugin instance generates hints for a single rel.
+  const seen = new Set<HtmlRspackPlugin.HtmlTagObject['attributes']['href']>();
   let scriptSources: Set<string | boolean | null | undefined> | undefined;
 
   for (const { links: groupLinks, dedupe } of resourceHintGroups) {
@@ -156,8 +155,7 @@ function mergeResourceHints(
     }
 
     for (const link of filteredLinks) {
-      const { href, rel } = link.attributes;
-      const seen = rel === 'preload' ? preload : prefetch;
+      const { href } = link.attributes;
       if (seen.has(href)) {
         continue;
       }

@@ -251,7 +251,9 @@ test('should generate preload link with include array', async ({ build }) => {
   ).toBeTruthy();
 });
 
-test('should generate preload link with options array', async ({ build }) => {
+test('should deduplicate overlapping preload options and keep matching prefetch links', async ({
+  build,
+}) => {
   const rsbuild = await build({
     config: {
       plugins: [pluginReact()],
@@ -261,6 +263,7 @@ test('should generate preload link with options array', async ({ build }) => {
         },
       },
       performance: {
+        prefetch: true,
         preload: [
           {
             include: /\.js$/,
@@ -294,13 +297,9 @@ test('should generate preload link with options array', async ({ build }) => {
   // test.js, icon.png, main.js
   expect(content.match(/rel="preload"/g)?.length).toBe(3);
 
-  expect(
-    content.includes(
-      `<link href="${asyncFileName.slice(
-        asyncFileName.indexOf('/static/js/async/'),
-      )}" rel="preload" as="script">`,
-    ),
-  ).toBeTruthy();
+  const href = asyncFileName.slice(asyncFileName.indexOf('/static/js/async/'));
+  expect(content).toContain(`<link href="${href}" rel="preload" as="script">`);
+  expect(content).toContain(`<link href="${href}" rel="prefetch">`);
 
   expect(
     content.includes(
