@@ -14,7 +14,7 @@
   "devDependencies": {
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-preact": "^2.1.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }

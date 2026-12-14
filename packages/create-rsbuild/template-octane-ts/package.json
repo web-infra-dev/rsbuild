@@ -15,8 +15,8 @@
   "devDependencies": {
     "@octanejs/rsbuild-plugin": "^0.2.14",
     "@rsbuild/core": "^2.3.10",
-    "@tsrx/typescript-plugin": "^0.7.25",
-    "@types/node": "^26.6.11",
+    "@tsrx/typescript-plugin": "^0.7.28",
+    "@types/node": "^26.6.12",
     "typescript": "^5.9.3"
   }
 }
