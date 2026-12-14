@@ -63,7 +63,7 @@ export default {
   tools: {
     rspack: (config, { env }) => {
       if (env === 'development') {
-        config.devtool = 'cheap-module-eval-source-map';
+        config.devtool = 'eval-cheap-module-source-map';
       }
       return config;
     },
@@ -120,7 +120,7 @@ export default {
   tools: {
     bundlerChain: (chain, { env }) => {
       if (env === 'development') {
-        chain.devtool('cheap-module-eval-source-map');
+        chain.devtool('eval-cheap-module-source-map');
       }
     },
   },
