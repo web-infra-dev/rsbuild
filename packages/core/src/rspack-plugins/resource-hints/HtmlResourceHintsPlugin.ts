@@ -52,8 +52,12 @@ interface Attributes {
   crossorigin?: string;
 }
 
+interface ResourceHint extends HtmlRspackPlugin.HtmlTagObject {
+  attributes: Attributes;
+}
+
 interface ResourceHintGroup {
-  links: HtmlRspackPlugin.HtmlTagObject[];
+  links: ResourceHint[];
   dedupe: boolean;
 }
 
@@ -129,9 +133,9 @@ const applyFilter = (
 };
 
 function filterResourceHints(
-  resourceHints: HtmlRspackPlugin.HtmlTagObject[],
+  resourceHints: ResourceHint[],
   scriptSources: ReadonlySet<string | boolean | null | undefined>,
-): HtmlRspackPlugin.HtmlTagObject[] {
+): ResourceHint[] {
   return resourceHints.filter(
     (resourceHint) => !scriptSources.has(resourceHint.attributes.href),
   );
@@ -143,7 +147,7 @@ function mergeResourceHints(
 ): HtmlRspackPlugin.HtmlTagObject[] {
   const links: HtmlRspackPlugin.HtmlTagObject[] = [];
   // Each plugin instance generates hints for a single rel.
-  const seen = new Set<HtmlRspackPlugin.HtmlTagObject['attributes']['href']>();
+  const seen = new Set<string>();
   let scriptSources: Set<string | boolean | null | undefined> | undefined;
 
   for (const { links: groupLinks, dedupe } of resourceHintGroups) {
@@ -222,13 +226,13 @@ function generateLinks(
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
-): HtmlRspackPlugin.HtmlTagObject[] {
+): ResourceHint[] {
   const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
   const filteredFiles = applyFilter(files, options.include, options.exclude);
 
   // Sort to ensure the output is predictable.
   const sortedFilteredFiles = filteredFiles.sort();
-  const links: HtmlRspackPlugin.HtmlTagObject[] = [];
+  const links: ResourceHint[] = [];
   const { publicPath, crossOriginLoading } = compilation.outputOptions;
 
   for (const file of sortedFilteredFiles) {
