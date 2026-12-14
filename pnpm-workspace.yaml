@@ -99,7 +99,7 @@ catalog:
   'mrmime': '^2.0.1'
   'open': '^11.0.4'
   'path-serializer': '0.8.1'
-  'playwright': '1.65.2'
+  'playwright': '1.66.0'
   'postcss': '^8.5.35'
   'postcss-load-config': '6.0.1'
   'postcss-loader': '8.2.2'
