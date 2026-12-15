@@ -316,6 +316,7 @@ async function getFileSizes(
   options: PrintFileSizeOptions,
   compilation: Rspack.Compilation,
   processAssets: AssetProcessor,
+  onAssetsRead: () => void,
 ) {
   if (
     (options.detail === false || options.detail === 0) &&
@@ -332,6 +333,7 @@ async function getFileSizes(
   const includedNames = exclude
     ? names
     : names.filter((name) => !EXCLUDE_ASSET_REGEX.test(getFilePath(name)));
+  let unread = includedNames.length;
   await processAssets(includedNames, async (assetName, index) => {
     const filePath = getFilePath(assetName);
 
@@ -342,6 +344,9 @@ async function getFileSizes(
         ? value.buffer()
         : undefined;
     const size = content === undefined ? value.size() : content.length;
+    if (--unread === 0) {
+      onAssetsRead();
+    }
 
     if (exclude || include) {
       const publicAsset: PrintFileSizeAsset = {
@@ -741,13 +746,23 @@ export const pluginFileSize = (context: InternalContext): RsbuildPlugin => ({
             ) {
               return;
             }
+            // Rspack can release Sources after emit. Once all reads finish,
+            // compression can continue on the buffers while Rspack writes files.
+            let onAssetsRead!: () => void;
+            const assetsRead = new Promise<void>((resolve) => {
+              onAssetsRead = resolve;
+            });
             fileSizeResults[index] = getFileSizes(
               normalizeConfig(config),
               compilation,
               processAssets,
+              onAssetsRead,
             );
-            // Report errors after the build, without preventing asset emission.
-            await fileSizeResults[index].catch(() => {});
+            // Empty or failed batches may finish without reading every asset.
+            // onAfterBuild reports any error from the original promise.
+            await Promise.race([assetsRead, fileSizeResults[index]]).catch(
+              () => {},
+            );
           },
         );
       });
