@@ -6,9 +6,10 @@ import {
   RAW_QUERY_REGEX,
 } from '../constants';
 import { getFilename } from '../helpers';
-import type { RsbuildPlugin, Rspack } from '../types';
+import type { NormalizedCSSConfig, RsbuildPlugin, Rspack } from '../types';
 import {
   createPostCSSTransform,
+  type CSSRule,
   getCSSChunkFilename,
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
@@ -26,6 +27,52 @@ const ignoreCssConflictingOrderWarning: Rspack.IgnoreWarnings[number] = (
   warning.name === 'Conflicting order' &&
   Boolean(warning.file && CSS_FILE_REGEX.test(warning.file));
 
+function configureCSSRule(
+  rule: CSSRule,
+  modules: NormalizedCSSConfig['modules'],
+  parser: Rspack.CssParserOptions,
+  generator?: Rspack.CssGeneratorOptions,
+): void {
+  rule.resolve.preferRelative(true);
+  if (!modules) {
+    rule.type('css').parser(parser);
+    if (generator) {
+      rule.generator(generator);
+    }
+    return;
+  }
+
+  const moduleParser: Rspack.CssAutoOrModuleParserOptions = {
+    ...parser,
+    // Keep container names so a child can query a container declared in another CSS Module.
+    container: false,
+    // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
+    customIdents: false,
+    // With dashedIdents: false, a CSS Module keeps names like --accent so
+    // other stylesheets can use var(--accent) and JS can set it by name.
+    dashedIdents: false,
+    // Keep CSS @function names so functions declared in one CSS Module can be called from another.
+    function: false,
+    // Keep grid area and line names so a child can target areas declared in another CSS Module.
+    grid: false,
+  };
+  if (modules.mode === 'pure') {
+    moduleParser.pure = true;
+  }
+
+  rule
+    .type('css/auto')
+    .parser(moduleParser)
+    .generator({
+      exportsConvention: modules.exportsConvention,
+      localIdentName: modules.localIdentName,
+      ...generator,
+    });
+  if (modules.mode === 'global') {
+    rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
+  }
+}
+
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
   setup(api) {
@@ -41,27 +88,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const { exportType, modules } = config.css;
         const namedExports = modules ? modules.namedExports : false;
 
-        let moduleParserOptions:
-          Rspack.CssAutoOrModuleParserOptions | undefined;
-        if (modules) {
-          moduleParserOptions = {
-            // Keep container names so a child can query a container declared in another CSS Module.
-            container: false,
-            // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
-            customIdents: false,
-            // With dashedIdents: false, a CSS Module keeps names like --accent so
-            // other stylesheets can use var(--accent) and JS can set it by name.
-            dashedIdents: false,
-            // Keep CSS @function names so functions declared in one CSS Module can be called from another.
-            function: false,
-            // Keep grid area and line names so a child can target areas declared in another CSS Module.
-            grid: false,
-          };
-          if (modules.mode === 'pure') {
-            moduleParserOptions.pure = true;
-          }
-        }
-
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
         cssRule
@@ -75,16 +101,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
-          .resourceQuery(INLINE_QUERY_REGEX)
-          .type(modules ? 'css/auto' : 'css')
-          .parser({ exportType: 'text', ...moduleParserOptions });
-        if (modules) {
-          inlineRule.generator({
-            exportsConvention: modules.exportsConvention,
-            localIdentName: modules.localIdentName,
-          });
-        }
-        inlineRule.resolve.preferRelative(true);
+          .resourceQuery(INLINE_QUERY_REGEX);
+        configureCSSRule(inlineRule, modules, { exportType: 'text' });
 
         const emitCss = config.output.emitCss ?? utils.target === 'web';
         if (exportType === 'link' && !emitCss) {
@@ -102,17 +120,25 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             .loader(path.join(LOADER_PATH, 'ignoreCssLoader.mjs'));
         }
 
-        const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-        mainRule
-          .type(modules ? 'css/auto' : 'css')
-          .parser({ exportType, namedExports, ...moduleParserOptions })
-          .sideEffects(true)
-          .resolve.preferRelative(true);
-        if (modules && modules.mode === 'global') {
-          for (const rule of [mainRule, inlineRule]) {
-            rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
-          }
+        const mainRule = cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN)
+          .sideEffects(true);
+        let mainGenerator: Rspack.CssGeneratorOptions | undefined;
+        if (config.output.emitCss === false) {
+          mainGenerator = { exportsOnly: true };
+        } else if (config.output.emitCss === true && exportType === 'link') {
+          mainGenerator = { exportsOnly: false };
         }
+        if (exportType === 'style') {
+          mainGenerator = { ...mainGenerator, runtimePublicPath: true };
+        }
+        configureCSSRule(
+          mainRule,
+          modules,
+          { exportType, namedExports },
+          mainGenerator,
+        );
+
         if (config.tools.lightningcssLoader !== false) {
           const loader = 'builtin:lightningcss-loader';
           const cssEnvironment = getWebEnvironmentForNode(utils) ?? environment;
@@ -142,26 +168,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             );
         }
         await applyPostCSS(utils, mainRule, inlineRule);
-
-        const generator:
-          Rspack.CssGeneratorOptions | Rspack.CssModuleGeneratorOptions =
-          modules
-            ? {
-                exportsConvention: modules.exportsConvention,
-                localIdentName: modules.localIdentName,
-              }
-            : {};
-        if (config.output.emitCss === false) {
-          generator.exportsOnly = true;
-        } else if (config.output.emitCss === true && exportType === 'link') {
-          generator.exportsOnly = false;
-        }
-        if (exportType === 'style') {
-          generator.runtimePublicPath = true;
-        }
-        if (Object.keys(generator).length > 0) {
-          mainRule.generator(generator);
-        }
 
         if (exportType === 'link') {
           const { distPath } = config.output;
