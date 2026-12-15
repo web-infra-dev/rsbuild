@@ -153,7 +153,13 @@ function calcCompressedSize(
         ? zlib.createBrotliCompress({
             params: { [zlib.constants.BROTLI_PARAM_QUALITY]: level },
           })
-        : zlib.createGzip({ level });
+        : zlib.createGzip({
+            level,
+            // Larger chunks reduce callbacks for large bundles. At level 0,
+            // the chunk size can change the number of stored blocks and bytes.
+            chunkSize:
+              level !== 0 && input.length >= 256 * 1024 ? 64 * 1024 : undefined,
+          });
     let size = 0;
     // Only the size is needed; avoid retaining and concatenating compressed data.
     stream.on('data', (chunk: Buffer) => {

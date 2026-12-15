@@ -1,5 +1,6 @@
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { buffer } from 'node:stream/consumers';
 import zlib from 'node:zlib';
 import { expect, test } from '@e2e/helper';
 import type { RsbuildPlugin } from '@rsbuild/core';
@@ -336,6 +337,30 @@ for (const [type, level] of [
     );
   });
 }
+
+test('should preserve the gzip size of large assets at level zero', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      tools: {
+        htmlPlugin: { templateContent: 'x'.repeat(256 * 1024) },
+      },
+      performance: {
+        printFileSize: {
+          compressed: { type: 'gzip', level: 0 },
+          detail: false,
+          include: ({ name }) => name === 'index.html',
+          total: ({ totalGzipSize }) => `Gzip bytes: ${totalGzipSize}`,
+        },
+      },
+    },
+  });
+
+  const html = await readFile(join(rsbuild.distPath, 'index.html'));
+  const compressed = await buffer(zlib.createGzip({ level: 0 }).end(html));
+  await rsbuild.expectLog(`Gzip bytes: ${compressed.length}`);
+});
 
 test('should print Brotli details and total', async ({ build }) => {
   const rsbuild = await build({
