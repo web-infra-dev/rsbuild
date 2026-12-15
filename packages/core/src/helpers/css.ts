@@ -25,6 +25,7 @@ export const normalizeCssOptions = (
       modules === false
         ? false
         : {
+            exclude: modules?.exclude?.map(normalizeRuleConditionPath) ?? [],
             exportsConvention: modules?.exportsConvention ?? 'camel-case',
             include: modules?.include?.map(normalizeRuleConditionPath) ?? [],
             localIdentName:

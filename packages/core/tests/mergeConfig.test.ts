@@ -15,15 +15,18 @@ describe('mergeRsbuildConfig', () => {
     });
   });
 
-  it('should concatenate css.modules.include conditions', () => {
-    const pattern = /\.scoped\.css$/;
-    const match = (file: string) => file.endsWith('.local.css');
-    const config = mergeRsbuildConfig(
-      { css: { modules: { include: [pattern] } } },
-      { css: { modules: { include: [match] } } },
-    );
-    expect(config.css).toEqual({ modules: { include: [pattern, match] } });
-  });
+  it.each(['include', 'exclude'])(
+    'should concatenate css.modules.%s conditions',
+    (key) => {
+      const pattern = /\.scoped\.css$/;
+      const match = (file: string) => file.endsWith('.local.css');
+      const config = mergeRsbuildConfig(
+        { css: { modules: { [key]: [pattern] } } },
+        { css: { modules: { [key]: [match] } } },
+      );
+      expect(config.css).toEqual({ modules: { [key]: [pattern, match] } });
+    },
+  );
 
   it('should merge and clone config objects from another realm', () => {
     const config: RsbuildConfig = runInNewContext(`({

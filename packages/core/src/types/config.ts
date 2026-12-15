@@ -1186,6 +1186,12 @@ export type SourceMap = {
 
 export interface CSSModulesConfig {
   /**
+   * Treat matching files as ordinary CSS, even if they match `include` or
+   * the default CSS Modules filename patterns.
+   * @default []
+   */
+  exclude?: RuleSetCondition[];
+  /**
    * Controls which JavaScript keys CSS Modules export for local class names.
    * @default 'camel-case'
    */
