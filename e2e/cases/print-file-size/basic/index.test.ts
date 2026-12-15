@@ -12,6 +12,32 @@ test('should print file size after building by default', async ({ build }) => {
   expect(extractFileSizeLogs(rsbuild.logs)).toMatchSnapshot();
 });
 
+test('should finish emitting assets while gzip is still pending', async ({
+  build,
+}) => {
+  const gzip = zlib.createGzip().pause();
+  const createGzip = rs.spyOn(zlib, 'createGzip').mockReturnValueOnce(gzip);
+  const plugin: RsbuildPlugin = {
+    name: 'resume-gzip',
+    setup(api) {
+      api.onAfterEnvironmentCompile(() => {
+        gzip.resume();
+      });
+    },
+  };
+
+  try {
+    const rsbuild = await build({
+      config: { plugins: [plugin] },
+    });
+
+    expect(gzip.readableEnded).toBe(true);
+    expect(extractFileSizeLogs(rsbuild.logs)).toContain('Gzip');
+  } finally {
+    createGzip.mockRestore();
+  }
+});
+
 test('should print size of multiple environments correctly', async ({
   build,
 }) => {
