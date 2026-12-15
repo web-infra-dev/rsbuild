@@ -14,7 +14,9 @@ test('should give exclude precedence over include for regular and inline imports
 }) => {
   await buildPreview({
     config: {
-      css: { modules: { include: [/\.css$/] } },
+      css: {
+        modules: { include: [/\.css$/] },
+      },
     },
   });
 
@@ -29,7 +31,9 @@ test('should skip dependencies of excluded modules and export included classes o
 }) => {
   await build({
     config: {
-      css: { modules: { include: [/\.css$/] } },
+      css: {
+        modules: { include: [/\.css$/] },
+      },
       output: { target: 'node' },
       source: {
         entry: { index: './src/node.js' },
