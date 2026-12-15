@@ -75,6 +75,7 @@ export type {
   CSSConfig,
   CSSLoaderOptions,
   CSSModules,
+  CSSModulesConfig,
   CSSModulesLocalsConvention,
   DataUriLimit,
   Decorators,

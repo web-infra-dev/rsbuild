@@ -44,6 +44,39 @@ describe('environment config', () => {
     expect(environments.legacy.css).toBe(false);
   });
 
+  it('should normalize css.modules: false and allow environments to override it', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        mode: 'production',
+        css: { modules: false },
+        environments: {
+          inherited: {},
+          reenabled: { css: { modules: {} } },
+        },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toEqual({
+      exportType: 'link',
+      modules: false,
+    });
+    expect(environments.inherited.css).toEqual({
+      exportType: 'link',
+      modules: false,
+    });
+    expect(environments.reenabled.css).toEqual({
+      exportType: 'link',
+      modules: {
+        exportsConvention: 'camel-case',
+        localIdentName: '[local]-[hash:base64:6]',
+        mode: 'local',
+        namedExports: false,
+      },
+    });
+  });
+
   it.each(['root', 'environment'])(
     'should warn once for legacy CSS Modules options set at the %s level',
     async (level) => {

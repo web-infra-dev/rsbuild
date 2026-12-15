@@ -38,26 +38,28 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const { config } = environment;
         if (!config.css) return;
 
-        const {
-          exportType,
-          modules: { exportsConvention, localIdentName, mode, namedExports },
-        } = config.css;
+        const { exportType, modules } = config.css;
+        const namedExports = modules ? modules.namedExports : false;
 
-        const moduleParserOptions: Rspack.CssAutoOrModuleParserOptions = {
-          // Keep container names so a child can query a container declared in another CSS Module.
-          container: false,
-          // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
-          customIdents: false,
-          // With dashedIdents: false, a CSS Module keeps names like --accent so
-          // other stylesheets can use var(--accent) and JS can set it by name.
-          dashedIdents: false,
-          // Keep CSS @function names so functions declared in one CSS Module can be called from another.
-          function: false,
-          // Keep grid area and line names so a child can target areas declared in another CSS Module.
-          grid: false,
-        };
-        if (mode === 'pure') {
-          moduleParserOptions.pure = true;
+        let moduleParserOptions:
+          Rspack.CssAutoOrModuleParserOptions | undefined;
+        if (modules) {
+          moduleParserOptions = {
+            // Keep container names so a child can query a container declared in another CSS Module.
+            container: false,
+            // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
+            customIdents: false,
+            // With dashedIdents: false, a CSS Module keeps names like --accent so
+            // other stylesheets can use var(--accent) and JS can set it by name.
+            dashedIdents: false,
+            // Keep CSS @function names so functions declared in one CSS Module can be called from another.
+            function: false,
+            // Keep grid area and line names so a child can target areas declared in another CSS Module.
+            grid: false,
+          };
+          if (modules.mode === 'pure') {
+            moduleParserOptions.pure = true;
+          }
         }
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
@@ -74,16 +76,23 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX)
-          .type('css/auto')
-          .parser({ exportType: 'text', ...moduleParserOptions })
-          .generator({ exportsConvention, localIdentName });
+          .type(modules ? 'css/auto' : 'css')
+          .parser({ exportType: 'text', ...moduleParserOptions });
+        if (modules) {
+          inlineRule.generator({
+            exportsConvention: modules.exportsConvention,
+            localIdentName: modules.localIdentName,
+          });
+        }
         inlineRule.resolve.preferRelative(true);
 
         const emitCss = config.output.emitCss ?? utils.target === 'web';
         if (exportType === 'link' && !emitCss) {
           // CSS imported by another stylesheet can still contribute to a ?inline string.
           const rule = cssRule.oneOf('css-non-emitted');
-          rule.exclude.add(CSS_MODULES_REGEX);
+          if (modules) {
+            rule.exclude.add(CSS_MODULES_REGEX);
+          }
           rule
             .dependency(['esm', 'commonjs'])
             .type('css')
@@ -95,11 +104,11 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
         mainRule
-          .type('css/auto')
+          .type(modules ? 'css/auto' : 'css')
           .parser({ exportType, namedExports, ...moduleParserOptions })
           .sideEffects(true)
           .resolve.preferRelative(true);
-        if (mode === 'global') {
+        if (modules && modules.mode === 'global') {
           for (const rule of [mainRule, inlineRule]) {
             rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
           }
@@ -134,10 +143,14 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         }
         await applyPostCSS(utils, mainRule, inlineRule);
 
-        const generator: Rspack.CssModuleGeneratorOptions = {
-          exportsConvention,
-          localIdentName,
-        };
+        const generator:
+          Rspack.CssGeneratorOptions | Rspack.CssModuleGeneratorOptions =
+          modules
+            ? {
+                exportsConvention: modules.exportsConvention,
+                localIdentName: modules.localIdentName,
+              }
+            : {};
         if (config.output.emitCss === false) {
           generator.exportsOnly = true;
         } else if (config.output.emitCss === true && exportType === 'link') {
@@ -146,7 +159,9 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         if (exportType === 'style') {
           generator.runtimePublicPath = true;
         }
-        mainRule.generator(generator);
+        if (Object.keys(generator).length > 0) {
+          mainRule.generator(generator);
+        }
 
         if (exportType === 'link') {
           const { distPath } = config.output;
