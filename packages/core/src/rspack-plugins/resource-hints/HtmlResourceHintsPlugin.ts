@@ -56,6 +56,15 @@ interface ResourceHint extends HtmlRspackPlugin.HtmlTagObject {
   attributes: Attributes;
 }
 
+type PreloadCache = Map<
+  string,
+  {
+    publicPath: Compilation['outputOptions']['publicPath'];
+    href: string;
+    as: ResourceType;
+  }
+>;
+
 interface ResourceHintGroup {
   links: ResourceHint[];
   dedupe: boolean;
@@ -226,6 +235,7 @@ function generateLinks(
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
+  preloadCache?: PreloadCache,
 ): ResourceHint[] {
   const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
   const filteredFiles = applyFilter(files, options.include, options.exclude);
@@ -236,19 +246,19 @@ function generateLinks(
   const { publicPath, crossOriginLoading } = compilation.outputOptions;
 
   for (const file of sortedFilteredFiles) {
-    const href = ensureAssetPrefix(file, publicPath);
+    const cached = preloadCache?.get(file);
+    const reuse = cached && cached.publicPath === publicPath;
+    const href = reuse ? cached.href : ensureAssetPrefix(file, publicPath);
     const attributes: Attributes = {
       href,
       rel: type,
     };
 
     if (type === 'preload') {
-      // If we're preloading this resource (as opposed to prefetching),
-      // then we need to set the 'as' attribute correctly.
-      attributes.as = getResourceType({
-        href,
-        file,
-      });
+      attributes.as = reuse ? cached.as : getResourceType({ href, file });
+      if (preloadCache && !reuse) {
+        preloadCache.set(file, { publicPath, href, as: attributes.as });
+      }
 
       // On the off chance that we have a cross-origin 'href' attribute,
       // set crossOrigin on the <link> to trigger CORS mode. Non-CORS
@@ -316,6 +326,14 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
       const pluginHooks = this.getHTMLPlugin().getCompilationHooks(compilation);
       const pluginName = `HTML${upperFirst(this.type)}Plugin`;
 
+      // Pages can share URL parsing, but each page filters and mutates its own tags.
+      const preloadCache: PreloadCache | undefined =
+        this.type === 'preload' &&
+        this.HTMLCount > 1 &&
+        this.options.some((option) => option.type === 'all-assets')
+          ? new Map()
+          : undefined;
+
       pluginHooks.beforeAssetTagGeneration.tap(pluginName, (data) => {
         this.resourceHints = this.options.map((option) => ({
           links: generateLinks(
@@ -325,6 +343,7 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
             data,
             this.HTMLCount,
             this.isDev,
+            option.type === 'all-assets' ? preloadCache : undefined,
           ),
           dedupe: option.dedupe !== false,
         }));

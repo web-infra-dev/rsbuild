@@ -379,3 +379,40 @@ test('should not generate preload link for inlined assets with test option', asy
   // image.png
   expect(content.match(/rel="preload" as="/g)?.length).toBe(1);
 });
+
+test('should deduplicate all-assets preloads separately for each page', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      plugins: [pluginReact()],
+      source: {
+        entry: {
+          first: join(fixtures, 'src/page1/index.ts'),
+          second: join(fixtures, 'src/page2/index.ts'),
+        },
+      },
+      output: {
+        assetPrefix: '/assets/',
+        filenameHash: false,
+      },
+      performance: {
+        preload: {
+          type: 'all-assets',
+          include: /\/(first|second)\.js$/,
+        },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles();
+  const first = getFileContent(files, 'first.html');
+  const second = getFileContent(files, 'second.html');
+  const preload = (name: string) =>
+    `<link href="/assets/static/js/${name}.js" rel="preload" as="script">`;
+
+  expect(first).toContain(preload('second'));
+  expect(first).not.toContain(preload('first'));
+  expect(second).toContain(preload('first'));
+  expect(second).not.toContain(preload('second'));
+});
