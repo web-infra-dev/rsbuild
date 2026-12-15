@@ -51,7 +51,7 @@ function configureCSSRule(
     moduleRule = rule.rule('css-modules').type('css/module');
     moduleRule.include.add(CSS_MODULES_REGEX).merge(modules.include);
     if (modules.mode === 'global') {
-      // Keep parser options on css/module until Rspack respects them on css/global.
+      // TODO: Use css/global directly once Rspack respects its rule-level parser options.
       // https://github.com/web-infra-dev/rspack/issues/17421
       moduleRule.rule('global').type('css/global');
     }
