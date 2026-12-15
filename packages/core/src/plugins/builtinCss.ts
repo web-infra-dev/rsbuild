@@ -34,12 +34,27 @@ function configureCSSRule(
   generator?: Rspack.CssGeneratorOptions,
 ): void {
   rule.resolve.preferRelative(true);
-  if (!modules) {
+
+  let moduleRule: CSSRule;
+  if (modules && modules.include.length === 0) {
+    moduleRule = rule.type('css/auto');
+    if (modules.mode === 'global') {
+      rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
+    }
+  } else {
     rule.type('css').parser(parser);
     if (generator) {
       rule.generator(generator);
     }
-    return;
+    if (!modules) return;
+
+    moduleRule = rule.rule('css-modules').type('css/module');
+    moduleRule.include.add(CSS_MODULES_REGEX).merge(modules.include);
+    if (modules.mode === 'global') {
+      // Keep parser options on css/module until Rspack respects them on css/global.
+      // https://github.com/web-infra-dev/rspack/issues/17421
+      moduleRule.rule('global').type('css/global');
+    }
   }
 
   const moduleParser: Rspack.CssAutoOrModuleParserOptions = {
@@ -60,17 +75,11 @@ function configureCSSRule(
     moduleParser.pure = true;
   }
 
-  rule
-    .type('css/auto')
-    .parser(moduleParser)
-    .generator({
-      exportsConvention: modules.exportsConvention,
-      localIdentName: modules.localIdentName,
-      ...generator,
-    });
-  if (modules.mode === 'global') {
-    rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
-  }
+  moduleRule.parser(moduleParser).generator({
+    exportsConvention: modules.exportsConvention,
+    localIdentName: modules.localIdentName,
+    ...generator,
+  });
 }
 
 export const pluginBuiltinCss = (): RsbuildPlugin => ({
@@ -109,7 +118,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           // CSS imported by another stylesheet can still contribute to a ?inline string.
           const rule = cssRule.oneOf('css-non-emitted');
           if (modules) {
-            rule.exclude.add(CSS_MODULES_REGEX);
+            rule.exclude.add(CSS_MODULES_REGEX).merge(modules.include);
           }
           rule
             .dependency(['esm', 'commonjs'])
