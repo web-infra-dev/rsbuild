@@ -40,6 +40,21 @@ export type ResourceType =
   | 'worker'
   | 'video';
 
+// Match a file path up to its extension, before any query or fragment.
+// Let URL handle schemes, protocol-relative URLs and paths that need normalization.
+const ASSET_PATH_REGEX = /^(?!\/\/|\s)[^:?#\\\p{Control}]*\.\w+(?=[?#]|$)/u;
+
+function getPathname(input: string): string {
+  if (input.startsWith('https://') || input.startsWith('http://')) {
+    return new URL(input).pathname;
+  }
+
+  return (
+    ASSET_PATH_REGEX.exec(input)?.[0] ??
+    new URL(input, 'https://example.com').pathname
+  );
+}
+
 export function getResourceType({
   href,
   file,
@@ -47,16 +62,15 @@ export function getResourceType({
   href: string;
   file: string;
 }): ResourceType {
-  // If `as` value is not provided in option, dynamically determine the correct
-  // value based on the suffix of filename.
-
-  // We only care about the pathname, so just use any domain when constructing the URL.
-  // Use file instead of href option because the publicPath part may be malformed.
+  // Prefer the filename because publicPath may be malformed.
   // See https://github.com/vuejs/vue-cli/issues/5672
-  const url = new URL(file || href, 'https://example.com');
-  const extension = path.extname(url.pathname).slice(1);
+  const extension = path.extname(getPathname(file || href)).slice(1);
 
-  if (['css'].includes(extension)) {
+  if (!extension || extension === 'js') {
+    return 'script';
+  }
+
+  if (extension === 'css') {
     return 'style';
   }
 
