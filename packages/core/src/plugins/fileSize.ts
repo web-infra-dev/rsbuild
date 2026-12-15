@@ -327,7 +327,6 @@ async function getFileSizes(
   const { exclude, include } = options;
   const compression = getCompression(options.compressed);
   const fileSizes: AssetSize[] = [];
-  const compilationAssets = compilation.assets;
 
   const names = getAssetNames(compilation);
   const includedNames = exclude
@@ -336,9 +335,8 @@ async function getFileSizes(
   await processAssets(includedNames, async (assetName, index) => {
     const filePath = getFilePath(assetName);
 
-    // Accessing an asset retrieves its Source through the Rust-JS bridge,
-    // so filter by filename before reading it.
-    const value = compilationAssets[assetName];
+    // Skip the compilation.assets proxy, which forwards string keys to this method.
+    const value = compilation.__internal__getAssetSource(assetName)!;
     const content =
       options.compressed && isCompressible(filePath)
         ? value.buffer()
