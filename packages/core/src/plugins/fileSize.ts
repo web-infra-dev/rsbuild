@@ -330,12 +330,11 @@ async function getFileSizes(
   const compilationAssets = compilation.assets;
 
   const names = getAssetNames(compilation);
-  await processAssets(names, async (assetName, index) => {
+  const includedNames = exclude
+    ? names
+    : names.filter((name) => !EXCLUDE_ASSET_REGEX.test(getFilePath(name)));
+  await processAssets(includedNames, async (assetName, index) => {
     const filePath = getFilePath(assetName);
-
-    if (!exclude && EXCLUDE_ASSET_REGEX.test(filePath)) {
-      return;
-    }
 
     // Accessing an asset retrieves its Source through the Rust-JS bridge,
     // so filter by filename before reading it.
@@ -371,7 +370,7 @@ async function getFileSizes(
     fileSizes[index] = { filePath, size, compressedSize };
   });
 
-  return fileSizes.filter(Boolean);
+  return exclude || include ? fileSizes.filter(Boolean) : fileSizes;
 }
 
 function printFileSizes(
