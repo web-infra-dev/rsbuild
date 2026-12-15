@@ -27,6 +27,7 @@ describe('environment config', () => {
       exportType: 'link',
       modules: {
         exportsConvention: 'camel-case',
+        include: [],
         localIdentName: '[local]-[hash:base64:6]',
         mode: 'local',
         namedExports: true,
@@ -36,12 +37,37 @@ describe('environment config', () => {
       exportType: 'link',
       modules: {
         exportsConvention: 'camel-case',
+        include: [],
         localIdentName: '[path][name]__[local]-[hash:base64:6]',
         mode: 'local',
         namedExports: true,
       },
     });
     expect(environments.legacy.css).toBe(false);
+  });
+
+  it('should append environment CSS Modules conditions to the root conditions', async () => {
+    const dir = join(import.meta.dirname, 'components');
+    const pattern = /\.scoped\.css$/;
+    const rsbuild = await createRsbuild({
+      config: {
+        css: {
+          modules: { include: [dir.replaceAll('\\', '/')] },
+        },
+        environments: {
+          web: {
+            css: { modules: { include: [pattern] } },
+          },
+        },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toMatchObject({ modules: { include: [dir] } });
+    expect(environments.web.css).toMatchObject({
+      modules: { include: [dir, pattern] },
+    });
   });
 
   it('should normalize css.modules: false and allow environments to override it', async () => {
@@ -70,6 +96,7 @@ describe('environment config', () => {
       exportType: 'link',
       modules: {
         exportsConvention: 'camel-case',
+        include: [],
         localIdentName: '[local]-[hash:base64:6]',
         mode: 'local',
         namedExports: false,

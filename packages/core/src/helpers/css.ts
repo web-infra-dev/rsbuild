@@ -6,6 +6,7 @@ import type {
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
+import { normalizeRuleConditionPath } from './path';
 
 export const getDefaultLocalIdentName = (isProd: boolean): string =>
   isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]';
@@ -25,6 +26,7 @@ export const normalizeCssOptions = (
         ? false
         : {
             exportsConvention: modules?.exportsConvention ?? 'camel-case',
+            include: modules?.include?.map(normalizeRuleConditionPath) ?? [],
             localIdentName:
               modules?.localIdentName ??
               getDefaultLocalIdentName(mode === 'production'),

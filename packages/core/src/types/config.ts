@@ -1191,6 +1191,12 @@ export interface CSSModulesConfig {
    */
   exportsConvention?: Rspack.CssGeneratorExportsConvention;
   /**
+   * Additional file paths to treat as CSS Modules alongside `.module.*` and
+   * `.modules.*`. Each condition matches the resource path.
+   * @default []
+   */
+  include?: RuleSetCondition[];
+  /**
    * The template for generated CSS Modules class names.
    * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
    */

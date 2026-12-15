@@ -135,6 +135,27 @@ export default {
 };
 ```
 
+## Migrate custom `output.cssModules.auto` conditions
+
+A regular expression or function in `output.cssModules.auto` replaced the default filename check. Use `css.modules.include` to match additional files while keeping `.module.*` and `.modules.*` as CSS Modules.
+
+For example, to also match files such as `button.scoped.css` and `card.scoped.scss`, specify just the extra pattern.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      auto: /\.(?:modules?|scoped)\.[^.]+$/,
++  css: {
++    modules: {
++      include: [/\.scoped\.[^.]+$/],
+     },
+   },
+};
+```
+
+Strings match path prefixes. To include a directory, use an absolute path with a trailing separator, such as `path.join(import.meta.dirname, 'src/components') + path.sep`. A function receives only the resource path, without the query or fragment.
+
 ## Inline CSS Modules
 
 The legacy CSS pipeline kept class names such as `.button` unchanged in the CSS text returned by `.module.css?inline`. With `css: true`, that text uses the same scoped class names as the module's JavaScript export.
