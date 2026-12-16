@@ -48,11 +48,7 @@ export function getLightningCSSLoaderOptions(
   targets: string[],
   minify: boolean,
 ): Promise<Rspack.LightningcssLoaderOptions> {
-  const userOptions =
-    typeof config.tools.lightningcssLoader === 'object'
-      ? config.tools.lightningcssLoader
-      : {};
-
+  const userOptions = config.tools.lightningcssLoader;
   const initialOptions: Rspack.LightningcssLoaderOptions = {
     targets,
     errorRecovery: true,
@@ -64,7 +60,7 @@ export function getLightningCSSLoaderOptions(
 
   return reduceConfigs<Rspack.LightningcssLoaderOptions>({
     initial: initialOptions,
-    config: userOptions,
+    config: typeof userOptions === 'boolean' ? undefined : userOptions,
   });
 }
 

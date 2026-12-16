@@ -30,3 +30,23 @@ test('should add vendor prefixes by current browserslist', async ({
     }
   });
 });
+
+test.for([false, true])(
+  'should allow a tools.lightningcssLoader callback to disable vendor prefixes with css=%s',
+  async (css, { build }) => {
+    const rsbuild = await build({
+      config: {
+        css,
+        tools: {
+          lightningcssLoader(options) {
+            options.exclude = { vendorPrefixes: true };
+          },
+        },
+      },
+    });
+
+    const content = getFileContent(rsbuild.getDistFiles(), '.css');
+    expect(content).toContain('user-select:none');
+    expect(content).not.toMatch(/-(webkit|ms)-user-select/);
+  },
+);
