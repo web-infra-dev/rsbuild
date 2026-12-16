@@ -24,8 +24,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        # run ut on macOS, as SWC cases will fail on Ubuntu CI
-        os: [macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout
