@@ -71,6 +71,10 @@ test('should write only changed assets once when writeToDisk is true', async ({
           {
             name: 'stable-asset',
             setup(api) {
+              // Use the Node output filesystem so every write goes through the spy.
+              api.onAfterCreateCompiler(({ compiler }) => {
+                compiler.outputFileSystem = fs;
+              });
               api.processAssets(
                 { stage: 'additional' },
                 ({ compilation, sources }) => {

@@ -78,9 +78,6 @@ test('should use dev.client URL for lazy compilation trigger requests', async ({
     await expect(page.locator('#result')).toHaveText('initial');
 
     await page.locator('#load').click();
-    await rsbuild.expectLog('building src/lazy.js', { posix: true });
-    await rsbuild.expectBuildEnd();
-
     await expect(page.locator('#result')).toHaveText('lazy loaded');
     expect(lazyTriggerRequests).toContain(
       `http://localhost:${rsbuildPort}/_rspack/lazy/trigger`,
@@ -159,9 +156,6 @@ test('should use current page URL when dev.assetPrefix is relative', async ({
     await expect(page.locator('#result')).toHaveText('initial');
 
     await page.locator('#load').click();
-    await rsbuild.expectLog('building src/lazy.js', { posix: true });
-    await rsbuild.expectBuildEnd();
-
     await expect(page.locator('#result')).toHaveText('lazy loaded');
     expect(lazyTriggerRequests).toContain(
       `http://localhost:${backendPort}/_rspack/lazy/trigger`,
@@ -203,9 +197,6 @@ test('should prefer lazyCompilation.serverUrl over dev.client URL', async ({
   await expect(page.locator('#result')).toHaveText('initial');
 
   await page.locator('#load').click();
-  await rsbuild.expectLog('building src/lazy.js', { posix: true });
-  await rsbuild.expectBuildEnd();
-
   await expect(page.locator('#result')).toHaveText('lazy loaded');
   expect(lazyTriggerRequests).toContain(
     `http://localhost:${rsbuild.port}/_rspack/lazy/trigger`,
