@@ -31,9 +31,11 @@ export const pluginBasic = (): RsbuildPlugin => ({
         // Disable performance hints, these logs are too complex
         chain.performance.hints(false);
 
+        // Rspack versions that require the opt-in expose it in the normalized options.
+        const { experiments } = rspack.config.getNormalizedRspackOptions({});
         chain.experiments({
           ...chain.get('experiments'),
-          newCache: true,
+          ...('newCache' in experiments && { newCache: true }),
           sourceImport: true,
         });
 
