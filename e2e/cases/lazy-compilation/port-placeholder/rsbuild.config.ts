@@ -2,6 +2,8 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
 export default defineConfig({
+  // Cached entries skip the lazy compilation request that exercises the port placeholder.
+  performance: { buildCache: false },
   plugins: [pluginReact()],
   source: {
     entry: {
