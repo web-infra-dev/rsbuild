@@ -13,7 +13,6 @@ import type {
   Rspack,
 } from '../types';
 import {
-  createPostCSSTransform,
   type CSSRule,
   getCSSChunkFilename,
   getCSSOutputFilename,
@@ -21,6 +20,7 @@ import {
   getWebEnvironmentForNode,
 } from './cssShared';
 import { parseMinifyOptions } from './minimize';
+import type { PostCSSTransform } from './postcss';
 
 // Match the same filenames as Rspack's css/auto module type.
 const CSS_MODULES_REGEX = /\.modules?\.[^.]+$/;
@@ -99,11 +99,11 @@ function configureCSSRule(
   });
 }
 
-export const pluginBuiltinCss = (): RsbuildPlugin => ({
+export const pluginBuiltinCss = (
+  applyPostCSS: PostCSSTransform,
+): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
   setup(api) {
-    const applyPostCSS = createPostCSSTransform(api.context.rootPath);
-
     api.modifyBundlerChain({
       order: 'pre',
       handler: async (chain, utils) => {
