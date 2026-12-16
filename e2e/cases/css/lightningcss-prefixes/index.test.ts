@@ -37,6 +37,8 @@ test.for([false, true])(
     const rsbuild = await build({
       config: {
         css,
+        // The same entry was built with different in-memory loader options.
+        performance: { buildCache: false },
         tools: {
           lightningcssLoader(options) {
             options.exclude = { vendorPrefixes: true };
