@@ -1,9 +1,9 @@
 import type { AcceptedPlugin, PluginCreator } from 'postcss';
 import postcssrc from 'postcss-load-config';
 import { reduceConfigsWithContext } from 'reduce-configs';
-import { castArray, color } from '../helpers';
-import { getCompiledPath } from '../helpers/path';
-import { findWorkspaceRoot } from '../helpers/workspace';
+import { castArray, color } from '../../helpers';
+import { getCompiledPath } from '../../helpers/path';
+import { findWorkspaceRoot } from '../../helpers/workspace';
 import type {
   ModifyBundlerChainUtils,
   NormalizedEnvironmentConfig,
@@ -11,8 +11,8 @@ import type {
   PostCSSOptions,
   Rspack,
   ToolsPostCSSContext,
-} from '../types';
-import { type CSSRule, getCSSSourceMap } from './cssShared';
+} from '../../types';
+import { type CSSRule, getCSSSourceMap } from './shared';
 
 const loadPostCSSConfig = (root: string): Promise<PostCSSOptions> =>
   postcssrc({}, root, {

@@ -4,22 +4,22 @@ import {
   INLINE_QUERY_REGEX,
   LOADER_PATH,
   RAW_QUERY_REGEX,
-} from '../constants';
-import { getFilename } from '../helpers';
+} from '../../constants';
+import { getFilename } from '../../helpers';
 import type {
   CSSModulesConfig,
   NormalizedCSSConfig,
   RsbuildPlugin,
   Rspack,
-} from '../types';
+} from '../../types';
 import {
   type CSSRule,
   getCSSChunkFilename,
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
   getWebEnvironmentForNode,
-} from './cssShared';
-import { parseMinifyOptions } from './minimize';
+} from './shared';
+import { parseMinifyOptions } from '../minimize';
 import type { PostCSSTransform } from './postcss';
 
 // Match the same filenames as Rspack's css/auto module type.
