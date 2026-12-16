@@ -40,17 +40,20 @@ export type ResourceType =
   | 'worker'
   | 'video';
 
-// Match a file path up to its extension, before any query or fragment.
-// Let URL handle schemes, protocol-relative URLs and paths that need normalization.
-const ASSET_PATH_REGEX = /^(?!\/\/|\s)[^:?#\\\p{Control}]*\.\w+(?=[?#]|$)/u;
+let assetPathRegex: RegExp | undefined;
 
 function getPathname(input: string): string {
   if (input.startsWith('https://') || input.startsWith('http://')) {
     return new URL(input).pathname;
   }
 
+  // Match the path before any query or fragment. Explicit control character
+  // ranges avoid the startup cost of parsing \p{Control}.
+  // rslint-disable-next-line no-control-regex
+  assetPathRegex ??= /^(?!\/\/|\s)[^:?#\\\x00-\x1F\x7F-\x9F]*\.\w+(?=[?#]|$)/;
+
   return (
-    ASSET_PATH_REGEX.exec(input)?.[0] ??
+    assetPathRegex.exec(input)?.[0] ??
     new URL(input, 'https://example.com').pathname
   );
 }
