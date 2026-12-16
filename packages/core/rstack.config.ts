@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { nodeMinifyConfig } from '@scripts/config/lib';
 import { baseConfig } from '@scripts/config/test';
 import { define as rstack } from 'rstack';
 import { type Rsbuild, type Rspack, rspack } from 'rstack/lib';
@@ -15,6 +14,19 @@ export const define = {
 
 const fullyMinifiedChunks =
   /^(?:chokidar|connect-next|http-proxy-middleware|launch-editor-middleware|manifest-plugin|memfs|open|tinyglobby|ws)\.js$/;
+
+const keepNames = { keep_fnames: true, keep_classnames: true };
+const nodeMinimizerOptions = {
+  mangle: keepNames,
+  minify: false,
+  compress: {
+    ...keepNames,
+    // Avoid inlining named functions out of stack traces.
+    inline: false,
+    collapse_vars: false,
+    reduce_vars: false,
+  },
+};
 
 const regexpMap: Record<string, RegExp> = {};
 
@@ -210,8 +222,8 @@ rstack.lib({
               include: fullyMinifiedChunks,
             },
             {
-              ...nodeMinifyConfig.jsOptions,
               exclude: fullyMinifiedChunks,
+              minimizerOptions: nodeMinimizerOptions,
             },
           ],
         },
