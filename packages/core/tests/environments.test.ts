@@ -26,6 +26,7 @@ describe('environment config', () => {
     expect(css).toEqual({
       exportType: 'link',
       modules: {
+        exclude: [],
         exportsConvention: 'camel-case',
         include: [],
         localIdentName: '[local]-[hash:base64:6]',
@@ -36,6 +37,7 @@ describe('environment config', () => {
     expect(environments.web.css).toEqual({
       exportType: 'link',
       modules: {
+        exclude: [],
         exportsConvention: 'camel-case',
         include: [],
         localIdentName: '[path][name]__[local]-[hash:base64:6]',
@@ -48,15 +50,22 @@ describe('environment config', () => {
 
   it('should append environment CSS Modules conditions to the root conditions', async () => {
     const dir = join(import.meta.dirname, 'components');
-    const pattern = /\.scoped\.css$/;
+    const legacy = join(dir, 'legacy');
+    const scopedPattern = /\.scoped\.css$/;
+    const globalPattern = /\.global\.css$/;
     const rsbuild = await createRsbuild({
       config: {
         css: {
-          modules: { include: [dir.replaceAll('\\', '/')] },
+          modules: {
+            include: [dir.replaceAll('\\', '/')],
+            exclude: [legacy.replaceAll('\\', '/')],
+          },
         },
         environments: {
           web: {
-            css: { modules: { include: [pattern] } },
+            css: {
+              modules: { include: [scopedPattern], exclude: [globalPattern] },
+            },
           },
         },
       },
@@ -64,9 +73,14 @@ describe('environment config', () => {
     await rsbuild.initConfigs();
 
     const { css, environments } = rsbuild.getNormalizedConfig();
-    expect(css).toMatchObject({ modules: { include: [dir] } });
+    expect(css).toMatchObject({
+      modules: { include: [dir], exclude: [legacy] },
+    });
     expect(environments.web.css).toMatchObject({
-      modules: { include: [dir, pattern] },
+      modules: {
+        include: [dir, scopedPattern],
+        exclude: [legacy, globalPattern],
+      },
     });
   });
 
@@ -95,6 +109,7 @@ describe('environment config', () => {
     expect(environments.reenabled.css).toEqual({
       exportType: 'link',
       modules: {
+        exclude: [],
         exportsConvention: 'camel-case',
         include: [],
         localIdentName: '[local]-[hash:base64:6]',

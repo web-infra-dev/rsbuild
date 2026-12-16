@@ -6,7 +6,12 @@ import {
   RAW_QUERY_REGEX,
 } from '../constants';
 import { getFilename } from '../helpers';
-import type { NormalizedCSSConfig, RsbuildPlugin, Rspack } from '../types';
+import type {
+  CSSModulesConfig,
+  NormalizedCSSConfig,
+  RsbuildPlugin,
+  Rspack,
+} from '../types';
 import {
   createPostCSSTransform,
   type CSSRule,
@@ -27,6 +32,16 @@ const ignoreCssConflictingOrderWarning: Rspack.IgnoreWarnings[number] = (
   warning.name === 'Conflicting order' &&
   Boolean(warning.file && CSS_FILE_REGEX.test(warning.file));
 
+function getCSSModulesCondition({
+  include,
+  exclude,
+}: Required<CSSModulesConfig>): Rspack.RuleSetCondition {
+  const paths = include.length
+    ? [CSS_MODULES_REGEX, ...include]
+    : CSS_MODULES_REGEX;
+  return exclude.length ? { and: [paths, { not: exclude }] } : paths;
+}
+
 function configureCSSRule(
   rule: CSSRule,
   modules: NormalizedCSSConfig['modules'],
@@ -36,7 +51,7 @@ function configureCSSRule(
   rule.resolve.preferRelative(true);
 
   let moduleRule: CSSRule;
-  if (modules && modules.include.length === 0) {
+  if (modules && !modules.include.length && !modules.exclude.length) {
     moduleRule = rule.type('css/auto');
     if (modules.mode === 'global') {
       rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
@@ -48,8 +63,10 @@ function configureCSSRule(
     }
     if (!modules) return;
 
-    moduleRule = rule.rule('css-modules').type('css/module');
-    moduleRule.include.add(CSS_MODULES_REGEX).merge(modules.include);
+    moduleRule = rule
+      .rule('css-modules')
+      .test(getCSSModulesCondition(modules))
+      .type('css/module');
     if (modules.mode === 'global') {
       // TODO: Use css/global directly once Rspack respects its rule-level parser options.
       // https://github.com/web-infra-dev/rspack/issues/17421
@@ -118,7 +135,7 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
           // CSS imported by another stylesheet can still contribute to a ?inline string.
           const rule = cssRule.oneOf('css-non-emitted');
           if (modules) {
-            rule.exclude.add(CSS_MODULES_REGEX).merge(modules.include);
+            rule.exclude.add(getCSSModulesCondition(modules));
           }
           rule
             .dependency(['esm', 'commonjs'])
