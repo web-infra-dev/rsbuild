@@ -33,7 +33,6 @@ export const pluginBasic = (): RsbuildPlugin => ({
 
         chain.experiments({
           ...chain.get('experiments'),
-          newCache: true,
           sourceImport: true,
         });
 

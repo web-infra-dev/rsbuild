@@ -62,12 +62,12 @@ async function testSourceMapType(
   ]);
 }
 
-const productionDevtools: Rspack.Configuration['devtool'][] = [
+const productionDevtools = [
   'source-map',
   'nosources-source-map',
   'hidden-nosources-source-map',
   'hidden-source-map',
-];
+] as const;
 
 for (const devtool of productionDevtools) {
   test(`should generate correct "${devtool}" source map in build`, async ({
