@@ -36,21 +36,21 @@ export default {
       copyDts: true,
       beforeBundle(task) {
         // ws declarations are provided by @types/ws.
-      task.depPath = dirname(
-        fileURLToPath(import.meta.resolve('@types/ws/package.json')),
-      );
+        task.depPath = dirname(
+          fileURLToPath(import.meta.resolve('@types/ws/package.json')),
+        );
+      },
+      afterBundle(task) {
+        // The emitted package.json takes its version from @types/ws, not from
+        // the ws runtime bundled in dist. Drop it so security scanners do not
+        // report this types-only folder as a vulnerable copy of ws.
+        replaceFileContent(join(task.distPath, 'package.json'), (content) => {
+          const pkg = JSON.parse(content);
+          delete pkg.version;
+          return JSON.stringify(pkg);
+        });
+      },
     },
-    afterBundle(task) {
-      // The emitted package.json takes its version from @types/ws, not from
-      // the ws runtime bundled in dist. Drop it so security scanners do not
-      // report this types-only folder as a vulnerable copy of ws.
-      replaceFileContent(join(task.distPath, 'package.json'), (content) => {
-        const pkg = JSON.parse(content);
-        delete pkg.version;
-        return JSON.stringify(pkg);
-      });
-    },
-  },
     {
       name: 'cors',
       dtsOnly: true,
