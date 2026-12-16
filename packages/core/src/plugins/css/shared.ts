@@ -6,7 +6,7 @@ import type {
   NormalizedEnvironmentConfig,
   Rspack,
   RspackChain,
-} from '../types';
+} from '../../types';
 
 export type CSSRule = RspackChain.Rule<RspackChain.Rule>;
 
