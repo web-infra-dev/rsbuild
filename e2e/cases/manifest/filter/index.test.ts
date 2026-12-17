@@ -5,6 +5,11 @@ import { getFileContent } from '@rstackjs/test-utils';
 for (const [assetPrefix, manifestPath, entryPath] of [
   [undefined, '/static/js/index.js', '/static/js/index.js'],
   ['./', './static/js/index.js', 'static/js/index.js'],
+  [
+    'http-assets/',
+    'http-assets/static/js/index.js',
+    'http-assets/static/js/index.js',
+  ],
 ] as const) {
   test(`should filter manifest files with assetPrefix ${assetPrefix ?? '(default)'}`, async ({
     build,

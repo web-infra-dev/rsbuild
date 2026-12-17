@@ -266,6 +266,15 @@ describe('ensureAssetPrefix', () => {
     expect(ensureAssetPrefix('/foo/bar.js', '/')).toBe('/foo/bar.js');
   });
 
+  it('should distinguish HTTP schemes from relative directory names', () => {
+    expect(ensureAssetPrefix('app.js', 'https-static/')).toBe(
+      'https-static/app.js',
+    );
+    expect(ensureAssetPrefix('app.js', 'HTTPS://cdn.example.com/')).toBe(
+      'HTTPS://cdn.example.com/app.js',
+    );
+  });
+
   it('should handle absolute URLs', () => {
     expect(ensureAssetPrefix('/foo/bar.js', ASSET_PREFIX)).toBe(
       'https://www.example.com/static/foo/bar.js',

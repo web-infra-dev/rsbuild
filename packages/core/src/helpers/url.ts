@@ -11,8 +11,7 @@ export const addTrailingSlash = (s: string): string =>
   s.endsWith('/') ? s : `${s}/`;
 
 // Determine if the string is a URL
-export const isURL = (str: string): boolean =>
-  str.startsWith('http') || str.startsWith('//');
+export const isURL = (str: string): boolean => /^(?:https?:)?\/\//i.test(str);
 
 export const urlJoin = (base: string, path: string) => {
   const [urlProtocol, baseUrl] = base.split('://');
@@ -47,12 +46,12 @@ export const ensureAssetPrefix = (
     return url;
   }
 
-  if (assetPrefix.startsWith('http')) {
-    return urlJoin(assetPrefix, url);
-  }
-
   if (assetPrefix.startsWith('//')) {
     return urlJoin(`https:${assetPrefix}`, url).replace('https:', '');
+  }
+
+  if (isURL(assetPrefix)) {
+    return urlJoin(assetPrefix, url);
   }
 
   return posix.join(assetPrefix, url);
