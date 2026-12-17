@@ -66,12 +66,7 @@ function configureCSSRule(
     moduleRule = rule
       .rule('css-modules')
       .test(getCSSModulesCondition(modules))
-      .type('css/module');
-    if (modules.mode === 'global') {
-      // TODO: Use css/global directly once Rspack respects its rule-level parser options.
-      // https://github.com/web-infra-dev/rspack/issues/17421
-      moduleRule.rule('global').type('css/global');
-    }
+      .type(modules.mode === 'global' ? 'css/global' : 'css/module');
   }
 
   const moduleParser: Rspack.CssAutoOrModuleParserOptions = {
