@@ -26,17 +26,18 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
     return isProd ? 'source-map' : 'cheap-module-source-map';
   }
 
-  const devtool = sourceMap.js ?? (isProd ? false : 'cheap-module-source-map');
-  if (devtool === false && sourceMap.css) {
+  const jsDevtool =
+    sourceMap.js ?? (isProd ? false : 'cheap-module-source-map');
+  if (jsDevtool === false && sourceMap.css) {
     return [{ type: 'css', use: 'source-map' }];
   }
 
   // A string devtool applies to both JavaScript and built-in CSS.
-  if (typeof devtool === 'string' && !sourceMap.css && config.css) {
-    return [{ type: 'javascript', use: devtool }];
+  if (typeof jsDevtool === 'string' && !sourceMap.css && config.css) {
+    return [{ type: 'javascript', use: jsDevtool }];
   }
 
-  return devtool;
+  return jsDevtool;
 };
 
 export const pluginSourceMap = (): RsbuildPlugin => ({
