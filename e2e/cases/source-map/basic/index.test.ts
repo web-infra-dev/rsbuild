@@ -148,6 +148,29 @@ test('should generate source map correctly in dev', async ({ dev }) => {
   expect(jsMap.mappings).not.toBeUndefined();
 });
 
+test.for(['dev', 'build'] as const)(
+  'should generate only JS source maps with built-in CSS in %s',
+  async (mode, { devOnly, build }) => {
+    const rsbuild =
+      mode === 'dev'
+        ? await devOnly({ config: { css: true } })
+        : await build({
+            config: {
+              css: true,
+              output: {
+                sourceMap: { js: 'source-map', css: false },
+              },
+            },
+          });
+
+    const files = rsbuild.getDistFiles({ sourceMaps: true });
+    expect(findFiles(files, '.js.map').length).toBeGreaterThan(0);
+    expect(getFileContent(files, '.js')).toContain('sourceMappingURL=');
+    expect(findFiles(files, '.css.map')).toHaveLength(0);
+    expect(getFileContent(files, '.css')).not.toContain('sourceMappingURL=');
+  },
+);
+
 test('should generate source maps only for CSS files', async ({ build }) => {
   const rsbuild = await build({
     config: {
