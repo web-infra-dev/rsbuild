@@ -171,6 +171,26 @@ test.for(['dev', 'build'] as const)(
   },
 );
 
+test('should inline source maps only for JS when injecting styles', async ({
+  buildPreview,
+  page,
+}) => {
+  const rsbuild = await buildPreview({
+    config: {
+      css: { exportType: 'style' },
+      output: {
+        sourceMap: { js: 'inline-source-map', css: false },
+      },
+    },
+  });
+
+  const js = getFileContent(rsbuild.getDistFiles(), '.js');
+  expect(js).toContain('//# sourceMappingURL=data:');
+  const style = page.locator('head style');
+  await expect(style).toContainText('body');
+  await expect(style).not.toContainText('sourceMappingURL=');
+});
+
 test('should generate source maps only for CSS files', async ({ build }) => {
   const rsbuild = await build({
     config: {
