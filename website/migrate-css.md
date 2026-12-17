@@ -119,6 +119,61 @@ export default {
 
 The legacy `'icss'` value and per-file mode callback have no direct equivalent in `css.modules.mode`.
 
+## Migrate `output.cssModules.auto: false`
+
+Replace `output.cssModules.auto: false` with `css.modules: false` to disable CSS Modules for built-in CSS.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      auto: false,
+-    },
++  css: {
++    modules: false,
+  },
+};
+```
+
+## Migrate custom `output.cssModules.auto` conditions
+
+A regular expression or function in `output.cssModules.auto` replaced the default filename check. Use `css.modules.include` to match additional files while keeping `.module.*` and `.modules.*` as CSS Modules.
+
+For example, to also match files such as `button.scoped.css` and `card.scoped.scss`, specify just the extra pattern.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      auto: /\.(?:modules?|scoped)\.[^.]+$/,
++  css: {
++    modules: {
++      include: [/\.scoped\.[^.]+$/],
+     },
+   },
+};
+```
+
+Strings match path prefixes. To include a directory, use an absolute path with a trailing separator, such as `path.join(import.meta.dirname, 'src/components') + path.sep`. A function receives only the resource path, without the query or fragment.
+
+Use `css.modules.exclude` to treat matching files as ordinary CSS. It takes precedence over both the default filename patterns and `include`. For example, `exclude: [/[\\/]legacy\.module\.css$/]` keeps the original class names in `legacy.module.css`, including when imported with `?inline`.
+
+To enable CSS Modules for all stylesheets outside `node_modules`, combine `include` and `exclude`.
+
+```diff title="rsbuild.config.ts"
+export default {
+-  output: {
+-    cssModules: {
+-      auto: (file) => !/[\\/]node_modules[\\/]/.test(file),
++  css: {
++    modules: {
++      include: [/.*/],
++      exclude: [/[\\/]node_modules[\\/]/],
+     },
+   },
+};
+```
+
 ## Inline CSS Modules
 
 The legacy CSS pipeline kept class names such as `.button` unchanged in the CSS text returned by `.module.css?inline`. With `css: true`, that text uses the same scoped class names as the module's JavaScript export.

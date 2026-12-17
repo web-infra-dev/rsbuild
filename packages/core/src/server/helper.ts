@@ -490,7 +490,9 @@ export const listenServer = async (
         );
       }
       lastError = e;
-      port++;
+      if (original !== 0) {
+        port++;
+      }
       attempts++;
     }
   }

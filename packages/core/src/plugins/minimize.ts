@@ -9,7 +9,7 @@ import type {
   OneOrMany,
   RsbuildPlugin,
 } from '../types';
-import { getLightningCSSLoaderOptions } from './cssShared';
+import { getLightningCSSLoaderOptions } from './css/shared';
 
 const CONSOLE_METHODS = [
   'assert',

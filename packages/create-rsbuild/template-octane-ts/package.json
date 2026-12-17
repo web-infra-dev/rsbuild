@@ -10,13 +10,13 @@
     "typecheck": "tsrx-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "octane": "^0.31.0"
+    "octane": "^0.35.0"
   },
   "devDependencies": {
-    "@octanejs/rsbuild-plugin": "^0.2.14",
-    "@rsbuild/core": "^2.3.10",
-    "@tsrx/typescript-plugin": "^0.7.25",
-    "@types/node": "^26.6.11",
+    "@octanejs/rsbuild-plugin": "^0.3.3",
+    "@rsbuild/core": "^2.4.0-beta.0",
+    "@tsrx/typescript-plugin": "^0.7.28",
+    "@types/node": "^26.6.12",
     "typescript": "^5.9.3"
   }
 }

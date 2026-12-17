@@ -27,4 +27,13 @@ describe('getResourceType', () => {
       }),
     ).toBe('track');
   });
+
+  it.each([
+    ['资源/my font@2x.woff2?v=1#icon.png', 'font'],
+    ['https://cdn.example.com/theme.css?file=app.js', 'style'],
+    ['//example.css', 'script'],
+    ['theme.css/nested/..', 'style'],
+  ])('should infer the resource type from the pathname of %s', (file, type) => {
+    expect(getResourceType({ file, href: file })).toBe(type);
+  });
 });

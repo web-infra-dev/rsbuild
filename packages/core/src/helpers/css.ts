@@ -6,6 +6,7 @@ import type {
   NormalizedCSSConfig,
   RsbuildMode,
 } from '../types';
+import { normalizeRuleConditionPath } from './path';
 
 export const getDefaultLocalIdentName = (isProd: boolean): string =>
   isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]';
@@ -20,14 +21,19 @@ export const normalizeCssOptions = (
   const modules = options?.modules;
   return {
     exportType: options?.exportType ?? 'link',
-    modules: {
-      exportsConvention: modules?.exportsConvention ?? 'camel-case',
-      localIdentName:
-        modules?.localIdentName ??
-        getDefaultLocalIdentName(mode === 'production'),
-      mode: modules?.mode ?? 'local',
-      namedExports: modules?.namedExports ?? false,
-    },
+    modules:
+      modules === false
+        ? false
+        : {
+            exclude: modules?.exclude?.map(normalizeRuleConditionPath) ?? [],
+            exportsConvention: modules?.exportsConvention ?? 'camel-case',
+            include: modules?.include?.map(normalizeRuleConditionPath) ?? [],
+            localIdentName:
+              modules?.localIdentName ??
+              getDefaultLocalIdentName(mode === 'production'),
+            mode: modules?.mode ?? 'local',
+            namedExports: modules?.namedExports ?? false,
+          },
   };
 };
 

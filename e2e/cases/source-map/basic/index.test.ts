@@ -62,12 +62,12 @@ async function testSourceMapType(
   ]);
 }
 
-const productionDevtools: Rspack.Configuration['devtool'][] = [
+const productionDevtools = [
   'source-map',
   'nosources-source-map',
   'hidden-nosources-source-map',
   'hidden-source-map',
-];
+] as const;
 
 for (const devtool of productionDevtools) {
   test(`should generate correct "${devtool}" source map in build`, async ({
@@ -146,6 +146,49 @@ test('should generate source map correctly in dev', async ({ dev }) => {
     readFileSync(join(cwd, 'src/index.js'), 'utf-8'),
   );
   expect(jsMap.mappings).not.toBeUndefined();
+});
+
+test.for(['dev', 'build'] as const)(
+  'should generate only JS source maps with built-in CSS in %s',
+  async (mode, { devOnly, build }) => {
+    const rsbuild =
+      mode === 'dev'
+        ? await devOnly({ config: { css: true } })
+        : await build({
+            config: {
+              css: true,
+              output: {
+                sourceMap: { js: 'source-map', css: false },
+              },
+            },
+          });
+
+    const files = rsbuild.getDistFiles({ sourceMaps: true });
+    expect(findFiles(files, '.js.map').length).toBeGreaterThan(0);
+    expect(getFileContent(files, '.js')).toContain('sourceMappingURL=');
+    expect(findFiles(files, '.css.map')).toHaveLength(0);
+    expect(getFileContent(files, '.css')).not.toContain('sourceMappingURL=');
+  },
+);
+
+test('should inline source maps only for JS when injecting styles', async ({
+  buildPreview,
+  page,
+}) => {
+  const rsbuild = await buildPreview({
+    config: {
+      css: { exportType: 'style' },
+      output: {
+        sourceMap: { js: 'inline-source-map', css: false },
+      },
+    },
+  });
+
+  const js = getFileContent(rsbuild.getDistFiles(), '.js');
+  expect(js).toContain('//# sourceMappingURL=data:');
+  const style = page.locator('head style');
+  await expect(style).toContainText('body');
+  await expect(style).not.toContainText('sourceMappingURL=');
 });
 
 test('should generate source maps only for CSS files', async ({ build }) => {

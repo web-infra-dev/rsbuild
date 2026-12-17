@@ -83,9 +83,9 @@ export function updateSourceMappingURL({
   const { devtool } = compilation.options;
 
   if (
-    devtool
-      ? devtool.includes('inline') || devtool.includes('hidden')
-      : !hasRelatedCssMap(compilation, assetName)
+    (typeof devtool === 'string' &&
+      (devtool.includes('inline') || devtool.includes('hidden'))) ||
+    (!devtool && !hasRelatedCssMap(compilation, assetName))
   ) {
     return source;
   }

@@ -9,13 +9,13 @@
     "preview": "rsbuild preview"
   },
   "dependencies": {
-    "@solidjs/web": "^2.0.4",
-    "solid-js": "^2.0.4"
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/core": "^2.4.0-beta.0",
     "@rsbuild/plugin-solid": "^2.1.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }

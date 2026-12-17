@@ -40,6 +40,24 @@ export type ResourceType =
   | 'worker'
   | 'video';
 
+let assetPathRegex: RegExp | undefined;
+
+function getPathname(input: string): string {
+  if (input.startsWith('https://') || input.startsWith('http://')) {
+    return new URL(input).pathname;
+  }
+
+  // Match the path before any query or fragment. Explicit control character
+  // ranges avoid the startup cost of parsing \p{Control}.
+  // rslint-disable-next-line no-control-regex
+  assetPathRegex ??= /^(?!\/\/|\s)[^:?#\\\x00-\x1F\x7F-\x9F]*\.\w+(?=[?#]|$)/;
+
+  return (
+    assetPathRegex.exec(input)?.[0] ??
+    new URL(input, 'https://example.com').pathname
+  );
+}
+
 export function getResourceType({
   href,
   file,
@@ -47,16 +65,15 @@ export function getResourceType({
   href: string;
   file: string;
 }): ResourceType {
-  // If `as` value is not provided in option, dynamically determine the correct
-  // value based on the suffix of filename.
-
-  // We only care about the pathname, so just use any domain when constructing the URL.
-  // Use file instead of href option because the publicPath part may be malformed.
+  // Prefer the filename because publicPath may be malformed.
   // See https://github.com/vuejs/vue-cli/issues/5672
-  const url = new URL(file || href, 'https://example.com');
-  const extension = path.extname(url.pathname).slice(1);
+  const extension = path.extname(getPathname(file || href)).slice(1);
 
-  if (['css'].includes(extension)) {
+  if (!extension || extension === 'js') {
+    return 'script';
+  }
+
+  if (extension === 'css') {
     return 'style';
   }
 

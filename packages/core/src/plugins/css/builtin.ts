@@ -5,17 +5,23 @@ import {
   LOADER_PATH,
   RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
-} from '../constants';
-import { getFilename } from '../helpers';
-import type { RsbuildPlugin, Rspack } from '../types';
+} from '../../constants';
+import { getFilename } from '../../helpers';
+import type {
+  CSSModulesConfig,
+  NormalizedCSSConfig,
+  RsbuildPlugin,
+  Rspack,
+} from '../../types';
 import {
-  createPostCSSTransform,
+  type CSSRule,
   getCSSChunkFilename,
   getCSSOutputFilename,
   getLightningCSSLoaderOptions,
   getWebEnvironmentForNode,
-} from './cssShared';
-import { parseMinifyOptions } from './minimize';
+} from './shared';
+import { parseMinifyOptions } from '../minimize';
+import type { PostCSSTransform } from './postcss';
 
 // Match the same filenames as Rspack's css/auto module type.
 const CSS_MODULES_REGEX = /\.modules?\.[^.]+$/;
@@ -27,11 +33,73 @@ const ignoreCssConflictingOrderWarning: Rspack.IgnoreWarnings[number] = (
   warning.name === 'Conflicting order' &&
   Boolean(warning.file && CSS_FILE_REGEX.test(warning.file));
 
-export const pluginBuiltinCss = (): RsbuildPlugin => ({
+function getCSSModulesCondition({
+  include,
+  exclude,
+}: Required<CSSModulesConfig>): Rspack.RuleSetCondition {
+  const paths = include.length
+    ? [CSS_MODULES_REGEX, ...include]
+    : CSS_MODULES_REGEX;
+  return exclude.length ? { and: [paths, { not: exclude }] } : paths;
+}
+
+function configureCSSRule(
+  rule: CSSRule,
+  modules: NormalizedCSSConfig['modules'],
+  parser: Rspack.CssParserOptions,
+  generator?: Rspack.CssGeneratorOptions,
+): void {
+  rule.resolve.preferRelative(true);
+
+  let moduleRule: CSSRule;
+  if (modules && !modules.include.length && !modules.exclude.length) {
+    moduleRule = rule.type('css/auto');
+    if (modules.mode === 'global') {
+      rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
+    }
+  } else {
+    rule.type('css').parser(parser);
+    if (generator) {
+      rule.generator(generator);
+    }
+    if (!modules) return;
+
+    moduleRule = rule
+      .rule('css-modules')
+      .test(getCSSModulesCondition(modules))
+      .type(modules.mode === 'global' ? 'css/global' : 'css/module');
+  }
+
+  const moduleParser: Rspack.CssAutoOrModuleParserOptions = {
+    ...parser,
+    // Keep container names so a child can query a container declared in another CSS Module.
+    container: false,
+    // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
+    customIdents: false,
+    // With dashedIdents: false, a CSS Module keeps names like --accent so
+    // other stylesheets can use var(--accent) and JS can set it by name.
+    dashedIdents: false,
+    // Keep CSS @function names so functions declared in one CSS Module can be called from another.
+    function: false,
+    // Keep grid area and line names so a child can target areas declared in another CSS Module.
+    grid: false,
+  };
+  if (modules.mode === 'pure') {
+    moduleParser.pure = true;
+  }
+
+  moduleRule.parser(moduleParser).generator({
+    exportsConvention: modules.exportsConvention,
+    localIdentName: modules.localIdentName,
+    ...generator,
+  });
+}
+
+export const pluginBuiltinCss = (
+  applyPostCSS: PostCSSTransform,
+): RsbuildPlugin => ({
   name: 'rsbuild:builtin-css',
   setup(api) {
-    const applyPostCSS = createPostCSSTransform(api.context.rootPath);
-
     api.modifyBundlerChain({
       order: 'pre',
       handler: async (chain, utils) => {
@@ -39,27 +107,8 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
         const { config } = environment;
         if (!config.css) return;
 
-        const {
-          exportType,
-          modules: { exportsConvention, localIdentName, mode, namedExports },
-        } = config.css;
-
-        const moduleParserOptions: Rspack.CssAutoOrModuleParserOptions = {
-          // Keep container names so a child can query a container declared in another CSS Module.
-          container: false,
-          // Keep custom idents such as @counter-style names so they can be referenced across CSS Modules.
-          customIdents: false,
-          // With dashedIdents: false, a CSS Module keeps names like --accent so
-          // other stylesheets can use var(--accent) and JS can set it by name.
-          dashedIdents: false,
-          // Keep CSS @function names so functions declared in one CSS Module can be called from another.
-          function: false,
-          // Keep grid area and line names so a child can target areas declared in another CSS Module.
-          grid: false,
-        };
-        if (mode === 'pure') {
-          moduleParserOptions.pure = true;
-        }
+        const { exportType, modules } = config.css;
+        const namedExports = modules ? modules.namedExports : false;
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
@@ -75,17 +124,16 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
 
         const inlineRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
-          .resourceQuery(INLINE_QUERY_REGEX)
-          .type('css/auto')
-          .parser({ exportType: 'text', ...moduleParserOptions })
-          .generator({ exportsConvention, localIdentName });
-        inlineRule.resolve.preferRelative(true);
+          .resourceQuery(INLINE_QUERY_REGEX);
+        configureCSSRule(inlineRule, modules, { exportType: 'text' });
 
         const emitCss = config.output.emitCss ?? utils.target === 'web';
         if (exportType === 'link' && !emitCss) {
           // CSS imported by another stylesheet can still contribute to a ?inline string.
           const rule = cssRule.oneOf('css-non-emitted');
-          rule.exclude.add(CSS_MODULES_REGEX);
+          if (modules) {
+            rule.exclude.add(getCSSModulesCondition(modules));
+          }
           rule
             .dependency(['esm', 'commonjs'])
             .type('css')
@@ -95,17 +143,25 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             .loader(path.join(LOADER_PATH, 'ignoreCssLoader.mjs'));
         }
 
-        const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
-        mainRule
-          .type('css/auto')
-          .parser({ exportType, namedExports, ...moduleParserOptions })
-          .sideEffects(true)
-          .resolve.preferRelative(true);
-        if (mode === 'global') {
-          for (const rule of [mainRule, inlineRule]) {
-            rule.rule('css-modules').test(CSS_MODULES_REGEX).type('css/global');
-          }
+        const mainRule = cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN)
+          .sideEffects(true);
+        let mainGenerator: Rspack.CssGeneratorOptions | undefined;
+        if (config.output.emitCss === false) {
+          mainGenerator = { exportsOnly: true };
+        } else if (config.output.emitCss === true && exportType === 'link') {
+          mainGenerator = { exportsOnly: false };
         }
+        if (exportType === 'style') {
+          mainGenerator = { ...mainGenerator, runtimePublicPath: true };
+        }
+        configureCSSRule(
+          mainRule,
+          modules,
+          { exportType, namedExports },
+          mainGenerator,
+        );
+
         if (config.tools.lightningcssLoader !== false) {
           const loader = 'builtin:lightningcss-loader';
           const cssEnvironment = getWebEnvironmentForNode(utils) ?? environment;
@@ -135,20 +191,6 @@ export const pluginBuiltinCss = (): RsbuildPlugin => ({
             );
         }
         await applyPostCSS(utils, mainRule, inlineRule);
-
-        const generator: Rspack.CssModuleGeneratorOptions = {
-          exportsConvention,
-          localIdentName,
-        };
-        if (config.output.emitCss === false) {
-          generator.exportsOnly = true;
-        } else if (config.output.emitCss === true && exportType === 'link') {
-          generator.exportsOnly = false;
-        }
-        if (exportType === 'style') {
-          generator.runtimePublicPath = true;
-        }
-        mainRule.generator(generator);
 
         if (exportType === 'link') {
           const { distPath } = config.output;

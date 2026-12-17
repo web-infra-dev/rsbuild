@@ -9,10 +9,10 @@ import {
   RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
   URL_QUERY_REGEX,
-} from '../constants';
-import { castArray, getFilename, isPlainObject } from '../helpers';
-import { getDefaultLocalIdentName } from '../helpers/css';
-import { getCompiledPath } from '../helpers/path';
+} from '../../constants';
+import { castArray, getFilename, isPlainObject } from '../../helpers';
+import { getDefaultLocalIdentName } from '../../helpers/css';
+import { getCompiledPath } from '../../helpers/path';
 import type {
   CSSLoaderModulesMode,
   CSSLoaderOptions,
@@ -21,17 +21,17 @@ import type {
   OneOrMany,
   RsbuildPlugin,
   Rspack,
-} from '../types';
+} from '../../types';
 import {
   type CSSRule,
-  createPostCSSTransform,
   getCSSChunkFilename,
   getCSSOutputFilename,
   getCSSSourceMap,
   getLightningCSSLoaderOptions,
   getWebEnvironmentForNode,
-} from './cssShared';
-import { parseMinifyOptions } from './minimize';
+} from './shared';
+import { parseMinifyOptions } from '../minimize';
+import type { PostCSSTransform } from './postcss';
 
 const mergeCSSMinimizerOptions = (
   loaderOptions: Rspack.LightningcssLoaderOptions,
@@ -136,11 +136,9 @@ const getCSSLoaderOptions = async ({
   return cssLoaderOptions;
 };
 
-export const pluginCss = (): RsbuildPlugin => ({
+export const pluginCss = (applyPostCSS: PostCSSTransform): RsbuildPlugin => ({
   name: 'rsbuild:css',
   setup(api) {
-    const applyPostCSS = createPostCSSTransform(api.context.rootPath);
-
     async function applyCSSTransforms(
       utils: ModifyBundlerChainUtils,
       mainRule: CSSRule | undefined,

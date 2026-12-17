@@ -1,3 +1,4 @@
+import type { Chunk, ChunkGroup } from '@rspack/core';
 import type {
   FileDescriptor,
   InternalOptions,
@@ -36,6 +37,7 @@ const generateManifest =
     entries: Record<string, string[]>,
     { compilation },
   ) => {
+    const rootNames = new Map<ChunkGroup, string>();
     const chunkEntries = new Map<string, FileDescriptor[]>();
     const filePathByName = new Map<string, string>();
     const licenseMap = new Map<string, string>();
@@ -59,7 +61,7 @@ const generateManifest =
       }
 
       if (file.chunk) {
-        const entryNames = recursiveChunkEntryNames(file.chunk);
+        const entryNames = recursiveChunkEntryNames(file.chunk, rootNames);
 
         for (const entryName of entryNames) {
           const chunkFiles = chunkEntries.get(entryName);
@@ -79,14 +81,21 @@ const generateManifest =
     });
 
     const includedFiles = new Set(allFiles);
+    const entryURLs = new Map<string, string>();
     const getIncludedEntryURL = (name: string) => {
+      const cached = entryURLs.get(name);
+      if (cached !== undefined) {
+        return cached;
+      }
       // FileDescriptor.path keeps the literal prefix (e.g. './') for filter matching.
       if (!includedFiles.has((manifestPrefix + name).replaceAll('\\', '/'))) {
         return;
       }
-      return manifestOptions.prefix
+      const url = manifestOptions.prefix
         ? ensureAssetPrefix(name, publicPath)
         : name;
+      entryURLs.set(name, url);
+      return url;
     };
     const manifestEntries: ManifestData['entries'] = {};
 
@@ -100,6 +109,8 @@ const generateManifest =
       }
     }
 
+    // Rspack creates a new set on each read, including for chunks shared by entries.
+    const auxiliaryFilesByChunk = new Map<Chunk, ReadonlySet<string>>();
     for (const [entryName, chunkFiles] of chunkEntries) {
       const assets = new Set<string>();
       const initialJS: string[] = [];
@@ -141,7 +152,12 @@ const generateManifest =
         }
 
         if (file.chunk) {
-          for (const auxiliaryFile of file.chunk.auxiliaryFiles) {
+          let auxiliaryFiles = auxiliaryFilesByChunk.get(file.chunk);
+          if (!auxiliaryFiles) {
+            auxiliaryFiles = file.chunk.auxiliaryFiles;
+            auxiliaryFilesByChunk.set(file.chunk, auxiliaryFiles);
+          }
+          for (const auxiliaryFile of auxiliaryFiles) {
             const fileURL = getIncludedEntryURL(auxiliaryFile);
             if (fileURL !== undefined) {
               assets.add(fileURL);
