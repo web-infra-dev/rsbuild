@@ -1,4 +1,4 @@
-import { updateSourceMappingURL } from '../src/plugins/inlineChunk';
+import { inlineAsset } from '../src/plugins/inlineChunk';
 import type { Rspack } from '../src/types';
 
 const createOptions = (
@@ -9,13 +9,14 @@ const createOptions = (
   source,
   type,
   publicPath: 'https://example.com/base/',
+  inlinedAssets: new Map<string, boolean>(),
   compilation: {
     options: { devtool },
   } as Rspack.Compilation,
   assetName: `static/${type}/index.${type}`,
 });
 
-describe('updateSourceMappingURL', () => {
+describe('inlineAsset', () => {
   it('should rebase trailing JS annotations and preserve literals', () => {
     const source = [
       `const marker = '# sourceMappingURL=literal';`,
@@ -25,7 +26,7 @@ describe('updateSourceMappingURL', () => {
       `/* Copyright "Rsbuild"\n//# sourceMappingURL=footer-literal\n*/`,
     ].join('\n');
 
-    expect(updateSourceMappingURL(createOptions(source, 'js'))).toBe(
+    expect(inlineAsset(createOptions(source, 'js'))).toBe(
       [
         `const marker = '# sourceMappingURL=literal';`,
         `const glob = 'assets/*';`,
@@ -38,7 +39,7 @@ describe('updateSourceMappingURL', () => {
 
   it('should rebase JS block-comment and legacy @ annotations', () => {
     expect(
-      updateSourceMappingURL(
+      inlineAsset(
         createOptions(
           'console.log(1);\n/*# sourceMappingURL=index.js.map */',
           'js',
@@ -49,7 +50,7 @@ describe('updateSourceMappingURL', () => {
     );
 
     expect(
-      updateSourceMappingURL(
+      inlineAsset(
         createOptions(
           'console.log(1);\n//@ sourceMappingURL=index.js.map\n',
           'js',
@@ -66,7 +67,7 @@ describe('updateSourceMappingURL', () => {
       '/*# sourceMappingURL=index.css.map*/',
     ].join('\n');
 
-    expect(updateSourceMappingURL(createOptions(source, 'css'))).toBe(
+    expect(inlineAsset(createOptions(source, 'css'))).toBe(
       [
         `body { --marker: '# sourceMappingURL=literal'; --open: '/*'; }`,
         '/*# sourceMappingURL=https://example.com/base/static/css/index.css.map*/',
@@ -80,7 +81,7 @@ describe('updateSourceMappingURL', () => {
       '//# sourceMappingURL=second.js.map',
     ].join('\n');
 
-    expect(updateSourceMappingURL(createOptions(source, 'js'))).toBe(
+    expect(inlineAsset(createOptions(source, 'js'))).toBe(
       [
         '//# sourceMappingURL=first.js.map',
         '//# sourceMappingURL=https://example.com/base/static/js/second.js.map',
@@ -98,7 +99,7 @@ describe('updateSourceMappingURL', () => {
   ])(
     'should leave non-relative or non-annotation source unchanged: %s',
     (source) => {
-      expect(updateSourceMappingURL(createOptions(source, 'js'))).toBe(source);
+      expect(inlineAsset(createOptions(source, 'js'))).toBe(source);
     },
   );
 
@@ -108,8 +109,29 @@ describe('updateSourceMappingURL', () => {
     'hidden-source-map',
   ])('should skip rebasing when devtool is %s', (devtool) => {
     const source = 'console.log(1);\n//# sourceMappingURL=index.js.map';
-    expect(updateSourceMappingURL(createOptions(source, 'js', devtool))).toBe(
-      source,
+    expect(inlineAsset(createOptions(source, 'js', devtool))).toBe(source);
+  });
+
+  it('should respect a later entry that disables source maps', () => {
+    const source = '//# sourceMappingURL=index.js.map';
+    const options = createOptions(source, 'js', [
+      { type: 'javascript', use: 'source-map' },
+      { type: 'all', use: false },
+    ]);
+    expect(inlineAsset(options)).toBe(source);
+  });
+
+  it('should ignore eval entries when resolving CSS source maps', () => {
+    const options = createOptions(
+      '/*# sourceMappingURL=index.css.map */',
+      'css',
+      [
+        { type: 'css', use: 'source-map' },
+        { type: 'all', use: 'eval-source-map' },
+      ],
+    );
+    expect(inlineAsset(options)).toBe(
+      '/*# sourceMappingURL=https://example.com/base/static/css/index.css.map */',
     );
   });
 });
