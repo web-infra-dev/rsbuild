@@ -36,7 +36,7 @@ test('should reuse less-loader cache and invalidate on dependency change', async
   );
   expect(
     firstBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
-      'web|loader'
+      'web|LoaderRunner'
     ],
   ).toEqual({
     hits: 0,
@@ -45,20 +45,11 @@ test('should reuse less-loader cache and invalidate on dependency change', async
     stores: 2,
   });
 
-  const loaderCacheOnlyConfig = {
+  const builtinCssConfig = {
+    css: true,
     source: {
       entry: {
         index: entryIndex,
-      },
-    },
-    tools: {
-      rspack: {
-        experiments: {
-          newCache: {
-            module: false,
-            loader: true,
-          },
-        },
       },
     },
     performance: {
@@ -68,16 +59,16 @@ test('should reuse less-loader cache and invalidate on dependency change', async
     },
   };
 
-  // Disable module cache in subsequent builds so Rspack exercises less-loader cache directly
+  // Switch to built-in CSS so the module cache misses and Rspack exercises less-loader cache directly
   const secondBuild = await build({
-    config: loaderCacheOnlyConfig,
+    config: builtinCssConfig,
   });
   expect(getFileContent(secondBuild.getDistFiles(), '.css')).toEqual(
     'body{background-color:red;font-size:16px}',
   );
   expect(
     secondBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
-      'web|loader'
+      'web|LoaderRunner'
     ],
   ).toEqual({
     hits: 2,
@@ -91,19 +82,19 @@ test('should reuse less-loader cache and invalidate on dependency change', async
   );
 
   const thirdBuild = await build({
-    config: loaderCacheOnlyConfig,
+    config: builtinCssConfig,
   });
   expect(getFileContent(thirdBuild.getDistFiles(), '.css')).toEqual(
     'body{background-color:green;font-size:16px}',
   );
   expect(
     thirdBuild.stats?.toJson({ all: false, cacheInfo: true }).cacheInfo?.[
-      'web|loader'
+      'web|LoaderRunner'
     ],
   ).toEqual({
-    hits: 2,
+    hits: 1,
     misses: 0,
-    reused: 1,
+    reused: 0,
     stores: 1,
   });
 });

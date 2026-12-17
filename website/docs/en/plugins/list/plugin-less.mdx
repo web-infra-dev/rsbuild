@@ -137,7 +137,7 @@ See [Rspack parallel loaders](https://rspack.rs/config/module-rules#rulesusepara
 
 ### cache
 
-- **Type:** `boolean`
+- **Type:** `boolean | { version?: string }`
 - **Default:** `false`
 
 Controls whether to enable loader-level caching for `less-loader`. When enabled alongside [performance.buildCache](/config/performance/build-cache) (or memory cache in development), Rspack caches the compilation results of `less-loader` to skip recompiling unchanged Less modules.
@@ -145,6 +145,16 @@ Controls whether to enable loader-level caching for `less-loader`. When enabled 
 ```ts
 pluginLess({
   cache: true,
+});
+```
+
+You can also pass an object with `version` to include an additional cache version string:
+
+```ts
+pluginLess({
+  cache: {
+    version: '1',
+  },
 });
 ```
 

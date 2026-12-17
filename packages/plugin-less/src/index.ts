@@ -118,9 +118,10 @@ export type PluginLessOptions = {
    * Whether to enable loader-level caching for `less-loader`. When enabled
    * alongside Rspack persistent or memory cache, Rspack caches the compilation
    * results of `less-loader` to skip recompiling unchanged Less modules.
+   * Pass an object with `version` to include an additional cache version string.
    * @default false
    */
-  cache?: boolean;
+  cache?: Rspack.RuleSetLoaderCache;
 };
 
 const getLessLoaderOptions = async (
@@ -357,7 +358,13 @@ export const pluginLess = (
         }
 
         if (cache) {
-          loader.set('cache', true);
+          loader.set(
+            'cache',
+            // rspack-chain strips empty objects in toConfig(), so normalize `{}` to `true`.
+            typeof cache === 'object' && Object.keys(cache).length === 0
+              ? true
+              : cache,
+          );
         }
       });
     });

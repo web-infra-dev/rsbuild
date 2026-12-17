@@ -137,7 +137,7 @@ pluginLess({
 
 ### cache
 
-- **类型：** `boolean`
+- **类型：** `boolean | { version?: string }`
 - **默认值：** `false`
 
 控制是否为 `less-loader` 开启 loader 级别缓存。在配合 [performance.buildCache](/config/performance/build-cache)（或开发模式下的内存缓存）启用时，Rspack 会缓存 `less-loader` 的编译结果，从而跳过未变更 Less 模块的重复编译。
@@ -145,6 +145,16 @@ pluginLess({
 ```ts
 pluginLess({
   cache: true,
+});
+```
+
+也可以传入包含 `version` 字段的对象，附加额外的缓存版本字符串：
+
+```ts
+pluginLess({
+  cache: {
+    version: '1',
+  },
 });
 ```
 

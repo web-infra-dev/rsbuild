@@ -146,7 +146,13 @@ describe('plugin-less', () => {
 
   it.each([
     ['an explicit opt-in', { cache: true }, true],
-    ['an explicit opt-out', { cache: false }, false],
+    ['an explicit opt-out', { cache: false }, undefined],
+    [
+      'cache options object',
+      { cache: { version: '1.0.0' } },
+      { version: '1.0.0' },
+    ],
+    ['empty cache options object', { cache: {} }, true],
   ] as const)(
     'should configure loader cache for %s',
     async (_name, options, expected) => {
@@ -179,8 +185,8 @@ describe('plugin-less', () => {
 
       expect(lessLoaderUses).toHaveLength(3);
       for (const use of lessLoaderUses) {
-        expect(use.cache ?? false).toBe(expected);
-        expect(Object.hasOwn(use, 'cache')).toBe(expected);
+        expect(use.cache).toEqual(expected);
+        expect(Object.hasOwn(use, 'cache')).toBe(expected !== undefined);
       }
     },
   );
