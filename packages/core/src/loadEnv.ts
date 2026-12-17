@@ -224,7 +224,7 @@ export function loadEnv({
         const previous = previousValues.get(key);
         if (previous === undefined) {
           delete processEnv[key];
-        } else {
+        } else if (previous !== parsed[key]) {
           processEnv[key] = previous;
         }
       }
@@ -234,7 +234,8 @@ export function loadEnv({
   };
 
   return {
-    parsed,
+    // Keep the values used by cleanup independent of caller edits.
+    parsed: { ...parsed },
     cleanup,
     filePaths,
     publicVars,

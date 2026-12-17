@@ -32,3 +32,19 @@ test('should expand env variables with existing processEnv values', () => {
     PUBLIC_REF: 'changed',
   });
 });
+
+test('cleanup should be independent of edits to the returned parsed values', () => {
+  const processEnv: Record<string, string> = { PUBLIC_EXISTING: 'keep' };
+  const { parsed, cleanup } = loadEnv({
+    cwd: import.meta.dirname,
+    mode: 'production',
+    processEnv,
+  });
+
+  parsed.PUBLIC_EXISTING = 'keep';
+  delete parsed.PUBLIC_REF;
+  parsed.PUBLIC_NAME = 'edited';
+  cleanup();
+
+  expect(processEnv).toEqual({ PUBLIC_EXISTING: 'keep' });
+});
