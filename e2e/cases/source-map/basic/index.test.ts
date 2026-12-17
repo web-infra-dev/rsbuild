@@ -171,6 +171,30 @@ test.for(['dev', 'build'] as const)(
   },
 );
 
+test('should emit CSS source maps when JS uses eval-source-map', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      css: true,
+      performance: { buildCache: false },
+      output: {
+        filenameHash: false,
+        sourceMap: { js: 'eval-source-map', css: true },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  const js = getFileContent(files, 'index.js');
+  expect(js).toContain('eval(');
+  expect(js).toContain('sourceMappingURL=data:');
+  expect(getFileContent(files, 'index.css')).toContain(
+    'sourceMappingURL=index.css.map',
+  );
+  expect(getFileContent(files, 'index.css.map')).toContain('src/index.css');
+});
+
 test('should inline source maps only for JS when injecting styles', async ({
   buildPreview,
   page,
