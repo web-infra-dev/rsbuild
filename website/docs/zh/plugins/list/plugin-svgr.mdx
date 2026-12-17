@@ -109,7 +109,7 @@ type PluginSvgrOptions = {
    * 是否为 SVGR loader 开启 loader 级别缓存
    * @default false
    */
-  cache?: boolean;
+  cache?: Rspack.RuleSetLoaderCache;
   /**
    * 排除一部分 SVG 文件，这些文件不会经过 SVGR 处理
    */
@@ -318,7 +318,7 @@ pluginSvgr({
 
 ### cache
 
-- **类型：** `boolean`
+- **类型：** `boolean | { version?: string }`（[Rspack.RuleSetLoaderCache](https://rspack.rs/zh/config/module-rules#rulesuse)）
 - **默认值：** `false`
 
 控制是否为 SVGR loader 开启 loader 级别缓存。在配合 [performance.buildCache](/config/performance/build-cache)（或开发模式下的内存缓存）启用时，Rspack 会缓存 SVGR loader 的转换结果，从而跳过未变更 SVG 模块的重复编译。
@@ -326,6 +326,16 @@ pluginSvgr({
 ```ts
 pluginSvgr({
   cache: true,
+});
+```
+
+也可以传入包含 `version` 字符串的对象，将外部变量（如环境变量）纳入 loader 缓存键的计算：
+
+```ts
+pluginSvgr({
+  cache: {
+    version: 'v1',
+  },
 });
 ```
 

@@ -55,9 +55,12 @@ export type PluginSvgrOptions = {
    * alongside Rspack persistent or memory cache, Rspack caches the
    * transformation results of the SVGR loader to skip recompiling unchanged
    * SVG modules.
+   *
+   * Accepts a boolean or an object with a `version` string included in the
+   * loader cache key.
    * @default false
    */
-  cache?: boolean;
+  cache?: Rspack.RuleSetLoaderCache;
 
   /**
    * Exclude specific SVG files from SVGR transformation.
@@ -241,7 +244,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
       }
 
       if (cache) {
-        svgReactUse.set('cache', true);
+        svgReactUse.set('cache', cache);
       }
 
       // SVG in JS files
@@ -279,7 +282,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
         }
 
         if (cache) {
-          svgUse.set('cache', true);
+          svgUse.set('cache', cache);
         }
 
         /**
