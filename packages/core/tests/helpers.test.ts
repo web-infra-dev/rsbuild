@@ -275,6 +275,15 @@ describe('ensureAssetPrefix', () => {
     );
   });
 
+  it('should keep parent paths within the asset origin', () => {
+    expect(ensureAssetPrefix('../app.js', 'HTTPS://cdn.example.com/')).toBe(
+      'HTTPS://cdn.example.com/app.js',
+    );
+    expect(
+      ensureAssetPrefix('../../app.js', '//cdn.example.com:8080/js/'),
+    ).toBe('//cdn.example.com:8080/app.js');
+  });
+
   it('should handle absolute URLs', () => {
     expect(ensureAssetPrefix('/foo/bar.js', ASSET_PREFIX)).toBe(
       'https://www.example.com/static/foo/bar.js',
