@@ -343,13 +343,14 @@ async function getFileSizes(
   await processAssets(includedNames, async (assetName, index) => {
     const filePath = getFilePath(assetName);
 
-    // Skip the compilation.assets proxy, which forwards string keys to this method.
-    const value = compilation.__internal__getAssetSource(assetName)!;
+    // Read bytes directly for compression to avoid creating a JS Source.
     const content =
       options.compressed && isCompressible(filePath)
-        ? value.buffer()
+        ? compilation.getAssetBuffer(assetName)
         : undefined;
-    const size = content === undefined ? value.size() : content.length;
+    const size =
+      content?.length ??
+      compilation.__internal__getAssetSource(assetName)!.size();
     if (--unread === 0) {
       onAssetsRead();
     }
