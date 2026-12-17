@@ -17,19 +17,29 @@ test('should reuse less-loader cache and invalidate on dependency change', async
   const tempSrc = await copySrcDir();
   const entryIndex = path.join(tempSrc, 'index.js');
 
-  const firstBuild = await build({
-    config: {
-      source: {
-        entry: {
-          index: entryIndex,
-        },
+  const createBuildConfig = (version: string) => ({
+    source: {
+      entry: {
+        index: entryIndex,
       },
-      performance: {
-        buildCache: {
-          cacheDirectory,
+    },
+    performance: {
+      buildCache: {
+        cacheDirectory,
+      },
+    },
+    tools: {
+      rspack: {
+        cache: {
+          type: 'persistent' as const,
+          version,
         },
       },
     },
+  });
+
+  const firstBuild = await build({
+    config: createBuildConfig('v1'),
   });
   expect(getFileContent(firstBuild.getDistFiles(), '.css')).toEqual(
     'body{background-color:red;font-size:16px}',
@@ -45,23 +55,9 @@ test('should reuse less-loader cache and invalidate on dependency change', async
     stores: 2,
   });
 
-  const builtinCssConfig = {
-    css: true,
-    source: {
-      entry: {
-        index: entryIndex,
-      },
-    },
-    performance: {
-      buildCache: {
-        cacheDirectory,
-      },
-    },
-  };
-
-  // Switch to built-in CSS so the module cache misses and Rspack exercises less-loader cache directly
+  // Bump Rspack cache.version so the module cache misses and Rspack exercises less-loader cache directly
   const secondBuild = await build({
-    config: builtinCssConfig,
+    config: createBuildConfig('v2'),
   });
   expect(getFileContent(secondBuild.getDistFiles(), '.css')).toEqual(
     'body{background-color:red;font-size:16px}',
@@ -82,7 +78,7 @@ test('should reuse less-loader cache and invalidate on dependency change', async
   );
 
   const thirdBuild = await build({
-    config: builtinCssConfig,
+    config: createBuildConfig('v3'),
   });
   expect(getFileContent(thirdBuild.getDistFiles(), '.css')).toEqual(
     'body{background-color:green;font-size:16px}',
@@ -92,9 +88,9 @@ test('should reuse less-loader cache and invalidate on dependency change', async
       'web|LoaderRunner'
     ],
   ).toEqual({
-    hits: 1,
+    hits: 2,
     misses: 0,
-    reused: 0,
+    reused: 1,
     stores: 1,
   });
 });

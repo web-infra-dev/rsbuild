@@ -358,13 +358,7 @@ export const pluginLess = (
         }
 
         if (cache) {
-          loader.set(
-            'cache',
-            // rspack-chain strips empty objects in toConfig(), so normalize `{}` to `true`.
-            typeof cache === 'object' && Object.keys(cache).length === 0
-              ? true
-              : cache,
-          );
+          loader.set('cache', cache);
         }
       });
     });
