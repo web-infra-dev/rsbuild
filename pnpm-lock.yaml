@@ -448,7 +448,7 @@ snapshots:
 					"specifier": "^11.3.0",
 					"version": "11.3.0",
 				},
-				"prebundle": "1.6.6",
+				"prebundle": "1.6.7",
 				"range-parser": {
 					"specifier": "^2.0.0",
 					"version": "2.0.0",
@@ -7755,8 +7755,8 @@ snapshots:
 			},
 		},
 
-		"prebundle@1.6.6": {
-			"integrity": "sha512-0AudcmAsT1kbOMaYmiSY5v3iCg/OZo14MPpUccyM0ARpUOqdSOCdCaY/XLOOr0fcm6JQOamhJ0Ng2+MAvdjltA==",
+		"prebundle@1.6.7": {
+			"integrity": "sha512-tuTYeZ0HPe5XEVP4bVWciLbDgtlDfbdEpmnNFAnKFoeidz6V5pDP/e3gQyspDofjZiEKPzTwR0x45sseXDUlwg==",
 			"hasBin": true,
 			"peerDependencies": {
 				"typescript": {
