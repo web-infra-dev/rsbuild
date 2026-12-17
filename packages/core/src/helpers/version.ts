@@ -1,5 +1,5 @@
-// Rspack 2.2.3 is the minimum version for production-ready compact-hashed IDs.
-export const rspackMinVersion = '2.2.3';
+// Built-in CSS relies on per-asset devtool and rule-level css/global parser options.
+export const rspackMinVersion = '2.4.0';
 
 const compareSemver = (version1: string, version2: string) => {
   const parts1 = version1.split('.');
