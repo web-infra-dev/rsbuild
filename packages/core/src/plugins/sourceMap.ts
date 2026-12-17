@@ -26,24 +26,24 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
     return isProd ? 'source-map' : 'cheap-module-source-map';
   }
 
-  const devtool = sourceMap.js ?? (isProd ? false : 'cheap-module-source-map');
-  // A string devtool applies to both JavaScript and built-in CSS.
-  if (typeof devtool === 'string' && !sourceMap.css && config.css) {
-    return [{ type: 'javascript', use: devtool }];
+  const jsDevtool =
+    sourceMap.js ?? (isProd ? false : 'cheap-module-source-map');
+  if (jsDevtool === false && sourceMap.css) {
+    return [{ type: 'css', use: 'source-map' }];
   }
 
-  return devtool;
+  // A string devtool applies to both JavaScript and built-in CSS.
+  if (typeof jsDevtool === 'string' && !sourceMap.css && config.css) {
+    return [{ type: 'javascript', use: jsDevtool }];
+  }
+
+  return jsDevtool;
 };
 
 export const pluginSourceMap = (): RsbuildPlugin => ({
   name: 'rsbuild:source-map',
 
   setup(api) {
-    const enableCssSourceMap = (config: NormalizedEnvironmentConfig) => {
-      const { sourceMap } = config.output;
-      return typeof sourceMap === 'object' && sourceMap.css;
-    };
-
     const normalizeExtractTarget = (
       target: boolean | SourceMapExtractTarget | undefined,
     ): false | SourceMapExtractTarget => {
@@ -136,11 +136,8 @@ export const pluginSourceMap = (): RsbuildPlugin => ({
       },
     });
 
-    api.modifyBundlerChain((chain, { rspack, environment, isDev, target }) => {
-      const { config } = environment;
-
-      const devtool = getDevtool(config);
-      chain.devtool(devtool);
+    api.modifyBundlerChain((chain, { environment, isDev, target }) => {
+      chain.devtool(getDevtool(environment.config));
 
       // Absolute paths help debuggers resolve breakpoints in web development.
       // Relative paths keep source maps portable in other environments.
@@ -148,24 +145,10 @@ export const pluginSourceMap = (): RsbuildPlugin => ({
         isDev && target === 'web'
           ? '[absolute-resource-path]'
           : '[relative-resource-path]';
-      const sourceMapFallbackTemplate = `${sourceMapTemplate}?[hash]`;
 
       chain.output
         .devtoolModuleFilenameTemplate(sourceMapTemplate)
-        .devtoolFallbackModuleFilenameTemplate(sourceMapFallbackTemplate);
-
-      // When JS source map is disabled, but CSS source map is enabled,
-      // add `SourceMapDevToolPlugin` to let Rspack generate CSS source map.
-      if (!devtool && enableCssSourceMap(config)) {
-        chain.plugin('source-map-css').use(rspack.SourceMapDevToolPlugin, [
-          {
-            test: /\.css$/,
-            filename: '[file].map[query]',
-            moduleFilenameTemplate: sourceMapTemplate,
-            fallbackModuleFilenameTemplate: sourceMapFallbackTemplate,
-          },
-        ]);
-      }
+        .devtoolFallbackModuleFilenameTemplate(`${sourceMapTemplate}?[hash]`);
     });
   },
 });
