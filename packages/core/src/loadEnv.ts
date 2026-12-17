@@ -184,6 +184,14 @@ export function loadEnv({
     processEnv.NODE_ENV = parsed.NODE_ENV;
   }
 
+  // dotenv-expand writes the effective values back to both parsed and processEnv.
+  const previousValues = new Map<string, string>();
+  for (const key of Object.keys(parsed)) {
+    if (Object.hasOwn(processEnv, key)) {
+      previousValues.set(key, processEnv[key]);
+    }
+  }
+
   expand({ parsed, processEnv });
 
   const publicVars: Record<string, string> = {};
@@ -213,7 +221,12 @@ export function loadEnv({
       }
 
       if (processEnv[key] === parsed[key]) {
-        delete processEnv[key];
+        const previous = previousValues.get(key);
+        if (previous === undefined) {
+          delete processEnv[key];
+        } else {
+          processEnv[key] = previous;
+        }
       }
     }
 

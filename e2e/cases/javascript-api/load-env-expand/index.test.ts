@@ -4,6 +4,8 @@ import { loadEnv } from '@rsbuild/core';
 test('should expand env variables with existing processEnv values', () => {
   const targetEnv: Record<string, string> = {
     PUBLIC_PASSWORD: 'pa$word',
+    PUBLIC_NAME: 'rsbuild',
+    PUBLIC_DEFAULT: '',
   };
   const env = loadEnv({
     cwd: import.meta.dirname,
@@ -21,6 +23,12 @@ test('should expand env variables with existing processEnv values', () => {
   });
   expect(env.rawPublicVars.PUBLIC_COMPOSED).toBe('rsbuild@1');
 
+  targetEnv.PUBLIC_REF = 'changed';
   env.cleanup();
-  expect(targetEnv.PUBLIC_COMPOSED).toBe(undefined);
+  expect(targetEnv).toEqual({
+    PUBLIC_PASSWORD: 'pa$word',
+    PUBLIC_NAME: 'rsbuild',
+    PUBLIC_DEFAULT: '',
+    PUBLIC_REF: 'changed',
+  });
 });
