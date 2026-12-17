@@ -1169,7 +1169,7 @@ export type SourceMap = {
    * The source map type for JavaScript files.
    * @default isDev ? 'cheap-module-source-map' : false
    */
-  js?: Rspack.Configuration['devtool'];
+  js?: Rspack.DevToolValue;
   /**
    * Whether to generate source map for CSS files.
    * @default false
@@ -1624,7 +1624,7 @@ export interface NormalizedOutputConfig extends OutputConfig {
   sourceMap:
     | boolean
     | {
-        js?: Rspack.Configuration['devtool'];
+        js?: Rspack.DevToolValue;
         css: boolean;
         extract: SourceMapExtract;
       };
