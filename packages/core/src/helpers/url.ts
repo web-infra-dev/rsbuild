@@ -10,13 +10,14 @@ export const removeTailingSlash = (s: string): string =>
 export const addTrailingSlash = (s: string): string =>
   s.endsWith('/') ? s : `${s}/`;
 
-// Determine if the string is a URL
-export const isURL = (str: string): boolean =>
-  str.startsWith('http') || str.startsWith('//');
+const URL_ORIGIN = /^(?:https?:)?\/\/[^/]*/i;
 
-export const urlJoin = (base: string, path: string) => {
-  const [urlProtocol, baseUrl] = base.split('://');
-  return `${urlProtocol}://${posix.join(baseUrl, path)}`;
+export const isURL = (str: string): boolean => URL_ORIGIN.test(str);
+
+export const urlJoin = (base: string, path: string): string => {
+  // Keep the host outside path normalization so ".." cannot remove it.
+  const origin = base.match(URL_ORIGIN)?.[0] ?? '';
+  return origin + posix.join(base.slice(origin.length) || '/', path);
 };
 
 export const ensureAssetPrefix = (
@@ -47,12 +48,8 @@ export const ensureAssetPrefix = (
     return url;
   }
 
-  if (assetPrefix.startsWith('http')) {
+  if (isURL(assetPrefix)) {
     return urlJoin(assetPrefix, url);
-  }
-
-  if (assetPrefix.startsWith('//')) {
-    return urlJoin(`https:${assetPrefix}`, url).replace('https:', '');
   }
 
   return posix.join(assetPrefix, url);
