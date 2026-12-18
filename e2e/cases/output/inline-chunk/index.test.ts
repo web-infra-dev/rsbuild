@@ -413,6 +413,62 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
   );
 });
 
+for (const { js, entryMaps } of [
+  { js: 'hidden-source-map', entryMaps: 0 },
+  { js: 'hidden-nosources-source-map', entryMaps: 1 },
+] as const) {
+  test(`should handle ${js} for inlined scripts and async chunks`, async ({
+    build,
+  }) => {
+    const rsbuild = await build({
+      config: {
+        css: true,
+        output: {
+          filenameHash: false,
+          inlineScripts: true,
+          sourceMap: { js, css: false },
+        },
+      },
+    });
+
+    const files = rsbuild.getDistFiles({ sourceMaps: true });
+    expect(findFiles(files, '/index.js')).toHaveLength(0);
+    expect(findFiles(files, '/index.js.map')).toHaveLength(entryMaps);
+    expect(findFiles(files, '/foo.js.map')).toHaveLength(1);
+  });
+}
+
+test('should respect the CSS devtool override when inlining scripts and styles', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      css: true,
+      output: {
+        filenameHash: false,
+        inlineScripts: true,
+        inlineStyles: true,
+        assetPrefix: '/assets/',
+      },
+      tools: {
+        rspack: {
+          devtool: [
+            { type: 'all', use: 'source-map' },
+            { type: 'css', use: 'hidden-source-map' },
+          ],
+        },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  expect(getFileContent(files, '/index.html')).toContain(
+    '//# sourceMappingURL=/assets/static/js/index.js.map',
+  );
+  expect(findFiles(files, '/index.js.map')).toHaveLength(1);
+  expect(findFiles(files, '.css.map')).toHaveLength(0);
+});
+
 test('should load the source map of an inlined stylesheet when JS source maps are disabled', async ({
   build,
   page,
