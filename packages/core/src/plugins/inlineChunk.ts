@@ -338,11 +338,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
             compilation.updateAsset(name, asset, {
               related: { sourceMap: null },
             });
-          } else {
-            // Check existence without retrieving the Source through the Rust-JS bridge.
-            if (!(name in compilation.assets)) {
-              continue;
-            }
           }
           compilation.deleteAsset(name);
         }
