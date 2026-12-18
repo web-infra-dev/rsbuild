@@ -10,7 +10,7 @@ description: '用于设置是否生成 source map 文件，以及生成哪一种
 type SourceMap =
   | boolean
   | {
-      js?: Rspack.Configuration['devtool'];
+      js?: Rspack.DevToolValue;
       css?: boolean;
       extract?:
         | boolean
@@ -76,7 +76,7 @@ export default {
 
 ## JS source map
 
-JS 文件的 source map 通过 `sourceMap.js` 来控制，可以传入 Rspack [devtool](https://rspack.rs/zh/config/devtool) 选项支持的所有 source map 格式，设置为 `false` 为关闭。
+通过 `sourceMap.js` 为 JavaScript 文件指定一种 Rspack [devtool](https://rspack.rs/zh/config/devtool) 模式。设为 `false` 可关闭 JavaScript 的 source map。
 
 比如，如果你需要在所有模式生成高质量的 source map，可以设置为：
 

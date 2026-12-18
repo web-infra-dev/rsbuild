@@ -12,10 +12,7 @@ import type { Rspack } from '@rsbuild/core';
 
 const cwd = import.meta.dirname;
 
-async function testSourceMapType(
-  devtool: Rspack.Configuration['devtool'],
-  build: Build,
-) {
+async function testSourceMapType(devtool: Rspack.DevToolValue, build: Build) {
   const rsbuild = await build({
     config: {
       output: {
