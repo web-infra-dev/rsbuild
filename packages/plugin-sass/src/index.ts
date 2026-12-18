@@ -133,7 +133,7 @@ export const pluginSass = (
       const { config } = environment;
       const { sourceMap } = config.output;
       const isUseSourceMap =
-        typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css;
+        typeof sourceMap === 'boolean' ? sourceMap : Boolean(sourceMap.css);
 
       const { excludes, options } = await getSassLoaderOptions(
         pluginOptions.sassLoaderOptions,
