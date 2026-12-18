@@ -25,6 +25,8 @@ export const COMPILED_PATH: string = join(dirname, '../compiled');
 export const TS_CONFIG_FILE = 'tsconfig.json';
 export const HMR_SOCKET_PATH = '/rsbuild-hmr';
 export const RSBUILD_OUTPUTS_PATH = '.rsbuild';
+// Keep later rules for the original file extension from transforming raw text.
+export const RAW_MATCH_PATH = '[resource-path].rsbuild-raw';
 
 export const LOCALHOST = 'localhost';
 export const ALL_INTERFACES_IPV4 = '0.0.0.0';

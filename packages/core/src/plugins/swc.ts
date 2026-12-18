@@ -6,6 +6,7 @@ import { reduceConfigs } from 'reduce-configs';
 import {
   NODE_MODULES_REGEX,
   PLUGIN_SWC_NAME,
+  RAW_MATCH_PATH,
   RAW_QUERY_REGEX,
   SCRIPT_REGEX,
 } from '../constants';
@@ -128,7 +129,8 @@ export const pluginSwc = (): RsbuildPlugin => ({
         rule
           .oneOf(CHAIN_ID.ONE_OF.JS_RAW)
           .resourceQuery(RAW_QUERY_REGEX)
-          .type('asset/source');
+          .type('asset/source')
+          .set('as', RAW_MATCH_PATH);
 
         // Transform TypeScript/JSX/ESNext code
         const mainRule = rule

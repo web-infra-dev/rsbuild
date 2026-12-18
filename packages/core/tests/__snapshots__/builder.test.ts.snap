@@ -118,6 +118,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             ],
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -189,6 +190,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -305,6 +307,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -342,6 +345,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -379,6 +383,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -416,6 +421,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -453,6 +459,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -479,6 +486,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
           {
+            "as": "[resource-path].rsbuild-raw",
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },

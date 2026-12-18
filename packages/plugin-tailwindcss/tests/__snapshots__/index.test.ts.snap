@@ -101,6 +101,7 @@ exports[`plugin-tailwindcss > should add tailwindcss loader to CSS rule 1`] = `
         ],
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },

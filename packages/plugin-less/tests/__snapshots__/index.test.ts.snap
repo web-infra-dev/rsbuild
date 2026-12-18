@@ -107,6 +107,7 @@ exports[`plugin-less > should add less-loader 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -273,6 +274,7 @@ exports[`plugin-less > should add less-loader and css-loader when injectStyles 1
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -445,6 +447,7 @@ exports[`plugin-less > should add less-loader with excludes 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -614,6 +617,7 @@ exports[`plugin-less > should add less-loader with tools.less 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -792,6 +796,7 @@ exports[`plugin-less > should allow to use Less plugins 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -917,6 +922,7 @@ exports[`plugin-less > should skip dependencies of non-emitted Less stylesheets 
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -1058,6 +1064,7 @@ exports[`plugin-less > should use the built-in CSS rules for Less when css is en
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },

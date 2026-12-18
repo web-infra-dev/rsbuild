@@ -258,9 +258,11 @@ export const pluginLess = (
       }
 
       // Raw Less for `?raw` imports
+      const cssRawRule = getRule(CSS_RAW);
       getRule(LESS_RAW)
         .type('asset/source')
-        .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+        .resourceQuery(cssRawRule.get('resourceQuery'))
+        .set('as', cssRawRule.get('as'));
 
       const { sourceMap } = config.output;
       const { excludes, options } = await getLessLoaderOptions(

@@ -1,6 +1,7 @@
 import { promises } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@e2e/helper';
+import type { RsbuildPlugin } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
@@ -24,7 +25,15 @@ test('should return raw SVG content with `?raw` when using pluginSvgr', async ({
 }) => {
   await dev({
     config: {
-      plugins: [pluginSvgr()],
+      plugins: [
+        pluginSvgr(),
+        {
+          name: 'transform-svg',
+          setup(api) {
+            api.transform({ test: /\.svg$/ }, () => '<svg/>');
+          },
+        } satisfies RsbuildPlugin,
+      ],
     },
   });
 
@@ -69,6 +78,42 @@ test('should return raw TSX content with `?raw` when using pluginReact', async (
 
   expect(await page.evaluate('window.rawTsx')).toEqual(
     await promises.readFile(join(import.meta.dirname, 'src/baz.tsx'), 'utf-8'),
+  );
+});
+
+test('should let later transforms match raw imports by query', async ({
+  page,
+  runBothServe,
+}) => {
+  const source = await promises.readFile(
+    join(import.meta.dirname, 'src/bar.ts'),
+    'utf-8',
+  );
+
+  await runBothServe(
+    async () => {
+      expect(await page.evaluate('window.normalTs')).toBe('transformed');
+      expect(await page.evaluate('window.rawTs1')).toBe(source);
+      expect(await page.evaluate('window.rawTs2')).toBe(`${source}// by query`);
+    },
+    {
+      config: {
+        plugins: [
+          {
+            name: 'transform-by-path-and-query',
+            setup(api) {
+              api.transform(
+                { test: /bar\.ts$/ },
+                () => 'export function bar() { return "transformed"; }',
+              );
+              api.transform({ resourceQuery: /^\?raw=1$/ }, ({ code }) => {
+                return `${code}// by query`;
+              });
+            },
+          } satisfies RsbuildPlugin,
+        ],
+      },
+    },
   );
 });
 

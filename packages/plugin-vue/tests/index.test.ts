@@ -1,5 +1,6 @@
 import { createRsbuild } from '@rsbuild/core';
 import { matchPlugin, matchRules } from '@scripts/test-helper';
+import { VueLoaderPlugin } from 'rspack-vue-loader';
 import { pluginVue } from '../src';
 
 describe('plugin-vue', () => {
@@ -14,6 +15,40 @@ describe('plugin-vue', () => {
     expect(matchRules(config[0], 'a.vue')[0]).toMatchSnapshot();
     expect(matchPlugin(config[0], 'VueLoaderPlugin')).toMatchSnapshot();
     expect(config[0].resolve).toMatchSnapshot();
+  });
+
+  it('should omit the raw match path only in the environment using vue-loader', async () => {
+    class CustomVueLoaderPlugin extends VueLoaderPlugin {}
+    const rawPath = '[resource-path].rsbuild-raw';
+    const rawRule = { resourceQuery: /raw/, type: 'asset/source' };
+    const branches = [{ ...rawRule, as: rawPath }];
+    const sharedRule = {
+      test: /\.widget$/,
+      get oneOf() {
+        return branches;
+      },
+    };
+    const rsbuild = await createRsbuild({
+      config: {
+        environments: { vue: {}, other: {} },
+        tools: {
+          rspack(_config, { addRules, appendPlugins, environment }) {
+            addRules(sharedRule);
+            if (environment.name === 'vue') {
+              appendPlugins(new CustomVueLoaderPlugin());
+            }
+          },
+        },
+      },
+    });
+    const [vue, other] = await rsbuild.initConfigs();
+
+    expect(matchRules(vue, 'a.widget')[0]).toHaveProperty('oneOf.0', rawRule);
+    expect(matchRules(other, 'a.widget')[0]).toHaveProperty(
+      'oneOf.0.as',
+      rawPath,
+    );
+    expect(sharedRule.oneOf[0].as).toBe(rawPath);
   });
 
   it('should skip disabled Vue and router chunk groups', async () => {

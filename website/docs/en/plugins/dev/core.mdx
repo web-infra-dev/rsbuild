@@ -440,6 +440,8 @@ api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
 
 Matches the module's query, the same as Rspack's [rules[].resourceQuery](https://rspack.rs/config/module-rules#rulesresourcequery).
 
+Once Rsbuild's `?raw` rule handles `example.ts?raw`, a later transform with `test: /\.ts$/` skips it. Use `resourceQuery` to transform the raw text explicitly. Plugins supporting Vue's loader or Rspack versions before 2.3.2 still need to exclude `?raw` from extension-based transforms.
+
 ```js
 // match raw query: "foo.ext?raw"
 api.transform({ resourceQuery: /^\?raw$/ }, ({ code }) => {

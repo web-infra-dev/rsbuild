@@ -35,6 +35,7 @@ exports[`plugin-swc > should allow \`tools.swc\` to be a function 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -92,6 +93,7 @@ exports[`plugin-swc > should allow using \`tools.swc\` to configure swc-loader o
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -178,6 +180,7 @@ exports[`plugin-swc > should apply decorators version 2023-11 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -267,6 +270,7 @@ exports[`plugin-swc > should apply environment config correctly 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -368,6 +372,7 @@ exports[`plugin-swc > should apply environment config correctly 2`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -456,6 +461,7 @@ exports[`plugin-swc > should apply overrideBrowserslist 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -540,6 +546,7 @@ exports[`plugin-swc > should apply pluginImport 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -632,6 +639,7 @@ exports[`plugin-swc > should apply pluginImport correctly with ConfigChain 1`] =
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -727,6 +735,7 @@ exports[`plugin-swc > should disable pluginImport when it returns undefined 1`] 
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -814,6 +823,7 @@ exports[`plugin-swc > should disable preset-env for non-web targets 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -898,6 +908,7 @@ exports[`plugin-swc > should disable preset-env mode 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -985,6 +996,7 @@ exports[`plugin-swc > should enable preset-env in entry mode 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -1079,6 +1091,7 @@ exports[`plugin-swc > should enable preset-env in usage mode 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -1174,6 +1187,7 @@ exports[`plugin-swc > should use the correct core-js version 1`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },
@@ -1268,6 +1282,7 @@ exports[`plugin-swc > should use the correct core-js version 2`] = `
           },
         },
         {
+          "as": "[resource-path].rsbuild-raw",
           "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
           "type": "asset/source",
         },

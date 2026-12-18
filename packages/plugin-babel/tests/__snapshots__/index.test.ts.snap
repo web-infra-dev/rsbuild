@@ -32,6 +32,7 @@ exports[`plugins/babel > babel-loader should works with builtin:swc-loader 1`] =
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },
@@ -144,6 +145,7 @@ exports[`plugins/babel > should allow to add multiple babel rules 1`] = `
         },
       },
       {
+        "as": "[resource-path].rsbuild-raw",
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -306,6 +308,7 @@ exports[`plugins/babel > should apply decorators version 2023-11 correctly 1`] =
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },
@@ -414,6 +417,7 @@ exports[`plugins/babel > should apply environment config correctly 1`] = `
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },
@@ -522,6 +526,7 @@ exports[`plugins/babel > should apply environment config correctly 2`] = `
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },
@@ -626,6 +631,7 @@ exports[`plugins/babel > should set babel-loader 1`] = `
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },
@@ -731,6 +737,7 @@ exports[`plugins/babel > should set babel-loader when config is add 1`] = `
       },
     },
     {
+      "as": "[resource-path].rsbuild-raw",
       "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
       "type": "asset/source",
     },

@@ -2,6 +2,7 @@ import { rspack } from '@rspack/core';
 import { reduceConfigsWithContext } from 'reduce-configs';
 import { merge } from 'rspack-merge';
 import { CHAIN_ID, modifyBundlerChain } from './configChain';
+import { RAW_MATCH_PATH } from './constants';
 import { castArray, color, getNodeEnv } from './helpers';
 import type { Logger } from './logger';
 import { getHTMLPlugin } from './pluginHelper';
@@ -174,6 +175,33 @@ function validateRspackConfig(config: Rspack.Configuration, logger: Logger) {
   }
 }
 
+// Vue 2 and 3 compile every rule with a separate parser that rejects Rspack's `as`.
+function getVueCompatibleRule(rule: Rspack.RuleSetRule): Rspack.RuleSetRule {
+  const hasRawMatchPath =
+    rule.type === 'asset/source' && rule.as === RAW_MATCH_PATH;
+  if (!hasRawMatchPath && !rule.oneOf && !rule.rules) {
+    return rule;
+  }
+
+  // Keep the non-enumerable rule names used by `rsbuild inspect`.
+  const properties = Object.getOwnPropertyDescriptors(rule);
+  if (hasRawMatchPath) {
+    delete properties.as;
+  }
+  for (const key of ['oneOf', 'rules'] as const) {
+    const children = rule[key];
+    if (children) {
+      properties[key] = {
+        configurable: true,
+        enumerable: properties[key]?.enumerable ?? true,
+        writable: true,
+        value: children.map((child) => child && getVueCompatibleRule(child)),
+      };
+    }
+  }
+  return Object.defineProperties({}, properties);
+}
+
 export async function generateRspackConfig({
   target,
   context,
@@ -197,6 +225,26 @@ export async function generateRspackConfig({
   let rspackConfig = chain.toConfig();
 
   rspackConfig = await modifyRspackConfig(context, rspackConfig, chainUtils);
+
+  if (
+    rspackConfig.module?.rules &&
+    rspackConfig.plugins?.some((plugin) => {
+      const ctor = plugin && plugin.constructor;
+      return (
+        typeof ctor === 'function' && 'NS' in ctor && ctor.NS === 'vue-loader'
+      );
+    })
+  ) {
+    rspackConfig = {
+      ...rspackConfig,
+      module: {
+        ...rspackConfig.module,
+        rules: rspackConfig.module.rules.map((rule) =>
+          rule && typeof rule === 'object' ? getVueCompatibleRule(rule) : rule,
+        ),
+      },
+    };
+  }
 
   validateRspackConfig(rspackConfig, context.logger);
 

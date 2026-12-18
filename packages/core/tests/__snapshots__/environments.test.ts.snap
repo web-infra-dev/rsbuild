@@ -114,6 +114,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -185,6 +186,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -301,6 +303,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -338,6 +341,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -375,6 +379,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -412,6 +417,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -449,6 +455,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -475,6 +482,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -678,6 +686,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -747,6 +756,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -857,6 +867,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -894,6 +905,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -931,6 +943,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -968,6 +981,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -1005,6 +1019,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },
@@ -1031,6 +1046,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
             {
+              "as": "[resource-path].rsbuild-raw",
               "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
               "type": "asset/source",
             },

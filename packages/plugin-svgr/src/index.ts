@@ -150,10 +150,10 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
       let generatorOptions: Rspack.GeneratorOptionsByModuleType['asset/resource'] =
         {};
 
-      if (chain.module.rules.has(CHAIN_ID.RULE.SVG)) {
-        generatorOptions = chain.module.rules
-          .get(CHAIN_ID.RULE.SVG)
-          .oneOfs.get(CHAIN_ID.ONE_OF.SVG_URL)
+      const builtinSvgRule = chain.module.rules.get(CHAIN_ID.RULE.SVG);
+      if (builtinSvgRule) {
+        generatorOptions = builtinSvgRule.oneOfs
+          .get(CHAIN_ID.ONE_OF.SVG_URL)
           .get('generator');
 
         // delete Rsbuild builtin SVG rules
@@ -209,10 +209,14 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
 
       // get raw content: "foo.svg?raw"
       if (CHAIN_ID.ONE_OF.SVG_RAW) {
+        const builtinRawRule = builtinSvgRule?.oneOfs.get(
+          CHAIN_ID.ONE_OF.SVG_RAW,
+        );
         rule
           .oneOf(CHAIN_ID.ONE_OF.SVG_RAW)
           .type('asset/source')
-          .resourceQuery(/^\?raw$/);
+          .resourceQuery(/^\?raw$/)
+          .set('as', builtinRawRule?.get('as'));
       }
 
       // force to react component: "foo.svg?react"
