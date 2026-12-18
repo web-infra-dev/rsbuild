@@ -265,7 +265,7 @@ export const pluginLess = (
       const { sourceMap } = config.output;
       const { excludes, options } = await getLessLoaderOptions(
         pluginOptions.lessLoaderOptions,
-        typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css,
+        typeof sourceMap === 'boolean' ? sourceMap : Boolean(sourceMap.css),
         api.context.rootPath,
       );
 
