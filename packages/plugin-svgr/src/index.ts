@@ -51,6 +51,18 @@ export type PluginSvgrOptions = {
   parallel?: boolean;
 
   /**
+   * Whether to enable loader-level caching for the SVGR loader. When enabled
+   * alongside Rspack persistent or memory cache, Rspack caches the
+   * transformation results of the SVGR loader to skip recompiling unchanged
+   * SVG modules.
+   *
+   * Accepts a boolean or an object with a `version` string included in the
+   * loader cache key.
+   * @default false
+   */
+  cache?: Rspack.RuleSetLoaderCache;
+
+  /**
    * Exclude specific SVG files from SVGR transformation.
    */
   exclude?: Rspack.RuleSetCondition;
@@ -139,7 +151,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
 
   setup(api) {
     assertCoreVersion(api.context.version);
-    const { parallel = false } = options;
+    const { parallel = false, cache = false } = options;
 
     api.modifyBundlerChain(async (chain, { CHAIN_ID, environment }) => {
       const { config } = environment;
@@ -231,6 +243,10 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
         svgReactUse.parallel(true);
       }
 
+      if (cache) {
+        svgReactUse.set('cache', cache);
+      }
+
       // SVG in JS files
       const { mixedImport = false } = options;
       if (mixedImport || svgrOptions.exportType) {
@@ -263,6 +279,10 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
 
         if (parallel) {
           svgUse.parallel(true);
+        }
+
+        if (cache) {
+          svgUse.set('cache', cache);
         }
 
         /**
