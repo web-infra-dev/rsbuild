@@ -114,6 +114,14 @@ export type PluginLessOptions = {
    * and use no custom Less plugins or implementation objects.
    */
   parallel?: boolean;
+  /**
+   * Whether to enable loader-level caching for `less-loader`. When enabled
+   * alongside Rspack persistent or memory cache, Rspack caches the compilation
+   * results of `less-loader` to skip recompiling unchanged Less modules.
+   * Pass an object with `version` to include an additional cache version string.
+   * @default false
+   */
+  cache?: Rspack.RuleSetLoaderCache;
 };
 
 const getLessLoaderOptions = async (
@@ -289,6 +297,7 @@ export const pluginLess = (
       const lessMainRule = getRule(LESS_MAIN);
 
       const parallel = pluginOptions.parallel ?? canUseParallel(options);
+      const cache = pluginOptions.cache ?? false;
 
       // Update the main, inline and URL rules.
       const updateRules = (
@@ -346,6 +355,10 @@ export const pluginLess = (
 
         if (parallel) {
           loader.parallel(true);
+        }
+
+        if (cache) {
+          loader.set('cache', cache);
         }
       });
     });
