@@ -10,9 +10,10 @@ export const removeTailingSlash = (s: string): string =>
 export const addTrailingSlash = (s: string): string =>
   s.endsWith('/') ? s : `${s}/`;
 
-// Determine if the string is a URL
+// Determine if the string is a URL. Schemes are case-insensitive, so
+// HTTPS://example.com is a URL, while a path such as httpfoo/bar is not.
 export const isURL = (str: string): boolean =>
-  str.startsWith('http') || str.startsWith('//');
+  /^https?:\/\//i.test(str) || str.startsWith('//');
 
 export const urlJoin = (base: string, path: string) => {
   const [urlProtocol, baseUrl] = base.split('://');
@@ -47,7 +48,7 @@ export const ensureAssetPrefix = (
     return url;
   }
 
-  if (assetPrefix.startsWith('http')) {
+  if (/^https?:\/\//i.test(assetPrefix)) {
     return urlJoin(assetPrefix, url);
   }
 

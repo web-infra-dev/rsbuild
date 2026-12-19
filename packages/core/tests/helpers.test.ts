@@ -290,6 +290,12 @@ describe('ensureAssetPrefix', () => {
     expect(ensureAssetPrefix('/bar.js', '//foo.com')).toBe('//foo.com/bar.js');
   });
 
+  it('should handle an uppercase URL scheme in the asset prefix', () => {
+    expect(
+      ensureAssetPrefix('foo/bar.js', 'HTTPS://www.example.com/static/'),
+    ).toBe('HTTPS://www.example.com/static/foo/bar.js');
+  });
+
   it('should keep the original URL', () => {
     expect(ensureAssetPrefix('foo/bar.js', CAPITAL_ASSET_PREFIX)).toBe(
       'https://www.{{CDN}}.com/{{CDN_PATH}}/foo/bar.js',
