@@ -74,7 +74,7 @@ catalog:
   'cac': '^7.1.1'
   'chokidar': '^6.0.1'
   'connect-next': '5.0.0'
-  'core-js': '^3.51.0'
+  'core-js': '^3.52.0'
   'cors': '^2.8.6'
   'cross-env': '^10.1.0'
   'cspell-ban-words': '^0.0.4'
