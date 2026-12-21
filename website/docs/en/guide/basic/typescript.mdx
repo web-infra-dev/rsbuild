@@ -80,20 +80,32 @@ You can also use [tsc](https://www.typescriptlang.org/docs/handbook/compiler-opt
 }
 ```
 
-For Vue applications, use [vue-tsc](https://github.com/vuejs/language-tools/tree/master/packages/tsc) instead of `tsc`. It supports Vue SFCs in addition to TypeScript files.
+### Vue single-file components
 
-```json filename="package.json"
+If your project uses Vue 3.3+ and TypeScript 7.1+, install [`@vue/content-mapper`](https://www.npmjs.com/package/@vue/content-mapper) to type-check `.vue` files with `tsc`.
+
+import { PackageManagerTabs } from '@theme';
+
+<PackageManagerTabs command="add typescript@^7.1.0 @vue/content-mapper@alpha -D" />
+
+To check `.vue` files in `src`, add the following configuration at the top level of `tsconfig.json`.
+
+```json filename="tsconfig.json"
 {
-  "scripts": {
-    "build": "rsbuild build && npm run type-check",
-    "type-check": "vue-tsc --noEmit"
-  },
-  "devDependencies": {
-    "typescript": "^6.0.0",
-    "vue-tsc": "^3.0.0"
-  }
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["src/**/*"] }
+  ],
+  "include": ["src"]
 }
 ```
+
+Run `tsc` with `--runExternalCode` to enable the mapper.
+
+```bash
+npx tsc --runExternalCode --noEmit
+```
+
+For TypeScript 6, install [`vue-tsc`](https://www.npmjs.com/package/vue-tsc) and run `npx vue-tsc --noEmit`.
 
 ## tsconfig.json Path
 
