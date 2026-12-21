@@ -80,20 +80,34 @@ You can also use [tsc](https://www.typescriptlang.org/docs/handbook/compiler-opt
 }
 ```
 
-For Vue applications, use [vue-tsc](https://github.com/vuejs/language-tools/tree/master/packages/tsc) instead of `tsc`. It supports Vue SFCs in addition to TypeScript files.
+### Vue single-file components
 
-```json filename="package.json"
+With Vue 3.3+ and TypeScript 7.1+, you can use [`@vue/content-mapper`](https://www.npmjs.com/package/@vue/content-mapper) to check scripts and templates in `.vue` files. The mapper is currently in alpha.
+
+import { PackageManagerTabs } from '@theme';
+
+<PackageManagerTabs command="add typescript@^7.1.0 @vue/content-mapper@alpha -D" />
+
+Add `contentMappers` at the top level of `tsconfig.json`. This example checks Vue components in `src`.
+
+```json filename="tsconfig.json"
 {
-  "scripts": {
-    "build": "rsbuild build && npm run type-check",
-    "type-check": "vue-tsc --noEmit"
-  },
-  "devDependencies": {
-    "typescript": "^6.0.0",
-    "vue-tsc": "^3.0.0"
-  }
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["src/**/*"] }
+  ],
+  "include": ["src"]
 }
 ```
+
+When running `tsc` directly, pass `--runExternalCode` to enable content mappers.
+
+```bash
+npx tsc --runExternalCode --noEmit
+```
+
+To check types during development and production builds, use [`@rsbuild/plugin-type-check`](https://github.com/rstackjs/rsbuild-plugin-type-check#vue-components). It enables `--runExternalCode` automatically.
+
+If you use TypeScript 6, install [`vue-tsc`](https://www.npmjs.com/package/vue-tsc) and run `npx vue-tsc --noEmit`.
 
 ## tsconfig.json Path
 
