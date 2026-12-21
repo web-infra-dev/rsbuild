@@ -36,7 +36,7 @@ catalog:
   '@rsbuild/plugin-check-syntax': '^2.1.0'
   '@rsbuild/plugin-rem': '^1.0.6'
   '@rsbuild/plugin-solid': '^2.1.1'
-  '@rsbuild/plugin-type-check': '^1.6.1'
+  '@rsbuild/plugin-type-check': '^2.0.0'
   '@rspack/core': '~2.4.0-beta.0'
   '@rspack/plugin-preact-refresh': '^2.0.2'
   '@rspack/plugin-react-refresh': '^2.0.4'
