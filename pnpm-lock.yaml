@@ -448,7 +448,7 @@ snapshots:
 					"specifier": "^11.3.0",
 					"version": "11.3.0",
 				},
-				"prebundle": "1.6.7",
+				"prebundle": "1.7.0",
 				"range-parser": {
 					"specifier": "^2.0.0",
 					"version": "2.0.0",
@@ -4680,6 +4680,14 @@ snapshots:
 			},
 		},
 
+		"@typescript/typescript6@6.0.2": {
+			"integrity": "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==",
+			"hasBin": true,
+			"dependencies": {
+				"@typescript/old": "typescript@6.0.3",
+			},
+		},
+
 		"@ungap/structured-clone@1.4.0": {
 			"integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
 		},
@@ -7755,8 +7763,8 @@ snapshots:
 			},
 		},
 
-		"prebundle@1.6.7": {
-			"integrity": "sha512-tuTYeZ0HPe5XEVP4bVWciLbDgtlDfbdEpmnNFAnKFoeidz6V5pDP/e3gQyspDofjZiEKPzTwR0x45sseXDUlwg==",
+		"prebundle@1.7.0": {
+			"integrity": "sha512-Uj+NNM3y+/3DqmddUq1oFmxXdH5Rv+Wf895pQ60zXHnIuVgwlrWoKAwScJ721KoDblQTScAAPCCb61gxHg8jdA==",
 			"hasBin": true,
 			"peerDependencies": {
 				"typescript": {
@@ -7765,6 +7773,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
+				"@typescript/typescript6": "6.0.2",
 				"@vercel/ncc": "0.45.0",
 				"cac": "7.1.1",
 				"prettier": "3.10.2",
@@ -8203,6 +8212,7 @@ snapshots:
 			"peerDependencies": {
 				"@typescript/typescript6": {
 					"specifier": "^6",
+					"version": "6.0.2",
 					"optional": true,
 				},
 				"rollup": {
