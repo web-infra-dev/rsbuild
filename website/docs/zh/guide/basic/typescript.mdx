@@ -82,13 +82,13 @@ export type { SomeType } from './types';
 
 ### Vue 单文件组件 \{#vue-single-file-components}
 
-在使用 Vue 3.3+ 和 TypeScript 7.1+ 的项目中，可以通过 [`@vue/content-mapper`](https://www.npmjs.com/package/@vue/content-mapper) 检查 `.vue` 文件中脚本和模板的类型。该包目前处于 Alpha 阶段。
+如果你的项目使用 Vue 3.3+ 和 TypeScript 7.1+，可以安装 [`@vue/content-mapper`](https://www.npmjs.com/package/@vue/content-mapper)，让 `tsc` 直接对 `.vue` 文件进行类型检查。
 
 import { PackageManagerTabs } from '@theme';
 
 <PackageManagerTabs command="add typescript@^7.1.0 @vue/content-mapper@alpha -D" />
 
-在 `tsconfig.json` 顶层添加 `contentMappers`。以下配置会检查 `src` 目录下的 Vue 组件。
+要检查 `src` 目录下的 `.vue` 文件，可以在 `tsconfig.json` 顶层添加以下配置。
 
 ```json filename="tsconfig.json"
 {
@@ -99,15 +99,13 @@ import { PackageManagerTabs } from '@theme';
 }
 ```
 
-单独运行 `tsc` 时，使用 `--runExternalCode` 启用 Content Mapper。
+运行 `tsc` 时，添加 `--runExternalCode` 参数来启用 Content Mapper。
 
 ```bash
 npx tsc --runExternalCode --noEmit
 ```
 
-要在开发和构建时检查类型，可以使用 [`@rsbuild/plugin-type-check`](https://github.com/rstackjs/rsbuild-plugin-type-check#vue-components)，它会自动启用 `--runExternalCode`。
-
-如果使用 TypeScript 6，可以安装 [`vue-tsc`](https://www.npmjs.com/package/vue-tsc) 并运行 `npx vue-tsc --noEmit`。
+如果你的项目使用 TypeScript 6，可以安装 [`vue-tsc`](https://www.npmjs.com/package/vue-tsc) 并运行 `npx vue-tsc --noEmit`。
 
 ## tsconfig.json 路径
 
