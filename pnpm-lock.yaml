@@ -245,8 +245,8 @@ snapshots:
 					"version": "2.0.0",
 				},
 				"@rspack/core": {
-					"specifier": "~2.4.0-beta.0",
-					"version": "2.4.0-beta.0",
+					"specifier": "~2.4.0-rc.0",
+					"version": "2.4.0-rc.0",
 				},
 				"@rspack/plugin-preact-refresh": {
 					"specifier": "^2.0.2",
@@ -2240,7 +2240,7 @@ snapshots:
 			"hasBin": true,
 			"peerDependencies": {
 				"@rspack/core": {
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"below": true,
 				},
 				"typescript": {
@@ -2341,7 +2341,7 @@ snapshots:
 			"integrity": "sha512-nXgickuKLY0/dbIIMQZr0OwRta4g1E1M+d6pIpOaU5/0YFp5QKYQr9QNnhdO5q4KpT+e1t/4SCjI+ISkskHtsg==",
 			"peerDependencies": {
 				"@rspack/core": {
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"below": true,
 				},
 				"typescript": {
@@ -2373,7 +2373,7 @@ snapshots:
 					"optional": true,
 				},
 				"@rspack/core": {
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"below": true,
 				},
 				"typescript": {
@@ -2393,7 +2393,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^0.7.0 || ^1.0.0 || ^2.0.0-0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 				},
 				"typescript": {
 					"specifier": "^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0",
@@ -2963,7 +2963,7 @@ snapshots:
 					"optional": true,
 				},
 				"@rspack/core": {
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"below": true,
 				},
 				"@solidjs/web": {
@@ -2994,7 +2994,7 @@ snapshots:
 					"optional": true,
 				},
 				"@rspack/core": {
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"below": true,
 				},
 				"typescript": {
@@ -3128,8 +3128,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-darwin-arm64@2.4.0-beta.0": {
-			"integrity": "sha512-LQVj/2IHOfXZpx13/60Q61qnK0+4k84llLYpaRp4uxuoWhBXMgn4fq5w7A3pXXxY/3S5RkTv9z+w8nZYo6OdSg==",
+		"@rspack/binding-darwin-arm64@2.4.0-rc.0": {
+			"integrity": "sha512-jDNUkPhnQdlgq5lY70UlMzj/40VbhCdhvTzfBHB72QX6k6jgT16SjiazLnYUqA+RH4ujAqDn6zCcFs68/O4SQg==",
 			"cpu": ["arm64"],
 			"os": ["darwin"],
 			"optional": true,
@@ -3142,8 +3142,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-darwin-x64@2.4.0-beta.0": {
-			"integrity": "sha512-GU9Bbd51Zit3PH2swEl/KeeQdUwHj2S6enQSFlUK30izKc6hG2W/3Fao8aKnu5ztwJswjGb0B7QBjF4tpS5jrA==",
+		"@rspack/binding-darwin-x64@2.4.0-rc.0": {
+			"integrity": "sha512-6cot3WX2NykJotqYuGMxK00ai/CD8zz/fZ0F2itQJIvy/F+WSp+HMNkDQJHWdXpM6wAQK4B3HPH1wSdtHSRNdA==",
 			"cpu": ["x64"],
 			"os": ["darwin"],
 			"optional": true,
@@ -3157,8 +3157,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-arm64-gnu@2.4.0-beta.0": {
-			"integrity": "sha512-0XnGsAUk7VlUeZVt+S7VFp/HurDfwZxw3GASXezwu3Hz8mELDvKvevRZyj53nXRn0Ox/BhO6ArD0FDksRvc7QQ==",
+		"@rspack/binding-linux-arm64-gnu@2.4.0-rc.0": {
+			"integrity": "sha512-7RmxISZl7gF9zrmPcbcHsxEGaz0ZDAgyZX2xF+oBkyT1rfJyd+ratJU1ibkVUJcL2BdBc2tsmducJrV0yU3WPQ==",
 			"cpu": ["arm64"],
 			"os": ["linux"],
 			"libc": ["glibc"],
@@ -3173,8 +3173,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-arm64-musl@2.4.0-beta.0": {
-			"integrity": "sha512-5rN0EkhUm/r+OuI1QgJM6Tufequj3HEP0QujK6sT3MnLu6V2h91oPWpLJ451NY713U4keKYkOx8uTdsgQkTy2w==",
+		"@rspack/binding-linux-arm64-musl@2.4.0-rc.0": {
+			"integrity": "sha512-ZH5z1JPnLDyhc+NAXgtsYSeTPF5+Hh1XG940pAyebZmmBQh6KmkoTGCQl9p+JGDtuX5gZ/1BDdcVaSjWRCioMA==",
 			"cpu": ["arm64"],
 			"os": ["linux"],
 			"libc": ["musl"],
@@ -3189,8 +3189,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-ppc64-gnu@2.4.0-beta.0": {
-			"integrity": "sha512-bH2DaQ5IIGDmxBrkWRgDeOy5EtQ20DiJLpvFK1o7K6V970FON/E8kDtd7A+mqj3MWZy6RHYqvi7uCvEPNAbxaA==",
+		"@rspack/binding-linux-ppc64-gnu@2.4.0-rc.0": {
+			"integrity": "sha512-rX2kVWjYLjvZykNnDCQ9Dsoj5Tx7iZIMONO9VRBn0zOnrDl5F4k+tzWRb7XkIhtVvJaHIj2fP+MraPWEx4otVA==",
 			"cpu": ["ppc64"],
 			"os": ["linux"],
 			"libc": ["glibc"],
@@ -3205,8 +3205,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-riscv64-gnu@2.4.0-beta.0": {
-			"integrity": "sha512-FhYzpjjOLF7vk/bUrsuBTcOhWGfDZvQjX7lnNHj2Aw7BoG5h+jQXpglaXNzvTfSXZvt0rBRJ1xQR7SZrqWyOOw==",
+		"@rspack/binding-linux-riscv64-gnu@2.4.0-rc.0": {
+			"integrity": "sha512-rUNe/bQiK4AWHGWDiBuZPXgeL3O89aqBV+t1uRYbs9vSilyGeSFbbsxIdgSyt6I0SUKmJj5MjNxqtGSJc3tqew==",
 			"cpu": ["riscv64"],
 			"os": ["linux"],
 			"libc": ["glibc"],
@@ -3221,8 +3221,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-riscv64-musl@2.4.0-beta.0": {
-			"integrity": "sha512-H4nuFUyCle+x4Rq2HxQgkGA0ehneY1stASAFhAAMvbOCbNXYc2nvAEiGxVwqJV0Cj9te3rSvo0OHTQRfbeAioA==",
+		"@rspack/binding-linux-riscv64-musl@2.4.0-rc.0": {
+			"integrity": "sha512-vOFbj49s182iZTtHo8kBc6CrkEpgJn+4HX2kY0TWZV60bI8NteYYuNNvSdJmhg7kcOQ8M8m2LqRMk7eXGRTJdw==",
 			"cpu": ["riscv64"],
 			"os": ["linux"],
 			"libc": ["musl"],
@@ -3237,8 +3237,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-s390x-gnu@2.4.0-beta.0": {
-			"integrity": "sha512-08pFVOsxme79ol71mf/Co30PVNQyGMVS2LTf/C9ktlYNp2FfsudPanMGj3xzpdxg8GkVMk0dQ7IgJB6YN3or2A==",
+		"@rspack/binding-linux-s390x-gnu@2.4.0-rc.0": {
+			"integrity": "sha512-sAVvwmftzAo70pY3kfc6pSkWa75v5239GaAaS2fGAyKxqKEeMK0Q/V6mf8Gn2+Za4ouQpr6TN2Zlr5DODhKPnw==",
 			"cpu": ["s390x"],
 			"os": ["linux"],
 			"libc": ["glibc"],
@@ -3253,8 +3253,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-x64-gnu@2.4.0-beta.0": {
-			"integrity": "sha512-aykze25LqYf4xrf0y6sBF3Zph1gGgCG0rNxOcseha7L/PRoCGkrZS4mxDZNOIitJR8zaZy2aKWtCzI/3pUySYg==",
+		"@rspack/binding-linux-x64-gnu@2.4.0-rc.0": {
+			"integrity": "sha512-BJHWzMWru/FV0zyne707j2iNTMXZccRm1qOE0KrRzxKZqTRaHvqVqcEv/drYnm4y8fPOc4OICfVq49MbwNIgTw==",
 			"cpu": ["x64"],
 			"os": ["linux"],
 			"libc": ["glibc"],
@@ -3269,8 +3269,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-linux-x64-musl@2.4.0-beta.0": {
-			"integrity": "sha512-+3L3NklRg0Nvsqy0kSBNYfNf1ugZWfJRZ5O4NQrycEojZmsXbPXa3aXjAeXUB79ydIAEXSU45Uob7MVfOC4rVA==",
+		"@rspack/binding-linux-x64-musl@2.4.0-rc.0": {
+			"integrity": "sha512-mUD9rEv5XdrwNfD+5vuz1PEy9T2sTpkgPqGFAuD8vKebpVRcRx//c5v5BGQUn7qE5ZhYW1X6rRkYtnGnA9ruMA==",
 			"cpu": ["x64"],
 			"os": ["linux"],
 			"libc": ["musl"],
@@ -3288,8 +3288,8 @@ snapshots:
 			},
 		},
 
-		"@rspack/binding-wasm32-wasi@2.4.0-beta.0": {
-			"integrity": "sha512-Gk+snr4xICs7z5LiAohBRo9N8iW5rHTym6o7aLAtBp0aa8kcBun+YBfDvr94nGfWW+xdV2441SvGlj4fVhfKVA==",
+		"@rspack/binding-wasm32-wasi@2.4.0-rc.0": {
+			"integrity": "sha512-nA6/KH7MyCYsew1q8Sknx4CsvnALhuFkP5MV4Pz0FM9IV3LhUWa/KfE+O6BqDt4qDUUH+XDNhcRvrs/2I6otsA==",
 			"cpu": ["wasm32"],
 			"optional": true,
 			"dependencies": {
@@ -3306,8 +3306,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-win32-arm64-msvc@2.4.0-beta.0": {
-			"integrity": "sha512-3QYwAohAqSfUiZaPsZXyBuYEMZvUPh1XvaHE50CxWl0TsFNcUu+e2WSUXnZ/H/R/0TPT3D/tDuzzJVP8ZIij7A==",
+		"@rspack/binding-win32-arm64-msvc@2.4.0-rc.0": {
+			"integrity": "sha512-TEr+xrVbgxBo4C6siaM9Bh1w03T0wSpac3YKy8SnQ6HmDAjkxU/GkG90vuGuXAiivyeKf/6l/DdYJPRnY9vMTQ==",
 			"cpu": ["arm64"],
 			"os": ["win32"],
 			"optional": true,
@@ -3320,8 +3320,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-win32-ia32-msvc@2.4.0-beta.0": {
-			"integrity": "sha512-B+zpgroBL2d+9fMzdnxAHfMUvpVFb2ynt+Nef1/L7Vnc5T20xd+7WXX/PdoegIEZZs9XC2Yd4quZxhdHSAHPnQ==",
+		"@rspack/binding-win32-ia32-msvc@2.4.0-rc.0": {
+			"integrity": "sha512-98XFs17pm3u2ve2zjjaa2RQe0uXHqEhdVFjFUyT4bGraBo2slYcdIsX955a0FjTnx7NOk63JYLjx7WgLqiRLRA==",
 			"cpu": ["ia32"],
 			"os": ["win32"],
 			"optional": true,
@@ -3334,8 +3334,8 @@ snapshots:
 			"optional": true,
 		},
 
-		"@rspack/binding-win32-x64-msvc@2.4.0-beta.0": {
-			"integrity": "sha512-7GH/hZw6bsqNre06XaTeeNggd0EXpk+TReBurF2DCd+Avhwe5IWIgMCv9zqx/voNQcc+KIM8VtCung/OKZa8pQ==",
+		"@rspack/binding-win32-x64-msvc@2.4.0-rc.0": {
+			"integrity": "sha512-l/gKw0fJH2J8xCO4uw1Vrbpn/WEH0tuqkLvVHAepFh3BvE9i9HEKpm2nXEFM6ygHCPQdBdSs8ptASQGnem/YYg==",
 			"cpu": ["x64"],
 			"os": ["win32"],
 			"optional": true,
@@ -3361,23 +3361,23 @@ snapshots:
 			},
 		},
 
-		"@rspack/binding@2.4.0-beta.0": {
-			"integrity": "sha512-d+ehA+x61+hGvYlrnMcYUzW/PL+/W5U5r1+Ve1PZ3jqkZCFTcJxaS29iCCXd0itWxK6Kg8zEjO/CYER5844h0g==",
+		"@rspack/binding@2.4.0-rc.0": {
+			"integrity": "sha512-s33ulLBJGZGPKsyDtrY/KGfO3aCLrwzS+uJyIsRsHffdoncNtCLu/hw3DbQU9P+jkgRJI1jXT7LqwwV4eBgNlA==",
 			"optionalDependencies": {
-				"@rspack/binding-darwin-arm64": "2.4.0-beta.0",
-				"@rspack/binding-darwin-x64": "2.4.0-beta.0",
-				"@rspack/binding-linux-arm64-gnu": "2.4.0-beta.0",
-				"@rspack/binding-linux-arm64-musl": "2.4.0-beta.0",
-				"@rspack/binding-linux-ppc64-gnu": "2.4.0-beta.0",
-				"@rspack/binding-linux-riscv64-gnu": "2.4.0-beta.0",
-				"@rspack/binding-linux-riscv64-musl": "2.4.0-beta.0",
-				"@rspack/binding-linux-s390x-gnu": "2.4.0-beta.0",
-				"@rspack/binding-linux-x64-gnu": "2.4.0-beta.0",
-				"@rspack/binding-linux-x64-musl": "2.4.0-beta.0",
-				"@rspack/binding-wasm32-wasi": "2.4.0-beta.0",
-				"@rspack/binding-win32-arm64-msvc": "2.4.0-beta.0",
-				"@rspack/binding-win32-ia32-msvc": "2.4.0-beta.0",
-				"@rspack/binding-win32-x64-msvc": "2.4.0-beta.0",
+				"@rspack/binding-darwin-arm64": "2.4.0-rc.0",
+				"@rspack/binding-darwin-x64": "2.4.0-rc.0",
+				"@rspack/binding-linux-arm64-gnu": "2.4.0-rc.0",
+				"@rspack/binding-linux-arm64-musl": "2.4.0-rc.0",
+				"@rspack/binding-linux-ppc64-gnu": "2.4.0-rc.0",
+				"@rspack/binding-linux-riscv64-gnu": "2.4.0-rc.0",
+				"@rspack/binding-linux-riscv64-musl": "2.4.0-rc.0",
+				"@rspack/binding-linux-s390x-gnu": "2.4.0-rc.0",
+				"@rspack/binding-linux-x64-gnu": "2.4.0-rc.0",
+				"@rspack/binding-linux-x64-musl": "2.4.0-rc.0",
+				"@rspack/binding-wasm32-wasi": "2.4.0-rc.0",
+				"@rspack/binding-win32-arm64-msvc": "2.4.0-rc.0",
+				"@rspack/binding-win32-ia32-msvc": "2.4.0-rc.0",
+				"@rspack/binding-win32-x64-msvc": "2.4.0-rc.0",
 			},
 		},
 
@@ -3401,8 +3401,8 @@ snapshots:
 			},
 		},
 
-		"@rspack/core@2.4.0-beta.0": {
-			"integrity": "sha512-eWjZFiT/jh/tx6DefqNmRQrqsrCTLG+DcVkHucj+xunU4GjCZmqiDlcxj2czy58VTUThfhtQ9PrhkRA8FbLNfg==",
+		"@rspack/core@2.4.0-rc.0": {
+			"integrity": "sha512-Hyl/Xb8J5XdnZMaFLS06U3mLL6nUzFDWmxm0fmlt+fHW0vjVCV3QA7S6MmXuNBqARN7EyaEHTMzUlIb0AfMPUQ==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"peerDependencies": {
 				"@module-federation/runtime-tools": {
@@ -3417,7 +3417,7 @@ snapshots:
 				},
 			},
 			"dependencies": {
-				"@rspack/binding": "2.4.0-beta.0",
+				"@rspack/binding": "2.4.0-rc.0",
 			},
 		},
 
@@ -3438,7 +3438,7 @@ snapshots:
 				},
 				"@rspack/core": {
 					"specifier": "^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 			},
@@ -3467,7 +3467,7 @@ snapshots:
 				{
 					"peerDependencies": {
 						"@rspack/core": {
-							"version": "2.4.0-beta.0",
+							"version": "2.4.0-rc.0",
 						},
 					},
 				},
@@ -5473,7 +5473,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "0.x || ^1.0.0 || ^2.0.0-0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 				"webpack": {
@@ -6245,7 +6245,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^1.0.0 || ^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 			},
@@ -7872,7 +7872,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "0.x || ^1.0.0 || ^2.0.0-0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 				"postcss": {
@@ -8550,7 +8550,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 			},
@@ -8561,7 +8561,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^1.0.0 || ^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 			},
@@ -9049,7 +9049,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 				},
 				"@solidjs/web": {
 					"specifier": "^2.0.0",
@@ -9417,7 +9417,7 @@ snapshots:
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^2.0.0",
-					"version": "2.4.0-beta.0",
+					"version": "2.4.0-rc.0",
 					"optional": true,
 				},
 				"typescript": {

@@ -46,7 +46,7 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
     const cssDevtool =
       jsDevtool === 'eval'
         ? 'source-map'
-        : (jsDevtool.slice('eval-'.length) as Rspack.DevToolValue);
+        : (jsDevtool.slice('eval-'.length) as Rspack.CssDevToolValue);
     return [
       { type: 'javascript', use: jsDevtool },
       { type: 'css', use: cssDevtool },
