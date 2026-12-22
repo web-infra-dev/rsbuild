@@ -73,6 +73,11 @@ test('should respect gzip Accept-Encoding values in dev and preview', async ({
       const cases = [
         ['gzip;q=0', undefined],
         ['br, gzip;q=0.000, *;q=1', undefined],
+        ['*;q=1', undefined],
+        ['*;q=1, identity;q=0', 'gzip'],
+        ['*;q=1, identity;q=0, gzip;q=0', undefined],
+        ['identity;q=0, x-gzip;q=0, *;q=1', undefined],
+        ['*;q=0, identity;q=0', undefined],
         ['gzip; q=0.001', 'gzip'],
         ['GZIP', 'gzip'],
         ['my-gzip', undefined],
