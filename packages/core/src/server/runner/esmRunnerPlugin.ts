@@ -1,111 +1,112 @@
-import type { ModuleExportName, Node, Program } from '@swc-next/core';
-import { analyze } from 'eslint-scope';
-import MagicString from 'magic-string';
+import {
+  type AstNode,
+  type JsOutput,
+  type JsPlugin,
+  type ModuleExportName,
+  type Node,
+  type Pattern,
+  type Program,
+  type Scope,
+  type Statement,
+  transformSync,
+} from '@swc-next/core';
 
 const exportName = (node: ModuleExportName): string =>
   node.type === 'Identifier' ? node.name : node.value;
 
-const walk = (
-  node: Node,
-  visit: (node: Node, parent?: Node) => void,
-  parent?: Node,
-): void => {
-  visit(node, parent);
-  for (const value of Object.values(node)) {
-    const children = Array.isArray(value) ? value : [value];
-    for (const child of children) {
-      if (child && typeof child === 'object' && 'type' in child) {
-        walk(child as Node, visit, node);
-      }
-    }
-  }
+const identifier = (name: string) => ({ type: 'Identifier', name }) as const;
+const literal = <T extends string | number>(value: T) =>
+  ({ type: 'Literal', value, raw: JSON.stringify(value) }) as const;
+const declare = (name: string, init: AstNode): AstNode => ({
+  type: 'VariableDeclaration',
+  kind: 'const',
+  declarations: [{ type: 'VariableDeclarator', id: identifier(name), init }],
+});
+const statement = (expression: AstNode): AstNode => ({
+  type: 'ExpressionStatement',
+  expression,
+});
+const member = (namespace: string, name: string) => ({
+  type: 'MemberExpression' as const,
+  object: identifier(namespace),
+  property: literal(name),
+  computed: true,
+  optional: false,
+});
+
+const call = (
+  runtime: string,
+  method:
+    | 'staticImport'
+    | 'dynamicImport'
+    | 'exportName'
+    | 'exportAll'
+    | 'exportFrom',
+  ...args: AstNode[]
+): AstNode => ({
+  type: 'CallExpression',
+  callee: member(runtime, method),
+  arguments: args,
+  optional: false,
+});
+
+type ImportBinding = {
+  source: AstNode;
+  namespace: string;
+  name?: string;
 };
 
-export type EsmRunnerPluginResult = {
-  code: string;
-  map: string;
-  parameters: string[];
-};
-
-/**
- * Lower SWC Next's ESTree AST to the runner protocol. Edit the original source
- * because SWC Next's printer does not yet generate source maps.
- */
-export const esmRunnerPlugin = (
+const lowerModule = (
   program: Program,
-  source: string,
-  filename: string,
-): EsmRunnerPluginResult => {
-  const output = new MagicString(source);
-  const parents = new Map<Node, Node>();
-  const identifiers = new Set<string>();
-  walk(program, (node, parent) => {
-    // eslint-scope uses ranges to distinguish function parameters from bodies.
-    Object.assign(node, { range: [node.start, node.end] });
-    if (parent) {
-      parents.set(node, parent);
+  moduleScope: Scope,
+  references: Map<Node, AstNode>,
+) => {
+  const runtime = moduleScope.generateUid('rsbuild_runtime');
+  const requests: AstNode[] = [];
+  const imports = new Map<string, ImportBinding>();
+  const exports = new Map<string, string | ImportBinding>();
+  // Only binding positions declare exports. Computed keys and defaults are reads.
+  const exportPattern = (pattern: Pattern): void => {
+    switch (pattern.type) {
+      case 'Identifier':
+        exports.set(pattern.name, pattern.name);
+        break;
+      case 'AssignmentPattern':
+        exportPattern(pattern.left);
+        break;
+      case 'RestElement':
+        exportPattern(pattern.argument);
+        break;
+      case 'ArrayPattern':
+        for (const element of pattern.elements) {
+          if (element) exportPattern(element);
+        }
+        break;
+      case 'ObjectPattern':
+        for (const property of pattern.properties) {
+          exportPattern(
+            property.type === 'Property' ? property.value : property,
+          );
+        }
+        break;
     }
-    if (node.type === 'Identifier') {
-      identifiers.add(node.name);
-    }
-  });
-  let index = 0;
-  const uniqueName = (prefix: string): string => {
-    let name = prefix;
-    while (identifiers.has(name)) {
-      name = `${prefix}${index++}`;
-    }
-    identifiers.add(name);
-    return name;
   };
-  // Parameters are selected per module, so user bindings cannot capture helpers.
-  const parameters = [
-    '__rsbuild_import__',
-    '__rsbuild_dynamic_import__',
-    '__rsbuild_exports__',
-    '__rsbuild_export_all__',
-    '__rsbuild_export_name__',
-    '__rsbuild_import_meta__',
-  ].map(uniqueName);
-  const [importHelper, dynamicImport, , exportAll, registerExport, importMeta] =
-    parameters;
 
-  // Only JavaScript is parsed. SWC Next also exposes TS node types, whereas
-  // eslint-scope's types describe the JavaScript ESTree subset.
-  const scopes = analyze(program as unknown as Parameters<typeof analyze>[0], {
-    ecmaVersion: 2022,
-    sourceType: 'module',
-    optimistic: true,
-    ignoreEval: true,
-  });
-  const moduleScope = scopes.scopes.find((scope) => scope.type === 'module')!;
-  const imports = new Map<string, string>();
-  const registrations: string[] = [];
-  const requests: string[] = [];
-  const importNamespaces = new Map<Node, string>();
-  const register = (name: string, value: string): void => {
-    registrations.push(
-      `${registerExport}(${JSON.stringify(name)}, () => ${value});`,
-    );
-  };
-  const request = (specifier: string, names: string[]): string => {
-    const namespace = uniqueName('__rsbuild_import_namespace__');
-    const metadata = names.length
-      ? `, { importedNames: ${JSON.stringify(names)} }`
-      : '';
+  const body: AstNode[] = [];
+  const request = (source: AstNode, names: string[] = []) => {
+    const namespace = moduleScope.generateUid('rsbuild_import_namespace');
     requests.push(
-      `const ${namespace} = await ${importHelper}(${JSON.stringify(specifier)}${metadata});`,
+      declare(namespace, {
+        type: 'AwaitExpression',
+        argument: call(runtime, 'staticImport', source, {
+          type: 'ArrayExpression',
+          elements: names.map(literal),
+        }),
+      }),
     );
     return namespace;
   };
-  const member = (namespace: string, name: string): string =>
-    `${namespace}[${JSON.stringify(name)}]`;
-  const remove = (node: Node): void => {
-    // Keep a statement boundary when the preceding statement relied on ASI.
-    output.overwrite(node.start, node.end, ';');
-  };
 
-  // Collect imports first: local exports can precede their import declarations.
   for (const node of program.body) {
     if (
       (node.type === 'ImportDeclaration' ||
@@ -115,189 +116,227 @@ export const esmRunnerPlugin = (
     ) {
       throw new Error('Import attributes are not supported');
     }
-    if (node.type === 'ImportDeclaration' && node.phase) {
-      throw new Error('Import source/defer phases are not supported');
-    }
-    if (node.type !== 'ImportDeclaration') {
-      continue;
-    }
-    // Reserve the namespace now, but emit requests in module source order below.
-    const namespace = uniqueName('__rsbuild_import_namespace__');
-    for (const specifier of node.specifiers) {
-      imports.set(
-        specifier.local.name,
-        specifier.type === 'ImportNamespaceSpecifier'
-          ? namespace
-          : member(
-              namespace,
-              specifier.type === 'ImportDefaultSpecifier'
-                ? 'default'
-                : exportName(specifier.imported),
-            ),
-      );
-    }
-    // The namespace name is stored separately for side-effect-only imports.
-    importNamespaces.set(node, namespace);
-  }
-
-  for (const node of program.body) {
     switch (node.type) {
       case 'ImportDeclaration': {
-        const names = node.specifiers.flatMap((specifier) =>
+        if (node.phase) {
+          throw new Error('Import source/defer phases are not supported');
+        }
+        const names = node.specifiers.map((specifier) =>
           specifier.type === 'ImportNamespaceSpecifier'
-            ? []
-            : [
-                specifier.type === 'ImportDefaultSpecifier'
-                  ? 'default'
-                  : exportName(specifier.imported),
-              ],
+            ? undefined
+            : specifier.type === 'ImportDefaultSpecifier'
+              ? 'default'
+              : exportName(specifier.imported),
         );
-        const metadata = names.length
-          ? `, { importedNames: ${JSON.stringify(names)} }`
-          : '';
-        requests.push(
-          `const ${importNamespaces.get(node)} = await ${importHelper}(${JSON.stringify(node.source.value)}${metadata});`,
+        const namespace = request(
+          node.source,
+          names.filter((name) => name !== undefined),
         );
-        remove(node);
+        for (const [i, specifier] of node.specifiers.entries()) {
+          const name = names[i];
+          const local = specifier.local.name;
+          const value =
+            name === undefined
+              ? identifier(namespace)
+              : member(namespace, name);
+          imports.set(local, { source: node.source, namespace, name });
+          // Keep the original reference nodes before removing the import.
+          const binding = moduleScope.getOwnBinding(local)!;
+          for (const reference of binding.references) {
+            if (reference.isWrite) {
+              throw new SyntaxError(`Cannot assign to import '${local}'`);
+            }
+            references.set(reference.node!, value);
+          }
+        }
+        break;
+      }
+      case 'ExportAllDeclaration': {
+        const namespace = request(node.source);
+        if (node.exported) {
+          exports.set(exportName(node.exported), {
+            source: node.source,
+            namespace,
+          });
+        } else {
+          requests.push(
+            statement(call(runtime, 'exportAll', identifier(namespace))),
+          );
+        }
         break;
       }
       case 'ExportNamedDeclaration': {
         if (node.declaration) {
           const declaration = node.declaration;
-          const variables = scopes.getDeclaredVariables(
-            declaration as unknown as Parameters<
-              typeof scopes.getDeclaredVariables
-            >[0],
-          );
-          for (const variable of variables) {
-            // Function declarations also report their parameter bindings.
-            if (variable.scope === moduleScope) {
-              register(variable.name, variable.name);
+          if (declaration.type === 'VariableDeclaration') {
+            for (const { id } of declaration.declarations) {
+              exportPattern(id);
             }
+          } else if (
+            (declaration.type === 'FunctionDeclaration' ||
+              declaration.type === 'ClassDeclaration') &&
+            declaration.id
+          ) {
+            exports.set(declaration.id.name, declaration.id.name);
           }
-          output.remove(node.start, declaration.start);
+          body.push(declaration);
         } else {
           const namespace = node.source
             ? request(
-                node.source.value,
+                node.source,
                 node.specifiers.map((specifier) => exportName(specifier.local)),
               )
             : undefined;
           for (const specifier of node.specifiers) {
             const local = exportName(specifier.local);
-            register(
+            exports.set(
               exportName(specifier.exported),
-              namespace
-                ? member(namespace, local)
-                : (imports.get(local) ?? local),
+              namespace && node.source
+                ? { source: node.source, namespace, name: local }
+                : local,
             );
           }
-          remove(node);
         }
-        break;
-      }
-      case 'ExportAllDeclaration': {
-        const namespace = request(node.source.value, []);
-        if (node.exported) {
-          register(exportName(node.exported), namespace);
-        } else {
-          requests.push(`${exportAll}(${namespace});`);
-        }
-        remove(node);
         break;
       }
       case 'ExportDefaultDeclaration': {
-        const declaration = node.declaration;
-        const isDeclaration =
+        const { declaration } = node;
+        if (
           declaration.type === 'FunctionDeclaration' ||
-          declaration.type === 'ClassDeclaration';
-        if (isDeclaration && declaration.id) {
-          register('default', declaration.id.name);
-          output.remove(node.start, declaration.start);
+          declaration.type === 'ClassDeclaration'
+        ) {
+          // Keep anonymous default functions hoisted for cyclic imports.
+          declaration.id ??= {
+            ...identifier(moduleScope.generateUid('rsbuild_default')),
+            start: declaration.start,
+            end: declaration.start,
+          };
+          exports.set('default', declaration.id.name);
+          body.push(declaration);
         } else {
-          const name = uniqueName('__rsbuild_default__');
-          register('default', name);
-          if (declaration.type === 'FunctionDeclaration') {
-            // Anonymous default functions are hoisted, including in cycles.
-            // Skip comments when locating their parameter-list opening token.
-            const header = source.slice(
-              declaration.start,
-              declaration.body.start,
-            );
-            const tokens = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|\(/g;
-            let token: RegExpExecArray | null;
-            while ((token = tokens.exec(header)) && token[0] !== '(') {
-              // Skip comments before the parameter list.
-            }
-            if (!token) {
-              throw new Error('Could not locate default function parameters');
-            }
-            output.remove(node.start, declaration.start);
-            output.appendLeft(declaration.start + token.index, ` ${name}`);
-          } else {
-            // With preserveParens disabled the expression span excludes its
-            // surrounding parentheses. Replace only the export keywords.
-            const prefix =
-              /^export(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)+default\b/.exec(
-                source.slice(node.start, declaration.start),
-              )!;
-            output.overwrite(
-              node.start,
-              node.start + prefix[0].length,
-              `const ${name} =`,
-            );
-            // Terminate expressions even when the original export relied on ASI.
-            output.appendLeft(node.end, ';');
-          }
+          const name = moduleScope.generateUid('rsbuild_default');
+          exports.set('default', name);
+          body.push(declare(name, declaration));
         }
         break;
       }
+      default:
+        body.push(node);
     }
   }
 
-  for (const [name, replacement] of imports) {
-    const variable = moduleScope.set.get(name)!;
-    for (const reference of variable.references) {
-      const id = reference.identifier as unknown as Node;
-      const parent = parents.get(id);
-      if (parent?.type === 'ExportSpecifier') {
-        continue;
-      }
-      if (reference.isWrite()) {
-        throw new SyntaxError(`Cannot assign to import '${name}'`);
-      }
-      const unbound =
-        (parent?.type === 'CallExpression' && parent.callee === id) ||
-        (parent?.type === 'TaggedTemplateExpression' && parent.tag === id);
-      const value = unbound ? `(0, ${replacement})` : replacement;
-      const shorthand = parent?.type === 'Property' && parent.shorthand;
-      output.overwrite(
-        id.start,
-        id.end,
-        shorthand ? `${name}: ${value}` : value,
-      );
+  // Local exports can precede imports. Resolve them after collecting all
+  // bindings, then install getters before awaiting dependencies in source order.
+  const registrations = Array.from(exports, ([name, value]) => {
+    const binding =
+      typeof value === 'string' ? (imports.get(value) ?? value) : value;
+    const getter: AstNode = {
+      type: 'ArrowFunctionExpression',
+      params: [],
+      body: identifier(
+        typeof binding === 'string' ? binding : binding.namespace,
+      ),
+      expression: true,
+      async: false,
+      generator: false,
+      id: null,
+    };
+    if (typeof binding === 'string') {
+      return statement(call(runtime, 'exportName', literal(name), getter));
     }
-  }
-
-  walk(program, (node) => {
-    if (node.type === 'ImportExpression') {
-      if (node.phase) {
-        throw new Error('Dynamic import source/defer phases are not supported');
-      }
-      output.overwrite(node.start, node.start + 'import'.length, dynamicImport);
-    } else if (node.type === 'MetaProperty' && node.meta.name === 'import') {
-      output.overwrite(node.start, node.end, importMeta);
-    }
+    return statement(
+      call(
+        runtime,
+        'exportFrom',
+        literal(name),
+        binding.source,
+        getter,
+        ...(binding.name === undefined ? [] : [literal(binding.name)]),
+      ),
+    );
   });
-  if (program.hashbang) {
-    output.remove(program.hashbang.start, program.hashbang.end);
-  }
-  output.prepend(`${[...registrations, ...requests].join('\n')}\n`);
-  return {
-    code: output.toString(),
-    map: output
-      .generateMap({ source: filename, includeContent: true, hires: true })
-      .toString(),
-    parameters,
+  program.hashbang = null;
+  // Synthetic walker nodes may omit source positions.
+  program.body = [...registrations, ...requests, ...body] as Statement[];
+  return runtime;
+};
+
+export const transformModule = (
+  source: string,
+  filename: string,
+): JsOutput & { runtime: string } => {
+  const references = new Map<Node, AstNode>();
+  let runtime = '';
+  const plugin: JsPlugin = {
+    name: 'rsbuild-esm-runner',
+    semantic: true,
+    visitor: {
+      Program(program, ctx) {
+        runtime = lowerModule(program, ctx.scope, references);
+      },
+      Identifier(node, ctx) {
+        const value = references.get(node);
+        if (!value) {
+          return;
+        }
+        const { parent, key } = ctx;
+        if (parent?.type === 'Property' && parent.shorthand) {
+          parent.shorthand = false;
+          // A non-computed __proto__: value would set the object's prototype.
+          if (node.name === '__proto__') {
+            parent.computed = true;
+            parent.key = {
+              ...literal(node.name),
+              start: node.start,
+              end: node.end,
+            };
+          }
+        }
+        // A namespace property call would otherwise bind the namespace as this.
+        if (
+          (parent?.type === 'CallExpression' && key === 'callee') ||
+          (parent?.type === 'TaggedTemplateExpression' && key === 'tag')
+        ) {
+          ctx.replace({
+            type: 'SequenceExpression',
+            expressions: [literal(0), value],
+          });
+        } else {
+          ctx.replace({ ...value });
+        }
+      },
+      ImportExpression(node, ctx) {
+        if (node.phase) {
+          throw new Error(
+            'Dynamic import source/defer phases are not supported',
+          );
+        }
+        ctx.replace(
+          call(
+            runtime,
+            'dynamicImport',
+            node.source,
+            ...(node.options ? [node.options] : []),
+          ),
+        );
+      },
+      MetaProperty(node, ctx) {
+        if (node.meta.name === 'import') {
+          ctx.replace(member(runtime, 'meta'));
+        }
+      },
+    },
   };
+  const output = transformSync(source, {
+    filename,
+    sourceMap: true,
+    parser: {
+      sourceType: 'module',
+      lang: 'js',
+      preserveParens: false,
+      semanticErrors: true,
+    },
+    plugins: [plugin],
+  });
+  return { ...output, runtime };
 };

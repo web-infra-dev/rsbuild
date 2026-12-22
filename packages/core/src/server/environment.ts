@@ -2,6 +2,12 @@ import { join } from 'node:path';
 import { color } from '../helpers';
 import type { EnvironmentContext, Rspack } from '../types';
 import { run } from './runner';
+import { createBundleSnapshot } from './runner/bundleSnapshot';
+import type { BundleReader } from './runner/type';
+
+// Entries from one compilation share immutable files, even when a lazy chunk
+// is first requested after the next compilation has overwritten the same path.
+const snapshots = new WeakMap<Rspack.Stats, BundleReader>();
 
 export type ServerUtils = {
   readFileSync: (fileName: string) => string;
@@ -57,19 +63,31 @@ export const loadBundle = async <T>(
     );
   }
 
-  const allChunkFiles =
-    chunks?.flatMap((c) => c.files).map((file) => join(outputPath!, file!)) ||
-    [];
+  const compilerOptions = stats.compilation.options;
+  let reader = snapshots.get(stats);
+  if (!reader) {
+    const allChunkFiles = new Set(
+      chunks
+        ?.flatMap((chunk) => chunk.files ?? [])
+        .map((file) => join(outputPath!, file)),
+    );
+    if (compilerOptions.output.module) {
+      reader = createBundleSnapshot(allChunkFiles, utils.readFileSync);
+      snapshots.set(stats, reader);
+    } else {
+      reader = {
+        readFileSync: utils.readFileSync,
+        isBundleOutput: (file) => allChunkFiles.has(file),
+      };
+    }
+  }
 
-  const res = await run<T>({
+  return run<T>({
     bundlePath: files[0],
     dist: outputPath!,
-    compilerOptions: stats.compilation.options,
-    readFileSync: utils.readFileSync,
-    isBundleOutput: (modulePath: string) => allChunkFiles.includes(modulePath),
+    compilerOptions,
+    ...reader,
   });
-
-  return res;
 };
 
 export const getTransformedHtml = (

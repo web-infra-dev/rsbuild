@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { color } from '../src/helpers';
 import { run } from '../src/server/runner';
 import { TransformedEsmRunner } from '../src/server/runner/transformedEsm';
-import type { RunnerFactoryOptions } from '../src/server/runner/type';
+import type { CompilerOptions } from '../src/server/runner/type';
 
 type ModuleFixture = readonly [moduleId: string, code: string];
 type TestNamespace = Record<string, any>;
@@ -18,13 +18,8 @@ const createRunner = (
     entries.map(([moduleId, code]) => [path.resolve(dist, moduleId), code]),
   );
   return new TransformedEsmRunner({
-    compilerOptions: {
-      output: { module: true },
-      target: 'node',
-    } as RunnerFactoryOptions['compilerOptions'],
     dist,
     isBundleOutput: (fileName) => files.has(fileName),
-    name: 'entry.mjs',
     readFileSync: (fileName) => {
       const content = files.get(fileName);
       if (content === undefined) {
@@ -39,18 +34,18 @@ let externalIndex = 0;
 const externalModule = (source: string): string =>
   `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}#module-runner-${externalIndex++}`;
 
-test('runs ESM bundle output through the runner factory', async () => {
+test('runs ESM bundle output through the server runner', async () => {
   const files = new Map([
     [path.join(DEFAULT_DIST, 'entry.mjs'), 'export const value = 42;'],
   ]);
-  const options: RunnerFactoryOptions = {
+  const options = {
     compilerOptions: {
       output: { module: true },
       target: 'node',
-    } as RunnerFactoryOptions['compilerOptions'],
+    } as CompilerOptions,
     dist: DEFAULT_DIST,
-    isBundleOutput: (fileName) => files.has(fileName),
-    readFileSync: (fileName) => files.get(fileName)!,
+    isBundleOutput: (fileName: string) => files.has(fileName),
+    readFileSync: (fileName: string) => files.get(fileName)!,
   };
 
   await expect(
@@ -179,6 +174,132 @@ export const readB = () => readA() + 'B';`,
 
   const result = (await runner.run('entry.mjs')) as TestNamespace;
   expect(result.cycle()).toBe('AB');
+});
+
+test('evaluates both sides of a static cycle imported concurrently', async () => {
+  const runner = createRunner([
+    [
+      'entry.mjs',
+      `const [a, b] = await Promise.all([import('./a.mjs'), import('./b.mjs')]);
+export const result = [a.read(), b.read()];`,
+    ],
+    [
+      'a.mjs',
+      `import { b } from './b.mjs'; export const a = 1; export const read = () => b;`,
+    ],
+    [
+      'b.mjs',
+      `import { a } from './a.mjs'; export const b = 2; export const read = () => a;`,
+    ],
+  ]);
+
+  await expect(runner.run('entry.mjs')).resolves.toMatchObject({
+    result: [2, 1],
+  });
+});
+
+test('waits for the entire cycle before returning a member to an outside importer', async () => {
+  const runner = createRunner([
+    [
+      'a.mjs',
+      `import './b.mjs'; await new Promise(resolve => setImmediate(resolve)); export const a = 42;`,
+    ],
+    ['b.mjs', `import { a } from './a.mjs'; export const read = () => a;`],
+    [
+      'other.mjs',
+      `import { read } from './b.mjs'; export const result = read();`,
+    ],
+  ]);
+
+  const [, other] = await Promise.all([
+    runner.run('a.mjs'),
+    runner.run('other.mjs'),
+  ]);
+  expect(other).toMatchObject({ result: 42 });
+});
+
+test('waits for overlapping cycles entered through different modules', async () => {
+  const runner = createRunner([
+    [
+      'a.mjs',
+      `import './b.mjs'; await new Promise(resolve => setImmediate(resolve)); export const a = 42;`,
+    ],
+    ['b.mjs', `import { read } from './c.mjs'; export { read };`],
+    [
+      'c.mjs',
+      `import { a } from './a.mjs'; import './d.mjs'; export const read = () => a;`,
+    ],
+    ['d.mjs', `import { read } from './b.mjs'; export { read };`],
+  ]);
+
+  const [, value] = await Promise.all([
+    runner.run('a.mjs'),
+    runner.run('d.mjs').then((mod) => (mod as TestNamespace).read()),
+  ]);
+  expect(value).toBe(42);
+});
+
+test('rejects every concurrent reader when a cycle fails and permits a retry', async () => {
+  const externalId = externalModule(`
+let attempts = 0;
+export function check() {
+  if (++attempts === 1) throw new Error('cycle failed');
+}
+`);
+  const runner = createRunner([
+    [
+      'a.mjs',
+      `import './b.mjs';
+import { check } from ${JSON.stringify(externalId)};
+check();
+export const value = 42;`,
+    ],
+    [
+      'b.mjs',
+      `import { value } from './a.mjs'; export const read = () => value;`,
+    ],
+  ]);
+  const results = await Promise.allSettled([
+    runner.run('a.mjs'),
+    runner.run('b.mjs'),
+  ]);
+  for (const result of results) {
+    expect(result).toMatchObject({
+      status: 'rejected',
+      reason: { message: 'cycle failed' },
+    });
+  }
+  const retry = (await runner.run('b.mjs')) as TestNamespace;
+  expect(retry.read()).toBe(42);
+});
+
+test('exposes namespace and hoisted function re-exports inside a cycle', async () => {
+  const runner = createRunner([
+    [
+      'entry.mjs',
+      `export * as ns from './b.mjs'; export { read } from './b.mjs';`,
+    ],
+    ['b.mjs', `import './c.mjs'; export function read() { return 42; }`],
+    [
+      'c.mjs',
+      `import { ns, read } from './entry.mjs';
+export const values = [ns.read(), read()];`,
+    ],
+  ]);
+
+  await runner.run('entry.mjs');
+  await expect(runner.run('c.mjs')).resolves.toMatchObject({
+    values: [42, 42],
+  });
+});
+
+test('preserves the temporal dead zone when a cycle reads an uninitialized binding', async () => {
+  const runner = createRunner([
+    ['a.mjs', `import './b.mjs'; export const value = 1;`],
+    ['b.mjs', `import { value } from './a.mjs'; export const early = value;`],
+  ]);
+
+  await expect(runner.run('a.mjs')).rejects.toThrow(ReferenceError);
 });
 
 test('reports a missing static export in a cycle before executing its body', async () => {
@@ -525,13 +646,8 @@ test('retries a failed module and isolates separate runner graphs', async () => 
   const entryPath = path.join(DEFAULT_DIST, 'entry.mjs');
   let attempt = 0;
   const options = {
-    compilerOptions: {
-      output: { module: true },
-      target: 'node',
-    } as RunnerFactoryOptions['compilerOptions'],
     dist: DEFAULT_DIST,
     isBundleOutput: (fileName: string) => fileName === entryPath,
-    name: 'entry.mjs',
     readFileSync: () =>
       attempt++ === 0 ? 'export const = invalid;' : 'export const value = 1;',
   };
@@ -556,6 +672,7 @@ test('rewrites imported reads while preserving shadowing and property names', as
 export class Child extends Base { [value]() { return value; } }
 export const object = { value, [value]: value };
 export const parameter = (value) => ({ value });
+export function defaults(input = value) { const value = 3; return [input, value]; }
 export function hoisted() { const read = () => value; var value = 3; return read(); }
 export function scopes() {
   const result = [];
@@ -572,6 +689,7 @@ export { value as "string name" };`,
   const result = (await runner.run('entry.mjs')) as TestNamespace;
   expect(result.object).toEqual({ value: 7, 7: 7 });
   expect(result.parameter(9)).toEqual({ value: 9 });
+  expect(result.defaults()).toEqual([7, 3]);
   expect(result.hoisted()).toBe(3);
   expect(result.scopes()).toEqual([1, 2, 4, 5, 7]);
   expect(new result.Child()[7]()).toBe(7);
@@ -583,30 +701,60 @@ export { value as "string name" };`,
   });
 });
 
+test('exports only bindings from destructuring with imported keys and defaults', async () => {
+  const runner = createRunner([
+    ['dependency.mjs', "export const key = 'items', fallback = 7;"],
+    [
+      'entry.mjs',
+      `import { key, fallback } from './dependency.mjs';
+export const { [key]: [, first = fallback, ...tail], ...rest } =
+  { items: [0, undefined, 2, 3], extra: 4 };`,
+    ],
+  ]);
+  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  expect({ ...result }).toEqual({
+    first: 7,
+    tail: [2, 3],
+    rest: { extra: 4 },
+  });
+});
+
+test('preserves an imported __proto__ shorthand as an own property', async () => {
+  const runner = createRunner([
+    ['dependency.mjs', 'export const __proto__ = 42;'],
+    [
+      'entry.mjs',
+      `import { __proto__ } from './dependency.mjs';
+export const object = { __proto__ };`,
+    ],
+  ]);
+  const { object } = (await runner.run('entry.mjs')) as TestNamespace;
+  expect(Object.getOwnPropertyDescriptor(object, '__proto__')?.value).toBe(42);
+});
+
 test('avoids collisions with helpers and generated bindings', async () => {
   const runner = createRunner([
     [
       'entry.mjs',
       `export { value as beforeImport };
 import { value } from './dependency.mjs';
-const __rsbuild_import__ = 1;
-const __rsbuild_export_name__ = 2;
-const __rsbuild_import_namespace__ = 3;
-const __rsbuild_default__ = 4;
-export const collision = [__rsbuild_import__, __rsbuild_export_name__, __rsbuild_import_namespace__, __rsbuild_default__, value];
-export function nested(__rsbuild_dynamic_import__, __rsbuild_import_meta__) {
-  return [import.meta.url, import('./dependency.mjs'), __rsbuild_dynamic_import__, __rsbuild_import_meta__];
+const _rsbuild_runtime = 1;
+const _rsbuild_import_namespace = 2;
+const _rsbuild_default = 3;
+export default [_rsbuild_runtime, _rsbuild_import_namespace, _rsbuild_default, value];
+export function nested(_rsbuild_runtime2, _rsbuild_import_namespace2) {
+  return [import.meta.url, import('./dependency.mjs'), value, _rsbuild_runtime2, _rsbuild_import_namespace2];
 }`,
     ],
     ['dependency.mjs', 'export const value = 5;'],
   ]);
   const result = (await runner.run('entry.mjs')) as TestNamespace;
   expect(result.beforeImport).toBe(5);
-  expect(result.collision).toEqual([1, 2, 3, 4, 5]);
+  expect(result.default).toEqual([1, 2, 3, 5]);
   const [url, imported, ...values] = result.nested(6, 7);
   expect(url).toBe(pathToFileURL(path.join(DEFAULT_DIST, 'entry.mjs')).href);
   await expect(imported).resolves.toMatchObject({ value: 5 });
-  expect(values).toEqual([6, 7]);
+  expect(values).toEqual([5, 6, 7]);
 });
 
 test.each([
@@ -687,13 +835,18 @@ test.each([
   );
 });
 
-test('rejects writes to imported bindings', async () => {
-  const runner = createRunner([
-    ['entry.mjs', `import { value } from './dependency.mjs'; value = 2;`],
-    ['dependency.mjs', 'export let value = 1;'],
-  ]);
-  await expect(runner.run('entry.mjs')).rejects.toThrow();
-});
+test.each(['value = 2', 'value++', '({ value } = {})', 'for (value of []) {}'])(
+  'rejects writes to imported bindings: %s',
+  async (write) => {
+    const runner = createRunner([
+      ['entry.mjs', `import { value } from './dependency.mjs'; ${write}`],
+      ['dependency.mjs', 'export let value = 1;'],
+    ]);
+    await expect(runner.run('entry.mjs')).rejects.toThrow(
+      "Cannot assign to import 'value'",
+    );
+  },
+);
 
 test('preserves ASI boundaries around removed imports and exports', async () => {
   const runner = createRunner([

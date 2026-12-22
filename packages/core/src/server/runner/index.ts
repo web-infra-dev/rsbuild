@@ -4,57 +4,39 @@
 import { color, require } from '../../helpers';
 import { CommonJsRunner } from './cjs';
 import { EsmRunner } from './esm';
-import { TransformedEsmRunner } from './transformedEsm';
-import type { Runner, RunnerFactory, RunnerFactoryOptions } from './type';
-
-class BasicRunnerFactory implements RunnerFactory {
-  constructor(protected name: string) {}
-
-  create(options: RunnerFactoryOptions): Runner {
-    const runner = this.createRunner(options);
-    return runner;
-  }
-
-  protected createRunner(options: RunnerFactoryOptions): Runner {
-    const runnerOptions = {
-      name: this.name,
-      ...options,
-    };
-    const { compilerOptions } = options;
-    if (
-      compilerOptions.target === 'web' ||
-      compilerOptions.target === 'webworker'
-    ) {
-      throw new Error(
-        `${color.dim('[rsbuild:runner]')} Not support run ${color.yellow(
-          compilerOptions.target,
-        )} resource in Rsbuild server`,
-      );
-    }
-
-    if (!compilerOptions.output.module) {
-      return new CommonJsRunner(runnerOptions);
-    }
-
-    // rslint-disable-next-line @typescript-eslint/no-require-imports
-    const vm = require('node:vm') as typeof import('node:vm');
-    if (vm.SourceTextModule) {
-      return new EsmRunner(runnerOptions);
-    }
-
-    return new TransformedEsmRunner(runnerOptions);
-  }
-}
+import type { BundleReader, CompilerOptions } from './type';
 
 export const run = async <T>({
   bundlePath,
-  ...runnerFactoryOptions
-}: RunnerFactoryOptions & {
+  compilerOptions,
+  ...options
+}: BundleReader & {
   bundlePath: string;
+  dist: string;
+  compilerOptions: CompilerOptions;
 }): Promise<T> => {
-  const runnerFactory = new BasicRunnerFactory(bundlePath);
-  const runner = runnerFactory.create(runnerFactoryOptions);
-  const mod = await runner.run(bundlePath);
+  const { target, output } = compilerOptions;
+  if (target === 'web' || target === 'webworker') {
+    throw new Error(
+      `${color.dim('[rsbuild:runner]')} Not support run ${color.yellow(
+        target,
+      )} resource in Rsbuild server`,
+    );
+  }
 
-  return mod as T;
+  if (output.module) {
+    // rslint-disable-next-line @typescript-eslint/no-require-imports
+    const vm = require('node:vm') as typeof import('node:vm');
+    if (!vm.SourceTextModule) {
+      const { TransformedEsmRunner } = await import(
+        /* rspackChunkName: "esm-runner-transform" */ './transformedEsm'
+      );
+      return new TransformedEsmRunner(options).run(bundlePath) as Promise<T>;
+    }
+  }
+
+  const Runner = output.module ? EsmRunner : CommonJsRunner;
+  return new Runner({ ...options, compilerOptions, name: bundlePath }).run(
+    bundlePath,
+  ) as Promise<T>;
 };

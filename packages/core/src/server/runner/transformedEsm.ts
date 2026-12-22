@@ -2,50 +2,71 @@ import path from 'node:path';
 import { isBuiltin, SourceMap, type SourceMapPayload } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { experiments } from '@rspack/core';
-import type { IBasicRunnerOptions } from './basic';
+import { readSourceMap } from './bundleSnapshot';
 import { color } from '../../helpers';
-import type { EsmRunnerPluginResult } from './esmRunnerPlugin';
-import type { Runner, RunnerRequirer } from './type';
+import { compileModule } from './esmRunnerTransform';
+import type { BundleReader } from './type';
 
 type Namespace = Record<PropertyKey, unknown>;
 
-type TransformedEsmImportMetadata = {
-  importedNames?: string[];
-};
-
-type TransformedEsmImportMeta = {
-  dirname: string;
-  filename: string;
-  glob: () => never;
-  resolve: (specifier: string, parent?: string) => never;
-  url: string;
-};
-
-type ModuleState = 'evaluating' | 'evaluated' | 'failed';
-
 type ModuleNode = {
-  ambiguousExports: Set<string>;
-  error?: unknown;
-  evaluationPromise?: Promise<Namespace>;
-  explicitExports: Set<string>;
+  ambiguousExports?: Set<string>;
   exports: Namespace;
   id: string;
-  mapErrorStack: (error: unknown) => void;
-  state: ModuleState;
+  evaluation?: Promise<void>;
+  waitingFor?: ModuleNode;
+  cycle?: Set<ModuleNode>;
 };
 
-const AsyncFunction = async function () {}.constructor as new (
-  ...parameters: string[]
-) => (...args: unknown[]) => Promise<void>;
+// Static imports execute one at a time. Follow only the current wait chain,
+// since two concurrent imports can enter the same cycle from different roots.
+const closesCycle = (importer: ModuleNode, target: ModuleNode): boolean => {
+  if (importer === target) {
+    return true;
+  }
+  let end = target;
+  while (end.waitingFor) {
+    end = end.waitingFor;
+  }
+  if (end !== importer) {
+    return false;
+  }
 
-const INLINE_SOURCE_MAP =
-  /(?:^|\r?\n)[\t ]*\/\/[#@][\t ]*sourceMappingURL=data:application\/json;base64,([^\s]+)[\t ]*$/;
+  // A back edge can join overlapping cycles entered from different roots.
+  const cycle = target.cycle ?? new Set<ModuleNode>();
+  for (
+    let node: ModuleNode | undefined = target;
+    node;
+    node = node.waitingFor
+  ) {
+    if (node.cycle === cycle) {
+      continue;
+    }
+    for (const member of node.cycle ?? [node]) {
+      member.cycle = cycle;
+      cycle.add(member);
+    }
+  }
+  return true;
+};
 
-const TRAILING_SOURCE_MAP_COMMENT =
-  /(?:^|\r?\n)[\t ]*(?:\/\/[#@][\t ]*sourceMappingURL=(\S+)|\/\*[#@][\t ]*sourceMappingURL=([^*\s]+)[\t ]*\*\/)[\t ]*(?=\s*$)/;
-
-const SOURCE_MAP_DATA_URL =
-  /^data:application\/json(?:;charset=[^;,]+)?(?:(;base64))?,(.*)$/i;
+const waitForModule = async (
+  target: ModuleNode,
+  importer?: ModuleNode,
+): Promise<void> => {
+  if (!importer) {
+    return target.evaluation;
+  }
+  if (closesCycle(importer, target)) {
+    return;
+  }
+  importer.waitingFor = target;
+  try {
+    await target.evaluation;
+  } finally {
+    importer.waitingFor = undefined;
+  }
+};
 
 const throwUnsupportedImportMetaMethod = (method: string): never => {
   throw new Error(
@@ -53,7 +74,7 @@ const throwUnsupportedImportMetaMethod = (method: string): never => {
   );
 };
 
-const createImportMeta = (moduleId: string): TransformedEsmImportMeta => ({
+const createImportMeta = (moduleId: string) => ({
   dirname: path.dirname(moduleId),
   filename: moduleId,
   glob: () => throwUnsupportedImportMetaMethod('glob'),
@@ -64,34 +85,24 @@ const createImportMeta = (moduleId: string): TransformedEsmImportMeta => ({
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const createStackTraceMapper = (code: string, moduleId: string) => {
-  const encodedSourceMap = INLINE_SOURCE_MAP.exec(code)?.[1];
-  if (!encodedSourceMap) {
-    return (_error: unknown): void => {};
+const mapErrorStack = (
+  error: unknown,
+  payload: SourceMapPayload,
+  moduleId: string,
+): void => {
+  if (
+    Error.prepareStackTrace === undefined ||
+    !(error instanceof Error) ||
+    !error.stack
+  ) {
+    return;
   }
-
-  let sourceMap: SourceMap;
-  try {
-    const payload = JSON.parse(
-      Buffer.from(encodedSourceMap, 'base64').toString(),
-    ) as SourceMapPayload;
-    sourceMap = new SourceMap(payload);
-  } catch {
-    return (_error: unknown): void => {};
-  }
-
   const moduleFrame = new RegExp(
     `${escapeRegExp(moduleId)}:(\\d+):(\\d+)`,
     'g',
   );
-  return (error: unknown): void => {
-    if (
-      Error.prepareStackTrace === undefined ||
-      !(error instanceof Error) ||
-      !error.stack
-    ) {
-      return;
-    }
+  try {
+    const sourceMap = new SourceMap(payload);
     error.stack = error.stack.replace(moduleFrame, (frame, line, column) => {
       const origin = sourceMap.findOrigin(Number(line), Number(column));
       if (!('fileName' in origin)) {
@@ -99,7 +110,9 @@ const createStackTraceMapper = (code: string, moduleId: string) => {
       }
       return `${origin.fileName}:${origin.lineNumber}:${origin.columnNumber}`;
     });
-  };
+  } catch {
+    // A malformed source map must not mask the original exception.
+  }
 };
 
 const createNamespace = (): Namespace => {
@@ -112,68 +125,67 @@ const createNamespace = (): Namespace => {
   return namespace;
 };
 
-const analyzeImportedModDifference = (
+const validateImports = (
   namespace: Namespace,
   specifier: string,
-  metadata?: TransformedEsmImportMetadata,
+  importedNames?: string[],
   ambiguousExports?: ReadonlySet<string>,
 ): void => {
-  if (!metadata?.importedNames?.length) {
+  if (!importedNames?.length) {
     return;
   }
-  const missingBindings = metadata.importedNames.filter(
-    (name) => !(name in namespace),
-  );
-  if (missingBindings.length > 0) {
-    const lastBinding = missingBindings[missingBindings.length - 1];
-    if (ambiguousExports?.has(lastBinding)) {
+  const missing = importedNames.findLast((name) => !(name in namespace));
+  if (missing !== undefined) {
+    if (ambiguousExports?.has(missing)) {
       throw new SyntaxError(
-        `${color.dim('[rsbuild:runner]')} The requested module '${specifier}' contains conflicting star exports for name '${lastBinding}'`,
+        `${color.dim('[rsbuild:runner]')} The requested module '${specifier}' contains conflicting star exports for name '${missing}'`,
       );
     }
     throw new SyntaxError(
-      `${color.dim('[rsbuild:runner]')} The requested module '${specifier}' does not provide an export named '${lastBinding}'`,
+      `${color.dim('[rsbuild:runner]')} The requested module '${specifier}' does not provide an export named '${missing}'`,
     );
   }
 };
 
-class TransformedEsmEvaluator {
-  readonly #bundleOutputRoot: string;
-  readonly #isBundleOutput: IBasicRunnerOptions['isBundleOutput'];
-  readonly #readFileSync: IBasicRunnerOptions['readFileSync'];
+export class TransformedEsmRunner {
   readonly #modules = new Map<string, ModuleNode>();
+  #resolver?: InstanceType<typeof experiments.resolver.ResolverFactory>;
 
-  constructor(options: IBasicRunnerOptions) {
-    this.#bundleOutputRoot = options.dist;
-    this.#isBundleOutput = options.isBundleOutput;
-    this.#readFileSync = options.readFileSync;
-  }
+  constructor(private readonly options: BundleReader & { dist: string }) {}
 
-  async evaluate(moduleId: string): Promise<Namespace> {
-    const normalizedId = this.#normalizeBundleModuleId(moduleId);
-    if (!this.#isBundleOutput(normalizedId)) {
+  async run(file: string): Promise<unknown> {
+    const { dist, isBundleOutput } = this.options;
+    const id = path.resolve(dist, file.split('?', 1)[0]);
+    const relative = path.relative(dist, id);
+    if (
+      !relative ||
+      path.isAbsolute(relative) ||
+      relative === '..' ||
+      relative.startsWith(`..${path.sep}`)
+    ) {
       throw new Error(
-        `${color.dim('[rsbuild:runner]')} Unknown bundle module ${normalizedId}`,
+        `${color.dim('[rsbuild:runner]')} Bundle module is outside the output root: ${file}`,
       );
     }
-    return this.#evaluateModule(this.#getModule(normalizedId), new Set());
+    if (!isBundleOutput(id)) {
+      throw new Error(
+        `${color.dim('[rsbuild:runner]')} Unknown bundle module ${id}`,
+      );
+    }
+    const namespace = await this.#evaluateModule(this.#getModule(id));
+    const defaultValue = namespace.default;
+    return defaultValue instanceof Promise ? defaultValue : namespace;
   }
 
   #getModule(moduleId: string): ModuleNode {
     const existing = this.#modules.get(moduleId);
-    if (existing?.state === 'failed') {
-      this.#modules.delete(moduleId);
-    } else if (existing) {
+    if (existing) {
       return existing;
     }
 
     const moduleNode: ModuleNode = {
-      ambiguousExports: new Set(),
-      explicitExports: new Set(),
       exports: createNamespace(),
       id: moduleId,
-      mapErrorStack: () => {},
-      state: 'evaluating',
     };
     this.#modules.set(moduleId, moduleNode);
     return moduleNode;
@@ -181,81 +193,81 @@ class TransformedEsmEvaluator {
 
   async #evaluateModule(
     moduleNode: ModuleNode,
-    ancestors: Set<string>,
+    importer?: ModuleNode,
   ): Promise<Namespace> {
-    if (moduleNode.state === 'evaluated') {
-      return moduleNode.exports;
-    }
-    if (moduleNode.state === 'failed') {
-      throw moduleNode.error;
-    }
-    if (moduleNode.evaluationPromise) {
-      if (ancestors.has(moduleNode.id)) {
-        return moduleNode.exports;
+    moduleNode.evaluation ??= this.#executeModule(moduleNode).catch((error) => {
+      // Invalidate the whole failed cycle without evicting a newer retry.
+      for (const member of moduleNode.cycle ?? [moduleNode]) {
+        if (this.#modules.get(member.id) === member) {
+          this.#modules.delete(member.id);
+        }
       }
-      return moduleNode.evaluationPromise;
-    }
+      throw error;
+    });
 
-    const nextAncestors = new Set(ancestors);
-    nextAncestors.add(moduleNode.id);
-    const evaluationPromise = this.#executeModule(moduleNode, nextAncestors)
-      .then(() => {
-        moduleNode.state = 'evaluated';
-        return moduleNode.exports;
-      })
-      .catch((error) => {
-        moduleNode.mapErrorStack(error);
-        moduleNode.error = error;
-        moduleNode.state = 'failed';
-        this.#modules.delete(moduleNode.id);
-        throw error;
-      });
-    moduleNode.evaluationPromise = evaluationPromise;
-    return evaluationPromise;
+    await waitForModule(moduleNode, importer);
+    // Only members of a cycle may see its partially initialized exports.
+    // A concurrent import can merge cycles while we are awaiting a member.
+    while (moduleNode.cycle) {
+      const cycle = moduleNode.cycle;
+      for (const member of cycle) {
+        if (importer?.cycle === moduleNode.cycle) {
+          return moduleNode.exports;
+        }
+        if (member !== moduleNode) {
+          await waitForModule(member, importer);
+        }
+      }
+      // Release completed cycles so subsequent imports only await this module.
+      if (moduleNode.cycle === cycle) {
+        for (const member of cycle) {
+          member.cycle = undefined;
+        }
+      }
+    }
+    return moduleNode.exports;
   }
 
-  async #executeModule(
-    moduleNode: ModuleNode,
-    ancestors: Set<string>,
-  ): Promise<void> {
-    const { code, parameters } = await this.#transformBundleModule(
-      moduleNode.id,
+  async #executeModule(moduleNode: ModuleNode): Promise<void> {
+    const { id } = moduleNode;
+    const { readFileSync } = this.options;
+    const source = readFileSync(id);
+    const { execute, sourceMap } = await compileModule(
+      id,
+      source,
+      readSourceMap(id, source, readFileSync),
     );
-    moduleNode.mapErrorStack = createStackTraceMapper(code, moduleNode.id);
-
-    let execute: (...args: unknown[]) => Promise<void>;
-    try {
-      // rslint-disable-next-line @typescript-eslint/no-implied-eval
-      execute = new AsyncFunction(...parameters, code);
-    } catch (error) {
-      throw new Error(
-        `${color.dim('[rsbuild:runner]')} Failed to instantiate module-runner code for ${moduleNode.id}`,
-        { cause: error },
-      );
-    }
 
     const exportName = (name: string, getter: () => unknown): void => {
-      moduleNode.explicitExports.add(name);
       Object.defineProperty(moduleNode.exports, name, {
         configurable: true,
         enumerable: true,
-        get: () => {
-          try {
-            return getter();
-          } catch {
-            return undefined;
-          }
-        },
+        get: getter,
       });
     };
-    const starExportSources = new Map<string, Namespace>();
+    // Local namespaces exist before their evaluation finishes. Re-exports in
+    // a cycle must not read the generated await binding while it is in its TDZ.
+    const exportFrom = (
+      name: string,
+      specifier: string,
+      getExternal: () => Namespace,
+      imported?: string,
+    ) => {
+      const target = this.#resolveBundleModuleId(specifier, id);
+      const local = target ? this.#getModule(target).exports : undefined;
+      exportName(name, () => {
+        const namespace = local ?? getExternal();
+        return imported === undefined ? namespace : namespace[imported];
+      });
+    };
+    let starExportSources: Map<string, Namespace> | undefined;
     const exportAll = (namespace: Namespace): void => {
+      starExportSources ??= new Map();
       for (const name of Object.keys(namespace)) {
         if (
           name === 'default' ||
           name === '__esModule' ||
-          moduleNode.explicitExports.has(name) ||
-          moduleNode.ambiguousExports.has(name)
+          moduleNode.ambiguousExports?.has(name)
         ) {
           continue;
         }
@@ -263,70 +275,43 @@ class TransformedEsmEvaluator {
         if (existingSource) {
           if (existingSource !== namespace) {
             starExportSources.delete(name);
-            moduleNode.ambiguousExports.add(name);
+            (moduleNode.ambiguousExports ??= new Set()).add(name);
             delete moduleNode.exports[name];
           }
           continue;
         }
+        // All explicit getters are registered before the first star export.
+        if (Object.hasOwn(moduleNode.exports, name)) {
+          continue;
+        }
         starExportSources.set(name, namespace);
-        Object.defineProperty(moduleNode.exports, name, {
-          configurable: true,
-          enumerable: true,
-          get: () => namespace[name],
-        });
+        exportName(name, () => namespace[name]);
       }
     };
-    const staticImport = (
-      specifier: string,
-      metadata?: TransformedEsmImportMetadata,
-    ) => this.#import(specifier, moduleNode.id, ancestors, metadata, true);
+    const staticImport = (specifier: string, importedNames: string[]) =>
+      this.#import(specifier, moduleNode, importedNames);
     const dynamicImport = (specifier: string) =>
-      this.#import(specifier, moduleNode.id, ancestors, undefined, false);
+      this.#import(specifier, moduleNode);
 
-    await execute(
-      staticImport,
-      dynamicImport,
-      moduleNode.exports,
-      exportAll,
-      exportName,
-      createImportMeta(moduleNode.id),
-    );
-  }
-
-  async #transformBundleModule(
-    moduleId: string,
-  ): Promise<Pick<EsmRunnerPluginResult, 'code' | 'parameters'>> {
-    const source = this.#readFileSync(moduleId);
-    const match = TRAILING_SOURCE_MAP_COMMENT.exec(source);
-    const sourceMapUrl = (match?.[1] ?? match?.[2])?.trim();
-
-    let sourceMap: string | undefined;
-    if (sourceMapUrl) {
-      const dataUrlMatch = SOURCE_MAP_DATA_URL.exec(sourceMapUrl);
-      if (dataUrlMatch) {
-        sourceMap = dataUrlMatch[1]
-          ? Buffer.from(dataUrlMatch[2], 'base64').toString()
-          : decodeURIComponent(dataUrlMatch[2]);
-      } else {
-        const resolvedUrl = new URL(sourceMapUrl, pathToFileURL(moduleId));
-        if (resolvedUrl.protocol === 'file:') {
-          sourceMap = this.#readFileSync(fileURLToPath(resolvedUrl));
-        }
-      }
+    try {
+      await execute({
+        staticImport,
+        dynamicImport,
+        exportAll,
+        exportFrom,
+        exportName,
+        meta: createImportMeta(id),
+      });
+    } catch (error) {
+      mapErrorStack(error, sourceMap as SourceMapPayload, id);
+      throw error;
     }
-
-    const { transformForTransformedEsm } = await import(
-      /* rspackChunkName: "esm-runner-transform" */ './esmRunnerTransform'
-    );
-    return transformForTransformedEsm({ path: moduleId, source, sourceMap });
   }
 
   async #import(
     specifier: string,
-    importer: string,
-    ancestors: Set<string>,
-    metadata: TransformedEsmImportMetadata | undefined,
-    validate: boolean,
+    importer: ModuleNode,
+    importedNames?: string[],
   ): Promise<Namespace> {
     if (typeof specifier !== 'string') {
       throw new TypeError(
@@ -334,29 +319,27 @@ class TransformedEsmEvaluator {
       );
     }
 
-    const bundleModuleId = this.#resolveBundleModuleId(specifier, importer);
+    const bundleModuleId = this.#resolveBundleModuleId(specifier, importer.id);
     if (bundleModuleId) {
       const dependency = this.#getModule(bundleModuleId);
-      const isCycle =
-        dependency.state !== 'evaluated' && ancestors.has(dependency.id);
-      const namespace = isCycle
-        ? dependency.exports
-        : await this.#evaluateModule(dependency, ancestors);
-      if (validate) {
-        analyzeImportedModDifference(
-          namespace,
-          specifier,
-          metadata,
-          dependency.ambiguousExports,
-        );
-      }
+      // Dynamic imports start an independent request and may outlive the importer.
+      const namespace = await this.#evaluateModule(
+        dependency,
+        importedNames !== undefined ? importer : undefined,
+      );
+      validateImports(
+        namespace,
+        specifier,
+        importedNames,
+        dependency.ambiguousExports,
+      );
       return namespace;
     }
 
-    const namespace = await this.#runExternalModule(specifier, importer);
-    if (validate) {
-      analyzeImportedModDifference(namespace, specifier, metadata);
-    }
+    const namespace: Namespace = await import(
+      this.#resolveExternalModuleId(specifier, importer.id)
+    );
+    validateImports(namespace, specifier, importedNames);
     return namespace;
   }
 
@@ -365,39 +348,13 @@ class TransformedEsmEvaluator {
     importer: string,
   ): string | undefined {
     const request = specifier.split(/[?#]/, 1)[0].replaceAll('\\', '/');
-    if (request.startsWith('file:')) {
-      const resolved = fileURLToPath(request);
-      return this.#isBundleOutput(resolved) ? resolved : undefined;
-    }
-    if (request.startsWith('.')) {
-      const resolved = path.resolve(path.dirname(importer), request);
-      return this.#isBundleOutput(resolved) ? resolved : undefined;
-    }
-    const candidate = path.isAbsolute(request)
-      ? path.normalize(request)
-      : path.resolve(this.#bundleOutputRoot, request);
-    return this.#isBundleOutput(candidate) ? candidate : undefined;
-  }
-
-  #normalizeBundleModuleId(moduleId: string): string {
-    if (!path.isAbsolute(moduleId)) {
-      throw new Error(
-        `${color.dim('[rsbuild:runner]')} Bundle module ID must be absolute: ${moduleId}`,
-      );
-    }
-    const normalized = path.normalize(moduleId);
-    const relative = path.relative(this.#bundleOutputRoot, normalized);
-    if (
-      !relative ||
-      path.isAbsolute(relative) ||
-      relative === '..' ||
-      relative.startsWith(`..${path.sep}`)
-    ) {
-      throw new Error(
-        `${color.dim('[rsbuild:runner]')} Bundle module is outside the output root: ${moduleId}`,
-      );
-    }
-    return normalized;
+    const resolved = request.startsWith('file:')
+      ? fileURLToPath(request)
+      : path.resolve(
+          request.startsWith('.') ? path.dirname(importer) : this.options.dist,
+          request,
+        );
+    return this.options.isBundleOutput(resolved) ? resolved : undefined;
   }
 
   #resolveExternalModuleId(specifier: string, importer: string): string {
@@ -411,55 +368,16 @@ class TransformedEsmEvaluator {
       return specifier;
     }
 
-    const result = new experiments.resolver.ResolverFactory({
+    this.#resolver ??= new experiments.resolver.ResolverFactory({
       conditionNames: ['node', 'import', 'default'],
       mainFields: ['module', 'main'],
-    }).sync(path.dirname(importer), specifier);
+    });
+    const result = this.#resolver.sync(path.dirname(importer), specifier);
     if (!result.path) {
       throw new Error(
         `${color.dim('[rsbuild:runner]')} Cannot resolve external module '${specifier}' imported from ${importer}: ${result.error}`,
       );
     }
     return pathToFileURL(result.path).href;
-  }
-
-  #runExternalModule(specifier: string, importer: string): Promise<Namespace> {
-    return import(
-      this.#resolveExternalModuleId(specifier, importer)
-    ) as Promise<Namespace>;
-  }
-}
-
-export class TransformedEsmRunner implements Runner {
-  readonly #options: IBasicRunnerOptions;
-  readonly #evaluator: TransformedEsmEvaluator;
-
-  constructor(options: IBasicRunnerOptions) {
-    this.#options = options;
-    this.#evaluator = new TransformedEsmEvaluator(options);
-  }
-
-  async run(file: string): Promise<unknown> {
-    return await this.getRequire()(this.#options.dist, file);
-  }
-
-  getRequire(): RunnerRequirer {
-    return (currentDirectory, modulePath) => {
-      if (Array.isArray(modulePath)) {
-        throw new Error(
-          `${color.dim('[rsbuild:runner]')} Array require is not supported by the module runner.`,
-        );
-      }
-      const request = modulePath.split('?', 1)[0];
-      const absolutePath = path.isAbsolute(request)
-        ? request
-        : request.startsWith('.')
-          ? path.resolve(currentDirectory, request)
-          : path.resolve(this.#options.dist, request);
-      return this.#evaluator.evaluate(absolutePath).then((namespace) => {
-        const defaultValue = namespace.default;
-        return defaultValue instanceof Promise ? defaultValue : namespace;
-      });
-    };
   }
 }

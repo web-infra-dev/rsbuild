@@ -42,16 +42,7 @@ export interface Runner {
   getRequire(): RunnerRequirer;
 }
 
-export type RunnerFactoryOptions = {
-  bundleFiles?: ReadonlyMap<string, string>;
-  dist: string;
-  compilerOptions: CompilerOptions;
-  entryName?: string;
-  environmentName?: string;
+export type BundleReader = {
   readFileSync: (path: string) => string;
   isBundleOutput: (modulePath: string) => boolean;
 };
-
-export interface RunnerFactory {
-  create(options: RunnerFactoryOptions): Runner;
-}
