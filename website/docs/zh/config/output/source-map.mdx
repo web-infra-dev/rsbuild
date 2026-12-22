@@ -11,7 +11,7 @@ type SourceMap =
   | boolean
   | {
       js?: Rspack.DevToolValue;
-      css?: boolean;
+      css?: true | Rspack.CssDevToolValue;
       extract?:
         | boolean
         | {
@@ -113,15 +113,20 @@ export default {
 
 ## CSS source map
 
-CSS 文件的 source map 通过 `sourceMap.css` 来控制，设置为 `true` 为开启，设置为 `false` 为关闭。
+通过 `sourceMap.css` 控制 CSS 文件的 source map。
 
-比如，如果需要生成 CSS 文件的 source map，可以设置为：
+- `false`（默认值）关闭 CSS 的 source map。
+- `true` 沿用 JavaScript 的 source map 格式，并去掉 `eval-` 前缀。如果 `sourceMap.js` 为 `false` 或 `'eval'`，CSS 会使用 `'source-map'`。
+- 字符串可以为 CSS 单独指定一种 Rspack [devtool](https://rspack.rs/zh/config/devtool) 模式，不受 `sourceMap.js` 影响。CSS 不支持 `eval` 系列模式。
+
+例如，你可以为 JavaScript 生成独立的 source map 文件，同时将 CSS 的 source map 内联到样式表中。
 
 ```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
-      css: true,
+      js: 'source-map',
+      css: 'inline-source-map',
     },
   },
 };
@@ -205,3 +210,4 @@ export default {
 | ------ | --------------------------------------------------------------- |
 | v2.0.0 | 新增 `sourceMap.extract` 选项                                   |
 | v2.0.3 | 为 `sourceMap.extract` 新增 `test`、`include` 和 `exclude` 选项 |
+| v2.4.0 | `sourceMap.css` 支持字符串配置                                  |

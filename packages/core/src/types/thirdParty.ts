@@ -37,7 +37,7 @@ export type PostCSSLoaderOptions = {
   execute?: boolean;
   /**
    * Whether to generate source maps.
-   * @default `rsbuildConfig.output.sourceMap.css`
+   * @default Enabled when CSS source maps are enabled in `output.sourceMap`.
    */
   sourceMap?: boolean;
   /**

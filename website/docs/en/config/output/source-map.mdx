@@ -11,7 +11,7 @@ type SourceMap =
   | boolean
   | {
       js?: Rspack.DevToolValue;
-      css?: boolean;
+      css?: true | Rspack.CssDevToolValue;
       extract?:
         | boolean
         | {
@@ -113,15 +113,20 @@ Do not deploy source maps (`.map` files) to the public web server or CDN when us
 
 ## CSS source map
 
-The source map for CSS files is controlled by `sourceMap.css`. Setting it to `true` will enable the source map, while setting it to `false` will disable it.
+Use `sourceMap.css` to control source maps for CSS files.
 
-To generate a source map for CSS files:
+- `false` (default) disables CSS source maps.
+- `true` follows the JavaScript source map format, dropping the `eval-` prefix. If `sourceMap.js` is `false` or `'eval'`, CSS uses `'source-map'`.
+- A string selects a Rspack [devtool](https://rspack.rs/config/devtool) mode independently of `sourceMap.js`. CSS does not support `eval` modes.
+
+For example, you can generate separate source map files for JavaScript and embed CSS source maps in the stylesheets.
 
 ```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
-      css: true,
+      js: 'source-map',
+      css: 'inline-source-map',
     },
   },
 };
@@ -205,3 +210,4 @@ export default {
 | ------- | --------------------------------------------------------------------- |
 | v2.0.0  | Added `sourceMap.extract` option                                      |
 | v2.0.3  | Added `test`, `include`, and `exclude` options to `sourceMap.extract` |
+| v2.4.0  | Added support for string values in `sourceMap.css`                    |
