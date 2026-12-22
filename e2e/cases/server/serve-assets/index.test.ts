@@ -59,6 +59,47 @@ test('should gzip compressible static assets in dev and preview', async ({
   );
 });
 
+test('should respect gzip Accept-Encoding values in dev and preview', async ({
+  copySrcDir,
+  request,
+  runBothServe,
+}) => {
+  const publicDir = await copySrcDir();
+  const body = 'Hello Rsbuild!\n'.repeat(200);
+  await writeFile(join(publicDir, 'large.txt'), body);
+
+  await runBothServe(
+    async ({ result }) => {
+      const cases = [
+        ['gzip;q=0', undefined],
+        ['br, gzip;q=0.000, *;q=1', undefined],
+        ['gzip; q=0.001', 'gzip'],
+        ['GZIP', 'gzip'],
+        ['my-gzip', undefined],
+        ['x-gzip', 'gzip'],
+      ] as const;
+
+      for (const [acceptEncoding, encoding] of cases) {
+        const res = await request.get(
+          `http://localhost:${result.port}/large.txt`,
+          { headers: { 'accept-encoding': acceptEncoding } },
+        );
+        expect(res.headers()['content-encoding'], acceptEncoding).toBe(
+          encoding,
+        );
+        expect(await res.text(), acceptEncoding).toBe(body);
+      }
+    },
+    {
+      config: {
+        server: {
+          publicDir: { name: publicDir },
+        },
+      },
+    },
+  );
+});
+
 test('should serve byte ranges for compiled assets', async ({
   request,
   devOnly,

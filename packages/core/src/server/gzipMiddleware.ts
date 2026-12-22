@@ -6,7 +6,8 @@ import type {
 import zlib from 'node:zlib';
 import type { CompressOptions, RequestHandler } from '../types';
 
-const ENCODING_REGEX = /\bgzip\b/;
+const GZIP_ENCODING_REGEX =
+  /^(?:x-)?gzip(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i;
 const TEXT_LIKE_MIME_TYPE = /text|javascript|\/json|xml|\+(?:json|yaml)$/;
 const COMPRESSIBLE_ASSET_TYPES = new Set([
   'application/toml',
@@ -19,6 +20,12 @@ const COMPRESSIBLE_ASSET_TYPES = new Set([
 ]);
 
 type WriteHeadHeaders = OutgoingHttpHeaders | OutgoingHttpHeader[];
+
+const acceptsGzip = (accept: string) =>
+  accept.split(',').some((coding) => {
+    const match = GZIP_ENCODING_REGEX.exec(coding.trim());
+    return match !== null && Number(match[1] ?? 1) > 0;
+  });
 
 const getMimeType = (contentType: string) => {
   const index = contentType.indexOf(';');
@@ -99,7 +106,7 @@ export function gzipMiddleware({
     }
 
     const accept = req.headers['accept-encoding'];
-    const encoding = typeof accept === 'string' && ENCODING_REGEX.test(accept);
+    const encoding = typeof accept === 'string' && acceptsGzip(accept);
 
     if (req.method === 'HEAD' || !encoding) {
       next();
