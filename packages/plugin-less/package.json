@@ -1,6 +1,6 @@
 {
   "name": "@rsbuild/plugin-less",
-  "version": "2.0.1",
+  "version": "2.2.0",
   "description": "Less plugin for Rsbuild",
   "homepage": "https://rsbuild.rs",
   "bugs": {
@@ -14,10 +14,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   },
   "types": "./dist/index.d.ts",
   "files": [

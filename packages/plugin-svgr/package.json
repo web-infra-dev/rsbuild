@@ -1,6 +1,6 @@
 {
   "name": "@rsbuild/plugin-svgr",
-  "version": "2.0.5",
+  "version": "2.0.7",
   "description": "SVGR plugin for Rsbuild",
   "homepage": "https://rsbuild.rs",
   "bugs": {
@@ -14,10 +14,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   },
   "types": "./dist/index.d.ts",
   "files": [
@@ -38,7 +35,6 @@
   },
   "devDependencies": {
     "@rsbuild/core": "workspace:*",
-    "@rsbuild/core-v1": "catalog:",
     "@scripts/test-helper": "workspace:*",
     "@types/node": "catalog:",
     "svgo": "catalog:",

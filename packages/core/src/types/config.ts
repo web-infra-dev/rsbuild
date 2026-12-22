@@ -20,14 +20,19 @@ import type {
 } from 'http-proxy-middleware';
 import type { RspackChain } from 'rspack-chain';
 import type { FileDescriptor } from 'rspack-manifest-plugin';
-import type { HotSend, RsbuildDevServer } from '../server/devServer';
+import type {
+  HotOn,
+  HotOnConnect,
+  HotSend,
+  RsbuildDevServer,
+} from '../server/devServer';
 import type { RsbuildPreviewServer } from '../server/previewServer';
 import type { Logger } from '../logger';
 import type {
   EnvironmentContext,
   ModifyBundlerChainUtils,
   ModifyChainUtils,
-  Routes,
+  ReadonlyRoutes,
   WatchFileEvent,
 } from './hooks';
 import type { RsbuildPlugins } from './plugin';
@@ -195,7 +200,7 @@ export interface ToolsConfig {
    */
   lightningcssLoader?: boolean | ConfigChain<Rspack.LightningcssLoaderOptions>;
   /**
-   * Modify the options of [CssExtractRspackPlugin](https://rspack.rs/plugins/rspack/css-extract-rspack-plugin).
+   * Modify the options of [CssExtractRspackPlugin](https://rspack.rs/plugins/css-extract-rspack-plugin).
    */
   cssExtract?: CSSExtractOptions;
   /**
@@ -385,7 +390,7 @@ export type HistoryApiFallbackOptions = {
 export type PrintUrlsParams = {
   urls: string[];
   port: number;
-  routes: Routes;
+  routes: ReadonlyRoutes;
   protocol: string;
 };
 
@@ -475,6 +480,12 @@ export interface ServerConfig {
    */
   publicDir?: PublicDir;
   /**
+   * Whether the dev and preview servers serve this environment's build output.
+   * Does not affect compilation or programmatic access to the output.
+   * @default true for 'web' and 'web-worker' targets, false for 'node'
+   */
+  serveAssets?: boolean;
+  /**
    * Specify a port number for Rsbuild server to listen.
    * @default 3000
    */
@@ -493,6 +504,14 @@ export interface ServerConfig {
    * @default 'localhost'
    */
   host?: string | boolean;
+  /**
+   * Hostnames allowed to access the dev or preview server.
+   * `true` disables Host validation.
+   * Localhost, IP addresses, and `server.host` are always allowed.
+   * A leading dot allows a hostname and all its subdomains.
+   * @default true
+   */
+  allowedHosts?: string[] | true;
   /**
    * Adds headers to all responses.
    */
@@ -564,7 +583,7 @@ export interface ServerConfig {
    * such as registering custom middleware or running pre-start tasks.
    *
    * When `server.setup` is called, Rsbuild built-in middlewares are not registered yet,
-   * so middlewares you add run earlier than built-ins.
+   * so middlewares you add run earlier than built-ins, except Host validation.
    *
    * `server.setup` can return a callback function. After built-in middlewares are registered,
    * Rsbuild will execute that callback. Middlewares registered in the callback run later than built-ins.
@@ -580,7 +599,12 @@ export type NormalizedServerConfig = {
 } & Omit<
   Optional<
     Required<ServerConfig>,
-    'headers' | 'https' | 'historyApiFallback' | 'proxy' | 'setup'
+    | 'headers'
+    | 'https'
+    | 'historyApiFallback'
+    | 'proxy'
+    | 'setup'
+    | 'serveAssets'
   >,
   'host' | 'publicDir'
 >;
@@ -700,18 +724,37 @@ export type PrintFileSizeOptions = {
         assets: PrintFileSizeAsset[];
         totalSize: number;
         totalGzipSize: number;
+        totalBrotliSize?: number;
       }) => string);
   /**
-   * Whether to print the size of each static asset.
+   * Controls how many asset sizes to print in each environment.
+   * Set to `true` to print all assets, or `false` or `0` to hide individual assets.
+   * A positive integer limits the list to the largest assets by uncompressed size.
+   * Omitted assets still contribute to totals and size comparisons when `diff` is enabled.
    * @default true
    */
-  detail?: boolean;
+  detail?: boolean | number;
   /**
-   * Whether to print the gzip-compressed size of each static asset.
-   * Disable this option can save some gzip computation time for large projects.
+   * Whether to print the compressed size of each static asset.
+   * Set to `true` to use gzip, or specify `type` to select gzip or Brotli.
+   * Disabling this option saves compression computation time for large projects.
    * @default true
    */
-  compressed?: boolean;
+  compressed?:
+    | boolean
+    | {
+        /**
+         * The compression algorithm used to calculate file sizes.
+         * @default 'gzip'
+         */
+        type?: 'gzip' | 'brotli';
+        /**
+         * The compression level: an integer from 0 to 9 for gzip, or 0 to 11 for Brotli.
+         * Higher levels generally produce smaller sizes but take longer to calculate.
+         * @default 6
+         */
+        level?: number;
+      };
   /**
    * A filter function to determine which static assets to print.
    * If returned `false`, the static asset will be excluded and not included in the
@@ -1126,7 +1169,7 @@ export type SourceMap = {
    * The source map type for JavaScript files.
    * @default isDev ? 'cheap-module-source-map' : false
    */
-  js?: Rspack.Configuration['devtool'];
+  js?: Rspack.DevToolValue;
   /**
    * Whether to generate source map for CSS files.
    * @default false
@@ -1139,6 +1182,61 @@ export type SourceMap = {
    * @default false
    */
   extract?: SourceMapExtract;
+};
+
+export interface CSSModulesConfig {
+  /**
+   * Treat matching files as ordinary CSS, even if they match `include` or
+   * the default CSS Modules filename patterns.
+   * @default []
+   */
+  exclude?: RuleSetCondition[];
+  /**
+   * Controls which JavaScript keys CSS Modules export for local class names.
+   * @default 'camel-case'
+   */
+  exportsConvention?: Rspack.CssGeneratorExportsConvention;
+  /**
+   * Additional file paths to treat as CSS Modules alongside `.module.*` and
+   * `.modules.*`. Each condition matches the resource path.
+   * @default []
+   */
+  include?: RuleSetCondition[];
+  /**
+   * The template for generated CSS Modules class names.
+   * @default isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]'
+   */
+  localIdentName?: string;
+  /**
+   * The default scope of selectors in CSS Modules. In pure mode, each
+   * selector must contain at least one local class or ID.
+   * @default 'local'
+   */
+  mode?: 'local' | 'global' | 'pure';
+  /**
+   * CSS Modules always provide named exports for class names.
+   * Set to true to expose only named exports. By default, the module also
+   * provides a default export containing the class name mapping.
+   * @default false
+   */
+  namedExports?: boolean;
+}
+
+export interface CSSConfig {
+  /**
+   * Emit CSS as a linked stylesheet or inject it into a style element at runtime.
+   * @default 'link'
+   */
+  exportType?: 'link' | 'style';
+  /**
+   * Configure CSS Modules behavior for built-in CSS, or set to `false` to disable CSS Modules.
+   */
+  modules?: false | CSSModulesConfig;
+}
+
+export type NormalizedCSSConfig = {
+  exportType: NonNullable<CSSConfig['exportType']>;
+  modules: false | Required<CSSModulesConfig>;
 };
 
 export type CSSModulesLocalsConvention =
@@ -1526,7 +1624,7 @@ export interface NormalizedOutputConfig extends OutputConfig {
   sourceMap:
     | boolean
     | {
-        js?: Rspack.Configuration['devtool'];
+        js?: Rspack.DevToolValue;
         css: boolean;
         extract: SourceMapExtract;
       };
@@ -1856,7 +1954,26 @@ export type ProgressBarConfig = {
   id?: string;
 };
 
-export type RequestHandler = Connect.NextHandleFunction;
+export interface RsbuildServerResponse extends ServerResponse {
+  /**
+   * Flush buffered gzip data without ending the response.
+   * May be absent when compression is disabled or the middleware has not run.
+   */
+  flush?: () => void;
+}
+
+export type RequestHandler = (
+  req: Connect.IncomingMessage,
+  res: RsbuildServerResponse,
+  next: Connect.NextFunction,
+) => unknown;
+
+export interface RsbuildMiddlewares extends Connect.Server {
+  use(fn: RequestHandler): this;
+  use(fn: Connect.ServerHandle): this;
+  use(route: string, fn: RequestHandler): this;
+  use(route: string, fn: Connect.ServerHandle): this;
+}
 
 export type EnvironmentAPI = Record<
   string,
@@ -1880,10 +1997,21 @@ export type EnvironmentAPI = Record<
     getTransformedHtml: (entryName: string) => Promise<string>;
 
     /**
-     * Send HMR message to the current environment only.
+     * HMR communication for the current environment.
      */
     hot: {
       send: HotSend;
+      /**
+       * Listen for accepted HMR connections in this environment.
+       * Returns a function that removes the listener.
+       */
+      onConnect: HotOnConnect;
+      /**
+       * Listen for custom events sent by `import.meta.webpackHot.send()`
+       * from HMR clients in this environment.
+       * Returns a function that removes the listener.
+       */
+      on: HotOn;
     };
 
     /**
@@ -2054,7 +2182,7 @@ export interface DevConfig {
       };
   /**
    * Whether to enable Hot Module Replacement.
-   * @default true
+   * @default true in `development` mode, false otherwise
    */
   hmr?: boolean;
   /**
@@ -2224,6 +2352,16 @@ export type AllowedEnvironmentDevKeys =
  */
 export interface EnvironmentConfig {
   /**
+   * Enable experimental Rspack built-in CSS.
+   * @default false
+   */
+  css?: boolean | CSSConfig;
+  /**
+   * Configure public directories and build output serving for this environment.
+   * Other server options are shared across environments.
+   */
+  server?: Pick<ServerConfig, 'publicDir' | 'serveAssets'>;
+  /**
    * Options for local development.
    */
   dev?: Pick<DevConfig, AllowedEnvironmentDevKeys>;
@@ -2325,6 +2463,8 @@ export interface RsbuildConfig extends EnvironmentConfig {
 }
 
 export type MergedEnvironmentConfig = {
+  css?: NonNullable<EnvironmentConfig['css']>;
+  server?: NonNullable<EnvironmentConfig['server']>;
   mode: RsbuildMode;
   root: string;
   dev: Pick<NormalizedDevConfig, AllowedEnvironmentDevKeys>;
@@ -2346,7 +2486,8 @@ export type MergedEnvironmentConfig = {
  * The normalized Rsbuild environment config.
  */
 export type NormalizedEnvironmentConfig = TwoLevelReadonly<
-  Omit<MergedEnvironmentConfig, 'dev'> & {
+  Omit<MergedEnvironmentConfig, 'css' | 'dev' | 'server'> & {
+    css: false | Readonly<NormalizedCSSConfig>;
     dev: NormalizedDevConfig;
     server: NormalizedServerConfig;
     _privateMeta?: RsbuildConfigMeta;

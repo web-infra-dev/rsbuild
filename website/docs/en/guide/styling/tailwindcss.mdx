@@ -30,7 +30,7 @@ Install `@rsbuild/plugin-tailwindcss` and `tailwindcss`:
 
 Register the plugin in the `rsbuild.config.ts` file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -48,7 +48,7 @@ Rsbuild has built-in support for PostCSS, so projects that already have a PostCS
 
 You can register the Tailwind CSS PostCSS plugin through a [PostCSS configuration file](https://github.com/webpack/postcss-loader#config) or [tools.postcss](/config/tools/postcss).
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 export default {
   plugins: {
     '@tailwindcss/postcss': {},
@@ -60,7 +60,7 @@ export default {
 
 Add an `@import` to your CSS entry file that imports Tailwind CSS.
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 

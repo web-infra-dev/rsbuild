@@ -11,7 +11,7 @@ export type RunnerRequirer = (
 
 export type BasicRunnerFile = {
   path: string;
-  content: string;
+  content?: string;
   subPath: string;
 };
 
@@ -44,5 +44,11 @@ export interface Runner {
 
 export type BundleReader = {
   readFileSync: (path: string) => string;
-  isBundleOutput: (modulePath: string) => boolean;
+  /** Whether the module path is an output file of the current compilation. */
+  isOutputFile: (modulePath: string) => boolean;
+};
+
+export type RunnerOptions = BundleReader & {
+  dist: string;
+  compilerOptions: CompilerOptions;
 };

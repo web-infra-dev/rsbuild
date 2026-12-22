@@ -6,7 +6,6 @@ description: 'Force Rsbuild to resolve the specified packages from project root,
 
 - **Type:** `string[]`
 - **Default:** `undefined`
-- **Version:** `>= 1.1.7`
 
 Force Rsbuild to resolve the specified packages from project root, which is useful for deduplicating packages and reducing the bundle size.
 
@@ -28,7 +27,9 @@ app/
 
 In this case, you can use the `resolve.dedupe` config to remove the duplicate React packages, and resolve all `react` and `react-dom` packages to `/node_modules/react` and `/node_modules/react-dom`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
+import { defineConfig } from '@rsbuild/core';
+
 export default defineConfig({
   resolve: {
     dedupe: ['react', 'react-dom'],

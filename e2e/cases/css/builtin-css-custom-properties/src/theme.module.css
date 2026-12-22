@@ -1,0 +1,4 @@
+.theme {
+  --accent: red;
+  color: var(--accent);
+}

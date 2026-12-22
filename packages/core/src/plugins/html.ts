@@ -6,7 +6,7 @@ import {
   reduceConfigsWithContext,
 } from 'reduce-configs';
 import { castArray, color, isPlainObject } from '../helpers';
-import { findExists, isFileExists } from '../helpers/fs';
+import { findExists, pathExists } from '../helpers/fs';
 import { getPublicPathFromChain } from '../helpers/url';
 import {
   entryNameSymbol,
@@ -47,10 +47,7 @@ export async function getTemplate(
   entryName: string,
   config: NormalizedEnvironmentConfig,
   rootPath: string,
-): Promise<
-  | { templatePath: string; templateContent?: string }
-  | { templatePath: undefined; templateContent: string }
-> {
+): Promise<{ templatePath?: string; templateContent?: string }> {
   const templatePath = await reduceConfigsWithMergedContext({
     initial: '',
     config: config.html.template,
@@ -58,10 +55,7 @@ export async function getTemplate(
   });
 
   if (!templatePath) {
-    return {
-      templatePath: undefined,
-      templateContent: getDefaultTemplateContent(config.html.mountId),
-    };
+    return {};
   }
 
   const absolutePath = isAbsolute(templatePath)
@@ -70,7 +64,7 @@ export async function getTemplate(
 
   if (!existTemplatePath.has(absolutePath)) {
     // Check if custom template exists
-    if (!(await isFileExists(absolutePath))) {
+    if (!(await pathExists(absolutePath))) {
       throw new Error(
         `${color.dim('[rsbuild:html]')} Failed to resolve HTML template, check if the file exists: ${color.yellow(
           absolutePath,
@@ -101,35 +95,12 @@ function getFavicon(
   });
 }
 
-async function getMetaTags(
-  entryName: string,
-  config: { html: HtmlConfig },
-  templateContent?: string,
-) {
-  const metaTags = await reduceConfigsWithMergedContext({
-    initial: {},
-    config: config.html.meta,
-    ctx: { entryName },
-  });
-
-  // `html.meta` will add charset meta by default.
-  // If the custom HTML template already contains charset meta, Rsbuild should not inject it again.
-  if (templateContent && metaTags.charset) {
-    const charsetRegExp = /<meta[^>]+charset=["'][^>]*>/i;
-    if (charsetRegExp.test(templateContent)) {
-      delete metaTags.charset;
-    }
-  }
-
-  return metaTags;
-}
-
 function getTemplateParameters(
   entryName: string,
   config: NormalizedEnvironmentConfig,
   assetPrefix: string,
 ): HtmlRspackPlugin.Options['templateParameters'] {
-  return async (compilation, assets, assetTags, pluginOptions) => {
+  return (compilation, assets, assetTags, pluginOptions) => {
     const { mountId, templateParameters } = config.html;
     const rspackConfig = compilation.options;
     const htmlPlugin = {
@@ -203,16 +174,20 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
   name: 'rsbuild:html',
 
   setup(api) {
-    let defaultFavicon: string | undefined;
+    // Each environment resolves its default favicon from its own public directories.
+    const defaultFaviconCache = new Map<string, string>();
 
-    const resolveDefaultFavicon = () => {
+    const resolveDefaultFavicon = (config: NormalizedEnvironmentConfig) => {
+      const { publicDir } = config.server;
+      const extensions = ['ico', 'png', 'svg'];
+      const publicDirs = Array.from(new Set(publicDir.map(({ name }) => name)));
+
+      // Preserve directory order in the key because it determines lookup precedence.
+      const key = JSON.stringify(publicDirs);
+      const defaultFavicon = defaultFaviconCache.get(key);
       if (defaultFavicon) {
         return defaultFavicon;
       }
-
-      const { publicDir } = api.getNormalizedConfig().server;
-      const extensions = ['ico', 'png', 'svg'];
-      const publicDirs = Array.from(new Set(publicDir.map(({ name }) => name)));
 
       const faviconPaths: string[] = [];
       for (const publicDir of publicDirs) {
@@ -223,9 +198,10 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
       const faviconPath = findExists(faviconPaths);
       if (faviconPath) {
-        defaultFavicon = faviconPath;
+        defaultFaviconCache.set(key, faviconPath);
+        return faviconPath;
       }
-      return defaultFavicon;
+      return undefined;
     };
 
     api.modifyBundlerChain(
@@ -260,11 +236,12 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
               assetPrefix,
             );
 
-            const metaTags = await getMetaTags(
-              entryName,
-              config,
-              templateContent,
-            );
+            const metaTags = await reduceConfigsWithMergedContext({
+              initial: {},
+              config: config.html.meta,
+              ctx: { entryName },
+            });
+            const initialCharset = metaTags.charset;
 
             const pluginOptions: HtmlRspackPlugin.Options = {
               meta: metaTags,
@@ -296,10 +273,6 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
             extraDataMap.set(entryName, extraData);
 
-            if (templateContent) {
-              extraData.templateContent = templateContent;
-            }
-
             const tagConfig = getTagConfig(environment.config);
             if (tagConfig) {
               extraData.tagConfig = tagConfig;
@@ -308,7 +281,8 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
             pluginOptions.title = await getTitle(entryName, config);
 
             const favicon =
-              (await getFavicon(entryName, config)) || resolveDefaultFavicon();
+              (await getFavicon(entryName, config)) ||
+              resolveDefaultFavicon(config);
             if (favicon) {
               extraData.favicon = favicon;
             }
@@ -322,10 +296,36 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
               ctx: { entryName, entryValue },
             });
 
+            const hasTemplateContent =
+              finalOptions.templateContent !== undefined &&
+              finalOptions.templateContent !== false;
+
             // fallback to the default template content
-            if (!finalOptions.template && !finalOptions.templateContent) {
-              pluginOptions.template = '';
-              pluginOptions.templateContent = templateContent;
+            if (!finalOptions.template && !hasTemplateContent) {
+              return {
+                ...finalOptions,
+                template: '',
+                templateContent: getDefaultTemplateContent(config.html.mountId),
+              };
+            }
+
+            if (templateContent) {
+              extraData.templateContent = templateContent;
+
+              // Skip quoted attribute values and require an attribute boundary.
+              const charsetRegExp =
+                /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*?\scharset\s*=/i;
+
+              // An explicit charset from tools.htmlPlugin takes precedence.
+              if (
+                initialCharset &&
+                finalOptions.meta &&
+                finalOptions.meta.charset === initialCharset &&
+                charsetRegExp.test(templateContent)
+              ) {
+                const { charset: _, ...meta } = finalOptions.meta;
+                return { ...finalOptions, meta };
+              }
             }
 
             return finalOptions;

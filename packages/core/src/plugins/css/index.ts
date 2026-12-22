@@ -1,0 +1,388 @@
+import { rspack } from '@rspack/core';
+import path from 'node:path';
+import deepmerge from 'deepmerge';
+import { reduceConfigs } from 'reduce-configs';
+import {
+  CSS_REGEX,
+  INLINE_QUERY_REGEX,
+  LOADER_PATH,
+  RAW_QUERY_REGEX,
+  URL_QUERY_REGEX,
+} from '../../constants';
+import { castArray, getFilename, isPlainObject } from '../../helpers';
+import { getDefaultLocalIdentName } from '../../helpers/css';
+import { getCompiledPath } from '../../helpers/path';
+import type {
+  CSSLoaderModulesMode,
+  CSSLoaderOptions,
+  ModifyBundlerChainUtils,
+  NormalizedEnvironmentConfig,
+  OneOrMany,
+  RsbuildPlugin,
+  Rspack,
+} from '../../types';
+import {
+  type CSSRule,
+  getCSSChunkFilename,
+  getCSSOutputFilename,
+  getCSSSourceMap,
+  getLightningCSSLoaderOptions,
+  getWebEnvironmentForNode,
+} from './shared';
+import { parseMinifyOptions } from '../minimize';
+import type { PostCSSTransform } from './postcss';
+
+const mergeCSSMinimizerOptions = (
+  loaderOptions: Rspack.LightningcssLoaderOptions,
+  minimizerOptions: Rspack.LightningcssLoaderOptions,
+): Rspack.LightningcssLoaderOptions => {
+  const options = deepmerge(loaderOptions, minimizerOptions);
+
+  // Object-form minimizer targets replace loader targets. Merging them would
+  // retain browsers that the minimizer did not request.
+  if (isPlainObject(minimizerOptions.targets)) {
+    options.targets = minimizerOptions.targets;
+  }
+
+  return options;
+};
+
+const getCSSUrlMinimizerOptions = (
+  cssOptions:
+    OneOrMany<Rspack.LightningCssMinimizerRspackPluginOptions> | undefined,
+): Rspack.LightningcssLoaderOptions | false => {
+  const options = castArray(cssOptions);
+  const { minimizerOptions, test, include, exclude } = options[0] ?? {};
+
+  // Asset filters match emitted filenames, which are not yet available in the loader.
+  // Preserve filtered or multiple minimizers in the asset stage. Returning false
+  // prevents marking the CSS URL asset as already minimized.
+  if (
+    options.length > 1 ||
+    [test, include, exclude].some((value) => value !== undefined)
+  ) {
+    return false;
+  }
+
+  // CSS ?url rejects CSS Modules, so removeUnusedLocalIdents does not apply.
+  return minimizerOptions ?? {};
+};
+
+// If the target is not `web` and the modules option of css-loader is enabled,
+// we must enable exportOnlyLocals to only exports the modules identifier mappings.
+// Otherwise, the compiled CSS code may contain invalid code, such as `new URL`.
+// https://github.com/webpack/css-loader#exportonlylocals
+export const normalizeCssLoaderOptions = (
+  options: CSSLoaderOptions,
+  exportOnlyLocals: boolean,
+): CSSLoaderOptions => {
+  if (options.modules && exportOnlyLocals) {
+    let { modules } = options;
+    if (modules === true) {
+      modules = { exportOnlyLocals: true };
+    } else if (typeof modules === 'string') {
+      modules = {
+        mode: modules as CSSLoaderModulesMode,
+        exportOnlyLocals: true,
+      };
+    } else {
+      // create a new object to avoid modifying the original options
+      modules = {
+        ...modules,
+        exportOnlyLocals: true,
+      };
+    }
+
+    return {
+      ...options,
+      modules,
+    };
+  }
+
+  return options;
+};
+
+const getCSSLoaderOptions = async ({
+  config,
+  localIdentName,
+  emitCss,
+}: {
+  config: NormalizedEnvironmentConfig;
+  localIdentName: string;
+  emitCss: boolean;
+}) => {
+  const { cssModules } = config.output;
+
+  const defaultOptions: CSSLoaderOptions = {
+    modules: {
+      ...cssModules,
+      localIdentName,
+    },
+    sourceMap: getCSSSourceMap(config),
+  };
+
+  const mergedCssLoaderOptions = await reduceConfigs({
+    initial: defaultOptions,
+    config: config.tools.cssLoader,
+    mergeFn: deepmerge,
+  });
+
+  const cssLoaderOptions = normalizeCssLoaderOptions(
+    mergedCssLoaderOptions,
+    !emitCss,
+  );
+
+  return cssLoaderOptions;
+};
+
+export const pluginCss = (applyPostCSS: PostCSSTransform): RsbuildPlugin => ({
+  name: 'rsbuild:css',
+  setup(api) {
+    async function applyCSSTransforms(
+      utils: ModifyBundlerChainUtils,
+      mainRule: CSSRule | undefined,
+      inlineRule: CSSRule,
+      urlRule: CSSRule,
+    ) {
+      const { environment, CHAIN_ID } = utils;
+      const { config } = environment;
+      let cssUrlMinimized = false;
+
+      const useLightningCSS = config.tools.lightningcssLoader !== false;
+      if (useLightningCSS) {
+        let { minifyCss, cssOptions } = parseMinifyOptions(config);
+        let { browserslist } = environment;
+
+        const webEnvironment = getWebEnvironmentForNode(utils);
+        if (webEnvironment) {
+          browserslist = webEnvironment.browserslist;
+          const webMinifyOptions = parseMinifyOptions(webEnvironment.config);
+          minifyCss = webMinifyOptions.minifyCss;
+          cssOptions ??= webMinifyOptions.cssOptions;
+        }
+
+        const cssUrlMinimizerOptions = minifyCss
+          ? getCSSUrlMinimizerOptions(cssOptions)
+          : {};
+
+        const addLightningCSS = async (
+          rule: CSSRule,
+          type: 'main' | 'inline' | 'url',
+        ) => {
+          // Inline styles are not processed by Rspack's minimizers,
+          // so we need to minify them via `builtin:lightningcss-loader`
+          const inlineStyle =
+            type === 'inline' || type === 'url' || config.output.injectStyles;
+          const minify = inlineStyle && minifyCss;
+
+          let lightningcssOptions = await getLightningCSSLoaderOptions(
+            config,
+            browserslist,
+            minify,
+          );
+
+          if (
+            type === 'url' &&
+            lightningcssOptions.minify === true &&
+            cssUrlMinimizerOptions !== false
+          ) {
+            // Apply minimizer transforms before hashing the CSS URL asset,
+            // with the same option precedence as the asset minimizer.
+            lightningcssOptions = mergeCSSMinimizerOptions(
+              lightningcssOptions,
+              cssUrlMinimizerOptions,
+            );
+            cssUrlMinimized = true;
+          }
+
+          rule
+            .use(CHAIN_ID.USE.LIGHTNINGCSS)
+            .loader('builtin:lightningcss-loader')
+            .options(lightningcssOptions);
+        };
+        if (mainRule) {
+          await addLightningCSS(mainRule, 'main');
+        }
+        await addLightningCSS(inlineRule, 'inline');
+        await addLightningCSS(urlRule, 'url');
+      }
+
+      const usePostCSS = await applyPostCSS(
+        utils,
+        mainRule,
+        inlineRule,
+        urlRule,
+      );
+
+      return { useLightningCSS, usePostCSS, cssUrlMinimized };
+    }
+
+    api.modifyBundlerChain({
+      order: 'pre',
+      handler: async (chain, utils) => {
+        const { target, isProd, CHAIN_ID, environment } = utils;
+        const { config } = environment;
+        if (config.css) return;
+        const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
+
+        cssRule
+          .test(CSS_REGEX)
+          // When using `new URL('./path/to/foo.css', import.meta.url)`,
+          // the module should be treated as an asset module rather than a JS module.
+          .dependency({ not: 'url' });
+
+        // Support for `import cssText from "a.css" with { type: "text" }`
+        cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_TEXT)
+          .with({ type: 'text' })
+          .type('asset/source');
+
+        // Support for `import cssUrl from "a.css?url"`
+        const urlRule = cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_URL)
+          .resourceQuery(URL_QUERY_REGEX);
+        urlRule
+          .use(CHAIN_ID.USE.CSS_URL)
+          .loader(path.join(LOADER_PATH, 'cssUrlLoader.mjs'));
+
+        // Support for `import inlineCss from "a.css?inline"`
+        const inlineRule = cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
+          .resourceQuery(INLINE_QUERY_REGEX);
+
+        // Support for `import rawCss from "a.css?raw"`
+        cssRule
+          .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
+          .type('asset/source')
+          .resourceQuery(RAW_QUERY_REGEX);
+
+        // Default CSS handling
+        const mainRule = cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN);
+
+        const emitCss = config.output.emitCss ?? target === 'web';
+
+        // Create Rspack rule
+        // Order: style-loader/CssExtractRspackPlugin -> css-loader -> postcss-loader
+        if (emitCss) {
+          // use style-loader
+          if (config.output.injectStyles) {
+            const styleLoaderOptions = await reduceConfigs({
+              initial: {},
+              config: config.tools.styleLoader,
+            });
+            mainRule
+              .use(CHAIN_ID.USE.STYLE)
+              .loader(getCompiledPath('style-loader'))
+              .options(styleLoaderOptions);
+          }
+          // use CssExtractRspackPlugin loader
+          else {
+            mainRule
+              .use(CHAIN_ID.USE.MINI_CSS_EXTRACT)
+              .loader(rspack.CssExtractRspackPlugin.loader)
+              .options(config.tools.cssExtract.loaderOptions);
+          }
+        } else {
+          mainRule
+            .use(CHAIN_ID.USE.IGNORE_CSS)
+            .loader(path.join(LOADER_PATH, 'ignoreCssLoader.mjs'));
+        }
+
+        const cssLoaderPath = getCompiledPath('css-loader');
+        mainRule.use(CHAIN_ID.USE.CSS).loader(cssLoaderPath);
+        inlineRule.use(CHAIN_ID.USE.CSS).loader(cssLoaderPath);
+        urlRule.use(CHAIN_ID.USE.CSS).loader(cssLoaderPath);
+
+        const { useLightningCSS, usePostCSS, cssUrlMinimized } =
+          await applyCSSTransforms(
+            utils,
+            emitCss ? mainRule : undefined,
+            inlineRule,
+            urlRule,
+          );
+
+        // css-loader reapplies the configured transforms to imported stylesheets.
+        const importLoaders = Number(useLightningCSS) + Number(usePostCSS);
+        const localIdentName =
+          config.output.cssModules.localIdentName ||
+          getDefaultLocalIdentName(isProd);
+        const cssLoaderOptions = await getCSSLoaderOptions({
+          config,
+          localIdentName,
+          emitCss,
+        });
+
+        const configureCSSLoader = (
+          rule: CSSRule,
+          type: 'main' | 'inline' | 'url',
+        ) => {
+          const finalOptions =
+            type === 'inline' || type === 'url'
+              ? {
+                  ...cssLoaderOptions,
+                  exportType: 'string',
+                  modules: false,
+                  importLoaders,
+                }
+              : {
+                  ...cssLoaderOptions,
+                  importLoaders: emitCss ? importLoaders : 0,
+                };
+
+          // Let ignoreCssLoader skip non-CSS Modules before css-loader runs
+          if (!emitCss && type === 'main') {
+            rule.use(CHAIN_ID.USE.IGNORE_CSS).options({
+              modules: finalOptions.modules,
+            });
+          }
+
+          rule.use(CHAIN_ID.USE.CSS).options(finalOptions);
+
+          if (type !== 'url') {
+            // CSS imports should always be treated as sideEffects.
+            // CSS ?url only exports a URL string and does not apply styles.
+            rule.sideEffects(true);
+          }
+
+          // Enable preferRelative by default, which is consistent with the default behavior of css-loader
+          // see: https://github.com/webpack/css-loader/blob/579fc13/src/plugins/postcss-import-parser.js#L234
+          rule.resolve.preferRelative(true);
+        };
+        configureCSSLoader(mainRule, 'main');
+        configureCSSLoader(inlineRule, 'inline');
+        configureCSSLoader(urlRule, 'url');
+
+        const { distPath } = config.output;
+        const cssFilename = getFilename(config, 'css', isProd);
+        const filename = getCSSOutputFilename(distPath.css, cssFilename);
+
+        urlRule.use(CHAIN_ID.USE.CSS_URL).options({
+          filename,
+          modules: cssLoaderOptions.modules,
+          minimized: cssUrlMinimized,
+        });
+
+        const isStringExport = cssLoaderOptions.exportType === 'string';
+        if (
+          isStringExport &&
+          mainRule.uses.has(CHAIN_ID.USE.MINI_CSS_EXTRACT)
+        ) {
+          mainRule.uses.delete(CHAIN_ID.USE.MINI_CSS_EXTRACT);
+        }
+
+        // Apply CSS extract plugin if not using style-loader and emitCss is true
+        if (emitCss && !config.output.injectStyles && !isStringExport) {
+          chain
+            .plugin(CHAIN_ID.PLUGIN.MINI_CSS_EXTRACT)
+            .use(rspack.CssExtractRspackPlugin, [
+              {
+                filename,
+                chunkFilename: getCSSChunkFilename(distPath, cssFilename),
+                ...config.tools.cssExtract.pluginOptions,
+              },
+            ]);
+        }
+      },
+    });
+  },
+});

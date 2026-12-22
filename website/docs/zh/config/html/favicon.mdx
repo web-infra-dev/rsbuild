@@ -1,5 +1,5 @@
 ---
-description: '配置该选项后，在编译过程中会自动将图标拷贝至 dist 目录下，并在 HTML 中添加相应的 link 标签。'
+description: '通过 html.favicon 使用本地文件、URL 或按入口执行的函数设置页面图标，支持从 public 目录自动检测。'
 ---
 
 # html.favicon
@@ -7,13 +7,12 @@ description: '配置该选项后，在编译过程中会自动将图标拷贝至
 - **类型：** `string | Function`
 - **默认值：** 自动读取 public 目录下的 favicon 文件
 
-设置页面的 favicon 图标，可以设置为：
+设置所有页面的 favicon 图标，Rsbuild 会根据配置值进行处理：
 
-- URL 地址。
-- 文件的绝对路径。
-- 相对于项目 [root](/config/root) 的相对路径。
+- **URL 地址：** 直接引用该 URL，不会下载文件。
+- **本地文件路径：** 在编译时将文件复制到输出目录。路径可以是绝对路径，也可以是相对于项目 [root](/config/root) 的相对路径。
 
-配置该选项后，在编译过程中会自动将图标拷贝至 dist 目录下，并在 HTML 中添加相应的 `link` 标签。
+两种情况都会在 HTML 中添加对应的 favicon `<link>` 标签。
 
 :::tip
 Rsbuild 还提供了 [html.appIcon](/config/html/app-icon) 来设置 Web 应用的图标。
@@ -33,7 +32,7 @@ Rsbuild 会按以下优先级依次搜索文件，并在找到第一个匹配项
 
 设置为相对路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon: './src/assets/icon.png',
@@ -56,8 +55,6 @@ export default {
 设置为 URL：
 
 ```js
-import path from 'node:path';
-
 export default {
   html: {
     favicon: 'https://foo.com/favicon.ico',
@@ -68,7 +65,7 @@ export default {
 重新编译后，HTML 中自动生成了以下标签：
 
 ```html
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="https://foo.com/favicon.ico" />
 ```
 
 ## 输出路径
@@ -80,7 +77,7 @@ export default {
 
 你可以通过 [output.distPath.favicon](/config/output/dist-path) 选项来自定义 favicon 的输出路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     distPath: {
@@ -109,7 +106,7 @@ type FaviconFunction = (context: {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称返回不同的 `favicon`，从而为每个页面生成不同的标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     favicon({ entryName }) {

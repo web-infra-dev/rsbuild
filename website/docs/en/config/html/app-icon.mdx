@@ -1,5 +1,5 @@
 ---
-description: 'Reference for the Rsbuild html.app-icon option, including behavior, defaults, configuration details, and usage examples.'
+description: 'Configure mobile home screen icons with html.appIcon, including web app manifest and Apple touch icons.'
 ---
 
 # html.appIcon
@@ -43,7 +43,7 @@ For display on different devices, you will need to prepare several icons of diff
 
 The most commonly used icon sizes are `192x192` and `512x512`, and you can customize the icon sizes and quantities to suit your needs.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -63,7 +63,7 @@ After compilation, the following tags will be automatically generated in the HTM
 <link rel="manifest" href="/manifest.webmanifest" />
 <link
   rel="apple-touch-icon"
-  sizes="180x180"
+  sizes="192x192"
   href="/static/image/icon-192.png"
 />
 ```
@@ -111,7 +111,7 @@ The list of icons:
 - `src` is the path of the icon, which can be a URL, an absolute file path, or a relative path to the project [root](/config/root).
 - `size` is the size of the icon in pixels.
 - `target` refers to the intended target for the icon, which can be either `apple-touch-icon` or `web-app-manifest`. If `target` is not set, by default, the manifest file will include all icons, while the `apple-touch-icon` tags will only include icons smaller than `200x200`.
-- `purpose` is a case-sensitive keyword string that specifies one or more contexts in which the icon can be used by the browser or operating system. This field is only effective when the `target` is `'web-app-manifest'`. See [MDN - purpose](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/icons#purpose) for more details.
+- `purpose` specifies how the browser or operating system can use an icon. Its value is a string of case-sensitive keywords. It applies to icons in the manifest, including when `target` is omitted. See [MDN - purpose](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/icons#purpose).
 
 ### Example
 
@@ -135,7 +135,7 @@ export default {
 
 Use `target` to specify the target for the icon:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
@@ -169,10 +169,12 @@ export default {
 
 The filename of the manifest file.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     appIcon: {
+      name: 'My Website',
+      icons: [{ src: './src/assets/icon-192.png', size: 192 }],
       filename: 'manifest.json',
     },
   },
@@ -183,7 +185,7 @@ export default {
 
 `html.appIcon` is designed for configuring web application icons. If you need to add more fields to the web app manifest, create a `manifest.webmanifest` file in the [public folder](/guide/basic/static-assets#public-folder) instead of using `html.appIcon` to generate the manifest.
 
-```json title="public/manifest.webmanifest"
+```json filename="public/manifest.webmanifest"
 {
   "name": "My Website",
   "short_name": "Website",
@@ -201,7 +203,7 @@ Icon files referenced in `icons` should also be placed in the `public` folder. F
 
 Use [html.tags](/config/html/tags) to reference the manifest file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [

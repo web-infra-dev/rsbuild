@@ -36,7 +36,12 @@ export { ensureAssetPrefix } from './helpers/url';
 // Helpers
 export { createLogger, type Logger, defaultLogger as logger } from './logger';
 export { mergeRsbuildConfig } from './mergeConfig';
-export type { RsbuildDevServer } from './server/devServer';
+export type {
+  HotClient,
+  HotOn,
+  HotOnConnect,
+  RsbuildDevServer,
+} from './server/devServer';
 export type {
   RsbuildServerBase,
   ServerStartResult,
@@ -67,8 +72,10 @@ export type {
   CreateCompiler,
   CreateRsbuildOptions,
   CrossOrigin,
+  CSSConfig,
   CSSLoaderOptions,
   CSSModules,
+  CSSModulesConfig,
   CSSModulesLocalsConvention,
   DataUriLimit,
   Decorators,
@@ -119,6 +126,7 @@ export type {
   ModifyRspackConfigUtils,
   ModuleFederationConfig,
   NormalizedConfig,
+  NormalizedCSSConfig,
   NormalizedDevConfig,
   NormalizedEnvironmentConfig,
   NormalizedHtmlConfig,
@@ -145,6 +153,7 @@ export type {
   OnBeforeStartPreviewServerFn,
   OnCloseBuildFn,
   OnCloseDevServerFn,
+  OnClosePreviewServerFn,
   OnDevCompileDoneFn,
   OnExitFn,
   OnRestartFn,
@@ -170,6 +179,7 @@ export type {
   ProxyOptions,
   PublicDir,
   PublicDirOptions,
+  ReadonlyRoutes,
   RequestHandler,
   ResolveConfig,
   ResolvedCreateRsbuildOptions,
@@ -183,10 +193,12 @@ export type {
   RsbuildEntry,
   RsbuildEntryDescription,
   RsbuildInstance,
+  RsbuildMiddlewares,
   RsbuildMode,
   RsbuildPlugin,
   RsbuildPluginAPI,
   RsbuildPlugins,
+  RsbuildServerResponse,
   RsbuildTarget,
   RspackChain,
   RspackRule,

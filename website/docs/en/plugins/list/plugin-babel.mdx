@@ -1,5 +1,5 @@
 ---
-description: 'Babel plugin documentation covering plugin capabilities, setup, and available options.'
+description: 'Add Babel presets and plugins to Rsbuild with @rsbuild/plugin-babel, including loader options, compilation scope, and execution order.'
 ---
 
 # Babel plugin
@@ -24,7 +24,7 @@ import { PackageManagerTabs } from '@theme';
 
 Register the plugin in Rsbuild config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginBabel } from '@rsbuild/plugin-babel';
 
 export default {
@@ -38,7 +38,7 @@ After using the Babel plugin, Rsbuild will perform the Babel transpilation in ad
 
 To reduce the overhead of Babel transpilation, the `@rsbuild/plugin-babel` enables Babel compilation cache by default. If you want to disable the cache, you can set [performance.buildCache](/config/performance/build-cache) to `false`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     buildCache: false,
@@ -87,7 +87,6 @@ When configuration is of type `Function`, the default Babel configuration will b
 pluginBabel({
   babelLoaderOptions: (config) => {
     // Add a Babel plugin
-    // note: the plugin have been added to the default config to support antd load on demand
     config.plugins ||= [];
     config.plugins.push([
       'babel-plugin-import',
@@ -321,17 +320,7 @@ export default {
 
 After using `@rsbuild/plugin-babel`, Rsbuild will use both `babel-loader` and `builtin:swc-loader` to compile JavaScript files, with Babel running before SWC.
 
-This means that if you are using some new ECMAScript features in your code, you may need to add Babel plugins to ensure that Babel can correctly compile these new features.
-
-For example, add the [@babel/plugin-transform-private-methods](https://www.npmjs.com/package/@babel/plugin-transform-private-methods) plugin to enable Babel to correctly compile [private properties](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties):
-
-```ts
-pluginBabel({
-  babelLoaderOptions: {
-    plugins: ['@babel/plugin-transform-private-methods'],
-  },
-});
-```
+This means Babel must be able to parse the syntax in your code, even if SWC already supports it. If Babel encounters unsupported syntax, add the corresponding Babel syntax or transform plugin.
 
 ## Usage guides
 
@@ -345,7 +334,7 @@ Steps to use React Compiler with the Babel plugin:
 2. Install [@rsbuild/plugin-babel](/plugins/list/plugin-babel) and [babel-plugin-react-compiler](https://npmjs.com/package/babel-plugin-react-compiler).
 3. Register the Babel plugin in your Rsbuild config file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -371,13 +360,11 @@ The `include` pattern uses `/\.[jt]sx?$/` to match `.js`, `.jsx`, `.ts`, and `.t
 If you only want to compile JSX/TSX files, you can use `include: /\.(?:jsx|tsx)$/` instead, but custom hooks in `.ts` files will not be optimized.
 :::
 
-> You can also refer to the [example project](https://github.com/rstackjs/rstack-examples/tree/main/rsbuild/react-compiler-babel).
-
 #### Configure React Compiler
 
 To configure React Compiler through Babel, pass the compiler options to `babel-plugin-react-compiler`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginReact } from '@rsbuild/plugin-react';
@@ -404,7 +391,7 @@ export default defineConfig({
 
 For React 17 and 18 projects, install [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime) and specify the `target`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const ReactCompilerConfig = {
   target: '18', // '17' | '18' | '19'
 };
@@ -457,7 +444,7 @@ type ModifyBabelLoadersOptions = {
 
 Call it from the [`modifyBundlerChain`](/plugins/dev/hooks#modifybundlerchain) hook of a custom Rsbuild plugin:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, type RsbuildPlugin } from '@rsbuild/core';
 import { modifyBabelLoaders, pluginBabel } from '@rsbuild/plugin-babel';
 

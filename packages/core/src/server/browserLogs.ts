@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isNativeError } from 'node:util/types';
 import type {
   InvalidOriginalMapping,
   OriginalMapping,
@@ -7,10 +8,16 @@ import type {
 import type { StackFrame } from 'stacktrace-parser';
 import { SCRIPT_REGEX } from '../constants';
 import { color, isRspackRuntimeModule } from '../helpers';
+import { cachedImport } from '../helpers/cachedImport';
 import { readFileAsync } from '../helpers/fs';
 import { isVerbose } from '../logger';
 import type { BrowserLogsStackTrace, InternalContext, Rspack } from '../types';
 import { getFileFromUrl } from './assets-middleware/getFileFromUrl';
+
+const getTraceMapping = cachedImport(
+  () =>
+    import(/* rspackChunkName: "trace-mapping" */ '@jridgewell/trace-mapping'),
+);
 
 /**
  * Determines whether a given string is a valid method name
@@ -29,7 +36,10 @@ const isRspackRuntimeStack = (value?: string): boolean => {
   return value.includes('__webpack_require__') || isRspackRuntimeModule(value);
 };
 
-export type CachedTraceMap = Map<string, TraceMap>;
+export type BrowserLogsCache = {
+  sourceMapPaths: Map<string, Promise<string | undefined>>;
+  traceMaps: Map<string, TraceMap>;
+};
 
 /**
  * Returns the first stack frame that looks like user code
@@ -41,10 +51,7 @@ const findFirstUserFrame = (parsed: StackFrame[]) => {
       frame.column !== null &&
       frame.lineNumber !== null &&
       SCRIPT_REGEX.test(frame.file),
-  ) as
-    | (StackFrame &
-        Pick<Required<StackFrame>, 'file' | 'column' | 'lineNumber'>)
-    | undefined;
+  );
 };
 
 /**
@@ -54,42 +61,44 @@ const parseFrame = async (
   frame: Pick<StackFrame, 'file' | 'column' | 'lineNumber'>,
   fs: Rspack.OutputFileSystem,
   context: InternalContext,
-  cachedTraceMap: CachedTraceMap,
+  cache: BrowserLogsCache,
 ) => {
   const { file, column, lineNumber } = frame;
-  const sourceMapInfo = await getFileFromUrl(`${file}.map`, fs, context);
+  const sourceMapUrl = `${file}.map`;
+  let sourceMapPathPromise = cache.sourceMapPaths.get(sourceMapUrl);
+  if (!sourceMapPathPromise) {
+    sourceMapPathPromise = getFileFromUrl(sourceMapUrl, fs, context).then(
+      (info) => (info && !('errorCode' in info) ? info.filename : undefined),
+    );
+    cache.sourceMapPaths.set(sourceMapUrl, sourceMapPathPromise);
+  }
 
-  if (!sourceMapInfo || 'errorCode' in sourceMapInfo) {
+  const sourceMapPath = await sourceMapPathPromise;
+  if (!sourceMapPath) {
     return;
   }
 
-  const { TraceMap, originalPositionFor } = await import(
-    /* rspackChunkName: "trace-mapping" */
-    '@jridgewell/trace-mapping'
-  );
+  const { TraceMap, originalPositionFor } = await getTraceMapping();
 
-  const sourceMapPath = sourceMapInfo.filename;
   const needle = {
     line: lineNumber ?? 0,
     column: column ?? 0,
   };
 
   try {
-    let tracer = cachedTraceMap.get(sourceMapPath);
+    let tracer = cache.traceMaps.get(sourceMapPath);
 
     if (!tracer) {
       const sourceMap = await readFileAsync(fs, sourceMapPath);
       tracer = new TraceMap(sourceMap.toString());
-      cachedTraceMap.set(sourceMapPath, tracer);
+      cache.traceMaps.set(sourceMapPath, tracer);
     }
 
     const originalPosition = originalPositionFor(tracer, needle);
     return { sourceMapPath, originalPosition };
   } catch (error) {
-    if (error instanceof Error) {
-      context.logger.debug(
-        `failed to map source map position: ${error.message}`,
-      );
+    if (isNativeError(error)) {
+      context.logger.debug('failed to map source map position:', error);
     }
   }
 };
@@ -102,7 +111,7 @@ const resolveOriginalLocation = async (
   stackFrames: StackFrame[],
   fs: Rspack.OutputFileSystem,
   context: InternalContext,
-  cachedTraceMap: CachedTraceMap,
+  cache: BrowserLogsCache,
 ) => {
   // only parse JS files
   const frame = findFirstUserFrame(stackFrames);
@@ -110,7 +119,7 @@ const resolveOriginalLocation = async (
     return;
   }
 
-  const parsedFrame = await parseFrame(frame, fs, context, cachedTraceMap);
+  const parsedFrame = await parseFrame(frame, fs, context, cache);
   if (!parsedFrame) {
     return;
   }
@@ -152,11 +161,8 @@ const formatOriginalLocation = (
     return;
   }
 
-  let result = resolveSourceRelativeToRoot(source, sourceMapPath, context);
-  if (line !== null) {
-    result += column === null ? `:${line}` : `:${line}:${column}`;
-  }
-  return result;
+  const result = resolveSourceRelativeToRoot(source, sourceMapPath, context);
+  return `${result}:${line}:${column}`;
 };
 
 const formatFrameLocation = (frame: StackFrame) => {
@@ -190,7 +196,7 @@ const formatFullStack = async (
   stackFrames: StackFrame[],
   context: InternalContext,
   fs: Rspack.OutputFileSystem,
-  cachedTraceMap: CachedTraceMap,
+  cache: BrowserLogsCache,
 ) => {
   const formattedFrames: {
     text: string;
@@ -199,7 +205,7 @@ const formatFullStack = async (
   }[] = [];
 
   for (const frame of stackFrames) {
-    const parsedFrame = await parseFrame(frame, fs, context, cachedTraceMap);
+    const parsedFrame = await parseFrame(frame, fs, context, cache);
     const { methodName } = frame;
     const parts: string[] = [];
 
@@ -266,7 +272,7 @@ export const formatBrowserErrorLog = async (
   fs: Rspack.OutputFileSystem,
   stackTrace: BrowserLogsStackTrace,
   stackFrames: StackFrame[] | null,
-  cachedTraceMap: CachedTraceMap,
+  cache: BrowserLogsCache,
 ): Promise<string> => {
   let log = color.red(message);
 
@@ -277,7 +283,7 @@ export const formatBrowserErrorLog = async (
           stackFrames,
           fs,
           context,
-          cachedTraceMap,
+          cache,
         );
 
         if (!resolved) {
@@ -303,7 +309,7 @@ export const formatBrowserErrorLog = async (
           stackFrames,
           context,
           fs,
-          cachedTraceMap,
+          cache,
         );
         if (fullStack) {
           log += fullStack;

@@ -41,8 +41,9 @@ export type PluginReactOptions = {
   /**
    * Enable or configure React Compiler via `builtin:swc-loader`,
    * the same as Rspack's `jsc.transform.reactCompiler` option.
+   * Only applied to environments whose `output.target` is `web`.
    *
-   * @see https://rspack.rs/guide/tech/react#using-builtinswc-loader
+   * @see https://rspack.rs/guide/integrations/react#using-builtinswc-loader
    */
   reactCompiler?: Rspack.SwcLoaderTransformConfig['reactCompiler'];
   /**
@@ -64,7 +65,7 @@ export type PluginReactOptions = {
    *   exclude: [/[\\/]node_modules[\\/]/],
    *   resourceQuery: { not: /^\?raw$/ },
    * }
-   * @see https://rspack.rs/guide/tech/react#rspackplugin-react-refresh
+   * @see https://rspack.rs/guide/integrations/react#fast-refresh
    */
   reactRefreshOptions?: ReactRefreshOptions;
   /**
@@ -77,7 +78,7 @@ export type PluginReactOptions = {
 export const PLUGIN_REACT_NAME = 'rsbuild:react';
 
 function assertCoreVersion(version: string): void {
-  if (version.split('.')[0] === '1') {
+  if (version === '1' || version.startsWith('1.')) {
     throw new Error(
       `"@rsbuild/plugin-react" v2 requires "@rsbuild/core" >= 2.0. Please upgrade "@rsbuild/core" or use "@rsbuild/plugin-react" v1.`,
     );
@@ -197,7 +198,11 @@ export const pluginReact = (
         react: reactOptions,
       };
 
-      if (finalOptions.reactCompiler !== undefined) {
+      // React Compiler memoizes re-renders, which only happen in the browser.
+      if (
+        finalOptions.reactCompiler !== undefined &&
+        config.output.target === 'web'
+      ) {
         transformOptions.reactCompiler = finalOptions.reactCompiler;
       }
 

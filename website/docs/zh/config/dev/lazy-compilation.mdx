@@ -47,7 +47,7 @@ const defaultOptions = {
 };
 ```
 
-用于开启 lazy compilation（即按需编译），基于 Rspack 的 [lazy compilation](https://rspack.rs/zh/guide/features/lazy-compilation) 特性实现。
+用于开启 lazy compilation（即按需编译），基于 Rspack 的 [lazy compilation](https://rspack.rs/zh/guide/advanced/lazy-compilation) 特性实现。
 
 ## 介绍
 
@@ -67,7 +67,7 @@ Rsbuild 已经默认开启了 `imports` 选项，即 lazy 编译动态引入的�
 
 将 `lazyCompilation` 设置为 `true` 即可开启完整的 lazy compilation 功能：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -75,14 +75,13 @@ export default {
 };
 ```
 
-这等价于以下配置：
+有多个入口时，`true` 等价于以下配置。只有一个入口时，它只启用 `imports`，入口仍会立即编译：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
       imports: true,
-      // 如果只有一个入口，则 Rsbuild 默认不启用 entries 选项
       entries: true,
     },
   },
@@ -93,7 +92,7 @@ export default {
 
 将 `lazyCompilation` 设置为 `false` 来禁用 lazy compilation:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: false,
@@ -105,7 +104,7 @@ export default {
 
 通过 `lazyCompilation.entries` 来控制是否延迟编译入口模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -119,14 +118,14 @@ export default {
 
 延迟编译入口模块时，有以下注意事项：
 
-- 只适用于多页应用（MPA），对单页应用（SPA）没有优化效果。
+- 主要适用于多页应用（MPA），可以避免编译未访问的页面。显式设置 `entries: true` 也会对单个入口生效，将编译推迟到请求该入口时。
 - 当你访问一个页面时，你需要等待页面编译完成才能看到页面的内容。
 
 ### 异步模块
 
 通过 `lazyCompilation.imports` 来控制是否延迟编译 [dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) 引入的异步模块：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {
@@ -140,7 +139,7 @@ export default {
 
 ### Server URL
 
-通过 [lazyCompilation.serverUrl](https://rspack.rs/zh/config/lazy-compilation#lazycompilationserverurl) 可以指定 client 需要请求的 server URL。
+通过 [lazyCompilation.serverUrl](https://rspack.rs/zh/config/lazy-compilation#serverurl) 可以指定 client 需要请求的 server URL。
 
 如果未显式配置 `lazyCompilation.serverUrl`，Rsbuild 会在同时满足以下条件时，根据 [dev.client](/config/dev/client) 推导默认的 `serverUrl`：
 
@@ -153,7 +152,7 @@ export default {
 
 示例如下：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: {

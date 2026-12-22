@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type {
   ConfigChainWithContext,
+  CSSLoaderOptions,
   RsbuildPlugin,
   Rspack,
   RspackChain,
@@ -22,7 +23,7 @@ export const isPlainObject = (obj: unknown): obj is Record<string, unknown> => {
 export const PLUGIN_LESS_NAME = 'rsbuild:less';
 
 function assertCoreVersion(version: string): void {
-  if (version.split('.')[0] === '1') {
+  if (version === '1' || version.startsWith('1.')) {
     throw new Error(
       `"@rsbuild/plugin-less" v2 requires "@rsbuild/core" >= 2.0. Please upgrade "@rsbuild/core" or use "@rsbuild/plugin-less" v1.`,
     );
@@ -109,10 +110,8 @@ export type PluginLessOptions = {
    * the main thread and improving overall build performance when compiling large
    * numbers of Less modules.
    *
-   * Options transferred to worker threads must comply with the HTML structured clone
-   * algorithm. For example, functions cannot be passed as options.
-   * @see https://nodejs.org/api/worker_threads.html#portpostmessagevalue-transferlist
-   * @default false
+   * Enabled by default when the resolved loader options are structured-cloneable
+   * and use no custom Less plugins or implementation objects.
    */
   parallel?: boolean;
 };
@@ -171,6 +170,24 @@ const getLessLoaderOptions = async (
   };
 };
 
+function canUseParallel(options: LessLoaderOptions): boolean {
+  // Structured cloning can silently drop prototype methods on Less plugins and implementations.
+  if (
+    options.lessOptions?.plugins?.length ||
+    (options.implementation !== undefined &&
+      typeof options.implementation !== 'string')
+  ) {
+    return false;
+  }
+
+  try {
+    structuredClone(options);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Find a unique rule id for the less rule,
 // this allows to add multiple less rules.
 const findRuleId = (chain: RspackChain, defaultId: string) => {
@@ -190,16 +207,18 @@ export const pluginLess = (
   setup(api) {
     assertCoreVersion(api.context.version);
 
-    const { include = /\.less$/, parallel = false } = pluginOptions;
+    const { include = /\.less$/ } = pluginOptions;
 
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
+    const CSS_NON_EMITTED = 'css-non-emitted';
     const LESS_MAIN = 'less';
     const LESS_TEXT = 'less-text';
     const LESS_URL = 'less-url';
     const LESS_INLINE = 'less-inline';
     const LESS_RAW = 'less-raw';
+    const LESS_NON_EMITTED = 'less-non-emitted';
 
     api.modifyBundlerChain(async (chain, { CHAIN_ID, environment }) => {
       const { config } = environment;
@@ -243,15 +262,33 @@ export const pluginLess = (
         .type('asset/source')
         .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
 
-      // Main Less transform
-      const lessMainRule = getRule(LESS_MAIN);
-
       const { sourceMap } = config.output;
       const { excludes, options } = await getLessLoaderOptions(
         pluginOptions.lessLoaderOptions,
-        typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css,
+        typeof sourceMap === 'boolean' ? sourceMap : Boolean(sourceMap.css),
         api.context.rootPath,
       );
+
+      const applyExcludes = (rule: RspackChain.Rule<unknown>) => {
+        for (const item of excludes) {
+          rule.exclude.add(item);
+        }
+        if (pluginOptions.exclude) {
+          rule.exclude.add(pluginOptions.exclude);
+        }
+      };
+
+      const cssNonEmittedRule = cssRule.oneOfs.get(CSS_NON_EMITTED);
+      if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
+        const lessNonEmittedRule = getRule(LESS_NON_EMITTED);
+        lessNonEmittedRule.cloneFrom(cssNonEmittedRule);
+        applyExcludes(lessNonEmittedRule);
+      }
+
+      // Main Less transform
+      const lessMainRule = getRule(LESS_MAIN);
+
+      const parallel = pluginOptions.parallel ?? canUseParallel(options);
 
       // Update the main, inline and URL rules.
       const updateRules = (
@@ -271,31 +308,36 @@ export const pluginLess = (
       const lessLoaderPath = require.resolve('less-loader');
 
       updateRules((rule, cssBranchRule, type) => {
-        for (const item of excludes) {
-          rule.exclude.add(item);
-        }
-        if (pluginOptions.exclude) {
-          rule.exclude.add(pluginOptions.exclude);
-        }
-
-        // Copy the builtin CSS rules
-        if (type !== 'url') {
-          rule.sideEffects(true);
-        }
-        rule.resourceQuery(cssBranchRule.get('resourceQuery'));
-
-        for (const id of Object.keys(cssBranchRule.uses.entries())) {
-          const loader = cssBranchRule.uses.get(id);
-          const options = loader.get('options') ?? {};
-          const clonedOptions = deepmerge<Record<string, any>>({}, options);
-
-          if (id === CHAIN_ID.USE.CSS) {
-            // add less-loader
-            clonedOptions.importLoaders += 1;
+        if (config.css) {
+          rule.cloneFrom(cssBranchRule);
+        } else {
+          if (type !== 'url') {
+            rule.sideEffects(true);
           }
+          rule.resourceQuery(cssBranchRule.get('resourceQuery'));
 
-          rule.use(id).loader(loader.get('loader')).options(clonedOptions);
+          for (const id of Object.keys(cssBranchRule.uses.entries())) {
+            const loader = cssBranchRule.use<CSSLoaderOptions>(id);
+            const cssLoaderPath = loader.get('loader');
+
+            if (!cssLoaderPath) {
+              continue;
+            }
+
+            const options = loader.get('options') ?? {};
+            const clonedOptions = deepmerge({}, options);
+
+            if (id === CHAIN_ID.USE.CSS) {
+              // add less-loader
+              clonedOptions.importLoaders =
+                (clonedOptions.importLoaders ?? 0) + 1;
+            }
+
+            rule.use(id).loader(cssLoaderPath).options(clonedOptions);
+          }
         }
+
+        applyExcludes(rule);
 
         const loader = rule
           .use(CHAIN_ID.USE.LESS)

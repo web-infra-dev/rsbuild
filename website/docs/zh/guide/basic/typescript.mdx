@@ -1,5 +1,5 @@
 ---
-description: 'Rsbuild 默认支持 TypeScript，你可以直接在项目中使用 .ts 和 .tsx 文件。'
+description: '在 Rsbuild 中使用 TypeScript，了解 SWC 转译、类型检查、预设类型、tsconfig 配置和装饰器支持。'
 ---
 
 # TypeScript
@@ -14,7 +14,7 @@ Rsbuild 默认使用 [SWC](/guide/configuration/swc) 来转换 TypeScript 代码
 
 与 TypeScript 原生编译器不同，像 SWC 和 Babel 这样的工具会将每个文件单独编译，它无法确定导入的名称是一个类型还是一个值。因此，当你在 Rsbuild 中使用 TypeScript 时，需要启用 `tsconfig.json` 中的 [verbatimModuleSyntax](https://www.typescriptlang.org/tsconfig/#verbatimModuleSyntax) 选项，该选项会默认启用 [isolatedModules](https://typescriptlang.org/tsconfig/#isolatedModules) 选项：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "verbatimModuleSyntax": true
@@ -40,7 +40,7 @@ export type { SomeType } from './types';
 
 你可以在 `tsconfig.json` 的 `compilerOptions.types` 中添加这些预设类型：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -68,7 +68,7 @@ export type { SomeType } from './types';
 
 你也可以直接使用 [tsc](https://www.typescriptlang.org/docs/handbook/compiler-options.html) 来进行类型检查，在 `build` 脚本中添加 `type-check` 步骤即可。这种方式仅在构建完成后执行类型检查，在开发模式下不会执行。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build && npm run type-check",
@@ -80,20 +80,32 @@ export type { SomeType } from './types';
 }
 ```
 
-对于 Vue 应用，使用 [vue-tsc](https://github.com/vuejs/language-tools/tree/master/packages/tsc) 代替 `tsc`，它除了支持 TypeScript 文件外，还支持 Vue 单文件组件（SFC）。
+### Vue 单文件组件 \{#vue-single-file-components}
 
-```json title="package.json"
+如果你的项目使用 Vue 3.3+ 和 TypeScript 7.1+，可以安装 [`@vue/content-mapper`](https://www.npmjs.com/package/@vue/content-mapper)，让 `tsc` 直接对 `.vue` 文件进行类型检查。
+
+import { PackageManagerTabs } from '@theme';
+
+<PackageManagerTabs command="add typescript@^7.1.0 @vue/content-mapper@alpha -D" />
+
+要检查 `src` 目录下的 `.vue` 文件，可以在 `tsconfig.json` 顶层添加以下配置。
+
+```json filename="tsconfig.json"
 {
-  "scripts": {
-    "build": "rsbuild build && npm run type-check",
-    "type-check": "vue-tsc --noEmit"
-  },
-  "devDependencies": {
-    "typescript": "^6.0.0",
-    "vue-tsc": "^3.0.0"
-  }
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["src/**/*"] }
+  ],
+  "include": ["src"]
 }
 ```
+
+运行 `tsc` 时，添加 `--runExternalCode` 参数来启用 Content Mapper。
+
+```bash
+npx tsc --runExternalCode --noEmit
+```
+
+如果你的项目使用 TypeScript 6，可以安装 [`vue-tsc`](https://www.npmjs.com/package/vue-tsc) 并运行 `npx vue-tsc --noEmit`。
 
 ## tsconfig.json 路径
 
@@ -111,7 +123,7 @@ export default {
 
 当在一个 TypeScript 模块中导入另一个模块时，TypeScript 允许使用 `.js` 文件扩展名：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 // 实际引用的模块可能是 `./some-module.ts` 或 `./some-module.tsx`
 import { someFn } from './some-module.js';
 ```
@@ -140,7 +152,7 @@ Rsbuild 不会读取 `tsconfig.json` 中的 `experimentalDecorators` 选项，�
 
 默认情况下，Rsbuild 会使用 `2023-11` 版本的装饰器，你也可以按需将其设置为 `legacy` 或其他版本：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

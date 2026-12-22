@@ -15,8 +15,9 @@ import {
   type Watching,
 } from '@rspack/core';
 import { CLIENT_PATH } from '../../constants';
-import { createVirtualModule, pick } from '../../helpers';
+import { createVirtualModule, isWebTarget, pick } from '../../helpers';
 import { applyToCompiler, isMultiCompiler } from '../../helpers/compiler';
+import { getEarlyStats } from '../../helpers/stats';
 import { isOverlayEnabled } from '../../helpers/overlayConfig';
 import { toPosixPath } from '../../helpers/path';
 import type {
@@ -28,10 +29,11 @@ import type {
   Rspack,
 } from '../../types';
 import { resolveHostname } from './../hmrFallback';
+import { isServingAssets } from '../helper';
 import type { SocketServer } from '../socketServer';
 import { createAssetsMiddleware } from './middleware';
 import { setupOutputFileSystem } from './setupOutputFileSystem';
-import { resolveWriteToDiskConfig, setupWriteToDisk } from './setupWriteToDisk';
+import { setupWriteToDisk } from './setupWriteToDisk';
 
 const noop = () => {};
 
@@ -61,20 +63,39 @@ const normalizeLiveReload = (liveReload: LiveReload): NormalizedLiveReload => {
   };
 };
 
-export const isClientCompiler = (compiler: Compiler): boolean => {
-  const { target } = compiler.options;
-  if (target) {
-    return Array.isArray(target) ? target.includes('web') : target === 'web';
-  }
-  return false;
+const isWebPageCompiler = (compiler: Compiler): boolean => {
+  const { platform } = compiler;
+
+  // `output.target` only reflects Rsbuild's target. `tools.rspack` can override
+  // the final Rspack target, and Browserslist targets can resolve to either a
+  // browser or Node.js environment. The HMR client runs in a page context and
+  // its overlay requires `document`, so use Rspack's normalized capabilities.
+  // Do not exclude Node.js or Electron flags directly because hybrid targets,
+  // such as `electron-renderer`, support both web and Node.js APIs.
+  return Boolean(
+    platform.web &&
+    !platform.webworker &&
+    compiler.options.output.environment?.document,
+  );
 };
 
-const isNodeCompiler = (compiler: Compiler) => {
-  const { target } = compiler.options;
-  if (target) {
-    return Array.isArray(target) ? target.includes('node') : target === 'node';
-  }
-  return false;
+const getCompilerInfo = (
+  compiler: Compiler | MultiCompiler,
+  environmentList: InternalContext['environmentList'],
+) => {
+  const allCompilers = isMultiCompiler(compiler)
+    ? compiler.compilers
+    : [compiler];
+  // Classify compilers by Rsbuild's target, even when tools.rspack overrides it.
+  const webCompilers = allCompilers.filter((_, index) =>
+    isWebTarget(environmentList[index].config.output.target),
+  );
+
+  // Mixed web and Node.js builds can notify web clients before Node.js finishes.
+  const earlyWebUpdates =
+    webCompilers.length > 0 && webCompilers.length < allCompilers.length;
+
+  return { allCompilers, webCompilers, earlyWebUpdates };
 };
 
 const isTsError = (error: Rspack.RspackError) =>
@@ -86,25 +107,32 @@ export const setupServerHooks = ({
   token,
   socketServer,
   liveReload,
+  earlyWebUpdates,
 }: {
   context: InternalContext;
   compiler: Compiler;
   token: string;
   socketServer: SocketServer;
   liveReload: LiveReload;
+  earlyWebUpdates: boolean;
 }): void => {
-  // Node HMR is not supported yet
-  if (isNodeCompiler(compiler)) {
-    return;
-  }
-
-  // Track errors and warnings count to detect if the `done` hook is called multiple times
+  // Track error and warning counts to skip repeated `done` notifications
+  // within the same build when these counts have not changed.
   let errorsCount: number | null = null;
   let warningsCount: number | null = null;
 
-  compiler.hooks.invalid.tap('rsbuild-dev-server', (fileName) => {
+  const reset = () => {
     errorsCount = null;
     warningsCount = null;
+    socketServer.clearEnvironmentStats(token);
+  };
+
+  // The previous build's `done` can run after `invalid` and restore its state.
+  // Reset when the queued build starts, but keep state across repeated `done` calls.
+  compiler.hooks.watchRun.tap('rsbuild-dev-server', reset);
+
+  compiler.hooks.invalid.tap('rsbuild-dev-server', (fileName) => {
+    reset();
 
     // reload page when HTML template changed
     if (
@@ -120,6 +148,17 @@ export const setupServerHooks = ({
     const { errors, warnings } = stats.compilation;
     if (errors.length === errorsCount && warnings.length === warningsCount) {
       return;
+    }
+
+    // In mixed web and Node.js builds, notify this environment's clients as
+    // soon as it compiles successfully, without waiting for Node.js environments.
+    if (
+      errorsCount === null &&
+      warningsCount === null &&
+      earlyWebUpdates &&
+      !stats.hasErrors()
+    ) {
+      socketServer.onEnvironmentDone(token, () => getEarlyStats(stats));
     }
 
     const isRecalled = errorsCount !== null || warningsCount !== null;
@@ -191,7 +230,7 @@ function applyHMREntry({
   resolvedPort: number;
 }) {
   if (
-    !isClientCompiler(compiler) ||
+    !isWebPageCompiler(compiler) ||
     (!config.dev.hmr && !config.dev.liveReload)
   ) {
     return;
@@ -252,7 +291,19 @@ export const assetsMiddleware = async ({
 }): Promise<AssetsMiddleware> => {
   const { logger } = context;
   const resolvedHost = await resolveHostname(config.server.host);
-  const { environments, environmentList } = context;
+  const { environmentList } = context;
+  const { allCompilers, webCompilers, earlyWebUpdates } = getCompilerInfo(
+    compiler,
+    environmentList,
+  );
+  // Explicitly served non-web output must also finish before resolving assets.
+  const canServeWebAssetsEarly =
+    earlyWebUpdates &&
+    !environmentList.some(
+      (environment) =>
+        isServingAssets(environment.config) &&
+        !isWebTarget(environment.config.output.target),
+    );
 
   const setupCompiler = (compiler: Compiler, index: number) => {
     const environment = environmentList[index];
@@ -273,6 +324,10 @@ export const assetsMiddleware = async ({
       resolvedPort,
     });
 
+    if (!isWebTarget(environment.config.output.target)) {
+      return;
+    }
+
     // register hooks for each compilation, update socket stats if recompiled
     setupServerHooks({
       context,
@@ -280,49 +335,102 @@ export const assetsMiddleware = async ({
       socketServer,
       token,
       liveReload: environment.config.dev.liveReload,
+      earlyWebUpdates,
     });
   };
 
   applyToCompiler(compiler, setupCompiler);
 
-  const compilers = isMultiCompiler(compiler) ? compiler.compilers : [compiler];
-  const callbacks: (() => void)[] = [];
+  // Keep separate queues so early web completion only releases asset requests.
+  const assetCallbacks: (() => void)[] = [];
+  const buildCallbacks: (() => void)[] = [];
+
+  const flushCallbacks = (callbacks: (() => void)[]) => {
+    // Drain before invoking callbacks so newly queued work stays pending.
+    for (const callback of callbacks.splice(0)) {
+      callback();
+    }
+  };
+
+  const flushAllCallbacks = () => {
+    flushCallbacks(assetCallbacks);
+    flushCallbacks(buildCallbacks);
+  };
 
   compiler.hooks.done.tap('rsbuild-dev-middleware', () => {
     process.nextTick(() => {
-      if (!(context.buildState.status === 'done')) {
+      if (context.buildState.status !== 'done') {
         return;
       }
 
-      callbacks.forEach((callback) => {
-        callback();
-      });
-      callbacks.length = 0;
+      flushAllCallbacks();
     });
   });
 
-  const writeToDisk = resolveWriteToDiskConfig(
-    config.dev,
-    environments,
-    environmentList,
-  );
-  if (writeToDisk) {
-    setupWriteToDisk(compilers, writeToDisk, logger);
+  // Serve web assets early unless Node.js output is also served over HTTP.
+  // Programmatic reads through `loadBundle` wait for their own environment.
+  const compiledWebCompilers = new Set<Compiler>();
+  const isWebReady = () =>
+    canServeWebAssetsEarly && compiledWebCompilers.size === webCompilers.length;
+
+  if (canServeWebAssetsEarly) {
+    for (const item of webCompilers) {
+      const reset = () => {
+        compiledWebCompilers.delete(item);
+      };
+      item.hooks.invalid.tap('rsbuild-dev-middleware', reset);
+      item.hooks.watchRun.tap('rsbuild-dev-middleware', reset);
+      item.hooks.done.tap('rsbuild-dev-middleware', (stats) => {
+        if (stats.hasErrors()) {
+          return;
+        }
+        compiledWebCompilers.add(item);
+        if (isWebReady()) {
+          process.nextTick(() => {
+            if (isWebReady()) {
+              flushCallbacks(assetCallbacks);
+            }
+          });
+        }
+      });
+    }
   }
 
-  const outputFileSystem = await setupOutputFileSystem(writeToDisk, compilers);
+  const writeToDiskList = environmentList.map(
+    (environment) => environment.config.dev.writeToDisk,
+  );
+  if (writeToDiskList.some(Boolean)) {
+    setupWriteToDisk(allCompilers, writeToDiskList, logger);
+  }
 
-  const ready = (callback: () => void) => {
-    if (context.buildState.status === 'done') {
+  const outputFileSystem = await setupOutputFileSystem(
+    writeToDiskList.every((writeToDisk) => writeToDisk === true),
+    allCompilers,
+  );
+
+  const isBuildReady = () =>
+    context.buildState.status === 'done' ||
+    context.buildState.status === 'failed';
+
+  const waitForAssets = (callback: () => void) => {
+    if (isBuildReady() || isWebReady()) {
       callback();
     } else {
-      callbacks.push(callback);
+      assetCallbacks.push(callback);
+    }
+  };
+
+  const waitForBuild = (callback: () => void) => {
+    if (isBuildReady()) {
+      callback();
+    } else {
+      buildCallbacks.push(callback);
     }
   };
 
   const instance = createAssetsMiddleware(
     context,
-    ready,
+    { waitForAssets, waitForBuild },
     outputFileSystem,
   ) as AssetsMiddleware;
 
@@ -334,12 +442,19 @@ export const assetsMiddleware = async ({
       watching = compiler.watching;
     } else {
       const watchOptions =
-        compilers.length > 1
-          ? compilers.map(({ options }) => options.watchOptions || {})
-          : compilers[0].options.watchOptions || {};
+        allCompilers.length > 1
+          ? allCompilers.map(({ options }) => options.watchOptions || {})
+          : allCompilers[0].options.watchOptions || {};
 
       watching = compiler.watch(watchOptions, (error) => {
         if (error) {
+          context.buildState.status = 'failed';
+          context.buildState.hasErrors = true;
+
+          // Fatal compiler errors do not trigger the `done` hook. Release
+          // pending requests so the server can keep serving previous output.
+          process.nextTick(flushAllCallbacks);
+
           if (error.message?.includes('× Error:')) {
             error.message = error.message.replace('× Error:', '').trim();
           }
@@ -350,7 +465,11 @@ export const assetsMiddleware = async ({
   };
 
   instance.close = ((callback = noop) => {
-    watching?.close(callback);
+    if (watching) {
+      watching.close(callback);
+    } else {
+      callback();
+    }
   }) satisfies AssetsMiddlewareClose;
 
   return instance;

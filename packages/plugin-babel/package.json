@@ -14,10 +14,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   },
   "types": "./dist/index.d.ts",
   "files": [
@@ -35,7 +32,7 @@
     "@babel/preset-typescript": "catalog:",
     "@types/babel__core": "catalog:",
     "babel-loader": "catalog:",
-    "reduce-configs": "^1.1.2"
+    "reduce-configs": "catalog:"
   },
   "devDependencies": {
     "@rsbuild/core": "workspace:*",

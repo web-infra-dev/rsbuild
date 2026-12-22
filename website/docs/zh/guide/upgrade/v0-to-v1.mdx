@@ -17,7 +17,7 @@ Rsbuild 现在默认启用 [lightningcss-loader](https://rspack.rs/zh/guide/feat
 
 考虑到 Lightning CSS 有一些未覆盖的边缘情况，你仍然可以通过 postcss 配置文件启用 autoprefixer：
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     autoprefixer: {},
@@ -31,7 +31,7 @@ Rsbuild v1 默认将 [output.polyfill](/config/output/polyfill) 设置为 `'off'
 
 如果你的应用需要 polyfill，请将 `output.polyfill` 设置为 `'usage'` 或 `'entry'`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'usage',
@@ -45,7 +45,7 @@ Rsbuild 现在默认使用 `2022-11` 装饰器版本。这使得 Rsbuild 的默�
 
 如果你在使用旧版装饰器，可以添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 
 export default defineConfig({
@@ -308,7 +308,7 @@ Rsbuild v1 移除了 `output.minify.html` 和 `output.minify.htmlOptions` 选项
 
 目前，Rsbuild 不再内置 `html-minifier-terser`，因此我们提供了一个独立的插件 [rsbuild-plugin-html-minifier-terser](https://github.com/rstackjs/rsbuild-plugin-html-minifier-terser) 来支持 HTML 压缩。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginHtmlMinifierTerser } from 'rsbuild-plugin-html-minifier-terser';
 
 export default {

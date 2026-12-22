@@ -1,17 +1,23 @@
+import { EventEmitter, once } from 'node:events';
+import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
-import { rspack } from '@rspack/core';
 import { defaultAllowedOrigins } from '../src/defaultConfig';
-import { isClientCompiler } from '../src/server/assets-middleware';
 import {
   formatRoutes,
   getAddressUrls,
+  getServerTerminator,
   isUrlPathUnderBase,
   joinUrlPath,
+  listenServer,
   printServerURLs,
   removeBasePath,
   resolvePort,
 } from '../src/server/helper';
-import { createHttpServer } from '../src/server/httpServer';
+import {
+  createGatedHttpServer,
+  createHttpServer,
+} from '../src/server/httpServer';
 import type { Connect, NormalizedConfig } from '../src/types';
 import { logger } from '../src';
 
@@ -61,6 +67,176 @@ test('should resolve port 0 to an available port', async () => {
 
   expect(result.port).toBeGreaterThan(0);
   expect(result.portTip).toBeUndefined();
+});
+
+test('should not probe next port when strictPort is enabled', async () => {
+  const occupy = async (port = 0) => {
+    const server = net.createServer();
+    server.listen({ host: '127.0.0.1', port });
+    await once(server, 'listening');
+    const address = server.address();
+    return {
+      port: address && typeof address !== 'string' ? address.port : port,
+      close: () =>
+        new Promise<void>((resolve, reject) => {
+          server.close((err) => (err ? reject(err) : resolve()));
+        }),
+    };
+  };
+
+  const blocker1 = await occupy();
+  let blocker2: Awaited<ReturnType<typeof occupy>> | undefined;
+  let listenSpy: ReturnType<typeof rstest.spyOn> | undefined;
+
+  try {
+    try {
+      blocker2 = await occupy(blocker1.port + 1);
+    } catch {
+      // `port + 1` is already occupied.
+    }
+
+    listenSpy = rstest.spyOn(net.Server.prototype, 'listen');
+
+    await expect(
+      resolvePort({
+        server: {
+          host: '127.0.0.1',
+          port: blocker1.port,
+          strictPort: true,
+        },
+      } as NormalizedConfig),
+    ).rejects.toThrow(/Port .* is occupied, please choose another one\./);
+
+    expect(listenSpy).toHaveBeenCalledTimes(1);
+  } finally {
+    listenSpy?.mockRestore();
+    await blocker2?.close();
+    await blocker1.close();
+  }
+});
+
+test('should bind an HTTP server directly and retry on EADDRINUSE', async () => {
+  const blocker = net.createServer();
+  blocker.listen({ host: '127.0.0.1', port: 0 });
+  await once(blocker, 'listening');
+  const blockerAddress = blocker.address();
+  const occupiedPort =
+    blockerAddress && typeof blockerAddress !== 'string'
+      ? blockerAddress.port
+      : 0;
+
+  const server = http.createServer();
+  try {
+    const port = await listenServer(server, {
+      host: '127.0.0.1',
+      port: occupiedPort,
+      strictPort: false,
+    });
+
+    expect(server.listening).toBe(true);
+    expect(port).toBeGreaterThan(occupiedPort);
+    const address = server.address();
+    expect(address && typeof address !== 'string' ? address.port : 0).toBe(
+      port,
+    );
+  } finally {
+    await getServerTerminator(server)();
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
+  }
+});
+
+test('should keep retrying port 0 on EADDRINUSE instead of incrementing to port 1', async () => {
+  const attemptedPorts: number[] = [];
+  const fakeServer = Object.assign(new EventEmitter(), {
+    listen(options: { port: number }) {
+      attemptedPorts.push(options.port);
+      if (attemptedPorts.length === 1) {
+        const error = Object.assign(new Error('address already in use'), {
+          code: 'EADDRINUSE',
+        });
+        queueMicrotask(() => {
+          fakeServer.emit('error', error);
+        });
+      } else {
+        queueMicrotask(() => {
+          fakeServer.emit('listening');
+        });
+      }
+      return fakeServer;
+    },
+    address() {
+      return { port: 43210 };
+    },
+  }) as unknown as net.Server;
+
+  const port = await listenServer(fakeServer, {
+    host: '127.0.0.1',
+    port: 0,
+    strictPort: true,
+  });
+
+  expect(port).toBe(43210);
+  expect(attemptedPorts).toEqual([0, 0]);
+});
+
+test('should inherit lastPort for port 0 and fall back to port 0 when occupied', async () => {
+  const blocker = net.createServer();
+  blocker.listen({ host: '127.0.0.1', port: 0 });
+  await once(blocker, 'listening');
+  const address = blocker.address();
+  const targetPort = address && typeof address !== 'string' ? address.port : 0;
+
+  let listenSpy: ReturnType<typeof rstest.spyOn> | undefined;
+
+  try {
+    listenSpy = rstest.spyOn(net.Server.prototype, 'listen');
+
+    const fallback = await resolvePort(
+      {
+        server: {
+          host: '127.0.0.1',
+          port: 0,
+          strictPort: true,
+        },
+      } as NormalizedConfig,
+      targetPort,
+    );
+
+    expect(listenSpy).toHaveBeenNthCalledWith(1, {
+      port: targetPort,
+      host: '127.0.0.1',
+    });
+    expect(listenSpy).toHaveBeenNthCalledWith(2, {
+      port: 0,
+      host: '127.0.0.1',
+    });
+    expect(fallback.port).toBeGreaterThan(0);
+    expect(fallback.port).not.toBe(targetPort);
+    expect(fallback.portTip).toBeUndefined();
+
+    listenSpy.mockRestore();
+    listenSpy = undefined;
+
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
+
+    const inherited = await resolvePort(
+      {
+        server: {
+          host: '127.0.0.1',
+          port: 0,
+          strictPort: true,
+        },
+      } as NormalizedConfig,
+      targetPort,
+    );
+    expect(inherited.port).toBe(targetPort);
+    expect(inherited.portTip).toBeUndefined();
+  } finally {
+    listenSpy?.mockRestore();
+    if (blocker.listening) {
+      await new Promise<void>((resolve) => blocker.close(() => resolve()));
+    }
+  }
 });
 
 test('should format routes correctly', () => {
@@ -359,6 +535,14 @@ test('should resolve network interface names for server URLs', async () => {
   await expect(
     getAddressUrls({
       host: '0.0.0.0',
+      port: 3000,
+      protocol: 'http',
+    }),
+  ).resolves.toEqual([localUrl, ...networkUrls]);
+
+  await expect(
+    getAddressUrls({
+      host: '::',
       port: 3000,
       protocol: 'http',
     }),
@@ -690,36 +874,6 @@ test('should limit printed server routes correctly', () => {
   `);
 });
 
-describe('dev server', () => {
-  test('should detect client compilers correctly', () => {
-    expect(isClientCompiler(rspack({}))).toBeTruthy();
-
-    expect(
-      isClientCompiler(
-        rspack({
-          target: ['web', 'es5'],
-        }),
-      ),
-    ).toBeTruthy();
-
-    expect(
-      isClientCompiler(
-        rspack({
-          target: 'node',
-        }),
-      ),
-    ).toBeFalsy();
-
-    expect(
-      isClientCompiler(
-        rspack({
-          target: ['node'],
-        }),
-      ),
-    ).toBeFalsy();
-  });
-});
-
 test('should use Http2SecureServer when https and proxy are both enabled', async () => {
   const middlewares = ((_: unknown, __: unknown, next: () => void) =>
     next()) as unknown as Connect.Server;
@@ -735,6 +889,246 @@ test('should use Http2SecureServer when https and proxy are both enabled', async
   });
 
   expect(server.constructor.name).toBe('Http2SecureServer');
+});
+
+test('should queue HTTP requests until markReady is called', async () => {
+  let handledCount = 0;
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    handledCount++;
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const requestReceived = once(httpServer, 'request');
+    const firstResponsePromise = fetch(`http://127.0.0.1:${port}`);
+    await requestReceived;
+
+    expect(handledCount).toBe(0);
+
+    markReady();
+
+    const firstResponse = await firstResponsePromise;
+    expect(firstResponse.status).toBe(200);
+    expect(await firstResponse.text()).toBe('ok');
+    expect(handledCount).toBe(1);
+
+    const secondResponse = await fetch(`http://127.0.0.1:${port}`);
+    expect(secondResponse.status).toBe(200);
+    expect(await secondResponse.text()).toBe('ok');
+    expect(handledCount).toBe(2);
+  } finally {
+    await terminate();
+  }
+});
+
+test('should destroy queued HTTP requests when closeGate is called', async () => {
+  let handledCount = 0;
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    handledCount++;
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady, closeGate } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const requestReceived = once(httpServer, 'request');
+    const responsePromise = fetch(`http://127.0.0.1:${port}`);
+    await requestReceived;
+
+    closeGate();
+    markReady();
+
+    await expect(responsePromise).rejects.toThrow();
+    expect(handledCount).toBe(0);
+  } finally {
+    await terminate();
+  }
+});
+
+const waitForUpgradePacket = (server: net.Server) =>
+  new Promise<void>((resolve) => {
+    const onConnection = (socket: net.Socket) => {
+      socket.once('data', (chunk: Buffer) => {
+        if (chunk.toString('latin1').toLowerCase().includes('upgrade:')) {
+          server.off('connection', onConnection);
+          queueMicrotask(resolve);
+        }
+      });
+    };
+    server.on('connection', onConnection);
+  });
+
+test('should buffer upgrade requests with head bytes for both pre-registered and late listeners', async () => {
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  const { httpServer, markReady } = await createGatedHttpServer({
+    serverConfig: {},
+    middlewares,
+  });
+  const terminate = getServerTerminator(httpServer);
+
+  let clientSocket: net.Socket | undefined;
+  try {
+    const port = await listenServer(httpServer, {
+      host: '127.0.0.1',
+      port: 0,
+      strictPort: false,
+    });
+
+    const callOrder: string[] = [];
+    httpServer.on('upgrade', () => {
+      callOrder.push('early');
+    });
+
+    const upgradeQueued = waitForUpgradePacket(httpServer);
+    clientSocket = net.connect({ host: '127.0.0.1', port });
+    await once(clientSocket, 'connect');
+    clientSocket.write(
+      'GET /ws HTTP/1.1\r\n' +
+        'Host: 127.0.0.1\r\n' +
+        'Connection: Upgrade\r\n' +
+        'Upgrade: websocket\r\n' +
+        '\r\n' +
+        'payload',
+    );
+    await upgradeQueued;
+
+    // Pre-registered listeners must not run before `markReady` is called.
+    expect(callOrder).toEqual([]);
+
+    let capturedHead = '';
+    const responsePromise = new Promise<string>((resolve) => {
+      clientSocket!.once('data', (chunk) => resolve(chunk.toString()));
+    });
+
+    httpServer.on(
+      'upgrade',
+      (_req: http.IncomingMessage, socket: net.Socket, head: Buffer) => {
+        callOrder.push('late');
+        capturedHead = head.toString();
+        socket.write(
+          'HTTP/1.1 101 Switching Protocols\r\n' +
+            'Upgrade: websocket\r\n' +
+            'Connection: Upgrade\r\n' +
+            '\r\n',
+        );
+        socket.end();
+      },
+    );
+
+    markReady();
+
+    expect(Object.hasOwn(httpServer, 'emit')).toBe(false);
+    expect(httpServer.listenerCount('upgrade')).toBe(2);
+    expect(callOrder).toEqual(['early', 'late']);
+    expect(capturedHead).toBe('payload');
+    expect(await responsePromise).toContain('101 Switching Protocols');
+  } finally {
+    clientSocket?.destroy();
+    await terminate();
+  }
+});
+
+test('should destroy queued upgrade sockets when no upgrade listener is registered or closeGate is called', async () => {
+  const middlewares = ((
+    _req: http.IncomingMessage,
+    res: http.ServerResponse,
+  ) => {
+    res.end('ok');
+  }) as unknown as Connect.Server;
+
+  for (const mode of ['markReady', 'closeGate'] as const) {
+    const { httpServer, markReady, closeGate } = await createGatedHttpServer({
+      serverConfig: {},
+      middlewares,
+    });
+    const terminate = getServerTerminator(httpServer);
+
+    let clientSocket: net.Socket | undefined;
+    try {
+      const port = await listenServer(httpServer, {
+        host: '127.0.0.1',
+        port: 0,
+        strictPort: false,
+      });
+
+      const upgradeQueued = waitForUpgradePacket(httpServer);
+      clientSocket = net.connect({ host: '127.0.0.1', port });
+      await once(clientSocket, 'connect');
+      const socketClosed = once(clientSocket, 'close');
+      clientSocket.write(
+        'GET /ws HTTP/1.1\r\n' +
+          'Host: 127.0.0.1\r\n' +
+          'Connection: Upgrade\r\n' +
+          'Upgrade: websocket\r\n' +
+          '\r\n',
+      );
+      await upgradeQueued;
+
+      if (mode === 'markReady') {
+        markReady();
+      } else {
+        closeGate();
+      }
+
+      await socketClosed;
+      expect(Object.hasOwn(httpServer, 'emit')).toBe(false);
+      expect(httpServer.listenerCount('upgrade')).toBe(0);
+    } finally {
+      clientSocket?.destroy();
+      await terminate();
+    }
+  }
+});
+
+test('should close an already-listening server via getServerTerminator', async () => {
+  const server = http.createServer();
+  server.listen({ host: '127.0.0.1', port: 0 });
+  await once(server, 'listening');
+
+  try {
+    expect(server.listening).toBe(true);
+    const terminate = getServerTerminator(server);
+    await terminate();
+    expect(server.listening).toBe(false);
+  } finally {
+    if (server.listening) {
+      server.close();
+    }
+  }
 });
 
 test('should match local origins correctly', () => {

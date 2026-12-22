@@ -19,7 +19,7 @@ type SriOptions = {
 
 Adds an `integrity` attribute to `<script>` and `<link>` tags injected into HTML so the browser can verify the resource's integrity and prevent tampering.
 
-> `security.sri` is implemented based on Rspack's [SubresourceIntegrityPlugin](https://rspack.rs/plugins/rspack/subresource-integrity-plugin)
+> `security.sri` is implemented based on Rspack's [SubresourceIntegrityPlugin](https://rspack.rs/plugins/subresource-integrity-plugin)
 
 ## What is SRI
 
@@ -33,7 +33,7 @@ For more on subresource integrity, see [Subresource Integrity - MDN](https://dev
 
 When using SRI, enable [html.crossorigin](/config/html/crossorigin) so resources can be properly validated during cross-origin loading.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
@@ -92,7 +92,7 @@ Rsbuild will handle the following `<link>` tags:
 
 Whether to enable SRI. `'auto'` means it is enabled in production mode and disabled in development mode.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
@@ -113,10 +113,11 @@ Specifies the algorithm used to compute the integrity hash.
 
 For example, set to `sha512`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
+      enable: 'auto',
       algorithm: 'sha512',
     },
   },
@@ -136,10 +137,11 @@ The generated value of integrity attribute will be prefixed with `sha512-`:
 
 Or configure multiple algorithms:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   security: {
     sri: {
+      enable: 'auto',
       algorithm: ['sha384', 'sha256'],
     },
   },

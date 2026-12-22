@@ -4,15 +4,16 @@ import type {
   OutgoingHttpHeaders,
   ServerResponse,
 } from 'node:http';
+import { finished } from 'node:stream';
 import { lookup } from 'mrmime';
-import onFinished from 'on-finished';
-import type { Range, Result as RangeResult, Ranges } from 'range-parser';
+import type { Range } from 'range-parser';
+import { cachedImport } from '../../helpers/cachedImport';
 import type { InternalContext, RequestHandler, Rspack } from '../../types';
-import { HttpCode } from '../helper';
+import { HttpCode, isServingAssets } from '../helper';
 import { getFileFromUrl } from './getFileFromUrl';
 import { parseTokenList } from './parseTokenList';
 
-function getEtag(stat: FSStats): string {
+function getEtag(stat: Pick<FSStats, 'mtime' | 'size'>): string {
   const mtime = stat.mtime.getTime().toString(16);
   const size = stat.size.toString(16);
   return `W/"${size}-${mtime}"`;
@@ -63,10 +64,7 @@ function getValueContentRangeHeader(
   size: number,
   range?: Range,
 ): string {
-  return `${type} ${range ? `${range.start}-${range.end}` : '*'}:${size}`.replace(
-    ':',
-    '/',
-  );
+  return `${type} ${range ? `${range.start}-${range.end}` : '*'}/${size}`;
 }
 
 function parseHttpDate(date: string): number {
@@ -107,7 +105,9 @@ function isPreconditionFailure(
       (ifMatch !== '*' &&
         parseTokenList(ifMatch).every(
           (match: string) =>
-            match !== etag && match !== `W/${etag}` && `W/${match}` !== etag,
+            match !== etag &&
+            match !== `W/${String(etag)}` &&
+            `W/${match}` !== etag,
         ))
     );
   }
@@ -261,18 +261,9 @@ function destroyStream(stream: ReadStream, suppress: boolean): void {
   }
 }
 
-const parseRangeHeaders = async (
-  value: string,
-): Promise<RangeResult | Ranges> => {
-  const { default: rangeParser } = await import(
-    /* rspackChunkName: "range-parser" */
-    'range-parser'
-  );
-  const [len, rangeHeader] = value.split('|');
-  return rangeParser(Number(len), rangeHeader, {
-    combine: true,
-  });
-};
+const getRangeParser = cachedImport(
+  () => import(/* rspackChunkName: "range-parser" */ 'range-parser'),
+);
 
 function sendError(res: ServerResponse, code: number): void {
   const errorMessages: Record<number, string> = {
@@ -313,15 +304,32 @@ function sendError(res: ServerResponse, code: number): void {
 
 export function createAssetsMiddleware(
   context: InternalContext,
-  ready: (callback: () => void) => void,
+  {
+    waitForAssets,
+    waitForBuild,
+  }: {
+    waitForAssets: (callback: () => void) => void;
+    waitForBuild: (callback: () => void) => void;
+  },
   outputFileSystem: Rspack.OutputFileSystem,
 ): RequestHandler {
   const { logger } = context;
+  const servedEnvironments = context.environmentList.filter((environment) =>
+    isServingAssets(environment.config),
+  );
+  const assetContext: InternalContext = {
+    ...context,
+    environmentList: servedEnvironments,
+    publicPathnames: servedEnvironments.map(
+      (environment) => context.publicPathnames[environment.index],
+    ),
+  };
 
   return async function assetsMiddleware(req, res, next) {
-    async function goNext() {
+    // Downstream middleware may need Node.js output even when web assets are ready.
+    function goNext() {
       return new Promise<void>((resolve) => {
-        ready(() => {
+        waitForBuild(() => {
           next();
           resolve();
         });
@@ -339,7 +347,11 @@ export function createAssetsMiddleware(
         return;
       }
 
-      const resolved = await getFileFromUrl(req.url, outputFileSystem, context);
+      const resolved = await getFileFromUrl(
+        req.url,
+        outputFileSystem,
+        assetContext,
+      );
 
       if (!resolved) {
         await goNext();
@@ -411,16 +423,16 @@ export function createAssetsMiddleware(
         }
       }
 
-      if (rangeHeader) {
-        let parsedRanges: Ranges | RangeResult | [] = await parseRangeHeaders(
-          `${size}|${rangeHeader}`,
-        );
+      if (rangeHeader && isRangeFresh(req.headers, res)) {
+        const { parse, combineRanges } = await getRangeParser();
+        const { code, ranges } = parse(size, rangeHeader);
 
-        if (!isRangeFresh(req.headers, res)) {
-          parsedRanges = [];
-        }
-
-        if (parsedRanges === -1) {
+        // One malformed range invalidates the entire header, even if others are usable.
+        if (code === 1 || code === 3) {
+          logger.error(
+            "[rsbuild:middleware] A malformed 'Range' header was provided. A regular response will be sent for this request.",
+          );
+        } else if (code === 2 && ranges.length === 0) {
           logger.error(
             "[rsbuild:middleware] Unsatisfiable range for 'Range' header.",
           );
@@ -432,26 +444,31 @@ export function createAssetsMiddleware(
 
           sendError(res, HttpCode.RangeNotSatisfiable);
           return;
+        } else if (ranges.length > 0) {
+          const combined = ranges.length > 1 ? combineRanges(ranges) : ranges;
+          if (combined.length === 1) {
+            const [range] = combined;
+            res.statusCode = 206;
+            res.setHeader(
+              'Content-Range',
+              getValueContentRangeHeader('bytes', size, range),
+            );
+            [offset, len] = getOffsetAndLenFromRange(range);
+          } else {
+            logger.error(
+              "[rsbuild:middleware] A 'Range' header with multiple ranges was provided. Multiple ranges are not supported, so a regular response will be sent for this request.",
+            );
+          }
         }
-        if (parsedRanges === -2) {
-          logger.error(
-            "[rsbuild:middleware] A malformed 'Range' header was provided. A regular response will be sent for this request.",
-          );
-        } else if (parsedRanges.length > 1) {
-          logger.error(
-            "[rsbuild:middleware] A 'Range' header with multiple ranges was provided. Multiple ranges are not supported, so a regular response will be sent for this request.",
-          );
-        }
+      }
 
-        if (parsedRanges !== -2 && parsedRanges.length === 1) {
-          res.statusCode = 206;
-          res.setHeader(
-            'Content-Range',
-            getValueContentRangeHeader('bytes', size, parsedRanges[0]),
-          );
-
-          [offset, len] = getOffsetAndLenFromRange(parsedRanges[0]);
+      if (req.method === 'HEAD') {
+        res.setHeader('Content-Length', len);
+        if (res.statusCode === HttpCode.NotFound) {
+          res.statusCode = HttpCode.Ok;
         }
+        res.end();
+        return;
       }
 
       let readStream: ReadStream;
@@ -466,14 +483,6 @@ export function createAssetsMiddleware(
       }
 
       res.setHeader('Content-Length', len);
-
-      if (req.method === 'HEAD') {
-        if (res.statusCode === HttpCode.NotFound) {
-          res.statusCode = HttpCode.Ok;
-        }
-        res.end();
-        return;
-      }
 
       const cleanup = () => {
         destroyStream(readStream, true);
@@ -496,10 +505,10 @@ export function createAssetsMiddleware(
 
       readStream.pipe(res);
 
-      onFinished(res, cleanup);
+      finished(res, cleanup);
     }
 
-    // rslint-disable-next-line @typescript-eslint/no-misused-promises -- `ready` does not consume callback return values.
-    ready(processRequest);
+    // rslint-disable-next-line @typescript-eslint/no-misused-promises -- `waitForAssets` does not consume callback return values.
+    waitForAssets(processRequest);
   };
 }

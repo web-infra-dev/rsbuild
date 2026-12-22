@@ -18,6 +18,7 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     pnpm: 'pnpm create rsbuild@latest',
     bun: 'bun create rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
@@ -35,15 +36,21 @@ The following full-stack React frameworks are built on Rsbuild and reuse Rsbuild
 - [Basic example](https://github.com/rstackjs/rstack-examples/tree/main/rsbuild/tanstack-start)
 - [RSC example](https://github.com/rstackjs/rstack-examples/tree/main/rsbuild/tanstack-start-rsc)
 
-You can initialize the TanStack Start example project with:
+Create a TanStack Start application with Rsbuild:
 
-```bash
-npx giget gh:rstackjs/rstack-examples/rsbuild/tanstack-start tanstack-start
-cd tanstack-start
-pnpm i
-```
+<PackageManagerTabs
+  command={{
+    npm: 'npm create rsbuild@latest my-app -- -t tanstack-start-react\ncd my-app\nnpm run dev',
+    yarn: 'yarn create rsbuild my-app -t tanstack-start-react\ncd my-app\nyarn dev',
+    pnpm: 'pnpm create rsbuild@latest my-app -t tanstack-start-react\ncd my-app\npnpm dev',
+    bun: 'bun create rsbuild@latest my-app --template tanstack-start-react\ncd my-app\nbun run dev',
+    vlt: 'vlt create rsbuild@latest my-app --template tanstack-start-react\ncd my-app\nvlt run dev',
+  }}
+/>
 
 To migrate a TanStack Start project from Vite, see [TanStack Start migration](/guide/migration/tanstack-start).
+
+To deploy a TanStack Start application with Nitro, see [Nitro deployment](/guide/basic/deployment#nitro-deployment) and the [TanStack Start + Nitro example](https://nitro.build/examples/rsbuild-ssr-tss-react).
 
 ### Modern.js
 
@@ -55,7 +62,7 @@ To compile React's JSX syntax, register the Rsbuild [React plugin](/plugins/list
 
 For example, register in `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -125,7 +132,7 @@ Rsbuild supports two ways to enable React Compiler:
 
 If you are using Rsbuild 2.1.0+, you can enable the Rust-based React Compiler directly through `@rsbuild/plugin-react`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -140,7 +147,7 @@ export default defineConfig({
 
 For React 17 and 18 projects, install [react-compiler-runtime](https://npmjs.com/package/react-compiler-runtime) and specify the `target`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   reactCompiler: {
     target: '18', // '17' | '18' | '19'
@@ -187,7 +194,7 @@ Configure through the `@rsbuild/plugin-react`'s [swcReactOptions](/plugins/list/
 
 - If `runtime` is `automatic`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -205,7 +212,7 @@ export default defineConfig({
 
 - If `runtime` is `classic`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -228,7 +235,7 @@ You can also customize JSX behavior by adding specific comments at the top of in
 
 - If the JSX runtime is `automatic`:
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsxImportSource custom-jsx-library */
 
 const App = () => {
@@ -238,9 +245,10 @@ const App = () => {
 
 - If the JSX runtime is `classic`:
 
-```tsx title="App.tsx"
+```tsx filename="App.tsx"
 /** @jsx Preact.h */
 /** @jsxFrag Preact.Fragment */
+import * as Preact from 'preact';
 
 const App = () => {
   return <div>Hello World</div>;

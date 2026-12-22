@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import type { Server } from 'node:http';
 import type { Http2SecureServer } from 'node:http2';
+import type { WebSocket } from 'ws';
 import { color, pick } from '../helpers';
 import {
   getPublicPathFromCompiler,
@@ -33,14 +34,21 @@ import {
 } from './gracefulShutdown';
 import {
   getAddressUrls,
+  getPortTip,
   getRoutes,
   getServerTerminator,
+  listenServer,
   printServerURLs,
   type RsbuildServerBase,
   resolvePort,
   type StartDevServerResult,
 } from './helper';
-import { createHttpServer } from './httpServer';
+import {
+  createGatedHttpServer,
+  createHttpServer,
+  type GatedHttpServer,
+} from './httpServer';
+import { createHostCheckMiddleware, withHostCheck } from './hostCheck';
 import { notFoundMiddleware, optionsFallbackMiddleware } from './middlewares';
 import { open } from './open';
 import { getPublicPathnames } from './publicPathnames';
@@ -59,6 +67,25 @@ export type HotSend = <T extends ServerMessage['type']>(
   type: T,
   data?: ExtractSocketMessageData<T>,
 ) => void;
+
+export type HotClient = {
+  /** Send an HMR message to this connection only. */
+  send: HotSend;
+};
+
+type HotConnectCallback = (client: HotClient) => void | Promise<void>;
+
+export type HotOnConnect = (callback: HotConnectCallback) => () => void;
+
+type HotEventCallback<Data = any> = (
+  data: Data,
+  client: HotClient,
+) => void | Promise<void>;
+
+export type HotOn = <Data = any>(
+  event: string,
+  callback: HotEventCallback<Data>,
+) => () => void;
 
 export type RsbuildDevServer = RsbuildServerBase & {
   /**
@@ -93,6 +120,7 @@ export type RsbuildDevServer = RsbuildServerBase & {
 export async function createDevServer<
   Options extends {
     context: InternalContext;
+    eagerListen?: boolean;
   },
 >(
   options: Options,
@@ -105,12 +133,77 @@ export async function createDevServer<
     action: 'dev' as const,
     options: pick(devServerOptions, ['getPortSilently']),
   };
-  const { context } = options;
+  const { context, eagerListen = false } = options;
   const { logger } = context;
   logger.debug('create dev server');
 
-  const { port, portTip } = await resolvePort(config);
   const { middlewareMode, host } = config.server;
+  if (eagerListen && middlewareMode) {
+    throw new Error(
+      `${color.dim('[rsbuild:server]')} Can not listen dev server as ` +
+        `${color.yellow('server.middlewareMode')} is enabled.`,
+    );
+  }
+
+  const { connect } = await import(
+    /* rspackChunkName: "connect-next" */ 'connect-next'
+  );
+  const middlewares = connect();
+  const allowedHosts =
+    config.server.allowedHosts === true
+      ? undefined
+      : [...config.server.allowedHosts, host];
+
+  // Validate before server.setup and plugin hooks can register middleware.
+  if (allowedHosts) {
+    middlewares.use(createHostCheckMiddleware(allowedHosts));
+  }
+
+  const isDynamicPort = config.server.port === 0;
+  const lastPort = isDynamicPort
+    ? context.restartManager.inheritPort(devServerOptions)
+    : undefined;
+
+  let gatedServer: GatedHttpServer | undefined;
+  let serverTerminator: (() => Promise<void>) | undefined;
+  let httpServer: HTTPServer | null;
+  let port: number;
+  let portTip: string | undefined;
+
+  if (eagerListen) {
+    gatedServer = await createGatedHttpServer({
+      serverConfig: config.server,
+      middlewares,
+    });
+    httpServer = gatedServer.httpServer;
+    serverTerminator = getServerTerminator(httpServer);
+
+    try {
+      port = await listenServer(httpServer, {
+        host,
+        port: config.server.port,
+        strictPort: config.server.strictPort,
+        lastPort,
+      });
+    } catch (error) {
+      gatedServer.closeGate();
+      throw error;
+    }
+
+    portTip = getPortTip(config.server.port, port);
+  } else {
+    httpServer = middlewareMode
+      ? null
+      : await createHttpServer({
+          serverConfig: config.server,
+          middlewares,
+        });
+    ({ port, portTip } = await resolvePort(config, lastPort));
+  }
+
+  if (isDynamicPort) {
+    context.restartManager.setPort(port);
+  }
   const isHttps = Boolean(config.server.https);
   const routes = getRoutes(context);
 
@@ -130,6 +223,35 @@ export async function createDevServer<
   };
 
   const compileState = createCompileState(context.environmentList.length);
+  let hotConnectCallbacks: Map<string, Set<HotConnectCallback>> | undefined =
+    new Map();
+  // token -> event -> callbacks
+  let hotEventCallbacks:
+    Map<string, Map<string, Set<HotEventCallback>>> | undefined = new Map();
+  // Reuse the same client object for a socket across `onConnect` and `on`
+  const hotClients = new WeakMap<WebSocket, HotClient>();
+  const getHotClient = (socket: WebSocket): HotClient => {
+    let client = hotClients.get(socket);
+    if (!client) {
+      client = { send: createHotSend(socket) };
+      hotClients.set(socket, client);
+    }
+    return client;
+  };
+  const runHotCallbacks = <T extends (...args: any[]) => unknown>(
+    callbacks: Set<T>,
+    ...args: Parameters<T>
+  ) => {
+    for (const callback of [...callbacks]) {
+      try {
+        Promise.resolve(callback(...args)).catch((error: unknown) => {
+          logger.error(error);
+        });
+      } catch (error) {
+        logger.error(error);
+      }
+    }
+  };
 
   const startCompile: () => Promise<BuildManager> = async () => {
     const compiler = await createCompiler();
@@ -177,6 +299,18 @@ export async function createDevServer<
       config,
       compiler,
       resolvedPort: port,
+      onSocketConnect: (socket, token) => {
+        const callbacks = hotConnectCallbacks?.get(token);
+        if (callbacks?.size) {
+          runHotCallbacks(callbacks, getHotClient(socket));
+        }
+      },
+      onSocketCustomMessage: (socket, token, event, data) => {
+        const callbacks = hotEventCallbacks?.get(token)?.get(event);
+        if (callbacks?.size) {
+          runHotCallbacks(callbacks, data, getHotClient(socket));
+        }
+      },
     });
 
     await buildManager.init();
@@ -185,7 +319,7 @@ export async function createDevServer<
   };
 
   const protocol = isHttps ? 'https' : 'http';
-  const urls = await getAddressUrls({ protocol, port, host });
+  let urls: Awaited<ReturnType<typeof getAddressUrls>> = [];
 
   const cliShortcutsEnabled = isCliShortcutsEnabled(config);
 
@@ -220,6 +354,18 @@ export async function createDevServer<
     devMiddlewares?: GetDevMiddlewaresResult;
     buildManager?: BuildManager;
   } = {};
+  let webSocketServers: Set<HTTPServer> | undefined = new Set();
+
+  // Detach upgrade listeners so external servers do not retain closed compilers.
+  const removeWebSocketListeners = () => {
+    const onUpgrade = state.devMiddlewares?.onUpgrade;
+    if (onUpgrade && webSocketServers) {
+      for (const server of webSocketServers) {
+        server.removeListener('upgrade', onUpgrade);
+      }
+    }
+    webSocketServers = undefined;
+  };
 
   const cleanupGracefulShutdown = middlewareMode
     ? null
@@ -231,19 +377,32 @@ export async function createDevServer<
   // Keep the restart watcher active when closing server resources,
   // so failed restarts can be retried.
   const closeServerResources = () => {
-    if (!closingPromise) {
-      unregisterRestart?.();
-      unregisterRestart = undefined;
-      closingPromise = (async () => {
-        removeCleanup(closeServer);
-        cleanupGracefulShutdown?.();
+    if (closingPromise) {
+      return closingPromise;
+    }
+
+    // Prevent new subscriptions during and after shutdown.
+    hotConnectCallbacks = undefined;
+    hotEventCallbacks = undefined;
+    gatedServer?.closeGate();
+    removeWebSocketListeners();
+    unregisterRestart?.();
+    unregisterRestart = undefined;
+
+    closingPromise = (async () => {
+      removeCleanup(closeServer);
+      cleanupGracefulShutdown?.();
+      try {
         await context.hooks.onCloseDevServer.callBatch();
+      } finally {
         await Promise.all([
-          state.devMiddlewares?.close(),
+          serverTerminator?.(),
+          state.buildManager?.close(),
           state.fileWatcher?.close(),
         ]);
-      })();
-    }
+      }
+    })();
+
     return closingPromise;
   };
 
@@ -293,7 +452,7 @@ export async function createDevServer<
         customShortcuts: shortcutsOptions.custom,
         logger,
       });
-      context.hooks.onCloseDevServer.tap(cleanup);
+      context.hooks.onCloseDevServer.tapOnce(cleanup);
     }
 
     if (!getPortSilently && portTip) {
@@ -308,14 +467,14 @@ export async function createDevServer<
 
   const environmentAPI: EnvironmentAPI = {};
   const createHotSend =
-    (token?: string): HotSend =>
+    (target?: string | WebSocket): HotSend =>
     (type, data) =>
       state.buildManager?.socketServer.sendMessage(
         {
           type,
           data,
         } as ServerMessage,
-        token,
+        target,
       );
 
   const getErrorMsg = (method: string) =>
@@ -324,10 +483,58 @@ export async function createDevServer<
     `${color.yellow('runCompile')} is false`;
 
   context.environmentList.forEach((environment, index) => {
+    const { webSocketToken } = environment;
+
     environmentAPI[environment.name] = {
       context: environment,
       hot: {
-        send: createHotSend(environment.webSocketToken),
+        send: createHotSend(webSocketToken),
+        onConnect: (callback) => {
+          if (!runCompile) {
+            throw new Error(getErrorMsg('hot.onConnect'));
+          }
+          if (!hotConnectCallbacks) {
+            return () => {};
+          }
+
+          let callbacks = hotConnectCallbacks.get(webSocketToken);
+          if (!callbacks) {
+            callbacks = new Set();
+            hotConnectCallbacks.set(webSocketToken, callbacks);
+          }
+          callbacks.add(callback);
+
+          return () => {
+            hotConnectCallbacks?.get(webSocketToken)?.delete(callback);
+          };
+        },
+        on: (event, callback) => {
+          if (!runCompile) {
+            throw new Error(getErrorMsg('hot.on'));
+          }
+          if (!hotEventCallbacks) {
+            return () => {};
+          }
+
+          let events = hotEventCallbacks.get(webSocketToken);
+          if (!events) {
+            events = new Map();
+            hotEventCallbacks.set(webSocketToken, events);
+          }
+          let callbacks = events.get(event);
+          if (!callbacks) {
+            callbacks = new Set();
+            events.set(event, callbacks);
+          }
+          callbacks.add(callback);
+
+          return () => {
+            hotEventCallbacks
+              ?.get(webSocketToken)
+              ?.get(event)
+              ?.delete(callback);
+          };
+        },
       },
       getStats: async () => {
         if (!state.buildManager) {
@@ -358,18 +565,6 @@ export async function createDevServer<
     };
   });
 
-  const { connect } = await import(
-    /* rspackChunkName: "connect-next" */ 'connect-next'
-  );
-  const middlewares = connect();
-
-  const httpServer = middlewareMode
-    ? null
-    : await createHttpServer({
-        serverConfig: config.server,
-        middlewares,
-      });
-
   const sockWrite = createHotSend();
 
   const devServer: RsbuildDevServer = {
@@ -386,17 +581,18 @@ export async function createDevServer<
         );
       }
 
-      const serverTerminator = getServerTerminator(httpServer);
       logger.debug('listen dev server');
 
-      context.hooks.onCloseDevServer.tap(serverTerminator);
-
       try {
-        httpServer.listen({
-          host,
-          port,
-        });
-        await once(httpServer, 'listening');
+        if (!gatedServer) {
+          serverTerminator = getServerTerminator(httpServer);
+
+          httpServer.listen({
+            host,
+            port,
+          });
+          await once(httpServer, 'listening');
+        }
 
         // OPTIONS request fallback middleware
         // Should register this middleware as the last
@@ -406,9 +602,8 @@ export async function createDevServer<
         // 404 fallback middleware should be the last middleware
         middlewares.use(notFoundMiddleware);
 
-        if (state.devMiddlewares) {
-          httpServer.on('upgrade', state.devMiddlewares.onUpgrade);
-        }
+        devServer.connectWebSocket({ server: httpServer });
+        gatedServer?.markReady();
 
         logger.debug('listen dev server done');
 
@@ -437,8 +632,13 @@ export async function createDevServer<
       });
     },
     connectWebSocket: ({ server }: { server: HTTPServer }) => {
-      if (state.devMiddlewares) {
+      if (
+        state.devMiddlewares &&
+        webSocketServers &&
+        !webSocketServers.has(server)
+      ) {
         server.on('upgrade', state.devMiddlewares.onUpgrade);
+        webSocketServers.add(server);
       }
     },
     close: closeServer,
@@ -446,54 +646,74 @@ export async function createDevServer<
     open: openPage,
   };
 
-  const setupPostCallbacks = await applyServerSetup(config.server.setup, {
-    action: 'dev',
-    server: devServer,
-    environments: context.environments,
-  });
+  try {
+    urls = await getAddressUrls({ protocol, port, host });
 
-  const hookPostCallbacks = (
-    await context.hooks.onBeforeStartDevServer.callBatch({
+    const setupPostCallbacks = await applyServerSetup(config.server.setup, {
+      action: 'dev',
       server: devServer,
       environments: context.environments,
-    })
-  ).filter((item) => typeof item === 'function');
+    });
 
-  const postCallbacks = [...hookPostCallbacks, ...setupPostCallbacks];
+    const hookPostCallbacks = (
+      await context.hooks.onBeforeStartDevServer.callBatch({
+        server: devServer,
+        environments: context.environments,
+      })
+    ).filter((item) => typeof item === 'function');
 
-  if (runCompile) {
-    // print server url should between listen and beforeCompile
-    context.hooks.onBeforeCreateCompiler.tap(beforeCreateCompiler);
-  } else {
-    await beforeCreateCompiler();
+    const postCallbacks = [...hookPostCallbacks, ...setupPostCallbacks];
+
+    if (runCompile) {
+      // print server url should between listen and beforeCompile
+      context.hooks.onBeforeCreateCompiler.tapOnce(beforeCreateCompiler);
+    } else {
+      await beforeCreateCompiler();
+    }
+
+    state.buildManager = runCompile ? await startCompile() : undefined;
+
+    state.fileWatcher = await setupWatchFiles({
+      config,
+      logger,
+      buildManager: state.buildManager,
+      root: context.rootPath,
+    });
+
+    state.devMiddlewares = await getDevMiddlewares({
+      buildManager: state.buildManager,
+      config,
+      devServer,
+      context,
+      postCallbacks,
+    });
+
+    if (allowedHosts) {
+      state.devMiddlewares.onUpgrade = withHostCheck(
+        state.devMiddlewares.onUpgrade,
+        allowedHosts,
+      );
+    }
+
+    // start watching
+    state.buildManager?.watch();
+
+    unregisterRestart =
+      context.restartManager.registerCleanup(closeServerResources);
+    state.restartWatcher = watchFilesForRestart({
+      watchFiles: config.dev.watchFiles,
+      context,
+      restartContext,
+    });
+  } catch (error) {
+    try {
+      await closeServer();
+    } catch (closeError) {
+      logger.error('Failed to close dev server after startup error.');
+      logger.error(closeError);
+    }
+    throw error;
   }
-
-  state.buildManager = runCompile ? await startCompile() : undefined;
-
-  state.fileWatcher = await setupWatchFiles({
-    config,
-    buildManager: state.buildManager,
-    root: context.rootPath,
-  });
-
-  state.devMiddlewares = await getDevMiddlewares({
-    buildManager: state.buildManager,
-    config,
-    devServer,
-    context,
-    postCallbacks,
-  });
-
-  // start watching
-  state.buildManager?.watch();
-
-  unregisterRestart =
-    context.restartManager.registerCleanup(closeServerResources);
-  state.restartWatcher = watchFilesForRestart({
-    watchFiles: config.dev.watchFiles,
-    context,
-    restartContext,
-  });
 
   logger.debug('create dev server done');
 

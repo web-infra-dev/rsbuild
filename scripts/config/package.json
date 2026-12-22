@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./lib": "./lib.ts",
+    "./prebundle": "./prebundle.ts",
     "./test": "./test.ts",
     "./tsconfig": "./tsconfig.json",
     "./tsconfig-nodenext": "./tsconfig-nodenext.json"

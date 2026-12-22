@@ -12,14 +12,14 @@ You can import JSON files directly in JavaScript files.
 
 ### Example
 
-```json title="example.json"
+```json filename="example.json"
 {
   "name": "foo",
   "items": [1, 2]
 }
 ```
 
-```js title="index.js"
+```js filename="index.js"
 import example from './example.json';
 
 console.log(example.name); // 'foo';
@@ -42,7 +42,7 @@ console.log(name); // 'foo';
 
 Rsbuild provides the [@rsbuild/plugin-yaml](https://github.com/rstackjs/rsbuild-plugin-yaml). After registering the plugin, you can import `.yaml` or `.yml` files in JavaScript and they will be automatically converted to JavaScript objects.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginYaml } from '@rsbuild/plugin-yaml';
 
 export default {
@@ -52,7 +52,7 @@ export default {
 
 ### Example
 
-```yaml title="example.yaml"
+```yaml filename="example.yaml"
 ---
 hello: world
 foo:
@@ -72,7 +72,7 @@ console.log(example.foo); // { bar: 'baz' };
 
 Rsbuild provides the [@rsbuild/plugin-toml](https://github.com/rstackjs/rsbuild-plugin-toml). After registering the plugin, you can import `.toml` files in JavaScript and it will be automatically converted to JavaScript objects.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginToml } from '@rsbuild/plugin-toml';
 
 export default {
@@ -82,7 +82,7 @@ export default {
 
 ### Example
 
-```toml title="example.toml"
+```toml filename="example.toml"
 hello = "world"
 
 [foo]
@@ -102,7 +102,7 @@ When you import YAML or TOML files in TypeScript code, use one of the following 
 
 - Method 1: If the `@rsbuild/core` package is installed, you can add the [preset types](/guide/basic/typescript#preset-types) provided by `@rsbuild/core` to `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -112,7 +112,7 @@ When you import YAML or TOML files in TypeScript code, use one of the following 
 
 - Method 2: Manually add the required type declarations:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.yaml' {
   const content: Record<string, any>;
   export default content;

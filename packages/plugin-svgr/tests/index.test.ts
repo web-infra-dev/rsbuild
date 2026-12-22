@@ -1,7 +1,4 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { createRsbuild } from '@rsbuild/core';
-import { createRsbuild as createRsbuildV1 } from '@rsbuild/core-v1';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { matchRules } from '@scripts/test-helper';
 import { type PluginSvgrOptions, pluginSvgr } from '../src';
@@ -69,37 +66,44 @@ describe('svgr', () => {
     expect(matchRules(config[0], 'a.svg')[0]).toMatchSnapshot();
   });
 
-  it('should throw an error when using Rsbuild v1', async () => {
-    const rsbuild = await createRsbuildV1({
+  it('should merge repeated SVGO plugins in order', async () => {
+    let svgrOptions: PluginSvgrOptions['svgrOptions'];
+    const rsbuild = await createRsbuild({
+      cwd: import.meta.dirname,
       config: {
-        plugins: [pluginSvgr()],
+        plugins: [
+          pluginSvgr({
+            svgrOptions: {
+              svgoConfig: {
+                plugins: [
+                  'prefixIds',
+                  { name: 'prefixIds', params: { prefix: 'icon' } },
+                  { name: 'prefixIds', params: { delim: '__' } },
+                  'prefixIds',
+                ],
+              },
+            },
+          }),
+        ],
+        tools: {
+          bundlerChain(chain, { CHAIN_ID }) {
+            svgrOptions = chain.module
+              .rule(CHAIN_ID.RULE.SVG)
+              .oneOf(CHAIN_ID.ONE_OF.SVG_REACT)
+              .use(CHAIN_ID.USE.SVGR)
+              .get('options') as PluginSvgrOptions['svgrOptions'];
+          },
+        },
       },
     });
+    await rsbuild.initConfigs();
 
-    await expect(() => rsbuild.initConfigs()).rejects.toThrow(
-      /"@rsbuild\/plugin-svgr" v2 requires "@rsbuild\/core" >= 2\.0\. Please upgrade "@rsbuild\/core" or use "@rsbuild\/plugin-svgr" v1\./,
-    );
-  });
-
-  it('should publish as a pure ESM package', async () => {
-    const packageJson = JSON.parse(
-      await fs.readFile(
-        path.join(import.meta.dirname, '../package.json'),
-        'utf8',
-      ),
-    ) as {
-      exports: {
-        '.': {
-          default: string;
-          require?: string;
-          types: string;
-        };
-      };
-    };
-
-    expect(packageJson.exports['.']).toEqual({
-      types: './dist/index.d.ts',
-      default: './dist/index.js',
-    });
+    expect(svgrOptions?.svgoConfig?.plugins).toEqual([
+      {
+        name: 'preset-default',
+        params: { overrides: { removeViewBox: false } },
+      },
+      { name: 'prefixIds', params: { prefix: 'icon', delim: '__' } },
+    ]);
   });
 });

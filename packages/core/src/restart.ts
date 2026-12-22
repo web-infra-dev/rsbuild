@@ -148,17 +148,24 @@ export function watchFilesForRestart({
     }
   };
 
+  let readyWatchers = 0;
+
   // Initialize watchers in the background so task startup is not delayed.
   const watchersPromise = Promise.all(
     watchGroups.map(async ({ files, events, options }) => {
       try {
-        const watcher = await createChokidar(files, root, {
-          // Avoid initial add events.
-          ignoreInitial: true,
-          // Ignore file permission errors.
-          ignorePermissionErrors: true,
-          ...options,
-        });
+        const watcher = await createChokidar(
+          files,
+          root,
+          {
+            // Avoid initial add events.
+            ignoreInitial: true,
+            // Ignore file permission errors.
+            ignorePermissionErrors: true,
+            ...options,
+          },
+          logger,
+        );
         // Chokidar reports event paths relative to `cwd` when it is configured.
         const cwd = options?.cwd ?? root;
         const watchEvents = events
@@ -168,6 +175,12 @@ export function watchFilesForRestart({
           // rslint-disable-next-line @typescript-eslint/no-misused-promises -- Chokidar does not consume listener return values.
           watcher.on(event, (filePath) => onWatchEvent(event, filePath, cwd));
         }
+        watcher.once('ready', () => {
+          readyWatchers++;
+          if (readyWatchers === watchGroups.length) {
+            logger.debug('restart watchers ready');
+          }
+        });
         return watcher;
       } catch (error) {
         logger.error(error);
@@ -179,7 +192,11 @@ export function watchFilesForRestart({
     if (!closePromise) {
       closePromise = watchersPromise
         .then((watchers) =>
-          Promise.all(watchers.map((watcher) => watcher?.close())),
+          Promise.all(
+            watchers
+              .filter((watcher) => watcher !== undefined)
+              .map((watcher) => watcher.close()),
+          ),
         )
         .then(() => {});
     }

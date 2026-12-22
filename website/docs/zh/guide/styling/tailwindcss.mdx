@@ -30,7 +30,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 `rsbuild.config.ts` 文件中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 
 export default {
@@ -48,7 +48,7 @@ Rsbuild 内置支持 PostCSS，已有 PostCSS 配置的项目也可以安装 `ta
 
 你可以通过 [PostCSS 配置文件](https://github.com/webpack/postcss-loader#config) 或 [tools.postcss](/config/tools/postcss) 来注册 Tailwind CSS 的 PostCSS 插件。
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 export default {
   plugins: {
     '@tailwindcss/postcss': {},
@@ -60,7 +60,7 @@ export default {
 
 在 CSS 入口文件中添加 `@import` 指令，引入 Tailwind CSS。
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'tailwindcss';
 ```
 

@@ -1,0 +1,7 @@
+.button {
+  color: red;
+}
+
+:local(.icon) {
+  background-color: blue;
+}

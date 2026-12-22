@@ -3,6 +3,7 @@ import { type Compilation, type Compiler, rspack } from '@rspack/core';
 import { color, isFunction, partition } from '../helpers';
 import { addCompilationError } from '../helpers/compiler';
 import { readFileAsync } from '../helpers/fs';
+import { isNonceTag } from '../helpers/html';
 import { ensureAssetPrefix, isURL } from '../helpers/url';
 import type { Logger } from '../logger';
 import type {
@@ -103,6 +104,73 @@ const getTagPriority = (tag: HtmlTag, tagConfig: TagConfig) => {
   return priority;
 };
 
+const sortTags = (tags: HtmlTag[], tagConfig: TagConfig) =>
+  tags.sort(
+    (tag1, tag2) =>
+      getTagPriority(tag1, tagConfig) - getTagPriority(tag2, tagConfig),
+  );
+
+/**
+ * Move import maps before the first module script or modulepreload link in place,
+ * preserving earlier tags and the relative order within each group.
+ */
+const moveImportMaps = (tags: HtmlTagObject[]): HtmlTagObject[] => {
+  const hasImportMap = tags.some((tag) => {
+    const type = tag.attributes.type;
+    return (
+      typeof type === 'string' &&
+      type.length === 'importmap'.length &&
+      type.toLowerCase() === 'importmap' &&
+      tag.tagName.toLowerCase() === 'script'
+    );
+  });
+
+  if (!hasImportMap) {
+    return tags;
+  }
+
+  let firstModuleIndex = -1;
+  let importMaps: HtmlTagObject[] | undefined;
+
+  for (let index = 0; index < tags.length; index++) {
+    const tag = tags[index];
+    const name = tag.tagName.toLowerCase();
+    const type = tag.attributes.type;
+    const scriptType =
+      name === 'script' && typeof type === 'string' ? type.toLowerCase() : '';
+
+    if (firstModuleIndex === -1) {
+      const rel = tag.attributes.rel;
+      if (
+        scriptType === 'module' ||
+        (name === 'link' &&
+          typeof rel === 'string' &&
+          rel
+            .toLowerCase()
+            .split(/[\t\n\f\r ]+/)
+            .includes('modulepreload'))
+      ) {
+        firstModuleIndex = index;
+      }
+    } else if (scriptType === 'importmap') {
+      importMaps ??= [];
+      importMaps.push(tag);
+      continue;
+    }
+
+    // Close the gaps left by collected import maps without changing tag order.
+    if (importMaps) {
+      tags[index - importMaps.length] = tag;
+    }
+  }
+
+  if (importMaps) {
+    tags.length -= importMaps.length;
+    tags.splice(firstModuleIndex, 0, ...importMaps);
+  }
+  return tags;
+};
+
 /**
  * `HtmlTagObject` -> `HtmlBasicTag`
  */
@@ -142,6 +210,7 @@ const applyTagConfig = (
   tagConfig: TagConfig,
   compilationHash: string,
   entryName: string,
+  nonce?: string,
 ) => {
   if (!tagConfig.tags?.length) {
     return data;
@@ -203,17 +272,43 @@ const applyTagConfig = (
     publicPath: data.publicPath,
   };
 
+  // Defer sorting consecutive static tags to avoid repeatedly sorting the
+  // entire array. Flush before function configs so they receive sorted tags.
+  let shouldSort = false;
+
+  const withNonce = (tag: HtmlTag): HtmlTag => {
+    if (nonce && isNonceTag(tag) && tag.attrs?.nonce === undefined) {
+      tag.attrs ??= {};
+      tag.attrs.nonce = nonce;
+    }
+    return tag;
+  };
+
   for (const item of tagConfig.tags) {
     if (isFunction(item)) {
+      if (shouldSort) {
+        tags = sortTags(tags, tagConfig);
+      }
+      // Track existing tags so only tags added by the callback receive a default nonce.
+      // Preserve nonce changes or removals on existing tags.
+      const existingTags = nonce ? new Set(tags) : undefined;
       tags = item(tags, context) || tags;
+      if (existingTags) {
+        for (const tag of tags) {
+          if (!existingTags.has(tag)) {
+            withNonce(tag);
+          }
+        }
+      }
     } else {
-      tags.push(item);
+      tags.push(withNonce(item));
     }
 
-    tags = tags.sort(
-      (tag1, tag2) =>
-        getTagPriority(tag1, tagConfig) - getTagPriority(tag2, tagConfig),
-    );
+    shouldSort = true;
+  }
+
+  if (shouldSort) {
+    tags = sortTags(tags, tagConfig);
   }
 
   const [headTags, bodyTags] = partition(
@@ -294,7 +389,7 @@ export class RsbuildHtmlPlugin {
       try {
         fileContent = await readFileAsync(inputFs, inputFilename);
       } catch (error) {
-        logger.debug(`read favicon error: ${error}`);
+        logger.debug('read favicon error:', error);
 
         addCompilationError(
           compilation,
@@ -436,8 +531,17 @@ export class RsbuildHtmlPlugin {
 
         if (tagConfig) {
           const hash = compilation.hash ?? '';
-          applyTagConfig(data, tagConfig, hash, entryName);
+          applyTagConfig(
+            data,
+            tagConfig,
+            hash,
+            entryName,
+            environment.config.security.nonce,
+          );
         }
+
+        data.headTags = moveImportMaps(data.headTags);
+        data.bodyTags = moveImportMaps(data.bodyTags);
 
         return data;
       });

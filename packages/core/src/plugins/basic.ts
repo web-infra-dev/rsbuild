@@ -33,7 +33,6 @@ export const pluginBasic = (): RsbuildPlugin => ({
 
         chain.experiments({
           ...chain.get('experiments'),
-          nativeWatcher: true,
           sourceImport: true,
         });
 
@@ -43,7 +42,10 @@ export const pluginBasic = (): RsbuildPlugin => ({
           },
         });
 
-        const usingHMR = isDev && config.dev.hmr && target === 'web';
+        const usingHMR =
+          config.dev.hmr &&
+          target === 'web' &&
+          (isDev || (config.mode === 'none' && api.context.action === 'dev'));
 
         if (usingHMR) {
           chain

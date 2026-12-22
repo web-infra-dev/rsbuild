@@ -1,5 +1,5 @@
 ---
-description: 'SWC（Speedy Web Compiler）是基于 Rust 语言编写的高性能 JavaScript 和 TypeScript 转译和压缩工具。SWC 提供与 Babel 和 Terser 相似的能力，在单线程上它比 Babel 快 20 倍，在四核上它比 Babel 快 70 倍。'
+description: '在 Rsbuild 中配置 SWC 转译、插件和 JavaScript 压缩，并了解如何切换压缩工具。'
 ---
 
 # 配置 SWC
@@ -9,7 +9,7 @@ description: 'SWC（Speedy Web Compiler）是基于 Rust 语言编写的高性�
 Rsbuild 默认启用 SWC 的以下功能：
 
 - 通过 Rspack 的 [builtin:swc-loader](https://rspack.rs/zh/guide/features/builtin-swc-loader) 来转换 JavaScript 和 TypeScript 代码，它是 [swc-loader](https://github.com/swc-project/pkgs/tree/main/packages/swc-loader) 的 Rust 版本。
-- 通过 Rspack 的 [SwcJsMinimizerRspackPlugin](https://rspack.rs/zh/plugins/rspack/swc-js-minimizer-rspack-plugin) 来压缩 JavaScript 代码。
+- 通过 Rspack 的 [SwcJsMinimizerRspackPlugin](https://rspack.rs/zh/plugins/swc-js-minimizer-rspack-plugin) 来压缩 JavaScript 代码。
 
 ## Loader 选项
 
@@ -41,7 +41,7 @@ export default {
 
 > 你可以通过 [awesome-swc](https://github.com/swc-contrib/awesome-swc) 仓库查看社区中可用的 SWC 插件。
 
-### SWC 插件版本
+### SWC 插件版本 \{#swc-plugin-version}
 
 请注意，SWC 的插件仍然是一个实验性功能，目前 SWC 的 Wasm 插件是不向后兼容的，SWC 插件的版本与 Rspack 依赖的 `swc_core` 版本存在强耦合关系。
 
@@ -89,7 +89,7 @@ export default {
 
 ## Minimizer 选项
 
-Rsbuild 提供了 [output.minify.js](/config/output/minify) 选项来配置 SwcJsMinimizerRspackPlugin，下面是一些示例：
+Rsbuild 提供了 [output.minify.jsOptions](/config/output/minify#minifyjsoptions) 选项来配置 SwcJsMinimizerRspackPlugin，下面是一些示例：
 
 ### 排除文件
 
@@ -107,6 +107,6 @@ export default {
 };
 ```
 
-## 切换压缩器
+## 切换压缩器 \{#switching-minifier}
 
 查看 [output.minify - 切换压缩器](/config/output/minify#switching-minifier) 文档了解如何切换到其他 JavaScript 压缩器。

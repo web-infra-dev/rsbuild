@@ -27,7 +27,7 @@ description: '该值会被 SWC 和 Lightning CSS 等工具读取，用来确定�
 
 下面是移动端 Web 应用的示例：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     overrideBrowserslist: [
@@ -49,7 +49,7 @@ export default {
 
 比如为 `web` 和 `node` 环境设置不同的 browserslist：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

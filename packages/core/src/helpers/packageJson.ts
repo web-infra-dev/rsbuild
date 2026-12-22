@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { isFileExists } from './fs';
+import { pathExists } from './fs';
 
 export type PackageJson = Partial<{
   name: string;
@@ -13,7 +13,7 @@ export type PackageJson = Partial<{
 export const readPackageJsonByPath = async (
   pkgJsonPath: string,
 ): Promise<PackageJson | undefined> => {
-  if (!(await isFileExists(pkgJsonPath))) {
+  if (!(await pathExists(pkgJsonPath))) {
     return undefined;
   }
 

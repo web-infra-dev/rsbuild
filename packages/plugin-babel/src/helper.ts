@@ -49,7 +49,7 @@ const normalizeToPosixPath = (p: string | undefined) =>
 
 // compatible with Windows path
 const formatPath = (originPath: string) => {
-  if (isAbsolute(originPath)) {
+  if (sep !== '/' && isAbsolute(originPath)) {
     return originPath.split(sep).join('/');
   }
   return originPath;
@@ -94,7 +94,7 @@ const removePlugins = (
   config.plugins = config.plugins.filter((item: BabelPlugin) => {
     const name = getPluginItemName(item);
     if (name) {
-      return !removeList.find((removeItem) => name.includes(removeItem));
+      return !removeList.some((removeItem) => name.includes(removeItem));
     }
     return true;
   });
@@ -113,7 +113,7 @@ const removePresets = (
   config.presets = config.presets.filter((item: BabelPlugin) => {
     const name = getPluginItemName(item);
     if (name) {
-      return !removeList.find((removeItem) => name.includes(removeItem));
+      return !removeList.some((removeItem) => name.includes(removeItem));
     }
     return true;
   });
@@ -179,16 +179,16 @@ export const getBabelUtils = (
   };
 };
 
-export const applyUserBabelConfig = (
+export const applyUserBabelConfig = async (
   defaultOptions: BabelLoaderOptions,
   userBabelConfig?: PluginBabelOptions['babelLoaderOptions'],
   extraBabelUtils?: Partial<BabelConfigUtils>,
-): BabelLoaderOptions => {
+): Promise<BabelLoaderOptions> => {
   if (userBabelConfig) {
     const babelUtils = {
       ...getBabelUtils(defaultOptions),
       ...extraBabelUtils,
-    } as BabelConfigUtils;
+    };
 
     return reduceConfigsWithContext({
       initial: defaultOptions,

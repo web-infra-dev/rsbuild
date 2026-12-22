@@ -1,0 +1,6 @@
+$color: blue;
+
+.sass-box {
+  color: $color;
+  @apply italic;
+}

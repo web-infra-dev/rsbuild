@@ -27,7 +27,7 @@ type ServerSetup = ServerSetupFn | ServerSetupFn[];
 
 添加一个中间件，用于在请求处理前打印日志：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -46,7 +46,7 @@ export default {
 
 例如，向开发服务器添加一个中间件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server, action }) => {
@@ -65,7 +65,7 @@ export default {
 
 `server.setup` 允许你传入异步函数，例如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: async ({ server, action }) => {
@@ -103,7 +103,7 @@ type ServerSetupContext =
 
 `server.setup` 允许你返回一个回调函数，当 Rsbuild 内置的中间件注册完成后，会执行你返回的回调函数，在回调函数中注册的中间件会晚于内置中间件执行。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -123,7 +123,7 @@ export default {
 
 在开发模式下，可以访问 Rsbuild 的 [Environment API](/api/javascript-api/environment-api)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server, action }) => {
@@ -145,7 +145,7 @@ export default {
 
 `server.setup` 也支持传入数组来执行多个函数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: [

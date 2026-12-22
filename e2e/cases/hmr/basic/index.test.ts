@@ -40,3 +40,33 @@ test('should perform HMR and preserve state', async ({
   );
   await expect(locator).toHaveCSS('color', 'rgb(0, 0, 255)');
 });
+
+test('should hot update a linked stylesheet with built-in CSS and preserve page state', async ({
+  page,
+  dev,
+  editFile,
+  copySrcDir,
+}) => {
+  const tempSrc = await copySrcDir();
+  await dev({
+    config: {
+      css: true,
+      source: {
+        entry: { index: join(tempSrc, 'index.ts') },
+      },
+    },
+  });
+
+  const element = page.locator('#test');
+  await expect(element).toHaveCSS('color', 'rgb(255, 0, 0)');
+  const state = page.locator('#test-keep');
+  await state.evaluate((el) => {
+    el.textContent = 'edited';
+  });
+
+  await editFile(join(tempSrc, 'App.css'), (css) =>
+    css.replace('rgb(255, 0, 0)', 'rgb(0, 0, 255)'),
+  );
+  await expect(element).toHaveCSS('color', 'rgb(0, 0, 255)');
+  await expect(state).toHaveText('edited');
+});

@@ -1,7 +1,11 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { RsbuildPlugin, RspackChain } from '@rsbuild/core';
+import type {
+  CSSLoaderOptions,
+  RsbuildPlugin,
+  RspackChain,
+} from '@rsbuild/core';
 import deepmerge from 'deepmerge';
 import { reduceConfigsWithContext } from 'reduce-configs';
 import { getResolveUrlJoinFn, patchCompilerGlobalLocation } from './helpers.js';
@@ -15,7 +19,7 @@ export const PLUGIN_SASS_NAME = 'rsbuild:sass';
 export type { PluginSassOptions };
 
 function assertCoreVersion(version: string): void {
-  if (version.split('.')[0] === '1') {
+  if (version === '1' || version.startsWith('1.')) {
     throw new Error(
       `"@rsbuild/plugin-sass" v2 requires "@rsbuild/core" >= 2.0. Please upgrade "@rsbuild/core" or use "@rsbuild/plugin-sass" v1.`,
     );
@@ -113,11 +117,13 @@ export const pluginSass = (
     const CSS_MAIN = 'css';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
+    const CSS_NON_EMITTED = 'css-non-emitted';
     const SASS_MAIN = 'sass';
     const SASS_TEXT = 'sass-text';
     const SASS_URL = 'sass-url';
     const SASS_INLINE = 'sass-inline';
     const SASS_RAW = 'sass-raw';
+    const SASS_NON_EMITTED = 'sass-non-emitted';
 
     api.onAfterCreateCompiler(({ compiler }) => {
       patchCompilerGlobalLocation(compiler);
@@ -127,7 +133,7 @@ export const pluginSass = (
       const { config } = environment;
       const { sourceMap } = config.output;
       const isUseSourceMap =
-        typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css;
+        typeof sourceMap === 'boolean' ? sourceMap : Boolean(sourceMap.css);
 
       const { excludes, options } = await getSassLoaderOptions(
         pluginOptions.sassLoaderOptions,
@@ -148,9 +154,19 @@ export const pluginSass = (
       const hasCssTextRule = cssTextRuleId && cssRule.oneOfs.has(cssTextRuleId);
       const cssUrlRuleId = CHAIN_ID.ONE_OF.CSS_URL;
       const hasCssUrlRule = cssUrlRuleId && cssRule.oneOfs.has(cssUrlRuleId);
+      const cssNonEmittedRule = cssRule.oneOfs.get(CSS_NON_EMITTED);
 
       const getRule = (id: string) => {
         return (id.startsWith('sass') ? sassRule : cssRule).oneOf(id);
+      };
+
+      const applyExcludes = (rule: RspackChain.Rule<unknown>) => {
+        for (const item of excludes) {
+          rule.exclude.add(item);
+        }
+        if (pluginOptions.exclude) {
+          rule.exclude.add(pluginOptions.exclude);
+        }
       };
 
       // Sass URL for `?url` imports.
@@ -170,6 +186,12 @@ export const pluginSass = (
       getRule(SASS_RAW)
         .type('asset/source')
         .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+
+      if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
+        const sassNonEmittedRule = getRule(SASS_NON_EMITTED);
+        sassNonEmittedRule.cloneFrom(cssNonEmittedRule);
+        applyExcludes(sassNonEmittedRule);
+      }
 
       // Main Sass transform
       const sassMainRule = getRule(SASS_MAIN);
@@ -208,31 +230,36 @@ export const pluginSass = (
       };
 
       updateRules((rule, cssBranchRule, type) => {
-        for (const item of excludes) {
-          rule.exclude.add(item);
-        }
-        if (pluginOptions.exclude) {
-          rule.exclude.add(pluginOptions.exclude);
-        }
-
-        // Copy the builtin CSS rules
-        if (type !== 'url') {
-          rule.sideEffects(true);
-        }
-        rule.resourceQuery(cssBranchRule.get('resourceQuery'));
-
-        for (const id of Object.keys(cssBranchRule.uses.entries())) {
-          const loader = cssBranchRule.uses.get(id);
-          const options = loader.get('options') ?? {};
-          const clonedOptions = deepmerge<Record<string, any>>({}, options);
-
-          if (id === CHAIN_ID.USE.CSS) {
-            // add sass-loader and resolve-url-loader
-            clonedOptions.importLoaders += rewriteUrls ? 2 : 1;
+        if (config.css) {
+          rule.cloneFrom(cssBranchRule);
+        } else {
+          if (type !== 'url') {
+            rule.sideEffects(true);
           }
+          rule.resourceQuery(cssBranchRule.get('resourceQuery'));
 
-          rule.use(id).loader(loader.get('loader')).options(clonedOptions);
+          for (const id of Object.keys(cssBranchRule.uses.entries())) {
+            const loader = cssBranchRule.use<CSSLoaderOptions>(id);
+            const cssLoaderPath = loader.get('loader');
+
+            if (!cssLoaderPath) {
+              continue;
+            }
+
+            const options = loader.get('options') ?? {};
+            const clonedOptions = deepmerge({}, options);
+
+            if (id === CHAIN_ID.USE.CSS) {
+              // add sass-loader and resolve-url-loader
+              clonedOptions.importLoaders =
+                (clonedOptions.importLoaders ?? 0) + (rewriteUrls ? 2 : 1);
+            }
+
+            rule.use(id).loader(cssLoaderPath).options(clonedOptions);
+          }
         }
+
+        applyExcludes(rule);
 
         // use `resolve-url-loader` to rewrite urls
         if (rewriteUrls) {

@@ -116,7 +116,7 @@ export default {
 
 Then, the URL for the `favicon.ico` file in the public directory becomes `http://localhost:3000/foo/favicon.ico`. You can use `import.meta.env.BASE_URL` to construct the URL in JavaScript files:
 
-```js title="index.js"
+```js filename="index.js"
 const image = new Image();
 // Equivalent to "/foo/favicon.ico"
 image.src = `${import.meta.env.BASE_URL}/favicon.ico`;
@@ -174,7 +174,7 @@ Rsbuild also supports using `process.env.BASE_URL`, which is an alias for [impor
 
 For example, in the HTML template, you can use `process.env.BASE_URL` to concatenate the URL:
 
-```html title="index.html"
+```html filename="index.html"
 <!-- Equivalent to "/foo/favicon.ico" -->
 <link rel="icon" href="<%= process.env.BASE_URL %>/favicon.ico" />
 ```
@@ -188,7 +188,7 @@ Rsbuild also supports using `process.env.ASSET_PREFIX`, which is an alias for [i
 
 For example, in the HTML template, you can use `process.env.ASSET_PREFIX` to concatenate the URL:
 
-```html title="index.html"
+```html filename="index.html"
 <!-- Equivalent to "https://example.com/static/icon.png" -->
 <link rel="icon" href="<%= process.env.ASSET_PREFIX %>/static/icon.png" />
 ```
@@ -230,7 +230,7 @@ During code minification, `if (false) { ... }` is recognized as dead code and re
 
 `process.env.NODE_ENV` is injected by Rspack by default. To disable the injection or customize the value, use Rspack's [optimization.nodeEnv](https://rspack.rs/config/optimization#optimizationnodeenv) option:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: { optimization: { nodeEnv: false } },
@@ -240,7 +240,7 @@ export default {
 
 ## `.env` file
 
-When a `.env` file exists in the project root directory, Rsbuild CLI automatically uses [dotenv](https://npmjs.com/package/dotenv) to load these environment variables and add them to the current Node.js process. [Public variables](#public-variables) are then exposed in client code.
+When a `.env` file exists in the project root directory, Rsbuild CLI automatically calls [loadEnv](/api/javascript-api/core#loadenv) to load these environment variables and add them to the current Node.js process. [Public variables](#public-variables) are then exposed in client code.
 
 You can access these environment variables through `import.meta.env.[name]` or `process.env.[name]`.
 
@@ -257,7 +257,12 @@ Rsbuild supports reading the following types of env files:
 | `.env.development.local` | Local overrides for `.env.development`, should be added to `.gitignore`. |
 | `.env.production.local`  | Local overrides for `.env.production`, should be added to `.gitignore`.  |
 
-If multiple of the above files exist, they will all be loaded. Files listed lower in the table have higher priority.
+Rsbuild loads `.env`, `.env.local`, `.env.[mode]`, and `.env.[mode].local` in that order, using the current env mode for `[mode]`.
+
+If a variable is defined more than once:
+
+- Values from files loaded later override those from earlier files.
+- Variables already set in the Node.js process take precedence over env files. The exception is `NODE_ENV`, which an env file can override.
 
 ### Env mode
 
@@ -287,7 +292,7 @@ We recommend using `--env-mode` to set the env mode instead of modifying `proces
 
 By default, Rsbuild does not inject the env mode into client code. You can manually define a global identifier using [source.define](#using-define) to make it available in the client code:
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 export default ({ envMode }) => ({
   source: {
     define: {
@@ -299,7 +304,7 @@ export default ({ envMode }) => ({
 
 Then you can access it in client code:
 
-```js title="src/index.js"
+```js filename="src/index.js"
 if (ENV_MODE === 'my-mode') {
   // ...
 }
@@ -321,14 +326,14 @@ Rsbuild will then read `./config/.env` and other env files from that directory.
 
 For example, create a `.env` file and add the following contents:
 
-```shell title=".env"
+```shell filename=".env"
 FOO=hello
 BAR=1
 ```
 
 Then, in the `rsbuild.config.ts` file, you can access the environment variables using `import.meta.env.[name]` or `process.env.[name]`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 console.log(import.meta.env.FOO); // 'hello'
 console.log(import.meta.env.BAR); // '1'
 
@@ -338,20 +343,22 @@ console.log(process.env.BAR); // '1'
 
 Now, create a `.env.local` file and add the following contents:
 
-```shell title=".env.local"
+```shell filename=".env.local"
 BAR=2
 ```
 
 The value of `BAR` is overridden to `'2'`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 console.log(import.meta.env.BAR); // '2'
 console.log(process.env.BAR); // '2'
 ```
 
 ### Manually load env
 
-If you are not using the Rsbuild CLI and instead use the [JavaScript API](/api/start/index), you need to manually call the [loadEnv](/api/javascript-api/core#loadenv) method to read environment variables and inject them via the [source.define](/config/source/define) config.
+When using the [JavaScript API](/api/start/index), enable [`createRsbuild({ loadEnv: true })`](/api/javascript-api/core#load-environment-variables) to load environment files and define public variables automatically.
+
+To load them manually, call [loadEnv](/api/javascript-api/core#loadenv) and merge its public variables into [source.define](/config/source/define):
 
 ```ts
 import { loadEnv, mergeRsbuildConfig } from '@rsbuild/core';
@@ -383,20 +390,25 @@ When using the `--no-env` flag, Rsbuild CLI will not read any `.env` files. You 
 
 All environment variables starting with `PUBLIC_` can be accessed in client code. For example, if the following variables are defined:
 
-```bash title=".env"
+```bash filename=".env"
 PUBLIC_NAME=jack
 PASSWORD=123
 ```
 
 In client code, you can access these environment variables through `import.meta.env.PUBLIC_*` or `process.env.PUBLIC_*`. Rsbuild will match the identifiers and replace them with their corresponding values.
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 console.log(import.meta.env.PUBLIC_NAME); // -> 'jack'
 console.log(import.meta.env.PASSWORD); // -> undefined
 
 console.log(process.env.PUBLIC_NAME); // -> 'jack'
-console.log(process.env.PASSWORD); // -> undefined
+console.log(process.env.PASSWORD); // ReferenceError: process is not defined
 ```
+
+`PASSWORD` is not a public variable, so it is not exposed to client code:
+
+- `import.meta.env.PASSWORD` returns `undefined` because the generated environment object has no `PASSWORD` property.
+- `process.env.PASSWORD` is not replaced. Accessing it in a browser can throw a `ReferenceError`, because Rsbuild does not provide a global `process` object.
 
 :::tip
 
@@ -412,7 +424,7 @@ Public variables will replace identifiers in client code. The replacement scope 
 - JavaScript files and files that can be converted to JavaScript code, such as `.js`, `.ts`, `.tsx`, etc.
 - HTML template files, for example:
 
-```xml title="template.html"
+```xml filename="template.html"
 <div><%= process.env.PUBLIC_NAME %></div>
 ```
 
@@ -426,7 +438,7 @@ Rsbuild provides the [loadEnv](/api/javascript-api/core#loadenv) method, which c
 
 For example, when migrating a Create React App project to Rsbuild, you can read environment variables starting with `REACT_APP_` and inject them through the [source.define](/config/source/define) config as follows:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, loadEnv } from '@rsbuild/core';
 
 const { publicVars } = loadEnv({ prefixes: ['REACT_APP_'] });
@@ -472,19 +484,20 @@ The `NODE_ENV` environment variable shown in the example above is already inject
 
 ### Identifier matching
 
-Note that `source.define` can only match complete global identifiers. You can think of it as performing text replacement.
+`source.define` replaces expressions at build time. For a key such as `process.env.NODE_ENV`:
 
-If the identifier in the code doesn't exactly match the key defined in `define`, Rsbuild will not replace it.
+- Dot notation, brackets with a fixed property name, and optional chaining are supported.
+- Destructuring or accessing the property through another variable assigned to `process.env` does not trigger replacement.
 
 ```js
 // Good
 console.log(process.env.NODE_ENV); // 'production'
 
-// Bad
-console.log(process.env['NODE_ENV']); // process is not defined!
+// Good: a statically known property name
+console.log(process.env['NODE_ENV']); // 'production'
 
-// Bad
-console.log(process.env?.NODE_ENV); // process is not defined!
+// Good: optional property access
+console.log(process.env?.NODE_ENV); // 'production'
 
 // Bad
 const { NODE_ENV } = process.env;
@@ -520,25 +533,13 @@ Therefore, only inject the specific environment variables you need on `process.e
 
 ### Public variables
 
-When you access a public environment variable in a TypeScript file, TypeScript may report that the variable is missing a type definition. You'll need to add the corresponding type declaration.
-
-For example, if you reference a `PUBLIC_FOO` variable, TypeScript will display the following error:
-
-```
-TS2304: Cannot find name 'PUBLIC_FOO'.
-```
-
-To fix this, you can create a `src/env.d.ts` file in your project and add the following content:
-
-```ts title="src/env.d.ts"
-declare const PUBLIC_FOO: string;
-```
+How you declare types for public environment variables depends on how you access them: extend `ImportMetaEnv` for `import.meta.env`, or `NodeJS.ProcessEnv` for `process.env`. See the examples below.
 
 ### import.meta.env
 
 Rsbuild provides default TypeScript type definitions for `import.meta.env` through [Preset types](/guide/basic/typescript#preset-types). Add them to `tsconfig.json`:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -550,7 +551,7 @@ If your project already has `compilerOptions.types`, append `@rsbuild/core/types
 
 If you have customized environment variables starting with `import.meta.env`, you can extend the `ImportMetaEnv` interface:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 interface ImportMetaEnv {
   // import.meta.env.PUBLIC_FOO
   readonly PUBLIC_FOO: string;
@@ -567,7 +568,7 @@ For stricter type safety, you can enable the `strictImportMetaEnv` option by ext
 
 You can add the following code to your `src/env.d.ts` file. Make sure the [Rsbuild preset types](/guide/basic/typescript#preset-types) are already included in `tsconfig.json`.
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 interface RsbuildTypeOptions {
   strictImportMetaEnv: true;
 }
@@ -583,7 +584,7 @@ import { PackageManagerTabs } from '@theme';
 
 Then extend the type of `process.env`:
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare namespace NodeJS {
   interface ProcessEnv {
     // process.env.PUBLIC_FOO
@@ -598,7 +599,7 @@ declare namespace NodeJS {
 
 Build different artifacts for different languages by replacing `import.meta.env.LANGUAGE` with specific values. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     define: {

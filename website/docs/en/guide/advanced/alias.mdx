@@ -8,7 +8,7 @@ Path aliases allow developers to define aliases for modules, making it easier to
 
 For example, if you frequently reference the `src/common/request.ts` module in your project, you can define an alias for it as `@request` and then use `import request from '@request'` in your code instead of writing the full relative path every time. This also allows you to move the module to a different location without needing to update all the import statements in your code.
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import request from '@request'; // resolve to `src/common/request.ts`
 ```
 
@@ -24,7 +24,7 @@ You can configure aliases through the `paths` configuration in [tsconfig.json](h
 
 For example:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "paths": {
@@ -46,7 +46,7 @@ In non-TypeScript projects, if you need to set path aliases through the `paths` 
 
 After adding the following configuration, Rsbuild will recognize the `paths` field in `jsconfig.json`.
 
-```js title="rsbuild.config.mjs"
+```js filename="rsbuild.config.mjs"
 export default {
   source: {
     tsconfigPath: './jsconfig.json',
@@ -58,7 +58,7 @@ export default {
 
 You can also use the Node.js [`imports` field](https://nodejs.org/api/packages.html#imports) to define aliases with the `#` prefix. This works out of the box and does not require additional Rsbuild configuration.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module",
   "imports": {
@@ -67,7 +67,7 @@ You can also use the Node.js [`imports` field](https://nodejs.org/api/packages.h
 }
 ```
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import { message } from '#app/foo';
 ```
 

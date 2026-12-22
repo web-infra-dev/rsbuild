@@ -5,27 +5,42 @@ import { run } from './runner';
 import { createBundleSnapshot } from './runner/bundleSnapshot';
 import type { BundleReader } from './runner/type';
 
-// Entries from one compilation share immutable files, even when a lazy chunk
-// is first requested after the next compilation has overwritten the same path.
-const snapshots = new WeakMap<Rspack.Stats, BundleReader>();
-
 export type ServerUtils = {
   readFileSync: (fileName: string) => string;
   environment: EnvironmentContext;
 };
+
+type LoadBundleStats = Pick<
+  Rspack.StatsCompilation,
+  'chunks' | 'entrypoints' | 'outputPath'
+> & {
+  outputFilePaths?: Set<string>;
+  snapshot?: BundleReader;
+};
+
+// Reuse stats data across entries without retaining old compilations.
+const loadBundleStatsCache = new WeakMap<Rspack.Stats, LoadBundleStats>();
 
 export const loadBundle = async <T>(
   stats: Rspack.Stats,
   entryName: string,
   utils: ServerUtils,
 ): Promise<T> => {
-  const { chunks, entrypoints, outputPath } = stats.toJson({
-    all: false,
-    chunks: true,
-    entrypoints: true,
-    ids: true,
-    outputPath: true,
-  });
+  let loadBundleStats = loadBundleStatsCache.get(stats);
+  if (!loadBundleStats) {
+    loadBundleStats = {
+      ...stats.toJson({
+        all: false,
+        chunks: true,
+        entrypoints: true,
+        ids: true,
+        outputPath: true,
+      }),
+    };
+    loadBundleStatsCache.set(stats, loadBundleStats);
+  }
+
+  const { chunks, entrypoints, outputPath } = loadBundleStats;
 
   if (!entrypoints?.[entryName]) {
     throw new Error(
@@ -63,24 +78,28 @@ export const loadBundle = async <T>(
     );
   }
 
-  const compilerOptions = stats.compilation.options;
-  let reader = snapshots.get(stats);
-  if (!reader) {
-    const allChunkFiles = new Set(
-      chunks
-        ?.flatMap((chunk) => chunk.files ?? [])
-        .map((file) => join(outputPath!, file)),
-    );
-    if (compilerOptions.output.module) {
-      reader = createBundleSnapshot(allChunkFiles, utils.readFileSync);
-      snapshots.set(stats, reader);
-    } else {
-      reader = {
-        readFileSync: utils.readFileSync,
-        isBundleOutput: (file) => allChunkFiles.has(file),
-      };
+  let { outputFilePaths } = loadBundleStats;
+  if (!outputFilePaths) {
+    outputFilePaths = new Set<string>();
+    for (const chunk of chunks || []) {
+      for (const file of chunk.files ?? []) {
+        outputFilePaths.add(join(outputPath!, file));
+      }
     }
+    loadBundleStats.outputFilePaths = outputFilePaths;
   }
+
+  const compilerOptions = stats.compilation.options;
+  // Keep lazy ESM imports tied to the compilation that loaded the entry.
+  const reader: BundleReader = compilerOptions.output.module
+    ? (loadBundleStats.snapshot ??= createBundleSnapshot(
+        outputFilePaths,
+        utils.readFileSync,
+      ))
+    : {
+        readFileSync: utils.readFileSync,
+        isOutputFile: (file) => outputFilePaths.has(file),
+      };
 
   return run<T>({
     bundlePath: files[0],

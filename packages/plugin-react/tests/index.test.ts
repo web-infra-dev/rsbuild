@@ -1,5 +1,4 @@
 import { createRsbuild } from '@rsbuild/core';
-import { createRsbuild as createRsbuildV1 } from '@rsbuild/core-v1';
 import { matchPlugin, matchRules } from '@scripts/test-helper';
 import { pluginReact } from '../src';
 
@@ -118,18 +117,6 @@ describe('plugins/react', () => {
     expect(matchPlugin(config[0], 'ReactRefreshRspackPlugin')).toBeFalsy();
   });
 
-  it('should throw an error when using Rsbuild v1', async () => {
-    const rsbuild = await createRsbuildV1({
-      config: {
-        plugins: [pluginReact()],
-      },
-    });
-
-    await expect(() => rsbuild.initConfigs()).rejects.toThrow(
-      /"@rsbuild\/plugin-react" v2 requires "@rsbuild\/core" >= 2\.0\. Please upgrade "@rsbuild\/core" or use "@rsbuild\/plugin-react" v1\./,
-    );
-  });
-
   it('should not apply splitChunks rule when strategy is not split-by-experience', async () => {
     const rsbuild = await createRsbuild({
       config: {
@@ -192,6 +179,31 @@ describe('plugins/react', () => {
 
     expect(JSON.stringify(matchRules(config[0], 'a.tsx'))).toContain(
       `"reactCompiler":{"target":"18"}`,
+    );
+  });
+
+  it('should apply react compiler only to web environments', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        environments: {
+          web: {},
+          node: { output: { target: 'node' } },
+          worker: { output: { target: 'web-worker' } },
+        },
+      },
+    });
+
+    rsbuild.addPlugins([pluginReact({ reactCompiler: true })]);
+    const [web, node, worker] = await rsbuild.initConfigs();
+
+    expect(JSON.stringify(matchRules(web, 'a.tsx'))).toContain(
+      `"reactCompiler":true`,
+    );
+    expect(JSON.stringify(matchRules(node, 'a.tsx'))).not.toContain(
+      'reactCompiler',
+    );
+    expect(JSON.stringify(matchRules(worker, 'a.tsx'))).not.toContain(
+      'reactCompiler',
     );
   });
 

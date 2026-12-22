@@ -19,8 +19,6 @@
 import type { Chunk, ChunkGroup, Compilation } from '@rspack/core';
 import type { ResourceHintsIncludeType } from '../../types';
 
-const LICENSE_ASSET_REGEX = /\.LICENSE\.txt$/;
-
 function isAsyncChunk(chunk: Chunk | ChunkGroup): boolean {
   if ('canBeInitial' in chunk) {
     return !chunk.canBeInitial();
@@ -33,13 +31,8 @@ function isAsyncChunk(chunk: Chunk | ChunkGroup): boolean {
 
 export function extractChunks(
   compilation: Compilation,
-  includeType?: ResourceHintsIncludeType,
-):
-  | Chunk[]
-  | {
-      files: string[];
-      auxiliaryFiles?: string[];
-    }[] {
+  includeType?: Exclude<ResourceHintsIncludeType, 'all-assets'>,
+): Chunk[] {
   const chunks = [...compilation.chunks];
 
   // 'asyncChunks' are chunks intended for lazy/async loading usually generated as
@@ -52,23 +45,6 @@ export function extractChunks(
 
   if (includeType === 'initial') {
     return chunks.filter((chunk) => !isAsyncChunk(chunk));
-  }
-
-  if (includeType === 'all-chunks') {
-    // Async chunks, vendor chunks, normal chunks.
-    return chunks;
-  }
-
-  if (includeType === 'all-assets') {
-    // Linked legal comments are emitted as separate *.LICENSE.txt assets and
-    // should not be hinted.
-    return [
-      {
-        files: Object.keys(compilation.assets).filter(
-          (file) => !LICENSE_ASSET_REGEX.test(file),
-        ),
-      },
-    ];
   }
 
   return chunks;

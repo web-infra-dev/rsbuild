@@ -14,7 +14,7 @@ Specifies the condition names used to match entry points in the [`exports` field
 
 The value of `resolve.conditionNames` overrides the default value of Rsbuild:
 
-```js title="rsbuild.config.ts"
+```js filename="rsbuild.config.ts"
 export default {
   resolve: {
     conditionNames: ['require', 'node'],
@@ -28,7 +28,7 @@ export default {
 
 You can also configure it using [tools.rspack](/config/tools/rspack):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -42,4 +42,4 @@ export default {
 
 The difference between them is how the configuration is merged.
 
-`tools.rspack` merges the configuration arrays based on [rspack-merge](https://github.com/rstackjs/rspack-merge), which means `tools.rspack.resolve.conditionNames` will merge with the default value of Rsbuild, rather than overriding it.
+`resolve.conditionNames` replaces existing arrays when merging Rsbuild configurations, while `tools.rspack.resolve.conditionNames` merges with explicitly configured values. This does not include Rspack's defaults, which are applied later during initialization.

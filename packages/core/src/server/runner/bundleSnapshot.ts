@@ -81,7 +81,7 @@ export const createBundleSnapshot = (
     }
   }
   return {
-    isBundleOutput: (file) => chunks.has(file),
+    isOutputFile: (file) => chunks.has(file),
     readFileSync(file) {
       const value = files.get(file);
       if (value instanceof Error) {

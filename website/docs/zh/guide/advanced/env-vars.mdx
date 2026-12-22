@@ -116,7 +116,7 @@ export default {
 
 此时，public 目录下 `favicon.ico` 文件的访问 URL 为 `http://localhost:3000/foo/favicon.ico`，在 JS 文件中可以使用 `import.meta.env.BASE_URL` 来拼接 URL：
 
-```js title="index.js"
+```js filename="index.js"
 const image = new Image();
 // 等价于 "/foo/favicon.ico"
 image.src = `${import.meta.env.BASE_URL}/favicon.ico`;
@@ -174,7 +174,7 @@ Rsbuild 也允许使用 `process.env.BASE_URL`，它是 [import.meta.env.BASE_UR
 
 例如，在 HTML 模板中，可以使用 `process.env.BASE_URL` 来拼接 URL：
 
-```html title="index.html"
+```html filename="index.html"
 <!-- 等价于 "/foo/favicon.ico" -->
 <link rel="icon" href="<%= process.env.BASE_URL %>/favicon.ico" />
 ```
@@ -188,7 +188,7 @@ Rsbuild 也允许使用 `process.env.ASSET_PREFIX`，它是 [import.meta.env.ASS
 
 例如，在 HTML 模板中，可以使用 `process.env.ASSET_PREFIX` 来拼接 URL：
 
-```html title="index.html"
+```html filename="index.html"
 <!-- 等价于 "https://example.com/static/icon.png" -->
 <link rel="icon" href="<%= process.env.ASSET_PREFIX %>/static/icon.png" />
 ```
@@ -230,7 +230,7 @@ if (false) {
 
 `process.env.NODE_ENV` 是由 Rspack 默认注入的，如果需要关闭注入或自定义它的值，可以使用 Rspack 的 [optimization.nodeEnv](https://rspack.rs/zh/config/optimization#optimizationnodeenv) 选项：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     rspack: {
@@ -242,7 +242,7 @@ export default {
 
 ## `.env` 文件 \{#env-file}
 
-当项目根目录存在 `.env` 文件时，Rsbuild CLI 会自动使用 [dotenv](https://npmjs.com/package/dotenv) 来加载这些环境变量，并添加到当前 Node.js 进程中，其中的 [public 变量](#public-variables) 会被暴露在 `client` 代码中。
+当项目根目录存在 `.env` 文件时，Rsbuild CLI 会自动调用 [loadEnv](/api/javascript-api/core#loadenv) 来加载这些环境变量，并添加到当前 Node.js 进程中，其中的 [public 变量](#public-variables) 会被暴露在 `client` 代码中。
 
 你可以通过 `import.meta.env.[name]` 或 `process.env.[name]` 来访问这些环境变量。
 
@@ -259,7 +259,12 @@ Rsbuild 支持读取以下 env 文件：
 | `.env.development.local` | `.env.development` 文件的本地用法，需要添加到 .gitignore 中。 |
 | `.env.production.local`  | `.env.production` 文件的本地用法，需要添加到 .gitignore 中。  |
 
-如果同时存在上述的多个文件，那么多个文件都会被读取，并且表格下方的文件具有更高的优先级。
+Rsbuild 依次加载 `.env`、`.env.local`、`.env.[mode]` 和 `.env.[mode].local`，其中 `[mode]` 为当前 env 模式。
+
+如果同一个变量有多个定义：
+
+- 后加载的文件会覆盖先加载文件中的值。
+- Node.js 进程中已有的环境变量优先于 env 文件。`NODE_ENV` 是例外，它可以被 env 文件覆盖。
 
 ### Env 模式 \{#env-mode}
 
@@ -289,7 +294,7 @@ Rsbuild 会按照以下顺序读取这些文件，并合并它们的内容。如
 
 Rsbuild 默认不会将 Env 模式注入到 client 代码中，但你可以通过 [source.define](#using-define) 手动定义一个全局标识符，使其在 client 代码中可用：
 
-```js title="rsbuild.config.js"
+```js filename="rsbuild.config.js"
 export default ({ envMode }) => ({
   source: {
     define: {
@@ -301,7 +306,7 @@ export default ({ envMode }) => ({
 
 在 client 代码中即可访问该值：
 
-```js title="src/index.js"
+```js filename="src/index.js"
 if (ENV_MODE === 'my-mode') {
   // ...
 }
@@ -323,14 +328,14 @@ npx rsbuild --env-dir config
 
 比如创建 `.env` 文件并添加以下内容：
 
-```shell title=".env"
+```shell filename=".env"
 FOO=hello
 BAR=1
 ```
 
 然后在 `rsbuild.config.ts` 文件中，你可以通过 `import.meta.env.[name]` 或 `process.env.[name]` 访问到上述环境变量：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 console.log(import.meta.env.FOO); // 'hello'
 console.log(import.meta.env.BAR); // '1'
 
@@ -340,20 +345,22 @@ console.log(process.env.BAR); // '1'
 
 此时，创建一个 `.env.local` 文件，添加以下内容：
 
-```shell title=".env.local"
+```shell filename=".env.local"
 BAR=2
 ```
 
 `BAR` 的值会被覆盖为 `'2'`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 console.log(import.meta.env.BAR); // '2'
 console.log(process.env.BAR); // '2'
 ```
 
 ### 手动加载
 
-如果你没有使用 Rsbuild 的 CLI，而是使用了 Rsbuild 的 [JavaScript API](/api/start/index)，那么你需要手动调用 Rsbuild 提供的 [loadEnv](/api/javascript-api/core#loadenv) 方法来读取环境变量，并通过 [source.define](/config/source/define) 配置项注入到代码中。
+使用 [JavaScript API](/api/start/index) 时，可以启用 [`createRsbuild({ loadEnv: true })`](/api/javascript-api/core#load-environment-variables) 来自动加载环境变量文件并定义 public 变量。
+
+如需手动加载，请调用 [loadEnv](/api/javascript-api/core#loadenv)，将返回的 public 变量合并到 [source.define](/config/source/define)：
 
 ```ts
 import { loadEnv, mergeRsbuildConfig } from '@rsbuild/core';
@@ -385,20 +392,25 @@ npx rsbuild --no-env
 
 所有以 `PUBLIC_` 开头的环境变量可以在 client 代码中访问，比如定义了以下变量：
 
-```bash title=".env"
+```bash filename=".env"
 PUBLIC_NAME=jack
 PASSWORD=123
 ```
 
 在 client 代码中，你可以通过 `import.meta.env.PUBLIC_*` 或 `process.env.PUBLIC_*` 访问这些环境变量，Rsbuild 会匹配标识符替换为相应的值。
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 console.log(import.meta.env.PUBLIC_NAME); // -> 'jack'
 console.log(import.meta.env.PASSWORD); // -> undefined
 
 console.log(process.env.PUBLIC_NAME); // -> 'jack'
-console.log(process.env.PASSWORD); // -> undefined
+console.log(process.env.PASSWORD); // ReferenceError: process is not defined
 ```
+
+`PASSWORD` 不是 public 变量，因此不会暴露给 client 代码：
+
+- `import.meta.env.PASSWORD` 返回 `undefined`，因为生成的环境变量对象中没有 `PASSWORD` 属性。
+- `process.env.PASSWORD` 不会被替换。Rsbuild 不提供全局 `process` 对象，因此在浏览器中访问它可能抛出 `ReferenceError`。
 
 :::tip
 
@@ -414,7 +426,7 @@ public 变量会替换 client 代码中的标识符，替换范围包含：
 - JavaScript 文件，以及能转换为 JavaScript 代码的文件，比如 `.js`，`.ts`，`.tsx` 等。
 - HTML 模板文件，比如：
 
-```xml title="template.html"
+```xml filename="template.html"
 <div><%= process.env.PUBLIC_NAME %></div>
 ```
 
@@ -428,7 +440,7 @@ Rsbuild 提供了 [loadEnv](/api/javascript-api/core#loadenv) 方法，可以把
 
 比如将一个 Create React App 项目迁移到 Rsbuild 时，你可以通过以下方式来读取 `REACT_APP_` 开头的环境变量，并通过 [source.define](/config/source/define) 配置项注入：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, loadEnv } from '@rsbuild/core';
 
 const { publicVars } = loadEnv({ prefixes: ['REACT_APP_'] });
@@ -474,19 +486,20 @@ export default {
 
 ### 标识符匹配
 
-需要注意的是，`source.define` 只能匹配完整的全局标识符，你可以将它理解为一个文本替换的过程。
+`source.define` 会在构建时替换表达式。对于 `process.env.NODE_ENV` 这样的键：
 
-如果代码里的标识符与 `define` 里定义的 key 不是完全相同的，Rsbuild 将无法替换它。
+- 支持点号访问、使用固定属性名的方括号访问，以及可选链。
+- 通过解构读取属性，或先将 `process.env` 赋给其他变量再访问属性，都不会触发替换。
 
 ```js
 // Good
 console.log(process.env.NODE_ENV); // 'production'
 
-// Bad
-console.log(process.env['NODE_ENV']); // process is not defined!
+// Good: a statically known property name
+console.log(process.env['NODE_ENV']); // 'production'
 
-// Bad
-console.log(process.env?.NODE_ENV); // process is not defined!
+// Good: optional property access
+console.log(process.env?.NODE_ENV); // 'production'
 
 // Bad
 const { NODE_ENV } = process.env;
@@ -522,25 +535,13 @@ export default {
 
 ### Public 变量
 
-当你在 TypeScript 代码中访问 Public 环境变量时，TypeScript 可能会提示该变量缺少类型定义，此时你需要添加相应的类型声明。
-
-比如你引用了一个 `PUBLIC_FOO` 变量，在 TypeScript 文件中会出现如下提示：
-
-```
-TS2304: Cannot find name 'PUBLIC_FOO'.
-```
-
-此时，你可以在项目中创建 `src/env.d.ts` 文件，并添加以下内容：
-
-```ts title="src/env.d.ts"
-declare const PUBLIC_FOO: string;
-```
+Public 环境变量的类型声明方式取决于访问方式：使用 `import.meta.env` 时扩展 `ImportMetaEnv`，使用 `process.env` 时扩展 `NodeJS.ProcessEnv`。具体示例见下文。
 
 ### import.meta.env
 
 Rsbuild 通过 [预设类型](/guide/basic/typescript#preset-types) 为 `import.meta.env` 提供了默认的 TypeScript 类型定义。你可以在 `tsconfig.json` 中添加：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -552,7 +553,7 @@ Rsbuild 通过 [预设类型](/guide/basic/typescript#preset-types) 为 `import.
 
 如果你自定义了以 `import.meta.env` 开头的环境变量，可以通过扩展 `ImportMetaEnv` interface 来实现：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 interface ImportMetaEnv {
   // import.meta.env.PUBLIC_FOO
   readonly PUBLIC_FOO: string;
@@ -569,7 +570,7 @@ interface ImportMeta {
 
 你可以在 `src/env.d.ts` 文件中添加以下代码。请确保已经在 `tsconfig.json` 中引入了 [Rsbuild 预设类型](/guide/basic/typescript#preset-types)。
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 interface RsbuildTypeOptions {
   strictImportMetaEnv: true;
 }
@@ -585,7 +586,7 @@ import { PackageManagerTabs } from '@theme';
 
 然后扩展 `process.env` 的类型：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare namespace NodeJS {
   interface ProcessEnv {
     // process.env.PUBLIC_FOO
@@ -600,7 +601,7 @@ declare namespace NodeJS {
 
 例如通过将 `import.meta.env.LANGUAGE` 替换为具体值来实现针对不同语言的产物进行差异化构建：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     define: {

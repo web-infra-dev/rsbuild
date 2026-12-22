@@ -17,7 +17,7 @@ By default, Rsbuild uses HMR as the preferred method to update modules. If HMR i
 
 To disable live reload, set both `dev.hmr` and `dev.liveReload` to `false`. Then, no WebSocket requests will be made to the dev server on the page, and the page will not automatically refresh when files change.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     hmr: false,
@@ -37,7 +37,7 @@ By default, Rsbuild triggers a full page reload when the HTML template changes.
 
 When `liveReload` is an object, set `liveReload.html` to `false` to prevent a full page reload when the HTML template changes:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     liveReload: {

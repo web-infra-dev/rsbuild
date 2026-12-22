@@ -22,14 +22,14 @@ type Environments = {
 
 `EnvironmentConfig` is a subset of the Rsbuild configuration, supporting most options.
 
-Since multiple environments share the same server instance, the following options are currently not supported in `EnvironmentConfig`:
+The following options can only be configured globally, not inside `environments`:
 
 - `root`
 - `mode`
 - `logLevel`
 - `customLogger`
 - `environments`
-- `server.*`
+- `server.*` (except [server.publicDir](/config/server/public-dir#multiple-environments) and [server.serveAssets](/config/server/serve-assets#multiple-environments))
 - `dev.watchFiles`
 - `dev.cliShortcuts`
 
@@ -37,7 +37,7 @@ Since multiple environments share the same server instance, the following option
 
 Configure Rsbuild configuration for `web` (client) and `node` (SSR) environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   // Shared configuration for all environments
   resolve: {
@@ -55,6 +55,9 @@ export default {
       },
       output: {
         target: 'web',
+        distPath: {
+          root: 'dist/client',
+        },
       },
       resolve: {
         alias: {
@@ -96,6 +99,9 @@ const webConfig = {
   },
   output: {
     target: 'web',
+    distPath: {
+      root: 'dist/client',
+    },
   },
   resolve: {
     alias: {
@@ -134,7 +140,7 @@ const nodeConfig = {
 
 Since environment names are used in directory names and object property names, we recommend using only letters, numbers, `-`, `_`, and `$`. When other characters are used, Rsbuild will show a warning.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     someName: {}, // ✅

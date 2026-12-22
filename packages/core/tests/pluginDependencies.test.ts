@@ -2,6 +2,19 @@ import type { RsbuildPlugin } from '../src';
 import { sortPluginsByDependencies } from '../src/pluginManager';
 
 describe('sort plugins by dependency order', () => {
+  it('should group same-name plugins without dependencies', () => {
+    const setup = () => {};
+    const first = { instance: { name: 'a', setup }, environment: 'web' };
+    const second = { instance: { name: 'b', setup }, environment: 'web' };
+    const third = { instance: { name: 'a', setup }, environment: 'node' };
+
+    expect(sortPluginsByDependencies([first, second, third])).toEqual([
+      first,
+      third,
+      second,
+    ]);
+  });
+
   it('should sort plugins with dependencies correctly', () => {
     const cases = [
       { name: '1' },
@@ -142,42 +155,43 @@ describe('sort plugins by dependency order', () => {
   });
 
   it('should handle multiple plugins with same name in different environments', () => {
+    const setup = () => {};
     const cases = [
       {
-        instance: { name: 'plugin-b', pre: ['plugin-a'] },
+        instance: { name: 'plugin-b', pre: ['plugin-a'], setup },
         environment: 'web',
       },
       {
-        instance: { name: 'plugin-c', pre: ['plugin-a'] },
+        instance: { name: 'plugin-c', pre: ['plugin-a'], setup },
         environment: 'node',
       },
       {
-        instance: { name: 'plugin-a' },
+        instance: { name: 'plugin-a', setup },
         environment: 'web',
       },
       {
-        instance: { name: 'plugin-a' },
+        instance: { name: 'plugin-a', setup },
         environment: 'node',
       },
     ];
 
-    const result = sortPluginsByDependencies(cases as any[]);
+    const result = sortPluginsByDependencies(cases);
 
     expect(result).toEqual([
       {
-        instance: { name: 'plugin-a' },
+        instance: { name: 'plugin-a', setup },
         environment: 'web',
       },
       {
-        instance: { name: 'plugin-a' },
+        instance: { name: 'plugin-a', setup },
         environment: 'node',
       },
       {
-        instance: { name: 'plugin-b', pre: ['plugin-a'] },
+        instance: { name: 'plugin-b', pre: ['plugin-a'], setup },
         environment: 'web',
       },
       {
-        instance: { name: 'plugin-c', pre: ['plugin-a'] },
+        instance: { name: 'plugin-c', pre: ['plugin-a'], setup },
         environment: 'node',
       },
     ]);

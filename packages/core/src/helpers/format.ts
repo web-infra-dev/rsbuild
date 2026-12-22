@@ -1,11 +1,16 @@
-import { builtinModules } from 'node:module';
-import { sep } from 'node:path';
+import { isBuiltin } from 'node:module';
+import { resolve, sep } from 'node:path';
 import { stripVTControlCharacters as stripAnsi } from 'node:util';
 import type { StatsError } from '@rspack/core';
 import { color } from 'rslog';
 import { LAZY_COMPILATION_IDENTIFIER } from '../constants';
 import { isVerbose, type Logger } from '../logger';
 import { removeLoaderChainDelimiter } from './stats';
+
+function formatDiagnosticPath(filePath: string, root: string): string {
+  // Avoid long chains of parent directories, e.g. paths to pnpm's global store.
+  return /^(\.\.[\\/]){4}/.test(filePath) ? resolve(root, filePath) : filePath;
+}
 
 const formatFileName = (fileName: string, stats: StatsError, root: string) => {
   // File name may be empty when the error is not related to a file.
@@ -17,7 +22,7 @@ const formatFileName = (fileName: string, stats: StatsError, root: string) => {
   // Handle data-uri virtual modules
   const DATA_URI_PREFIX = 'data:text/javascript,';
   if (fileName.startsWith(DATA_URI_PREFIX)) {
-    let snippet = fileName.replace(DATA_URI_PREFIX, '');
+    let snippet = fileName.slice(DATA_URI_PREFIX.length);
     if (snippet.length > 30) {
       snippet = `${snippet.slice(0, 30)}...`;
     }
@@ -29,7 +34,9 @@ const formatFileName = (fileName: string, stats: StatsError, root: string) => {
   // "/Users/path/to/project/src/App.jsx" → "./src/App.jsx"
   const prefix = root + sep;
   if (fileName.startsWith(prefix)) {
-    fileName = fileName.replace(prefix, `.${sep}`);
+    fileName = `.${sep}${fileName.slice(prefix.length)}`;
+  } else {
+    fileName = formatDiagnosticPath(fileName, root);
   }
 
   if (/:\d+:\d+/.test(fileName)) {
@@ -60,13 +67,11 @@ function resolveFileName(stats: StatsError, logger: Logger) {
   // `moduleIdentifier` is the absolute path with inline loaders
   // e.g. "builtin:react-refresh-loader!/Users/x/src/App.jsx"
   if (stats.moduleIdentifier) {
-    const regex = /(?:!|^)([^!]+)$/;
-    const matched = stats.moduleIdentifier.match(regex);
-    if (matched) {
-      const fileName = matched.pop();
-      if (fileName) {
-        return removeLoaderChainDelimiter(fileName, logger);
-      }
+    const fileName = stats.moduleIdentifier.slice(
+      stats.moduleIdentifier.lastIndexOf('!') + 1,
+    );
+    if (fileName) {
+      return removeLoaderChainDelimiter(fileName, logger);
     }
   }
 
@@ -85,6 +90,7 @@ function resolveFileName(stats: StatsError, logger: Logger) {
 function formatModuleTrace(
   stats: StatsError,
   errorFile: string,
+  root: string,
   level: 'error' | 'warning',
   logger: Logger,
 ) {
@@ -114,7 +120,7 @@ function formatModuleTrace(
   }
 
   // Current moduleTrace is usually error -> entry, so reverse to entry -> error.
-  let trace = moduleNames.slice().reverse();
+  let trace = moduleNames.toReversed();
   const MAX = 4;
 
   // Truncate long traces in non-verbose mode
@@ -129,7 +135,7 @@ function formatModuleTrace(
   }
 
   return color.dim(
-    `Import traces (entry → ${level}):\n  ${trace.join('\n  ')} ${color.bold(color.red('×'))}`,
+    `Import traces (entry → ${level}):\n  ${trace.map((name) => formatDiagnosticPath(name, root)).join('\n  ')} ${color.bold(color.red('×'))}`,
   );
 }
 
@@ -149,41 +155,52 @@ function hintUnknownFiles(message: string): string {
   const recommendPlugins = [
     {
       test: /File: .+\.s(c|a)ss/,
-      hint: createPluginHint('sass', 'Sass'),
+      name: 'sass',
+      keyword: 'Sass',
     },
     {
       test: /File: .+\.less/,
-      hint: createPluginHint('less', 'Less'),
+      name: 'less',
+      keyword: 'Less',
     },
     {
       test: /File: .+\.styl(us)?/,
-      hint: createPluginHint('stylus', 'Stylus'),
+      name: 'stylus',
+      keyword: 'Stylus',
     },
     {
       test: /File: .+\.vue?/,
-      hint: createPluginHint('vue', 'Vue'),
+      name: 'vue',
+      keyword: 'Vue',
     },
     {
       test: /File: .+\.svelte?/,
-      hint: createPluginHint('svelte', 'Svelte'),
+      name: 'svelte',
+      keyword: 'Svelte',
     },
     {
       test: /File: .+\.mdx/,
-      hint: createPluginHint('mdx', 'MDX'),
+      name: 'mdx',
+      keyword: 'MDX',
     },
     {
       test: /File: .+\.toml/,
-      hint: createPluginHint('toml', 'TOML'),
+      name: 'toml',
+      keyword: 'TOML',
     },
     {
       test: /File: .+\.yaml/,
-      hint: createPluginHint('yaml', 'YAML'),
+      name: 'yaml',
+      keyword: 'YAML',
     },
   ];
 
   for (const plugin of recommendPlugins) {
     if (plugin.test.test(message)) {
-      return message.replace(hint, plugin.hint);
+      return message.replace(
+        hint,
+        createPluginHint(plugin.name, plugin.keyword),
+      );
     }
   }
 
@@ -191,9 +208,7 @@ function hintUnknownFiles(message: string): string {
 }
 
 const hintAssetsConflict = (message: string): string => {
-  const hint = 'Multiple assets emit different content to the same filename';
-
-  if (message.indexOf(hint) === -1) {
+  if (!message.includes('produce different content for the same output file')) {
     return message;
   }
 
@@ -235,7 +250,7 @@ const hintNodePolyfill = (message: string): string => {
 
   const moduleName = matchArray[1];
 
-  if (moduleName && builtinModules.includes(moduleName)) {
+  if (moduleName && isBuiltin(moduleName)) {
     return getTips(moduleName);
   }
 
@@ -265,7 +280,7 @@ export function formatStatsError(
 
   // display module trace for errors
   if (level === 'error' || isVerbose(logger)) {
-    const moduleTrace = formatModuleTrace(stats, fileName, level, logger);
+    const moduleTrace = formatModuleTrace(stats, fileName, root, level, logger);
     if (moduleTrace) {
       message += moduleTrace;
     }

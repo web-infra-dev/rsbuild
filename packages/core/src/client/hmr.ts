@@ -11,6 +11,7 @@ import type {
   NormalizedClientConfig,
   WebSocketUrlResolver,
 } from '../types';
+import { resolveLocation } from './location';
 import { logger } from './log';
 
 let createOverlay: undefined | ((title: string, content: string) => void);
@@ -46,9 +47,15 @@ const formatErrorLikeMessage = (error: unknown): string | undefined => {
 };
 
 // Install a patched `module.hot.on` that records per-module listeners and
-// removes them from the global map when the module is disposed.
-function setupCustomHMRListeners(customListenersMap: CustomListenersMap): void {
+// removes them from the global map when the module is disposed,
+// and a `module.hot.send` that sends custom events to the server.
+function setupCustomHMR(
+  customListenersMap: CustomListenersMap,
+  send: (event: string, data?: unknown) => void,
+): void {
   RSPACK_INTERCEPT_MODULE_EXECUTION.push(({ module }) => {
+    module.hot.send = send;
+
     const newListeners: CustomListenersMap = new Map();
 
     const addToMap = (
@@ -101,7 +108,7 @@ export function init(
 ): void {
   logger.level = logLevel;
 
-  const queuedMessages: ClientMessage[] = [];
+  const queuedMessages: string[] = [];
   // Ids of the runtime errors sent to the server
   const clientErrors: { id: string; message?: string }[] = [];
 
@@ -113,7 +120,7 @@ export function init(
   const base = serverBase.endsWith('/') ? serverBase : `${serverBase}/`;
 
   function formatURL(fallback?: boolean) {
-    const { location } = self;
+    const location = resolveLocation(self.location);
     const hostname = (fallback ? serverHost : config.host) || location.hostname;
     const port = (fallback ? serverPort : config.port) || location.port;
     const protocol =
@@ -142,10 +149,13 @@ export function init(
 
   function clearBuildErrors() {
     // Clean up outdated compile errors
-    if (console.clear && hasBuildErrors) {
-      console.clear();
+    if (hasBuildErrors) {
+      console.clear?.();
+      hasBuildErrors = false;
+      // Another environment can recover without changing this client's hash.
+      clearOverlay?.();
+      renderClientErrors();
     }
-    hasBuildErrors = false;
   }
 
   // Successful compilation.
@@ -173,7 +183,9 @@ export function init(
 
   // Compilation with errors (e.g. syntax error or missing modules).
   function handleErrors({ text, html }: ServerMessageErrors['data']) {
-    clearBuildErrors();
+    if (hasBuildErrors) {
+      console.clear?.();
+    }
     hasBuildErrors = true;
 
     // Also log them to the console.
@@ -199,24 +211,28 @@ export function init(
     id,
     message,
   }: ServerMessageResolvedClientError['data']): void {
-    // If build failed, do not render client errors on overlay
+    const clientError = clientErrors.find((item) => item.id === id);
+    // Ignore responses for errors cleared by a newer compilation.
+    if (!clientError) {
+      return;
+    }
+    // Keep errors from early updates until full-build diagnostics allow displaying them.
+    clientError.message = message;
+    renderClientErrors();
+  }
+
+  function renderClientErrors() {
     if (!createOverlay || hasBuildErrors) {
       return;
     }
 
-    for (const item of clientErrors) {
-      if (item.id === id) {
-        item.message = message;
-      }
+    const message = clientErrors
+      .map((item) => item.message)
+      .filter(Boolean)
+      .join('\n\n');
+    if (message) {
+      createOverlay('Runtime errors', message);
     }
-
-    createOverlay(
-      'Runtime errors',
-      clientErrors
-        .map((item) => item.message)
-        .filter(Boolean)
-        .join('\n\n'),
-    );
   }
 
   // BUILD_HASH is replaced with import.meta.rspackHash when the client is prebuilt,
@@ -278,9 +294,18 @@ export function init(
   let pingIntervalId: ReturnType<typeof setInterval>;
 
   const isSocketReady = () => socket && socket.readyState === socket.OPEN;
-  const socketSend = (data: ClientMessage) => {
+  const socketSend = (message: string) => {
     if (isSocketReady()) {
-      socket!.send(JSON.stringify(data));
+      socket!.send(message);
+    }
+  };
+  // Queue messages sent before the socket is ready
+  const sendOrQueue = (data: ClientMessage) => {
+    const message = JSON.stringify(data);
+    if (isSocketReady()) {
+      socketSend(message);
+    } else {
+      queuedMessages.push(message);
     }
   };
 
@@ -294,7 +319,7 @@ export function init(
     // To prevent WebSocket timeouts caused by proxies (e.g., nginx, docker),
     // send a periodic ping message to keep the connection alive.
     pingIntervalId = setInterval(() => {
-      socketSend({ type: 'ping' });
+      socketSend(JSON.stringify({ type: 'ping' }));
     }, 30000);
 
     if (queuedMessages.length) {
@@ -304,15 +329,23 @@ export function init(
   }
 
   function onMessage(e: MessageEvent<string>) {
-    const message: ServerMessage = JSON.parse(e.data);
+    const message = JSON.parse(e.data) as ServerMessage;
 
     switch (message.type) {
       case 'hash':
+      case 'early-update':
         // Update the last compilation hash
         lastHash = message.data;
 
-        if (clearOverlay && shouldUpdate()) {
-          clearOverlay();
+        if (shouldUpdate()) {
+          clientErrors.length = 0;
+          if (!hasBuildErrors) {
+            clearOverlay?.();
+          }
+        }
+        if (message.type === 'early-update') {
+          // Apply web updates without clearing errors from the last full build.
+          tryApplyUpdates();
         }
         break;
       case 'ok':
@@ -395,12 +428,7 @@ export function init(
     };
 
     clientErrors.push({ id });
-
-    if (isSocketReady()) {
-      socketSend(messageInfo);
-    } else {
-      queuedMessages.push(messageInfo);
-    }
+    sendOrQueue(messageInfo);
   }
 
   function onUnhandledRejection({ reason }: PromiseRejectionEvent) {
@@ -452,7 +480,7 @@ export function init(
   }
 
   function fullReload(data?: ServerMessageFullReload['data']) {
-    if (!liveReload) {
+    if (!liveReload || typeof document === 'undefined') {
       return;
     }
 
@@ -482,7 +510,9 @@ export function init(
   }
 
   if (import.meta.webpackHot) {
-    setupCustomHMRListeners(customListenersMap);
+    setupCustomHMR(customListenersMap, (event, data) => {
+      sendOrQueue({ type: 'custom', event, data });
+    });
   }
 
   connect();

@@ -65,6 +65,7 @@ function resolveDefaultPreset(
 
 function resolvePerPackagePreset(): Rspack.OptimizationSplitChunksOptions {
   return {
+    chunks: 'all',
     minSize: 0,
     maxInitialRequests: Number.POSITIVE_INFINITY,
     cacheGroups: {
@@ -252,7 +253,9 @@ function getSplitChunksByPreset(
     case 'none':
       return {};
     default:
-      throw new Error(`[rsbuild] Unknown splitChunks preset: ${preset}`);
+      throw new Error(
+        `[rsbuild] Unknown splitChunks preset: ${String(preset)}`,
+      );
   }
 }
 
@@ -263,7 +266,7 @@ export const pluginSplitChunks = (): RsbuildPlugin => ({
       const { config } = environment;
       const { splitChunks } = config;
 
-      // Web Workers do not support dynamic imports; dynamicImportMode needs to be set to 'eager'
+      // Bundle dynamic imports eagerly by default to avoid creating async worker chunks.
       if (isWebWorker) {
         chain.module.parser.merge({
           javascript: {
@@ -272,8 +275,24 @@ export const pluginSplitChunks = (): RsbuildPlugin => ({
         });
       }
 
-      if (isServer || isWebWorker) {
-        // Disable split chunks by default for server and worker builds
+      if (isServer) {
+        if (splitChunks === false) {
+          chain.optimization.splitChunks(false);
+        } else {
+          const { preset = 'none', ...rest } = splitChunks;
+          chain.optimization.splitChunks({
+            // Split initial chunks only for multi-entry builds to extract shared modules.
+            chunks: Object.keys(environment.entry).length > 1 ? 'all' : 'async',
+            minSize: 0,
+            ...getSplitChunksByPreset(config, preset),
+            ...rest,
+          });
+        }
+        return;
+      }
+
+      if (isWebWorker) {
+        // Disable automatic splitting for workers unless explicitly configured.
         if (splitChunks === false || Object.keys(splitChunks).length === 0) {
           chain.optimization.splitChunks(false);
         } else {

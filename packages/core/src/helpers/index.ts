@@ -6,9 +6,11 @@ import type {
   FilenameHash,
   NormalizedConfig,
   NormalizedEnvironmentConfig,
+  OutputConfig,
   RsbuildTarget,
   Rspack,
 } from '../types';
+import { cachedImport } from './cachedImport';
 
 export { require } from './vendors';
 
@@ -18,6 +20,9 @@ export const getNodeEnv = (): string => process.env.NODE_ENV || '';
 export const setNodeEnv = (env: string): void => {
   process.env.NODE_ENV = env;
 };
+
+export const isCI = (): boolean =>
+  Boolean(process.env.CI) && process.env.CI !== 'false';
 
 export const isFunction = (func: unknown): func is (...args: any[]) => any =>
   typeof func === 'function';
@@ -30,8 +35,15 @@ const objectPrototype = Object.prototype;
 const getProto = Object.getPrototypeOf;
 
 export const isPlainObject = (obj: unknown): obj is Record<string, any> => {
+  if (obj === null || typeof obj !== 'object') {
+    return false;
+  }
+
+  const proto = getProto(obj);
+
+  // Object.prototype from another realm also has a null prototype.
   return (
-    obj !== null && typeof obj === 'object' && getProto(obj) === objectPrototype
+    proto === null || proto === objectPrototype || getProto(proto) === null
   );
 };
 
@@ -51,9 +63,14 @@ export const cloneDeep = <T>(value: T): T => {
   });
 };
 
+export const normalizeCopyOptions = (
+  copy: NonNullable<OutputConfig['copy']>,
+): Rspack.CopyRspackPluginOptions =>
+  Array.isArray(copy) ? { patterns: copy } : copy;
+
 const DEFAULT_FILENAME_HASH = 'contenthash:10';
 
-const normalizeFilenameHash = (
+export const normalizeFilenameHash = (
   filenameHash: FilenameHash,
 ): {
   enable: boolean | 'always';
@@ -113,39 +130,31 @@ export function getFilename(
   isServer?: boolean,
 ) {
   const { filename, filenameHash } = config.output;
-  const hashConfig = normalizeFilenameHash(filenameHash);
-  const hashTemplate = `[${hashConfig.format}]`;
-
-  const getHash = () => (hashConfig.enable !== false ? `.${hashTemplate}` : '');
-
-  const getJsCssHash = (flag?: boolean) => {
-    if (
-      hashConfig.enable === 'always' ||
-      (hashConfig.enable === true && flag)
-    ) {
-      return `.${hashTemplate}`;
-    }
-    return '';
+  const getHash = (useHash?: boolean) => {
+    const { enable, format } = normalizeFilenameHash(filenameHash);
+    return enable === 'always' || (enable && useHash) ? `.[${format}]` : '';
   };
 
   switch (type) {
     case 'js':
-      return filename.js ?? `[name]${getJsCssHash(isProd && !isServer)}.js`;
+      return filename.js ?? `[name]${getHash(isProd && !isServer)}.js`;
     case 'css':
-      return filename.css ?? `[name]${getJsCssHash(isProd)}.css`;
+      return filename.css ?? `[name]${getHash(isProd)}.css`;
     case 'svg':
-      return filename.svg ?? `[name]${getHash()}.svg`;
+      return filename.svg ?? `[name]${getHash(true)}.svg`;
     case 'font':
-      return filename.font ?? `[name]${getHash()}[ext]`;
+      return filename.font ?? `[name]${getHash(true)}[ext]`;
     case 'image':
-      return filename.image ?? `[name]${getHash()}[ext]`;
+      return filename.image ?? `[name]${getHash(true)}[ext]`;
     case 'media':
-      return filename.media ?? `[name]${getHash()}[ext]`;
+      return filename.media ?? `[name]${getHash(true)}[ext]`;
     case 'assets':
-      return filename.assets ?? `[name]${getHash()}[ext]`;
-    case 'wasm': {
-      return filename.wasm ?? `${hashTemplate}.module.wasm`;
-    }
+      return filename.assets ?? `[name]${getHash(true)}[ext]`;
+    case 'wasm':
+      return (
+        filename.wasm ??
+        `[${normalizeFilenameHash(filenameHash).format}].module.wasm`
+      );
     case 'html':
       if (filename.html) {
         return filename.html;
@@ -216,13 +225,16 @@ export const prettyTime = (seconds: number): string => {
     return format(seconds.toFixed(digits), 's');
   }
 
-  if (seconds < 60) {
-    return format(seconds.toFixed(1), 's');
+  // Round first so that values like 119.96 are not printed as "1m 60.0s"
+  const roundedSeconds = Math.round(seconds * 10) / 10;
+
+  if (roundedSeconds < 60) {
+    return format(roundedSeconds.toFixed(1), 's');
   }
 
-  const minutes = Math.floor(seconds / 60);
+  const minutes = Math.floor(roundedSeconds / 60);
   const minutesLabel = format(minutes.toFixed(0), 'm');
-  const remainingSeconds = seconds % 60;
+  const remainingSeconds = roundedSeconds % 60;
 
   if (remainingSeconds === 0) {
     return minutesLabel;
@@ -241,13 +253,14 @@ export const prettyTime = (seconds: number): string => {
  */
 export const isTTY = (type: 'stdin' | 'stdout' = 'stdout'): boolean => {
   return (
-    (type === 'stdin' ? process.stdin.isTTY : process.stdout.isTTY) &&
-    !process.env.CI
+    (type === 'stdin' ? process.stdin.isTTY : process.stdout.isTTY) && !isCI()
   );
 };
 
+const getCrypto = cachedImport(() => import('node:crypto'));
+
 export async function hash(data: string): Promise<string> {
-  const crypto = await import('node:crypto');
+  const crypto = await getCrypto();
   // Available in Node.js v20.12.0
   // faster than `crypto.createHash()` when hashing a smaller amount of data (<= 5MB)
   if (crypto.hash) {

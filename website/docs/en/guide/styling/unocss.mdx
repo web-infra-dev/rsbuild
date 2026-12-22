@@ -1,5 +1,5 @@
 ---
-description: 'UnoCSS is the instant atomic CSS engine, which is designed to be flexible and extensible.'
+description: 'Integrate UnoCSS with Rsbuild through PostCSS, configure content scanning and presets, and import generated utilities.'
 ---
 
 # UnoCSS
@@ -20,7 +20,7 @@ import { PackageManagerTabs } from '@theme';
 
 You can register the `unocss` PostCSS plugin through [postcss.config.mjs](https://github.com/webpack/postcss-loader#config) or [tools.postcss](/config/tools/postcss).
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 import UnoCSS from '@unocss/postcss';
 
 export default {
@@ -34,14 +34,14 @@ Rsbuild uses [Lightning CSS](/guide/styling/css-usage#lightning-css) to add vend
 
 Create a `uno.config.ts` file in the root directory of your project and add the following content:
 
-```js title="uno.config.ts"
-import { defineConfig, presetUno } from 'unocss';
+```js filename="uno.config.ts"
+import { defineConfig, presetWind3 } from 'unocss';
 
 export default defineConfig({
   content: {
     filesystem: ['./src/**/*.{html,js,ts,jsx,tsx}'],
   },
-  presets: [presetUno()],
+  presets: [presetWind3()],
 });
 ```
 
@@ -51,9 +51,9 @@ The above configuration is for reference only and can be modified to suit the ne
 
 ## Importing CSS
 
-Add the `@unocss` directives in your CSS entry file:
+Add the `@unocss` directives in your CSS file and import that file from your JavaScript entry (for example, `import './main.css'`):
 
-```css title="main.css"
+```css filename="main.css"
 @unocss preflights;
 @unocss default;
 ```

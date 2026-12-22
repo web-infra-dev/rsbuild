@@ -1,15 +1,18 @@
 import { readFileSync } from 'node:fs';
 import path, { join } from 'node:path';
-import { type Build, expect, mapSourceMapPositions, test } from '@e2e/helper';
-import { findFile, getFileContent } from '@rstackjs/test-utils';
+import {
+  type Build,
+  expect,
+  getGeneratedPosition,
+  mapSourceMapPositions,
+  test,
+} from '@e2e/helper';
+import { findFile, findFiles, getFileContent } from '@rstackjs/test-utils';
 import type { Rspack } from '@rsbuild/core';
 
 const cwd = import.meta.dirname;
 
-async function testSourceMapType(
-  devtool: Rspack.Configuration['devtool'],
-  build: Build,
-) {
+async function testSourceMapType(devtool: Rspack.DevToolValue, build: Build) {
   const rsbuild = await build({
     config: {
       output: {
@@ -35,18 +38,9 @@ async function testSourceMapType(
   const outputCode = getFileContent(files, 'index.js');
   const sourceMap = getFileContent(files, 'index.js.map');
 
-  const AppContentIndex = outputCode.indexOf('Hello Rsbuild!');
-  const indexContentIndex = outputCode.indexOf('window.test');
-
   const positions = await mapSourceMapPositions(sourceMap, [
-    {
-      line: 1,
-      column: AppContentIndex,
-    },
-    {
-      line: 1,
-      column: indexContentIndex,
-    },
+    getGeneratedPosition(outputCode, 'Hello Rsbuild!'),
+    getGeneratedPosition(outputCode, 'window.test'),
   ]);
 
   expect(positions).toEqual([
@@ -65,12 +59,12 @@ async function testSourceMapType(
   ]);
 }
 
-const productionDevtools: Rspack.Configuration['devtool'][] = [
+const productionDevtools = [
   'source-map',
   'nosources-source-map',
   'hidden-nosources-source-map',
   'hidden-source-map',
-];
+] as const;
 
 for (const devtool of productionDevtools) {
   test(`should generate correct "${devtool}" source map in build`, async ({
@@ -87,12 +81,8 @@ test('should not generate source map by default in build', async ({
 
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
-  const jsMapPaths = Object.keys(files).filter((files) =>
-    files.endsWith('.js.map'),
-  );
-  const cssMapFiles = Object.keys(files).filter((files) =>
-    files.endsWith('.css.map'),
-  );
+  const jsMapPaths = findFiles(files, '.js.map');
+  const cssMapFiles = findFiles(files, '.css.map');
   expect(jsMapPaths.length).toEqual(0);
   expect(cssMapFiles.length).toEqual(0);
 });
@@ -102,6 +92,8 @@ test('should generate source map if `output.sourceMap` is true', async ({
 }) => {
   const rsbuild = await build({
     config: {
+      // TODO: Re-enable build cache when enabling CSS source maps invalidates cached modules.
+      performance: { buildCache: false },
       output: {
         sourceMap: true,
       },
@@ -110,12 +102,8 @@ test('should generate source map if `output.sourceMap` is true', async ({
 
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
-  const jsMapPaths = Object.keys(files).filter((files) =>
-    files.endsWith('.js.map'),
-  );
-  const cssMapFiles = Object.keys(files).filter((files) =>
-    files.endsWith('.css.map'),
-  );
+  const jsMapPaths = findFiles(files, '.js.map');
+  const cssMapFiles = findFiles(files, '.css.map');
   expect(jsMapPaths.length).toBeGreaterThan(0);
   expect(cssMapFiles.length).toBeGreaterThan(0);
 });
@@ -133,12 +121,8 @@ test('should not generate source map if `output.sourceMap` is false', async ({
 
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
-  const jsMapPaths = Object.keys(files).filter((files) =>
-    files.endsWith('.js.map'),
-  );
-  const cssMapFiles = Object.keys(files).filter((files) =>
-    files.endsWith('.css.map'),
-  );
+  const jsMapPaths = findFiles(files, '.js.map');
+  const cssMapFiles = findFiles(files, '.css.map');
   expect(jsMapPaths.length).toEqual(0);
   expect(cssMapFiles.length).toEqual(0);
 });
@@ -147,7 +131,9 @@ test('should generate source map correctly in dev', async ({ dev }) => {
   const rsbuild = await dev();
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
-  const jsMap = JSON.parse(getFileContent(files, '.js.map'));
+  const jsMap = JSON.parse(
+    getFileContent(files, '.js.map'),
+  ) as Rspack.RawSourceMap;
   expect(jsMap.sources.length).toBeGreaterThan(1);
   expect(jsMap.file).toEqual('static/js/index.js');
   expect(jsMap.sourcesContent).toContain(
@@ -159,9 +145,78 @@ test('should generate source map correctly in dev', async ({ dev }) => {
   expect(jsMap.mappings).not.toBeUndefined();
 });
 
+test.for(['dev', 'build'] as const)(
+  'should generate only JS source maps with built-in CSS in %s',
+  async (mode, { devOnly, build }) => {
+    const rsbuild =
+      mode === 'dev'
+        ? await devOnly({ config: { css: true } })
+        : await build({
+            config: {
+              css: true,
+              output: {
+                sourceMap: { js: 'source-map', css: false },
+              },
+            },
+          });
+
+    const files = rsbuild.getDistFiles({ sourceMaps: true });
+    expect(findFiles(files, '.js.map').length).toBeGreaterThan(0);
+    expect(getFileContent(files, '.js')).toContain('sourceMappingURL=');
+    expect(findFiles(files, '.css.map')).toHaveLength(0);
+    expect(getFileContent(files, '.css')).not.toContain('sourceMappingURL=');
+  },
+);
+
+test('should emit CSS source maps when JS uses eval-source-map', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      css: true,
+      performance: { buildCache: false },
+      output: {
+        filenameHash: false,
+        sourceMap: { js: 'eval-source-map', css: true },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  const js = getFileContent(files, 'index.js');
+  expect(js).toContain('eval(');
+  expect(js).toContain('sourceMappingURL=data:');
+  expect(getFileContent(files, 'index.css')).toContain(
+    'sourceMappingURL=index.css.map',
+  );
+  expect(getFileContent(files, 'index.css.map')).toContain('src/index.css');
+});
+
+test('should inline source maps only for JS when injecting styles', async ({
+  buildPreview,
+  page,
+}) => {
+  const rsbuild = await buildPreview({
+    config: {
+      css: { exportType: 'style' },
+      output: {
+        sourceMap: { js: 'inline-source-map', css: false },
+      },
+    },
+  });
+
+  const js = getFileContent(rsbuild.getDistFiles(), '.js');
+  expect(js).toContain('//# sourceMappingURL=data:');
+  const style = page.locator('head style');
+  await expect(style).toContainText('body');
+  await expect(style).not.toContainText('sourceMappingURL=');
+});
+
 test('should generate source maps only for CSS files', async ({ build }) => {
   const rsbuild = await build({
     config: {
+      // TODO: Re-enable build cache when enabling CSS source maps invalidates cached modules.
+      performance: { buildCache: false },
       output: {
         filenameHash: false,
         sourceMap: {
@@ -174,12 +229,8 @@ test('should generate source maps only for CSS files', async ({ build }) => {
 
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
-  const jsMapPaths = Object.keys(files).filter((files) =>
-    files.endsWith('.js.map'),
-  );
-  const cssMapFiles = Object.keys(files).filter((files) =>
-    files.endsWith('.css.map'),
-  );
+  const jsMapPaths = findFiles(files, '.js.map');
+  const cssMapFiles = findFiles(files, '.css.map');
   expect(jsMapPaths.length).toEqual(0);
   expect(cssMapFiles.length).toBeGreaterThan(0);
 

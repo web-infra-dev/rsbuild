@@ -28,7 +28,7 @@ If your project is based on Vue 2, replace `@rsbuild/plugin-vue` with `@rsbuild/
 
 Next, update the npm scripts in the package.json file to Rsbuild's CLI commands.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "serve": "vue-cli-service serve", // [!code --]
@@ -48,7 +48,7 @@ Rsbuild does not integrate ESLint, so it does not provide a command to replace `
 
 Create a Rsbuild configuration file `rsbuild.config.ts` in the same directory as package.json, and add the following content:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
@@ -71,7 +71,7 @@ If your project is based on Vue 2, use `import { pluginVue2 } from '@rsbuild/plu
 
 Vue CLI uses the `public/index.html` file as the default HTML template. In Rsbuild, specify the HTML template through [html.template](/config/html/template):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   html: {
     template: './public/index.html',
@@ -112,6 +112,7 @@ Here is the corresponding Rsbuild configuration for Vue CLI configuration:
 Notes:
 
 - When migrating `configureWebpack`, note that most of the webpack and Rsbuild configs are the same, but there are also some differences or functionalities not implemented in Rsbuild.
+- To migrate `css.extract: false`, set `output.injectStyles: true`. The two options use opposite Boolean values. If you pass an options object to `css.extract`, migrate its plugin options separately.
 - The above table does not cover all configurations of Vue CLI, feel free to add more.
 
 ## Environment variables
@@ -120,7 +121,7 @@ Vue CLI injects environment variables starting with `VUE_APP_` into the client c
 
 To be compatible with Vue CLI's behavior, you can manually call Rsbuild's [loadEnv](/api/javascript-api/core#loadenv) method to read environment variables starting with `VUE_APP_`, and inject them into the client code through the [source.define](/config/source/define) config.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig, loadEnv } from '@rsbuild/core';
 
 const { publicVars } = loadEnv({ prefixes: ['VUE_APP_'] });

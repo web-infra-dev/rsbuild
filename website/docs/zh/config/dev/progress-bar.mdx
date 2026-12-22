@@ -26,7 +26,7 @@ type ProgressBar =
 
 开启进度条：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: true,
@@ -36,7 +36,7 @@ export default {
 
 禁用进度条：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: false,
@@ -46,7 +46,7 @@ export default {
 
 仅在开发模式下开启进度条：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const isDev = process.env.NODE_ENV === 'development';
 
 export default {
@@ -60,7 +60,7 @@ export default {
 
 如果你需要修改进度条左侧显示的文本内容，可以设置 `id` 选项：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     progressBar: {
@@ -72,7 +72,7 @@ export default {
 
 在 [多环境构建](/guide/advanced/environments) 时，可以为不同的 environment 设置不同的进度条 `id`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

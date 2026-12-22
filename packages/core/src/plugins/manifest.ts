@@ -1,11 +1,13 @@
+import type { Chunk, ChunkGroup } from '@rspack/core';
 import type {
   FileDescriptor,
   InternalOptions,
   ManifestPluginOptions,
 } from 'rspack-manifest-plugin';
 import { color, isObject } from '../helpers';
+import { cachedImport } from '../helpers/cachedImport';
 import { getPublicPathFromCompiler } from '../helpers/compiler';
-import { ensureAssetPrefix } from '../helpers/url';
+import { addTrailingSlash, ensureAssetPrefix } from '../helpers/url';
 import { recursiveChunkEntryNames } from '../rspack-plugins/resource-hints/doesChunkBelongToHtml';
 import type {
   EnvironmentContext,
@@ -15,6 +17,11 @@ import type {
   ManifestObjectConfig,
   RsbuildPlugin,
 } from '../types';
+
+const getManifestPlugin = cachedImport(
+  () =>
+    import(/* rspackChunkName: "manifest-plugin" */ 'rspack-manifest-plugin'),
+);
 
 const isCSSPath = (filePath: string) => filePath.endsWith('.css');
 
@@ -30,24 +37,39 @@ const generateManifest =
     entries: Record<string, string[]>,
     { compilation },
   ) => {
+    const rootNames = new Map<ChunkGroup, string>();
     const chunkEntries = new Map<string, FileDescriptor[]>();
+    const filePathByName = new Map<string, string>();
     const licenseMap = new Map<string, string>();
     const publicPath = getPublicPathFromCompiler(compilation);
+    const manifestPublicPath = manifestOptions.prefix
+      ? compilation.getPath(compilation.outputOptions.publicPath || '')
+      : '';
+    const manifestPrefix =
+      manifestPublicPath && manifestPublicPath !== 'auto'
+        ? addTrailingSlash(manifestPublicPath)
+        : '';
     const integrity: Record<string, string> = {};
 
     const allFiles = files.map((file) => {
+      if (!filePathByName.has(file.name)) {
+        filePathByName.set(file.name, file.path);
+      }
+
       if (file.integrity) {
         integrity[file.path] = file.integrity;
       }
 
       if (file.chunk) {
-        const entryNames = recursiveChunkEntryNames(file.chunk);
+        const entryNames = recursiveChunkEntryNames(file.chunk, rootNames);
 
         for (const entryName of entryNames) {
-          chunkEntries.set(entryName, [
-            file,
-            ...(chunkEntries.get(entryName) || []),
-          ]);
+          const chunkFiles = chunkEntries.get(entryName);
+          if (chunkFiles) {
+            chunkFiles.push(file);
+          } else {
+            chunkEntries.set(entryName, [file]);
+          }
         }
       }
 
@@ -58,8 +80,37 @@ const generateManifest =
       return file.path;
     });
 
+    const includedFiles = new Set(allFiles);
+    const entryURLs = new Map<string, string>();
+    const getIncludedEntryURL = (name: string) => {
+      const cached = entryURLs.get(name);
+      if (cached !== undefined) {
+        return cached;
+      }
+      // FileDescriptor.path keeps the literal prefix (e.g. './') for filter matching.
+      if (!includedFiles.has((manifestPrefix + name).replaceAll('\\', '/'))) {
+        return;
+      }
+      const url = manifestOptions.prefix
+        ? ensureAssetPrefix(name, publicPath)
+        : name;
+      entryURLs.set(name, url);
+      return url;
+    };
     const manifestEntries: ManifestData['entries'] = {};
 
+    // An entry can still have HTML after all of its chunks have been inlined.
+    for (const entryName of Object.keys(entries)) {
+      if (
+        !chunkEntries.has(entryName) &&
+        filePathByName.has(htmlPaths[entryName])
+      ) {
+        chunkEntries.set(entryName, []);
+      }
+    }
+
+    // Rspack creates a new set on each read, including for chunks shared by entries.
+    const auxiliaryFilesByChunk = new Map<Chunk, ReadonlySet<string>>();
     for (const [entryName, chunkFiles] of chunkEntries) {
       const assets = new Set<string>();
       const initialJS: string[] = [];
@@ -73,9 +124,10 @@ const generateManifest =
       // order must be preserved).
       if (entries[entryName]) {
         for (const filePath of entries[entryName]) {
-          const fileURL = manifestOptions.prefix
-            ? ensureAssetPrefix(filePath, publicPath)
-            : filePath;
+          const fileURL = getIncludedEntryURL(filePath);
+          if (fileURL === undefined) {
+            continue;
+          }
           if (isCSSPath(filePath)) {
             initialCSS.push(fileURL);
           } else {
@@ -100,12 +152,16 @@ const generateManifest =
         }
 
         if (file.chunk) {
-          for (const auxiliaryFile of file.chunk.auxiliaryFiles) {
-            assets.add(
-              manifestOptions.prefix
-                ? ensureAssetPrefix(auxiliaryFile, publicPath)
-                : auxiliaryFile,
-            );
+          let auxiliaryFiles = auxiliaryFilesByChunk.get(file.chunk);
+          if (!auxiliaryFiles) {
+            auxiliaryFiles = file.chunk.auxiliaryFiles;
+            auxiliaryFilesByChunk.set(file.chunk, auxiliaryFiles);
+          }
+          for (const auxiliaryFile of auxiliaryFiles) {
+            const fileURL = getIncludedEntryURL(auxiliaryFile);
+            if (fileURL !== undefined) {
+              assets.add(fileURL);
+            }
           }
         }
       }
@@ -116,7 +172,7 @@ const generateManifest =
         entryManifest.assets = Array.from(assets);
       }
 
-      const htmlPath = files.find((f) => f.name === htmlPaths[entryName])?.path;
+      const htmlPath = filePathByName.get(htmlPaths[entryName]);
 
       if (htmlPath) {
         entryManifest.html = [htmlPath];
@@ -223,9 +279,7 @@ export const pluginManifest = (): RsbuildPlugin => ({
 
       const manifestOptions = normalizeManifestObjectConfig(manifest);
 
-      const { RspackManifestPlugin } = await import(
-        /* rspackChunkName: "manifest-plugin" */ 'rspack-manifest-plugin'
-      );
+      const { RspackManifestPlugin } = await getManifestPlugin();
       const { htmlPaths } = environment;
 
       // Exclude `*.LICENSE.txt` files by default

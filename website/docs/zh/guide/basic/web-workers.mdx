@@ -18,7 +18,7 @@ Rspack 提供了对 Web Workers 的内置支持，这意味着你不需要任何
 
 例如，创建一个名为 worker.js 的文件：
 
-```js title="worker.js"
+```js filename="worker.js"
 self.onmessage = (event) => {
   const result = event.data * 2;
   self.postMessage(result);
@@ -27,7 +27,7 @@ self.onmessage = (event) => {
 
 然后在主线程中使用这个 worker：
 
-```js title="index.js"
+```js filename="index.js"
 const worker = new Worker(new URL('./worker.js', import.meta.url));
 
 worker.onmessage = (event) => {
@@ -39,7 +39,7 @@ worker.postMessage(10);
 
 使用标准构造器语法时，你也可以将 [`WorkerOptions`](https://developer.mozilla.org/zh-CN/docs/Web/API/Worker/Worker#参数) 作为第二个参数传入。Rsbuild 会保留 `name`、`credentials` 等运行时选项，并根据 `type` 判断应该将 worker 作为 module worker 还是 classic worker 来处理。
 
-```js title="index.js"
+```js filename="index.js"
 const worker = new Worker(new URL('./worker.js', import.meta.url), {
   credentials: 'include',
   type: 'module',
@@ -56,7 +56,7 @@ Rsbuild 支持通过 query 后缀引入 Web Worker，此功能要求 Rsbuild v2.
 
 你也可以通过在导入请求后添加 `?worker` 来导入 Web Worker 脚本。默认导出是一个自定义的 Worker 构造器。
 
-```js title="index.js"
+```js filename="index.js"
 import MyWorker from './worker.js?worker';
 
 const worker = new MyWorker();
@@ -68,7 +68,7 @@ worker.postMessage(10);
 
 `?worker` 生成的构造器只接受 `name` 选项，并将其传递给底层的 Worker，不会透传完整的 `WorkerOptions` 对象。如果你需要 `credentials`、`type` 等选项，请使用标准构造器语法：
 
-```js title="index.js"
+```js filename="index.js"
 const worker = new Worker(new URL('./worker.js', import.meta.url), {
   credentials: 'include',
   type: 'module',
@@ -85,7 +85,7 @@ const worker = new Worker(new URL('./worker.js', import.meta.url), {
 
 默认情况下，生产环境构建会将 worker 脚本输出成一个独立的 chunk。如果你希望内联 worker 脚本，可以添加 `inline` query：
 
-```js title="index.js"
+```js filename="index.js"
 import InlineWorker from './worker.js?worker&inline';
 
 const worker = new InlineWorker();
@@ -103,7 +103,7 @@ TS2307: Cannot find module './worker.ts?worker' or its corresponding type declar
 
 此时你需要在 `tsconfig.json` 中添加 `@rsbuild/core` 提供的 [预设类型](/guide/basic/typescript#preset-types)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -119,7 +119,7 @@ TS2307: Cannot find module './worker.ts?worker' or its corresponding type declar
 
 要让该 query 生效，可以将包含 worker 文件的包加入 [source.include](/config/source/include)：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     include: [/node_modules[\\/]some-package[\\/]/],
@@ -133,7 +133,7 @@ export default {
 
 如果你希望你的 worker 脚本可以跨域访问，常见解法是通过 [importScripts](https://developer.mozilla.org/zh-CN/docs/Web/API/WorkerGlobalScope/importScripts) (不受 CORS 约束) 加载，可参考如下代码：
 
-```js title="index.js"
+```js filename="index.js"
 // https://github.com/jantimon/remote-web-worker
 import 'remote-web-worker';
 
@@ -154,7 +154,7 @@ worker.postMessage(10);
 
 当你的应用中既包含主线程代码，也包含通过 `new Worker` 创建的 Web Worker 时，需要注意：由于 Web Worker 运行在独立的线程中，与主线程环境隔离，Rsbuild 提供的 polyfill [entry 方案](/guide/advanced/browser-compatibility#entry-mode) 无法在 Web Worker 中生效。此时，建议改用 [usage 方案](/guide/advanced/browser-compatibility#usage-mode)，为 Web Worker 单独注入所需的 polyfill 代码。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     polyfill: 'usage',
@@ -168,7 +168,7 @@ Rsbuild 支持独立构建 Web Workers 产物。当你需要为 Web Workers 配�
 
 将 Rsbuild 的 [output.target](/config/output/target) 配置项设置为 `'web-worker'`，即可生成运行在 Worker 线程的构建产物。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web-worker',
@@ -178,7 +178,7 @@ export default {
 
 使用 [environments](/config/environments) 来同时构建 Web Workers 与主应用：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

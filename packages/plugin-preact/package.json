@@ -1,6 +1,6 @@
 {
   "name": "@rsbuild/plugin-preact",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Preact plugin for Rsbuild",
   "homepage": "https://rsbuild.rs",
   "bugs": {
@@ -14,10 +14,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   },
   "types": "./dist/index.d.ts",
   "files": [
@@ -36,6 +33,7 @@
   },
   "devDependencies": {
     "@rsbuild/core": "workspace:*",
+    "@rspack/core": "catalog:",
     "@types/node": "catalog:",
     "preact": "catalog:",
     "typescript": "catalog:"

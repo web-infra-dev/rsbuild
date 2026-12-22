@@ -2,13 +2,19 @@ import fs from 'node:fs';
 import { isMultiCompiler } from '../helpers/compiler';
 import type { InternalContext, NormalizedConfig, Rspack } from '../types';
 import { type AssetsMiddleware, assetsMiddleware } from './assets-middleware';
-import { SocketServer } from './socketServer';
+import {
+  type SocketConnectionListener,
+  type SocketCustomMessageListener,
+  SocketServer,
+} from './socketServer';
 
 type Options = {
   context: InternalContext;
   config: NormalizedConfig;
   compiler: Rspack.Compiler | Rspack.MultiCompiler;
   resolvedPort: number;
+  onSocketConnect?: SocketConnectionListener;
+  onSocketCustomMessage?: SocketCustomMessageListener;
 };
 
 /**
@@ -31,7 +37,14 @@ export class BuildManager {
 
   private context: InternalContext;
 
-  constructor({ config, context, compiler, resolvedPort }: Options) {
+  constructor({
+    config,
+    context,
+    compiler,
+    resolvedPort,
+    onSocketConnect,
+    onSocketCustomMessage,
+  }: Options) {
     this.config = config;
     this.context = context;
     this.compiler = compiler;
@@ -41,6 +54,8 @@ export class BuildManager {
       context,
       config.dev,
       () => this.outputFileSystem,
+      onSocketConnect,
+      onSocketCustomMessage,
     );
     this.context.socketServer = this.socketServer;
   }
@@ -82,6 +97,11 @@ export class BuildManager {
         resolve();
       });
     });
+
+    // Release the closed server without clearing a replacement server's reference.
+    if (this.context.socketServer === this.socketServer) {
+      this.context.socketServer = undefined;
+    }
   }
 
   public readFileSync = (fileName: string): string => {

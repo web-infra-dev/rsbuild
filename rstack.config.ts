@@ -1,5 +1,10 @@
 import { define } from 'rstack';
 
+define.test({
+  pool: 'vmForks',
+  projects: ['./packages/*/rstack.config.ts'],
+});
+
 define.fmt({
   singleQuote: true,
   sortPackageJson: true,
@@ -10,7 +15,10 @@ define.fmt({
     'e2e/cases/syntax-es/using-declaration/src/index.ts',
     // Preserve uppercase DOCTYPE in create-rsbuild templates.
     'packages/create-rsbuild/**/*.html',
+    // Preserve charset attribute syntax in regression fixtures.
+    'e2e/cases/html/meta/src/{unquoted,spaced}.html',
   ],
+  plugins: ['heading-case'],
 });
 
 define.staged({
@@ -18,52 +26,62 @@ define.staged({
   '*.{js,jsx,ts,tsx,mjs,cjs}': ['rs lint --type-check', 'rs fmt'],
 });
 
-define.lint(({ globals, globalIgnores, js, rstestPlugin, ts }) => [
+define.lint(({ globalIgnores, importPlugin, js, rstestPlugin, ts }) => [
   globalIgnores([
     'e2e/cases/browser-logs/skip-build-error/src/index.js',
     'e2e/cases/wasm/wasm-source-import/src/index.js',
   ]),
   js.configs.recommended,
   ts.configs.recommendedTypeChecked,
+  importPlugin.configs.recommended,
+  {
+    files: ['e2e/**', 'examples/**', 'packages/create-rsbuild/template-*/**'],
+    rules: {
+      'import/no-unresolved': 'off',
+    },
+  },
+  {
+    files: ['e2e/cases/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@rstest/core', '@rstest/playwright'],
+              importNames: ['test', 'it'],
+              message: 'Import the Rsbuild test fixture from @e2e/helper.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['**/*.test.{ts,tsx}'],
     ...rstestPlugin.configs.recommended,
   },
   {
-    files: ['**/*.{js,jsx,cjs,mjs}'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.nodeBuiltin,
-        __dirname: 'readonly',
-        __filename: 'readonly',
-        CONFIG_VALUE: 'readonly',
-        CONTENT: 'readonly',
-        DEFINED_VALUE: 'readonly',
-        ENABLE_TEST: 'readonly',
-        undefinedValue: 'readonly',
-      },
-    },
-  },
-  {
+    plugins: ['unicorn'],
     languageOptions: {
       parserOptions: {
-        project: [
-          './packages/*/tsconfig.json',
-          './scripts/*/tsconfig.json',
-          './examples/*/tsconfig.json',
-          './e2e/tsconfig.json',
-          './e2e/type-tests/*/tsconfig.json',
-        ],
+        projectService: true,
       },
     },
     rules: {
-      '@typescript-eslint/no-unsafe-member-access': 'off',
+      'unicorn/prefer-array-some': 'error',
       '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/restrict-template-expressions': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    // Templates lack installed dependencies, and e2e sources include intentional
+    // syntax fixtures. Keep ordinary lint rules without requiring type information.
+    files: ['packages/create-rsbuild/template-*/**', 'e2e/cases/**/src/**'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+      },
     },
   },
 ]);

@@ -5,7 +5,9 @@ import {
 
 describe('rspack version', () => {
   it('should validate Rspack version compatibility', () => {
-    expect(isSatisfyRspackVersion('0.1.0')).toBeFalsy();
+    expect(isSatisfyRspackVersion('2.3.7')).toBeFalsy();
+
+    expect(isSatisfyRspackVersion('2.4.0-beta.0')).toBeTruthy();
 
     expect(isSatisfyRspackVersion(rspackMinVersion)).toBeTruthy();
 

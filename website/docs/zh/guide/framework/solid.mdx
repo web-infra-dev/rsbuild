@@ -18,10 +18,11 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     pnpm: 'pnpm create rsbuild@latest',
     bun: 'bun create rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
-然后在 `Select framework` 时选择 `Solid` 即可。
+在 `Select framework` 时选择 `Solid`，然后选择所需的模板。
 
 ## 全栈框架 \{#full-stack-frameworks}
 
@@ -34,33 +35,31 @@ import { PackageManagerTabs } from '@theme';
 - [文档](https://tanstack.com/start/latest)
 - [示例项目](https://github.com/rstackjs/rstack-examples/tree/main/rsbuild/tanstack-start-solid)
 
-你可以运行以下命令来一键初始化 TanStack Start 示例项目：
+通过以下命令创建使用 Rsbuild 的 TanStack Start 应用：
 
-```bash
-npx giget gh:rstackjs/rstack-examples/rsbuild/tanstack-start-solid tanstack-start
-cd tanstack-start
-pnpm i
-```
+<PackageManagerTabs
+  command={{
+    npm: 'npm create rsbuild@latest my-app -- -t tanstack-start-solid\ncd my-app\nnpm run dev',
+    yarn: 'yarn create rsbuild my-app -t tanstack-start-solid\ncd my-app\nyarn dev',
+    pnpm: 'pnpm create rsbuild@latest my-app -t tanstack-start-solid\ncd my-app\npnpm dev',
+    bun: 'bun create rsbuild@latest my-app --template tanstack-start-solid\ncd my-app\nbun run dev',
+    vlt: 'vlt create rsbuild@latest my-app --template tanstack-start-solid\ncd my-app\nvlt run dev',
+  }}
+/>
 
 如果需要将 TanStack Start 项目从 Vite 迁移到 Rsbuild，请参考 [TanStack Start 迁移](/guide/migration/tanstack-start)。
 
 ## 在已有项目中使用 Solid
 
-要编译 Solid 组件，需注册 Rsbuild 的 [Solid 插件](/plugins/list/plugin-solid)，插件会自动添加 Solid 构建所需的配置。
+在已有的 Solid v2 项目中，安装 [Solid 插件](https://github.com/rstackjs/rsbuild-plugin-solid#quick-start)，然后在 Rsbuild 配置中注册：
 
-例如，在 Rsbuild 配置中注册：
-
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
-import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
 
 export default defineConfig({
-  plugins: [
-    pluginBabel({
-      include: /\.(?:jsx|tsx)$/,
-    }),
-    pluginSolid(),
-  ],
+  plugins: [pluginSolid()],
 });
 ```
+
+如果你使用 Solid v1，请参阅 [Solid v1 配置](https://github.com/rstackjs/rsbuild-plugin-solid#solid-1)。

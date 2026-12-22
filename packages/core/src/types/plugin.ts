@@ -28,6 +28,7 @@ import type {
   OnBeforeStartPreviewServerFn,
   OnCloseBuildFn,
   OnCloseDevServerFn,
+  OnClosePreviewServerFn,
   OnExitFn,
   OnRestartFn,
 } from './hooks';
@@ -115,6 +116,8 @@ export type AsyncHook<Callback extends (...args: any[]) => T, T = any> = {
    * @param cb The callback function or hook descriptor to register
    */
   tap: (cb: Callback | HookDescriptor<Callback>) => void;
+  /** Registers a callback that is removed before its first execution. */
+  tapOnce: (cb: Callback | HookDescriptor<Callback>) => void;
   /**
    * Executes callbacks in sequence, passing the result of each callback as the first argument
    * to the next callback in the chain. If a callback returns undefined, the original arguments
@@ -339,12 +342,33 @@ export type TransformHandler<Raw extends boolean = false> = (
   context: TransformContext<Raw>,
 ) => MaybePromise<TransformResult>;
 
+/**
+ * Options that control when and how a transform function runs.
+ */
 export type TransformDescriptor = {
+  /**
+   * A path template used to match subsequent rules, the same as `rules[].as`.
+   * When combined with `order: 'pre'`, the rule matches before the built-in rules
+   * so the transformed code can reuse their compilation pipeline.
+   * Does not change the execution order or the original resource passed to the handler.
+   * @see https://rspack.rs/config/module-rules#rulesas
+   */
+  as?: Rspack.RuleSetRule['as'];
   /**
    * Include modules that match the test assertion, the same as `rules[].test`
    * @see https://rspack.rs/config/module-rules#rulestest
    */
   test?: Rspack.RuleSetCondition;
+  /**
+   * Run the transform function registered by this `api.transform` call only when
+   * its input code contains the given string or matches the regular expression.
+   * If there is no match, skip this transform and pass its input code on unchanged.
+   *
+   * The filter checks the code this function is about to receive, including
+   * changes made by earlier loaders or transforms.
+   * @see https://rspack.rs/config/module-rules#rulesusecodefilter
+   */
+  codeFilter?: Rspack.RuleSetLoaderWithOptions['codeFilter'];
   /**
    * A condition that matches the resource query.
    * @see https://rspack.rs/config/module-rules#rulesresourcequery
@@ -365,7 +389,7 @@ export type TransformDescriptor = {
   /**
    * If raw is `true`, the transform handler will receive the Buffer type code
    * instead of the string type.
-   * @see https://rspack.rs/api/loader-api/examples#raw-loader
+   * @see https://rspack.rs/api/loader-api/writing-loaders#raw-loader
    */
   raw?: boolean;
   /**
@@ -655,6 +679,11 @@ export type RsbuildPluginAPI = Readonly<{
    */
   onCloseDevServer: PluginHook<OnCloseDevServerFn>;
   /**
+   * Called when closing the preview server.
+   * Async callbacks are awaited before `server.close()` resolves.
+   */
+  onClosePreviewServer: PluginHook<OnClosePreviewServerFn>;
+  /**
    * Alias for the `onAfterDevCompile` hook.
    * @deprecated Use `onAfterDevCompile` instead (added in v1.5.0).
    * Both hooks have identical functionality.
@@ -682,8 +711,8 @@ export type RsbuildPluginAPI = Readonly<{
   /**
    * A simplified wrapper around Rspack loaders, `api.transform` lets you
    * easily transform the code of specific modules during the build process.
-   * You can match files by module path, query, or other conditions, and
-   * apply custom transformations to their contents.
+   * Each call registers a transform function. The descriptor controls which
+   * modules to transform and how the function runs.
    */
   transform: TransformHook;
   /**

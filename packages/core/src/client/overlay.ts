@@ -7,6 +7,20 @@ const {
 } = typeof window !== 'undefined' ? window : globalThis;
 
 class ErrorOverlay extends HTMLElement {
+  private onEscKeydown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' || e.code === 'Escape') {
+      this.close();
+    }
+  };
+
+  connectedCallback() {
+    document.addEventListener('keydown', this.onEscKeydown);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('keydown', this.onEscKeydown);
+  }
+
   init(html: string) {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = html;
@@ -23,14 +37,6 @@ class ErrorOverlay extends HTMLElement {
       }
       e.stopPropagation();
     });
-
-    const onEscKeydown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.code === 'Escape') {
-        this.close();
-      }
-      document.removeEventListener('keydown', onEscKeydown);
-    };
-    document.addEventListener('keydown', onEscKeydown);
   }
 
   close = (immediate: unknown = false) => {
@@ -48,10 +54,6 @@ class ErrorOverlay extends HTMLElement {
 }
 
 const overlayId = 'rsbuild-error-overlay';
-
-if (customElements && !customElements.get(overlayId)) {
-  customElements.define(overlayId, ErrorOverlay);
-}
 
 function getOverlayHtml(title: string, content: string) {
   return `
@@ -221,9 +223,8 @@ function clearOverlay() {
 }
 
 if (typeof document !== 'undefined') {
+  if (customElements && !customElements.get(overlayId)) {
+    customElements.define(overlayId, ErrorOverlay);
+  }
   registerOverlay(createOverlay, clearOverlay);
-} else {
-  logger.info(
-    '[rsbuild] Error overlay unavailable: Running in non-browser environment. To suppress this message, set `dev.client.overlay: false` in your configuration.',
-  );
 }

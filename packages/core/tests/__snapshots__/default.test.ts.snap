@@ -33,7 +33,6 @@ exports[`should apply default plugins correctly 1`] = `
   "context": "<ROOT>",
   "devtool": "cheap-module-source-map",
   "experiments": {
-    "nativeWatcher": true,
     "sourceImport": true,
   },
   "infrastructureLogging": {
@@ -78,6 +77,7 @@ exports[`should apply default plugins correctly 1`] = `
                 "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                 "options": {
                   "filename": "static/css/[name].css",
+                  "minimized": false,
                   "modules": {
                     "auto": true,
                     "exportGlobals": false,
@@ -528,8 +528,8 @@ exports[`should apply default plugins correctly 1`] = `
   "output": {
     "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
     "chunkFilename": "static/js/async/[name].js",
-    "devtoolFallbackModuleFilenameTemplate": [Function],
-    "devtoolModuleFilenameTemplate": [Function],
+    "devtoolFallbackModuleFilenameTemplate": "[absolute-resource-path]?[hash]",
+    "devtoolModuleFilenameTemplate": "[absolute-resource-path]",
     "environment": {
       "const": false,
     },
@@ -603,7 +603,6 @@ exports[`should apply default plugins correctly in production 1`] = `
   "context": "<ROOT>",
   "devtool": false,
   "experiments": {
-    "nativeWatcher": true,
     "sourceImport": true,
   },
   "infrastructureLogging": {
@@ -648,6 +647,7 @@ exports[`should apply default plugins correctly in production 1`] = `
                 "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                 "options": {
                   "filename": "static/css/[name].[contenthash:10].css",
+                  "minimized": true,
                   "modules": {
                     "auto": true,
                     "exportGlobals": false,
@@ -1203,7 +1203,6 @@ exports[`should apply default plugins correctly when target is node 1`] = `
   "context": "<ROOT>",
   "devtool": "cheap-module-source-map",
   "experiments": {
-    "nativeWatcher": true,
     "sourceImport": true,
   },
   "infrastructureLogging": {
@@ -1244,6 +1243,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
                 "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                 "options": {
                   "filename": "static/css/[name].css",
+                  "minimized": false,
                   "modules": {
                     "auto": true,
                     "exportGlobals": false,
@@ -1690,7 +1690,10 @@ exports[`should apply default plugins correctly when target is node 1`] = `
   },
   "optimization": {
     "minimize": false,
-    "splitChunks": false,
+    "splitChunks": {
+      "chunks": "async",
+      "minSize": 0,
+    },
   },
   "output": {
     "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
@@ -1760,7 +1763,6 @@ exports[`tools.rspack > should match snapshot 1`] = `
   "context": "<ROOT>",
   "devtool": "cheap-module-source-map",
   "experiments": {
-    "nativeWatcher": true,
     "sourceImport": true,
   },
   "infrastructureLogging": {
@@ -1813,6 +1815,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
                 "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                 "options": {
                   "filename": "static/css/[name].css",
+                  "minimized": false,
                   "modules": {
                     "auto": true,
                     "exportGlobals": false,
@@ -2267,8 +2270,8 @@ exports[`tools.rspack > should match snapshot 1`] = `
   "output": {
     "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
     "chunkFilename": "static/js/async/[name].js",
-    "devtoolFallbackModuleFilenameTemplate": [Function],
-    "devtoolModuleFilenameTemplate": [Function],
+    "devtoolFallbackModuleFilenameTemplate": "[absolute-resource-path]?[hash]",
+    "devtoolModuleFilenameTemplate": "[absolute-resource-path]",
     "environment": {
       "const": false,
     },

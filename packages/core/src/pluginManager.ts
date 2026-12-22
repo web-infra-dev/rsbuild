@@ -126,11 +126,13 @@ export function createPluginManager(logger: Logger): PluginManager {
     );
 
   const getPlugins = (options: { environment?: string } = {}) => {
-    return plugins
-      .filter((plugin) =>
-        isEnvironmentMatch(plugin.environment, options.environment),
-      )
-      .map(({ instance }) => instance);
+    const result: RsbuildPlugin[] = [];
+    for (const plugin of plugins) {
+      if (isEnvironmentMatch(plugin.environment, options.environment)) {
+        result.push(plugin.instance);
+      }
+    }
+    return result;
   };
 
   return {
@@ -174,9 +176,43 @@ export const sortPluginsByDependencies = (
   plugins: PluginMeta[],
 ): PluginMeta[] => {
   let allLines: [string, string][] = [];
+  const pluginNames = new Set(plugins.map((item) => item.instance.name));
+
+  for (const plugin of plugins) {
+    if (plugin.instance.pre) {
+      for (const pre of plugin.instance.pre) {
+        if (pre && pluginNames.has(pre)) {
+          allLines.push([pre, plugin.instance.name]);
+        }
+      }
+    }
+
+    if (plugin.instance.post) {
+      for (const post of plugin.instance.post) {
+        if (post && pluginNames.has(post)) {
+          allLines.push([plugin.instance.name, post]);
+        }
+      }
+    }
+  }
+
+  if (allLines.length === 0 && pluginNames.size === plugins.length) {
+    return plugins.slice();
+  }
+
+  const pluginsByName = new Map<string, PluginMeta[]>();
+  for (const plugin of plugins) {
+    const { name } = plugin.instance;
+    const group = pluginsByName.get(name);
+    if (group) {
+      group.push(plugin);
+    } else {
+      pluginsByName.set(name, [plugin]);
+    }
+  }
 
   function getPlugin(name: string) {
-    const targets = plugins.filter((item) => item.instance.name === name);
+    const targets = pluginsByName.get(name) ?? [];
     if (!targets.length) {
       throw new Error(
         `${color.dim('[rsbuild:plugin]')} Plugin "${color.yellow(name)}" not existed`,
@@ -185,54 +221,33 @@ export const sortPluginsByDependencies = (
     return targets;
   }
 
-  for (const plugin of plugins) {
-    if (plugin.instance.pre) {
-      for (const pre of plugin.instance.pre) {
-        if (pre && plugins.some((item) => item.instance.name === pre)) {
-          allLines.push([pre, plugin.instance.name]);
-        }
-      }
-    }
-
-    if (plugin.instance.post) {
-      for (const post of plugin.instance.post) {
-        if (post && plugins.some((item) => item.instance.name === post)) {
-          allLines.push([plugin.instance.name, post]);
-        }
-      }
-    }
-  }
-
-  // search the zero input plugin
-  let zeroEndPoints = plugins.filter(
-    (item) => !allLines.find((l) => l[1] === item.instance.name),
-  );
+  let endPoints = new Set(allLines.map((line) => line[1]));
+  let zeroEndPoint = plugins.find((item) => !endPoints.has(item.instance.name));
 
   const sortedPoint: PluginMeta[] = [];
+  const sortedPluginNames = new Set<string>();
 
-  while (zeroEndPoints.length) {
-    const zep = zeroEndPoints.shift()!;
-    const pluginInstances = getPlugin(zep.instance.name);
+  while (zeroEndPoint) {
+    const { name } = zeroEndPoint.instance;
+    const pluginInstances = getPlugin(name);
     sortedPoint.push(...pluginInstances);
-    allLines = allLines.filter(
-      (l) => l[0] !== pluginInstances[0].instance.name,
-    );
+    sortedPluginNames.add(name);
+    allLines = allLines.filter((line) => line[0] !== name);
+    endPoints = new Set(allLines.map((line) => line[1]));
 
-    const restPoints = plugins.filter(
+    zeroEndPoint = plugins.find(
       (item) =>
-        !sortedPoint.find((sp) => sp.instance.name === item.instance.name),
-    );
-    zeroEndPoints = restPoints.filter(
-      (item) => !allLines.find((l) => l[1] === item.instance.name),
+        !sortedPluginNames.has(item.instance.name) &&
+        !endPoints.has(item.instance.name),
     );
   }
 
   // if has ring, throw error
   if (allLines.length) {
     const restInRingPoints: Record<string, boolean> = {};
-    for (const l of allLines) {
-      restInRingPoints[l[0]] = true;
-      restInRingPoints[l[1]] = true;
+    for (const line of allLines) {
+      restInRingPoints[line[0]] = true;
+      restInRingPoints[line[1]] = true;
     }
 
     throw new Error(

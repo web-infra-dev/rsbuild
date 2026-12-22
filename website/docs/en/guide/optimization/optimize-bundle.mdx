@@ -1,5 +1,5 @@
 ---
-description: 'Bundle size optimization is critical for production builds because it directly affects user experience.'
+description: 'Reduce Rsbuild bundle size through dependency deduplication, lightweight libraries, targeted polyfills, image compression, and code splitting.'
 ---
 
 # Bundle size optimization
@@ -50,7 +50,7 @@ To identify the largest third-party libraries in your project, analyze bundle si
 
 ## Adjust browserslist
 
-Rsbuild compiles code based on your project's browserslist config and injects polyfills. If your project doesn't need to support legacy browsers, adjust the browserslist to drop older targets, reducing compilation overhead for syntax transforms and polyfills.
+Rsbuild uses your Browserslist config to transform syntax and, when enabled, select polyfills. If you no longer need to support older browsers, remove them from your targets to reduce syntax transformations and polyfills.
 
 Rsbuild's default Browserslist config is:
 
@@ -90,7 +90,7 @@ For more details on polyfill usage, see [Browser compatibility](/guide/advanced/
 
 In typical front-end projects, images often account for a large portion of the total bundle size. Reducing image size can meaningfully lower the overall bundle size. Enable image compression by registering a plugin in Rsbuild:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginImageCompress } from '@rsbuild/plugin-image-compress';
 
 export default {

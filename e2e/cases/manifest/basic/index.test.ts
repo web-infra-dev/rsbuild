@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/helper';
+import type { ManifestData } from '@rsbuild/core';
 import { getFileContent } from '@rstackjs/test-utils';
 
 test('should generate manifest file in output', async ({ build }) => {
@@ -18,10 +19,10 @@ test('should generate manifest file in output', async ({ build }) => {
 
   expect(manifestContent).toBeDefined();
 
-  const manifest = JSON.parse(manifestContent);
+  const manifest = JSON.parse(manifestContent) as ManifestData;
 
   // index.js, index.html
-  expect(Object.keys(manifest.allFiles).length).toBe(2);
+  expect(manifest.allFiles).toHaveLength(2);
 
   expect(manifest.entries.index).toMatchObject({
     initial: {
@@ -29,6 +30,21 @@ test('should generate manifest file in output', async ({ build }) => {
     },
     html: ['/index.html'],
   });
+});
+
+test('should keep the HTML entry in the manifest when all scripts are inlined', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      output: { manifest: true, inlineScripts: true },
+    },
+  });
+
+  const manifest = JSON.parse(
+    getFileContent(rsbuild.getDistFiles(), 'manifest.json'),
+  ) as ManifestData;
+  expect(manifest.entries).toEqual({ index: { html: ['/index.html'] } });
 });
 
 test('should always write manifest to disk when in dev', async ({ dev }) => {

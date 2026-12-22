@@ -4,7 +4,23 @@ import { getPathnameFromUrl } from '../../helpers/path';
 import type { InternalContext, Rspack } from '../../types';
 import { HttpCode, isUrlPathUnderBase } from '../helper';
 
-const UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
+export const UP_PATH_REGEXP: RegExp = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
+
+type FileStats = Pick<FSStats, 'isFile' | 'isDirectory' | 'mtime' | 'size'>;
+
+const stat = (
+  filename: string,
+  outputFileSystem: Rspack.OutputFileSystem,
+): Promise<FileStats | undefined> =>
+  new Promise((resolve, reject) => {
+    outputFileSystem.stat(filename, (err, stats) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(stats);
+      }
+    });
+  });
 
 /**
  * Resolves URL to file path with security checks and retrieves file from
@@ -15,7 +31,7 @@ export async function getFileFromUrl(
   outputFileSystem: Rspack.OutputFileSystem,
   context: InternalContext,
 ): Promise<
-  { filename: string; fsStats: FSStats } | { errorCode: number } | undefined
+  { filename: string; fsStats: FileStats } | { errorCode: number } | undefined
 > {
   let pathname = getPathnameFromUrl(url);
 
@@ -34,22 +50,14 @@ export async function getFileFromUrl(
     return { errorCode: HttpCode.BadRequest };
   }
 
+  // Avoid normalizing ordinary asset requests. Only paths containing a parent
+  // directory segment can escape an output directory through `path.join`.
+  const hasUpPath = UP_PATH_REGEXP.test(pathname);
+
   // Prevent path traversal attacks by checking for ".." patterns
-  if (UP_PATH_REGEXP.test(path.normalize(`./${pathname}`))) {
+  if (hasUpPath && UP_PATH_REGEXP.test(path.normalize(`./${pathname}`))) {
     return { errorCode: HttpCode.Forbidden };
   }
-
-  const stat = async (filename: string) => {
-    return new Promise<FSStats | undefined>((resolve, reject) => {
-      outputFileSystem.stat(filename, (err, stats) => {
-        if (err) {
-          reject(err);
-        } else {
-          resolve(stats);
-        }
-      });
-    });
-  };
 
   const { environmentList, publicPathnames } = context;
   const distPaths = environmentList.map((env) => env.distPath);
@@ -61,8 +69,31 @@ export async function getFileFromUrl(
     if (prefix && prefix !== '/' && isUrlPathUnderBase(pathname, prefix)) {
       // Strip the `pathname` property from the `publicPath` option from the start
       // of requested url. (`/prefix/foo.js` => `foo.js`)
+      const relativePathname = pathname.slice(prefix.length);
+
+      // Whole-path normalization can hide traversal after the prefix is removed.
+      // Check the remainder before joining, including paths that leave and
+      // re-enter the output directory.
+      if (
+        hasUpPath &&
+        UP_PATH_REGEXP.test(path.normalize(`./${relativePathname}`))
+      ) {
+        return { errorCode: HttpCode.Forbidden };
+      }
+
       // And add outputPath (`foo.js` => `/home/user/my-project/dist/foo.js`)
-      possibleFilenames.add(path.join(distPath, pathname.slice(prefix.length)));
+      const candidatePath = path.join(distPath, relativePathname);
+
+      if (hasUpPath) {
+        // Keep the final containment check as a backstop for platform-specific
+        // path behavior.
+        const relativePath = path.relative(distPath, candidatePath);
+        if (UP_PATH_REGEXP.test(relativePath)) {
+          return { errorCode: HttpCode.Forbidden };
+        }
+      }
+
+      possibleFilenames.add(candidatePath);
     }
   }
 
@@ -72,10 +103,10 @@ export async function getFileFromUrl(
   }
 
   for (let filename of possibleFilenames) {
-    let fsStats: FSStats | undefined;
+    let fsStats: FileStats | undefined;
 
     try {
-      fsStats = await stat(filename);
+      fsStats = await stat(filename, outputFileSystem);
     } catch {
       continue;
     }
@@ -92,7 +123,7 @@ export async function getFileFromUrl(
       filename = path.join(filename, 'index.html');
 
       try {
-        fsStats = await stat(filename);
+        fsStats = await stat(filename, outputFileSystem);
       } catch {
         continue;
       }

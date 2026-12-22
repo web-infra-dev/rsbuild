@@ -1,5 +1,5 @@
 ---
-description: '本章节了介绍 Rsbuild 插件的 API 类型定义和使用方法。'
+description: '定义 Rsbuild 插件，并使用 API 读取配置、转换模块、解析路径、处理资源和共享功能。'
 ---
 
 # 插件 API
@@ -32,7 +32,7 @@ type RsbuildPlugin = {
 
 你可以从 `@rsbuild/core` 中导入该类型：
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export const pluginFoo = (): RsbuildPlugin => ({
@@ -146,11 +146,13 @@ const pluginBar = () => ({
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   pre: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -163,11 +165,13 @@ Bar 插件在 `pre` 属性中配置了 Foo 插件，因此 Foo 插件一定会�
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   post: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -180,11 +184,13 @@ Bar 插件在 `post` 属性中配置了 Foo 插件，因此 Foo 插件一定会�
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   remove: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -202,6 +208,7 @@ const pluginBar = {
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     console.log(api.context.distPath);
   },
@@ -218,6 +225,7 @@ import GetRsbuildConfig from '@zh/shared/getRsbuildConfig.mdx';
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     const config = api.getRsbuildConfig();
     console.log(config.html?.title);
@@ -235,6 +243,7 @@ import GetNormalizedConfig from '@zh/shared/getNormalizedConfig.mdx';
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     api.onBeforeBuild(({ bundlerConfigs }) => {
       const config = api.getNormalizedConfig();
@@ -248,6 +257,7 @@ const pluginFoo = () => ({
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     api.onBeforeEnvironmentCompile(({ environment }) => {
       const { config } = environment;
@@ -268,6 +278,7 @@ const pluginFoo = () => ({
 
 ```ts
 const pluginLogging = () => ({
+  name: 'plugin-logging',
   setup(api) {
     api.logger.info('This is an info message');
     api.logger.warn('This is a warning message');
@@ -286,6 +297,7 @@ import IsPluginExists from '@zh/shared/isPluginExists.mdx';
 
 ```ts
 export default () => ({
+  name: 'my-plugin',
   setup(api) {
     console.log(api.isPluginExists('plugin-foo'));
   },
@@ -296,6 +308,7 @@ export default () => ({
 
 ```ts
 export default () => ({
+  name: 'my-plugin',
   setup(api) {
     console.log(api.isPluginExists('plugin-foo', { environment: 'web' }));
   },
@@ -306,7 +319,7 @@ export default () => ({
 
 `api.transform` 是 [Rspack loader](https://rspack.rs/zh/guide/features/loader) 的简化封装，让你能够在构建过程中轻松转换特定模块的代码。
 
-你可以通过模块路径、查询参数或其他条件匹配文件，并对其内容应用自定义转换。
+每次调用都会注册一个转换函数。你可以通过 `descriptor` 配置该函数的匹配条件和执行方式。
 
 - **类型：**
 
@@ -319,7 +332,7 @@ function Transform(
 
 `api.transform` 接受两个参数：
 
-- `descriptor`：一个对象，用于描述模块的匹配条件。
+- `descriptor`：一个对象，用于配置转换函数的匹配条件和执行方式。
 - `handler`：一个转换函数，接收模块当前的代码，并返回转换后的代码。
 
 ### 示例
@@ -342,13 +355,14 @@ const pluginPug = () => ({
 
 ### descriptor 参数
 
-`descriptor` 参数是一个对象，用于描述模块的匹配条件。
+`descriptor` 参数是一个对象，用于配置转换函数的匹配条件和执行方式。
 
 - **类型：**
 
 ```ts
 type TransformDescriptor = {
   test?: RuleSetCondition;
+  codeFilter?: string | RegExp;
   targets?: RsbuildTarget[];
   environments?: string[];
   resourceQuery?: RuleSetCondition;
@@ -358,15 +372,20 @@ type TransformDescriptor = {
   issuerLayer?: string;
   with?: Record<string, RuleSetCondition>;
   mimetype?: RuleSetCondition;
+  order?: 'pre' | 'post' | 'default';
+  as?: string;
   /** @deprecated 请使用 `order` */
   enforce?: 'pre' | 'post';
-  order?: 'pre' | 'post' | 'default';
 };
 ```
 
-`descriptor` 参数支持设置以下匹配条件：
+`descriptor` 参数支持以下选项：
 
-- `test`：匹配模块的路径（不包含 query），等价于 Rspack 的 [rules[].test](https://rspack.rs/zh/config/module-rules#rulestest)。
+#### test
+
+- **类型：** [RuleSetCondition](https://rspack.rs/zh/config/module-rules#condition)
+
+匹配模块的路径（不包含 query），等价于 Rspack 的 [rules[].test](https://rspack.rs/zh/config/module-rules#rulestest)。
 
 ```js
 api.transform({ test: /\.md$/ }, ({ code }) => {
@@ -374,7 +393,28 @@ api.transform({ test: /\.md$/ }, ({ code }) => {
 });
 ```
 
-- `targets`：匹配 Rsbuild [output.target](/config/output/target)，仅对匹配的 targets 应用当前 transform 函数。
+#### codeFilter
+
+- **类型：** `string | RegExp`
+- **版本：** `>= 2.3.0`
+
+根据输入代码，决定是否执行本次 `api.transform` 注册的转换函数。代码中包含指定字符串或匹配指定正则表达式时，才会执行；否则会跳过当前转换函数，并将代码原样传递给后续处理。
+
+例如，以下转换函数只处理代码中包含 `console.log` 的 JavaScript 模块：
+
+```js
+api.transform({ test: /\.js$/, codeFilter: 'console.log' }, ({ code }) => {
+  return code.replaceAll('console.log', 'console.debug');
+});
+```
+
+匹配的是当前转换函数即将接收的代码。如果此前的 loader 或转换函数已修改代码，会使用修改后的内容进行匹配。该选项对应 Rspack 的 [rules[].use.codeFilter](https://rspack.rs/zh/config/module-rules#rulesusecodefilter)。
+
+#### targets
+
+- **类型：** `('web' | 'node' | 'web-worker')[]`
+
+匹配 Rsbuild [output.target](/config/output/target)，仅对匹配的构建目标应用当前转换函数。
 
 ```js
 api.transform({ test: /\.md$/, targets: ['web'] }, ({ code }) => {
@@ -382,7 +422,11 @@ api.transform({ test: /\.md$/, targets: ['web'] }, ({ code }) => {
 });
 ```
 
-- `environments`：匹配 Rsbuild [environment](/guide/advanced/environments) name，仅对匹配的 environments 应用当前 transform 函数。
+#### environments
+
+- **类型：** `string[]`
+
+匹配 Rsbuild [environment](/guide/advanced/environments) 的名称，仅对匹配的环境应用当前转换函数。
 
 ```js
 api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
@@ -390,7 +434,11 @@ api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
 });
 ```
 
-- `resourceQuery`：匹配模块的 query，等价于 Rspack 的 [rules[].resourceQuery](https://rspack.rs/zh/config/module-rules#rulesresourcequery)。
+#### resourceQuery
+
+- **类型：** [RuleSetCondition](https://rspack.rs/zh/config/module-rules#condition)
+
+匹配模块的 query，等价于 Rspack 的 [rules[].resourceQuery](https://rspack.rs/zh/config/module-rules#rulesresourcequery)。
 
 ```js
 // 匹配 raw query: "foo.ext?raw"
@@ -399,7 +447,12 @@ api.transform({ resourceQuery: /^\?raw$/ }, ({ code }) => {
 });
 ```
 
-- `raw`：如果 `raw` 为 `true`，则 transform 函数将接收到 Buffer 类型的代码，而不是 string 类型。
+#### raw
+
+- **类型：** `boolean`
+- **默认值：** `false`
+
+当 `raw` 为 `true` 时，转换函数接收 Buffer 类型的代码；否则接收字符串类型的代码。
 
 ```js
 api.transform({ test: /\.node$/, raw: true }, ({ code }) => {
@@ -407,7 +460,11 @@ api.transform({ test: /\.node$/, raw: true }, ({ code }) => {
 });
 ```
 
-- `layer`：标识匹配的模块的 [layer](https://rspack.rs/zh/guide/features/layer#layer)，可以将一组模块聚合到一个 layer 中，等同于 Rspack 的 [rules[].layer](https://rspack.rs/zh/config/module-rules#ruleslayer)。
+#### layer
+
+- **类型：** `string`
+
+将匹配的模块归入指定的 [layer](https://rspack.rs/zh/guide/advanced/layer)，等同于 Rspack 的 [rules[].layer](https://rspack.rs/zh/config/module-rules#ruleslayer)。
 
 ```js
 api.transform({ test: /\.md$/, layer: 'foo' }, ({ code }) => {
@@ -415,7 +472,11 @@ api.transform({ test: /\.md$/, layer: 'foo' }, ({ code }) => {
 });
 ```
 
-- `issuerLayer`：与"引入当前模块"的模块的 [layer](https://rspack.rs/zh/guide/features/layer#layer) 进行匹配，等同于 Rspack 的 [rules[].issuerLayer](https://rspack.rs/zh/config/module-rules#rulesissuerlayer)。
+#### issuerLayer
+
+- **类型：** `string`
+
+匹配引入当前模块的模块所属的 [layer](https://rspack.rs/zh/guide/advanced/layer)，等同于 Rspack 的 [rules[].issuerLayer](https://rspack.rs/zh/config/module-rules#rulesissuerlayer)。
 
 ```js
 api.transform({ test: /\.md$/, issuerLayer: 'foo' }, ({ code }) => {
@@ -423,7 +484,11 @@ api.transform({ test: /\.md$/, issuerLayer: 'foo' }, ({ code }) => {
 });
 ```
 
-- `issuer`：匹配"引入当前模块"的模块的绝对路径，等同于 Rspack 的 [rules[].issuer](https://rspack.rs/zh/config/module-rules#rulesissuer)。
+#### issuer
+
+- **类型：** [RuleSetCondition](https://rspack.rs/zh/config/module-rules#condition)
+
+匹配引入当前模块的模块的绝对路径，等同于 Rspack 的 [rules[].issuer](https://rspack.rs/zh/config/module-rules#rulesissuer)。
 
 ```js
 api.transform({ test: /\.md$/, issuer: /\.js$/ }, ({ code }) => {
@@ -431,7 +496,11 @@ api.transform({ test: /\.md$/, issuer: /\.js$/ }, ({ code }) => {
 });
 ```
 
-- `with`：匹配 [import attributes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with)，等同于 Rspack 的 [rules[].with](https://rspack.rs/zh/config/module-rules#ruleswith)。
+#### with
+
+- **类型：** `Record<string, RuleSetCondition>`
+
+匹配 [import attributes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with)，等同于 Rspack 的 [rules[].with](https://rspack.rs/zh/config/module-rules#ruleswith)。
 
 ```js
 api.transform({ test: /\.md$/, with: { type: 'url' } }, ({ code }) => {
@@ -439,7 +508,11 @@ api.transform({ test: /\.md$/, with: { type: 'url' } }, ({ code }) => {
 });
 ```
 
-- `mimetype`：根据 MIME 类型（而非文件扩展名）匹配模块。主要用于 data URI 模块（例如 `data:text/javascript,...`），等同于 Rspack 的 [rules[].mimetype](https://rspack.rs/zh/config/module-rules#rulesmimetype)。
+#### mimetype
+
+- **类型：** [RuleSetCondition](https://rspack.rs/zh/config/module-rules#condition)
+
+根据 MIME 类型匹配模块，等同于 Rspack 的 [rules[].mimetype](https://rspack.rs/zh/config/module-rules#rulesmimetype)。主要用于 data URI 模块，例如 `data:text/javascript,...`。
 
 ```js
 api.transform({ mimetype: 'text/javascript' }, ({ code }) => {
@@ -447,10 +520,16 @@ api.transform({ mimetype: 'text/javascript' }, ({ code }) => {
 });
 ```
 
-- `order`：指定 transform 函数的执行顺序，对应 Rspack 的 [rules[].enforce](https://rspack.rs/zh/config/module-rules#rulesenforce)。
-  - 当 `order` 为 `pre` 时，transform 函数会在其他 transform 函数（或 Rspack loader）之前执行。
-  - 当 `order` 为 `post` 时，transform 函数会在其他 transform 函数（或 Rspack loader）之后执行。
-  - 当 `order` 为 `default` 时，transform 函数会使用默认的 loader 顺序。
+#### order
+
+- **类型：** `'pre' | 'post' | 'default'`
+- **默认值：** `'default'`
+
+指定转换函数的执行顺序，对应 Rspack 的 [rules[].enforce](https://rspack.rs/zh/config/module-rules#rulesenforce)。
+
+- 当 `order` 为 `pre` 时，转换函数会在其他转换函数（或 Rspack loader）之前执行。
+- 当 `order` 为 `post` 时，转换函数会在其他转换函数（或 Rspack loader）之后执行。
+- 当 `order` 为 `default` 时，转换函数会使用默认的 loader 顺序。
 
 ```js
 api.transform({ test: /\.md$/, order: 'pre' }, ({ code }) => {
@@ -458,7 +537,31 @@ api.transform({ test: /\.md$/, order: 'pre' }, ({ code }) => {
 });
 ```
 
-- `enforce`：已废弃，请使用 `order` 代替。
+#### as
+
+- **类型：** `string`
+- **版本：** `>= 2.3.3`
+
+`as` 可以改变后续规则用于匹配当前文件的路径，从而让文件命中或跳过某些规则，等价于 Rspack 的 [rules[].as](https://rspack.rs/zh/config/module-rules#rulesas)。它只影响规则匹配，文件读取和 handler 处理仍使用原始资源。
+
+`as` 的值是一个路径模板，其中的 `[resource-path]` 代表当前用于匹配的完整文件路径，包含扩展名。例如，`[resource-path].js` 会在当前匹配路径末尾追加 `.js`。
+
+同时设置 `as` 和 `order: 'pre'` 时，Rsbuild 会将这条 transform 规则放在内置规则之前，使不同扩展名的文件可以复用已有的编译规则。例如，将 `.template` 文件的内容转换为 JavaScript，并复用内置 SWC 规则：
+
+```js
+api.transform(
+  { test: /\.template$/, as: '[resource-path].js', order: 'pre' },
+  ({ code }) => `export default ${JSON.stringify(code)};`,
+);
+```
+
+导入 `./example.template` 时，它的匹配路径会变为 `example.template.js`，因此也会命中 SWC 规则。handler 先将内容转换为 JavaScript，再由 SWC 编译为配置的目标版本。
+
+#### enforce
+
+- **类型：** `'pre' | 'post'`
+
+已废弃，请使用 [order](#order) 代替。
 
 ### handler 参数
 
@@ -467,8 +570,8 @@ handler 参数是一个转换函数，接收模块当前的代码，并返回转
 - **类型：**
 
 ```ts
-type TransformContext = {
-  code: string;
+type TransformContext<Raw extends boolean = false> = {
+  code: Raw extends true ? Buffer : string;
   context: string | null;
   resource: string;
   resourcePath: string;
@@ -490,8 +593,8 @@ type TransformResult =
       map?: string | Rspack.sources.RawSourceMap | null;
     };
 
-type TransformHandler = (
-  context: TransformContext,
+type TransformHandler<Raw extends boolean = false> = (
+  context: TransformContext<Raw>,
 ) => MaybePromise<TransformResult>;
 ```
 
@@ -517,9 +620,10 @@ api.transform(
   { test: /\.md$/ },
   ({ code, resource, resourcePath, resourceQuery }) => {
     console.log(code); // -> some code
-    console.log(resource); // -> '/home/user/project/src/template.pug?foo=123'
-    console.log(resourcePath); // -> '/home/user/project/src/template.pug'
+    console.log(resource); // -> '/home/user/project/src/template.md?foo=123'
+    console.log(resourcePath); // -> '/home/user/project/src/template.md'
     console.log(resourceQuery); // -> '?foo=123'
+    return code;
   },
 );
 ```
@@ -550,7 +654,6 @@ api.transform({ test: /\.js$/ }, async ({ code }) => {
 
 在模块解析开始之前，拦截并修改模块的请求信息。等价于 Rspack 的 [normalModuleFactory.hooks.resolve](https://rspack.rs/zh/api/plugin-api/normal-module-factory-hooks#resolve) hook。
 
-- **版本：** `>= 1.0.17`
 - **类型：**
 
 ```ts
@@ -595,7 +698,6 @@ handler 函数提供以下参数：
 
 在输出产物之前对 assets 进行修改，等价于 Rspack 的 [compilation.hooks.processAssets](https://rspack.rs/zh/api/plugin-api/compilation-hooks#processassets) hook。
 
-- **版本：** `>= 1.0.0`
 - **类型：**
 
 ```ts
@@ -639,7 +741,7 @@ api.processAssets(
     const newContent = oldContent + '\nconsole.log("hello world!")';
     const source = new sources.RawSource(newContent);
 
-    compilation.updateAsset(assetName, source);
+    compilation.updateAsset('foo.js', source);
   },
 );
 ```

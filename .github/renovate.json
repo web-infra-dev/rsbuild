@@ -4,7 +4,8 @@
     "config:recommended",
     "schedule:weekly",
     "helpers:pinGitHubActionDigests",
-    "github>rstackjs/renovate:security"
+    "github>rstackjs/renovate:security",
+    ":semanticCommitTypeAll(chore)"
   ],
   "ignorePaths": ["**/node_modules/**"],
   "rangeStrategy": "bump",
@@ -20,10 +21,12 @@
       "allowedVersions": ">=7.0.0 <8.0.0"
     },
     {
-      "description": "Keep @rsbuild/plugin-babel on reduce-configs v1 because applyUserBabelConfig is an exported synchronous API.",
+      "description": "Keep TypeScript 5 in the Octane template because @tsrx/typescript-plugin currently supports TypeScript ^5.9.3.",
       "matchManagers": ["npm"],
-      "matchFileNames": ["packages/plugin-babel/package.json"],
-      "matchPackageNames": ["reduce-configs"],
+      "matchFileNames": [
+        "packages/create-rsbuild/template-octane-ts/package.json"
+      ],
+      "matchPackageNames": ["typescript"],
       "enabled": false
     },
     {
@@ -53,6 +56,12 @@
       "matchPackageNames": ["*"]
     },
     {
+      "groupName": "memfs",
+      "groupSlug": "memfs",
+      "matchPackageNames": ["memfs", "@jsonjoy.com/*"],
+      "separateMajorMinor": false
+    },
+    {
       "matchManagers": ["npm"],
       "matchDepTypes": ["engines"],
       "matchPackageNames": ["node"],
@@ -75,5 +84,5 @@
       "enabled": false
     }
   ],
-  "ignoreDeps": ["loader-utils", "@rsbuild/core-v1"]
+  "ignoreDeps": ["loader-utils"]
 }

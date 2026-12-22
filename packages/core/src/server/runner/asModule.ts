@@ -17,20 +17,24 @@ const normalizeModuleExports = (
 };
 
 export const asModule = async (
+  vm: typeof import('node:vm'),
   moduleExports: unknown,
   context: Record<string, unknown>,
   unlinked?: boolean,
 ): Promise<Module | SyntheticModule> => {
-  const { Module, SyntheticModule } = await import('node:vm');
+  const { Module, SyntheticModule } = vm;
 
   if (moduleExports instanceof Module) {
     return moduleExports;
   }
 
   const normalizedModuleExports = normalizeModuleExports(moduleExports);
-  const exports = [
-    ...new Set(['default', ...Object.keys(normalizedModuleExports)]),
-  ];
+  const exports = ['default'];
+  for (const name of Object.keys(normalizedModuleExports)) {
+    if (name !== 'default') {
+      exports.push(name);
+    }
+  }
 
   const syntheticModule = new SyntheticModule(
     exports,

@@ -19,8 +19,11 @@ export default defineConfig({
             undefinedType: string;
             result: string;
           }>('index');
-          const nativeModule = await import('esm-pkg' as string);
-          const nativeDefault = nativeModule.default;
+          const packageName = 'esm-pkg';
+          const nativeModule = (await import(packageName)) as {
+            default: unknown;
+          };
+          const nativeDefault: unknown = nativeModule.default;
 
           const payload = {
             loadBundleType: bundle.helloType,
@@ -28,7 +31,7 @@ export default defineConfig({
             loadBundleResult: bundle.result,
             nativeResult:
               typeof nativeDefault === 'function'
-                ? nativeDefault()
+                ? (nativeDefault as () => unknown)()
                 : `BUG: native default is ${typeof nativeDefault}`,
             loadBundleUndefinedType: bundle.undefinedType,
           };

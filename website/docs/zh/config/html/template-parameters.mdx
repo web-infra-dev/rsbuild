@@ -38,7 +38,7 @@ type DefaultParameters = {
 
 比如，如果你需要在 HTML 模板中使用 `foo` 参数，可以添加如下设置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters: {
@@ -82,7 +82,7 @@ type TemplateParametersFunction = (
 
 在 MPA（多页面应用）场景下，你可以基于入口名称设置不同的 `templateParameters` 参数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     templateParameters(defaultValue, { entryName }) {
@@ -105,7 +105,7 @@ export default {
 
 你也可以使用异步函数加载模板参数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import fs from 'node:fs/promises';
 
 export default {

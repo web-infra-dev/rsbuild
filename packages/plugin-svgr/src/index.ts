@@ -1,3 +1,4 @@
+import { access } from 'node:fs/promises';
 import path from 'node:path';
 import type { RsbuildPlugin, Rspack } from '@rsbuild/core';
 import { PLUGIN_REACT_NAME } from '@rsbuild/plugin-react';
@@ -99,42 +100,20 @@ const dedupeSvgoPlugins = (config: SvgoConfig): SvgoConfig => {
     return config;
   }
 
-  let mergedPlugins: SvgoPluginConfig[] = [];
+  const mergedPlugins: SvgoPluginConfig[] = [];
 
   for (const plugin of config.plugins) {
-    if (typeof plugin === 'string') {
-      const exist = mergedPlugins.find(
-        (item) =>
-          item === plugin || (typeof item === 'object' && item.name === plugin),
-      );
-
-      if (!exist) {
-        mergedPlugins.push(plugin);
-      }
-
-      continue;
-    }
-
-    const strIndex = mergedPlugins.findIndex(
-      (item) => typeof item === 'string' && item === plugin.name,
+    const name = typeof plugin === 'string' ? plugin : plugin.name;
+    const index = mergedPlugins.findIndex(
+      (item) => (typeof item === 'string' ? item : item.name) === name,
     );
-    if (strIndex !== -1) {
-      mergedPlugins[strIndex] = plugin;
-      continue;
-    }
 
-    let isMerged = false;
-
-    mergedPlugins = mergedPlugins.map((item) => {
-      if (typeof item === 'object' && item.name === plugin.name) {
-        isMerged = true;
-        return deepmerge<SvgoPluginConfig>(item, plugin);
-      }
-      return item;
-    });
-
-    if (!isMerged) {
+    if (index === -1) {
       mergedPlugins.push(plugin);
+    } else if (typeof plugin !== 'string') {
+      const existing = mergedPlugins[index];
+      mergedPlugins[index] =
+        typeof existing === 'string' ? plugin : deepmerge(existing, plugin);
     }
   }
 
@@ -146,7 +125,7 @@ const dedupeSvgoPlugins = (config: SvgoConfig): SvgoConfig => {
 export const PLUGIN_SVGR_NAME = 'rsbuild:svgr';
 
 function assertCoreVersion(version: string): void {
-  if (version.split('.')[0] === '1') {
+  if (version === '1' || version.startsWith('1.')) {
     throw new Error(
       `"@rsbuild/plugin-svgr" v2 requires "@rsbuild/core" >= 2.0. Please upgrade "@rsbuild/core" or use "@rsbuild/plugin-svgr" v1.`,
     );
@@ -162,7 +141,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
     assertCoreVersion(api.context.version);
     const { parallel = false } = options;
 
-    api.modifyBundlerChain((chain, { CHAIN_ID, environment }) => {
+    api.modifyBundlerChain(async (chain, { CHAIN_ID, environment }) => {
       const { config } = environment;
       const { dataUriLimit } = config.output;
       const maxSize =
@@ -194,6 +173,18 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
       );
 
       svgrOptions.svgoConfig = dedupeSvgoPlugins(svgrOptions.svgoConfig);
+
+      if (svgrOptions.runtimeConfig !== false && svgrOptions.configFile) {
+        const configFile = path.resolve(svgrOptions.configFile);
+        const exists = await access(configFile)
+          .then(() => true)
+          .catch(() => false);
+        if (!exists) {
+          api.logger.warn(
+            `[rsbuild:svgr] SVGR config file "${configFile}" does not exist.`,
+          );
+        }
+      }
 
       // get asset URL: "foo.svg?url"
       rule
@@ -305,9 +296,13 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
       const jsMainRule = jsRule.oneOfs.get(CHAIN_ID.ONE_OF.JS_MAIN);
 
       [CHAIN_ID.USE.SWC, CHAIN_ID.USE.BABEL].some((jsUseId) => {
-        const use = jsMainRule.uses.get(jsUseId);
+        if (!jsMainRule.uses.has(jsUseId)) {
+          return false;
+        }
+        const use = jsMainRule.use<Record<string, unknown>>(jsUseId);
+        const loaderPath = use.get('loader');
 
-        if (!use) {
+        if (!loaderPath) {
           return false;
         }
 
@@ -323,7 +318,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
 
           // disable React refresh runtime for SVGR transformed components
           if (jsUseId === CHAIN_ID.USE.SWC) {
-            loaderOptions = deepmerge(loaderOptions, {
+            loaderOptions = deepmerge(loaderOptions ?? {}, {
               jsc: {
                 transform: {
                   react: {
@@ -339,7 +334,7 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
             .oneOf(oneOfId)
             .use(jsUseId)
             .before(CHAIN_ID.USE.SVGR)
-            .loader(use.get('loader'))
+            .loader(loaderPath)
             .options(loaderOptions);
         }
 

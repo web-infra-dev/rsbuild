@@ -4,13 +4,6 @@ description: '快速开始使用 Rsbuild，包括创建项目、启动开发服�
 
 # 快速上手
 
-## 在线示例
-
-我们提供了基于 Rsbuild 的在线示例，通过示例项目，你可以直观感受 Rspack 的构建性能和 Rsbuild 的开发体验：
-
-- [StackBlitz 示例](https://stackblitz.com/~/github.com/rstackjs/rsbuild-stackblitz-example)
-- [CodeSandbox 示例](https://codesandbox.io/p/github/rstackjs/rsbuild-codesandbox-example)
-
 ## 环境准备
 
 Rsbuild 支持使用 [Node.js](https://nodejs.org/)、[Deno](https://deno.com/) 或 [Bun](https://bun.sh/) 作为 JavaScript 运行时。
@@ -41,31 +34,34 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     bun: 'bun create rsbuild@latest',
     deno: 'deno init --npm rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
 按照提示操作即可。
 
-创建完成后，执行以下步骤：
+按照 CLI 输出的提示启动应用：
 
-- 执行 `pnpm install`（或其他包管理器的 install 命令）安装依赖。
+- 如果尚未安装依赖，执行 `pnpm install`（或其他包管理器的 install 命令）。
 - 执行 `pnpm run dev` 启动 [开发服务器](/guide/basic/server)。
 
 ### 模板
 
 创建应用时，可选择 `create-rsbuild` 提供的下列模板，查看集成指南了解更多信息。
 
-| 模板    | 官方文档                        | Rsbuild 集成指南                       |
-| ------- | ------------------------------- | -------------------------------------- |
-| vanilla | 原生 JavaScript                 | -                                      |
-| react   | [React](https://react.dev/)     | [使用 React](/guide/framework/react)   |
-| vue     | [Vue](https://vuejs.org/)       | [使用 Vue](/guide/framework/vue)       |
-| lit     | [Lit](https://lit.dev/)         | -                                      |
-| preact  | [Preact](https://preactjs.com/) | [使用 Preact](/guide/framework/preact) |
-| svelte  | [Svelte](https://svelte.dev/)   | [使用 Svelte](/guide/framework/svelte) |
-| solid   | [Solid](https://solidjs.com/)   | [使用 Solid](/guide/framework/solid)   |
+| 框架    | 官方文档                        | Rsbuild 集成指南                                             |
+| ------- | ------------------------------- | ------------------------------------------------------------ |
+| vanilla | 原生 JavaScript                 | -                                                            |
+| react   | [React](https://react.dev/)     | [使用 React](/guide/framework/react)                         |
+| vue     | [Vue](https://vuejs.org/)       | [使用 Vue](/guide/framework/vue)                             |
+| lit     | [Lit](https://lit.dev/)         | -                                                            |
+| preact  | [Preact](https://preactjs.com/) | [使用 Preact](/guide/framework/preact)                       |
+| svelte  | [Svelte](https://svelte.dev/)   | [使用 Svelte](/guide/framework/svelte)                       |
+| solid   | [Solid](https://solidjs.com/)   | [使用 Solid](/guide/framework/solid)                         |
+| octane  | [Octane](https://octanejs.dev/) | [使用 Octane](https://octanejs.dev/docs/build-tools#rsbuild) |
+| lynx    | [Lynx](https://lynxjs.org/)     | -                                                            |
 
-`create-rsbuild` 提供了开箱即用的基础模板，你还可以通过以下方式获取更丰富的模板：
+你还可以通过以下方式获取更多工具和模板：
 
 - 前往 [Rspack - 生态](https://rspack.rs/zh/guide/start/quick-start#%E7%94%9F%E6%80%81) 了解基于 Rsbuild 的各种上层工具。
 - 前往 [awesome-rstack - Starter](https://github.com/rstackjs/awesome-rstack#starter) 获取更多社区维护的模板。
@@ -115,6 +111,8 @@ npx -y create-rsbuild@latest my-app -t react
 npx -y create-rsbuild@latest my-app -t react --tools rslint,prettier
 ```
 
+> 如需查看各模板的创建命令，请参考 [模板示例](https://github.com/web-infra-dev/rsbuild/tree/main/packages/create-rsbuild#template-examples)。
+
 `create-rsbuild` 完整的 CLI 选项如下：
 
 ```text wrapCode
@@ -131,7 +129,7 @@ Options:
   --package-name <name>     specify the package name
   --template-version <ver>  specify the npm template version
 
-Available templates: vanilla-js, vanilla-ts, react-js, react-ts, vue-js, vue-ts, lit-js, lit-ts, preact-js, preact-ts, svelte-js, svelte-ts, solid-js, solid-ts, solid2-js, solid2-ts
+Available templates: vanilla-js, vanilla-ts, react-js, react-ts, tanstack-start-react, vue-js, vue-ts, lit-js, lit-ts, preact-js, preact-ts, svelte-js, svelte-ts, solid-js, solid-ts, tanstack-start-solid, octane-js, octane-ts, lynx-js, lynx-ts
 
 Optional tools: react-compiler, rstest, eslint, rslint, biome, prettier, tailwindcss, storybook
 
@@ -179,7 +177,7 @@ Optional skills: rsbuild-best-practices, rstest-best-practices, vercel-react-bes
 
 Rsbuild 内置了一个轻量的命令行工具，包含 dev、build 等命令。
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     // 启动开发服务器，等价于 "rsbuild dev"
@@ -198,7 +196,7 @@ Rsbuild 内置了一个轻量的命令行工具，包含 dev、build 等命令�
 
 Rsbuild CLI 默认会自动检测 `src/index.(ts|js|tsx|jsx|mts|cts|mjs|cjs)` 作为入口模块，可使用 [source.entry](/config/source/entry) 配置项修改入口模块。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {

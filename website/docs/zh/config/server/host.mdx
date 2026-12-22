@@ -19,7 +19,7 @@ description: '指定 Rsbuild server 启动时监听的 host。'
 
 如果你希望 Rsbuild server 监听所有 IPv4 的网络接口（包括公网地址），可以设置为 `0.0.0.0` 或 `true`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '0.0.0.0',
@@ -41,7 +41,7 @@ CLI 的 `--host` 选项的优先级高于 `server.host` 配置。
 
 如果你希望监听所有 IPv6 的网络接口，可以设置为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '::',
@@ -51,7 +51,7 @@ export default {
 
 如果你希望监听 IPv6 指定的 host，可以设置为：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     host: '::1',

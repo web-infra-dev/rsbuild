@@ -1,5 +1,5 @@
 ---
-description: 'Rsbuild JavaScript API 参考，涵盖Environment context、Environment API等核心接口和用法。'
+description: '通过 Rsbuild environment API 访问环境上下文、构建统计、服务端产物、转换后的 HTML 和 HMR 消息功能。'
 ---
 
 # Environment API
@@ -243,6 +243,8 @@ type EnvironmentAPI = {
     getTransformedHtml: (entryName: string) => Promise<string>;
     hot: {
       send: HotSend;
+      onConnect: HotOnConnect;
+      on: HotOn;
     };
   };
 };
@@ -258,7 +260,7 @@ type EnvironmentAPI = {
 ```ts
 const webManifest = environments.web.context.manifest;
 
-console.log(webManifest.entries);
+console.log(webManifest?.entries);
 ```
 
 ### getStats
@@ -283,8 +285,6 @@ console.log(webStats.toJson({ all: false }));
 
 用于在服务端加载并执行构建产物。调用该方法后，会返回指定入口模块导出的内容，通常用于在服务端环境中运行由 Rsbuild 构建生成的产物。
 
-`loadBundle` 会在构建完成且 [onAfterDevCompile](/plugins/dev/hooks#onafterdevcompile) hook 执行结束后返回结果。因此，无法在 `onAfterDevCompile` hook 内调用 `loadBundle`。
-
 - **类型：**
 
 ```ts
@@ -301,6 +301,10 @@ type LoadBundle = <T = unknown>(entryName: string) => Promise<T>;
 // 加载 `main` 入口的 bundle
 const result = await environments.node.loadBundle('main');
 ```
+
+`loadBundle` 会等待指定环境编译完成，但不会等待 [onAfterDevCompile](/plugins/dev/hooks#onafterdevcompile) 钩子结束。因此，可以在该钩子中使用 `await loadBundle()`。
+
+使用 `loadBundle` 加载 ESM 产物时，需要在 Node.js 启动命令中添加 `--experimental-vm-modules` 参数。
 
 ### getTransformedHtml
 
@@ -372,9 +376,9 @@ environments.web.hot.send('custom', {
 });
 ```
 
-Rsbuild 在 Rspack 的 [import.meta.webpackHot](https://rspack.rs/api/runtime-api/hmr) 对象上扩展了 `on()` 方法，它允许你在浏览器端监听自定义事件，并处理数据：
+Rsbuild 在 Rspack 的 [import.meta.webpackHot](https://rspack.rs/zh/api/runtime-api/hmr) 对象上扩展了 `on()` 方法，它允许你在浏览器端监听自定义事件，并处理数据：
 
-```ts title="client.js"
+```ts filename="client.js"
 if (import.meta.webpackHot) {
   import.meta.webpackHot.on('count', (data) => {
     console.log('count update', data.value);
@@ -382,3 +386,83 @@ if (import.meta.webpackHot) {
   import.meta.webpackHot.accept();
 }
 ```
+
+### hot.onConnect
+
+注册一个回调，在 HMR 客户端连接或重新连接到当前 environment 时调用。
+
+- **版本：** `>= v2.2.8`
+- **类型：**
+
+```ts
+type HotClient = {
+  send: HotSend;
+};
+
+type HotOnConnect = (
+  callback: (client: HotClient) => void | Promise<void>,
+) => () => void;
+```
+
+请在客户端连接前注册回调，例如在 `server.setup` 中，或在调用 `server.listen()` 之前。已连接的客户端不会触发该回调。
+
+回调接收一个 `client` 对象。使用 `client.send` 可以单独向该客户端发送消息，参数与 `hot.send` 相同。
+
+例如，你可以在每个客户端连接时，向其发送一条欢迎消息：
+
+```ts
+const unsubscribe = server.environments.web.hot.onConnect((client) => {
+  client.send('custom', {
+    event: 'welcome',
+    data: { message: 'Hello!' },
+  });
+});
+```
+
+不再需要监听客户端连接时，调用返回的 `unsubscribe` 函数即可取消订阅。
+
+:::note
+回调执行时，浏览器端应用可能仍在初始化。请尽早在浏览器端注册自定义事件监听器，并根据需要缓存消息。Rsbuild 不会保存或重放自定义消息。
+:::
+
+### hot.on
+
+监听当前 environment 的 HMR 客户端发送的自定义事件。
+
+- **版本：** `>= v2.3.4`
+- **类型：**
+
+```ts
+type HotOn = <Data = any>(
+  event: string,
+  callback: (data: Data, client: HotClient) => void | Promise<void>,
+) => () => void;
+```
+
+Rsbuild 在 Rspack 的 [import.meta.webpackHot](https://rspack.rs/zh/api/runtime-api/hmr) 对象上扩展了 `send()` 方法。你可以在浏览器端使用它向开发服务器发送自定义事件，并携带可选的 data。data 必须可以被 JSON 序列化。在 WebSocket 连接建立前发送的事件会被缓存，并在连接建立后发送。
+
+```ts filename="client.js"
+if (import.meta.webpackHot) {
+  import.meta.webpackHot.on('pong', (data) => {
+    console.log('server replied', data.value);
+  });
+  import.meta.webpackHot.send('ping', { value: 1 });
+}
+```
+
+在服务端，回调会接收事件数据和一个 `client` 对象。使用 `client.send` 可以只回复发送该事件的客户端，参数与 `hot.send` 相同：
+
+```ts
+const unsubscribe = server.environments.web.hot.on('ping', (data, client) => {
+  client.send('custom', {
+    event: 'pong',
+    data: { value: data.value + 1 },
+  });
+});
+```
+
+不再需要监听该事件时，调用返回的 `unsubscribe` 函数即可取消订阅。
+
+:::warning
+事件数据来自浏览器。在使用前请先校验数据，尤其是当回调会读取文件、执行命令或修改服务端状态时。
+:::

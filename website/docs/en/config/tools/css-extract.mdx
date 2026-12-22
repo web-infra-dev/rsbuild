@@ -32,18 +32,16 @@ const defaultOptions = {
 };
 ```
 
-- **Version:** `>= 0.7.0`
-
 Rsbuild uses the CssExtractRspackPlugin plugin by default to extract CSS into separate files.
 
-The options for [CssExtractRspackPlugin](https://rspack.rs/plugins/rspack/css-extract-rspack-plugin) can be changed through `tools.cssExtract`.
+The options for [CssExtractRspackPlugin](https://rspack.rs/plugins/css-extract-rspack-plugin) can be changed through `tools.cssExtract`.
 
 ## pluginOptions
 
 - **Type:** `CssExtractRspackPluginOptions`
 - **Example:**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     cssExtract: {
@@ -60,7 +58,7 @@ export default {
 - **Type:** `CssExtractRspackLoaderOptions`
 - **Example:**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     cssExtract: {
@@ -72,4 +70,4 @@ export default {
 };
 ```
 
-> Please refer to the [CssExtractRspackPlugin](https://rspack.rs/plugins/rspack/css-extract-rspack-plugin) plugin documentation to learn about all available options.
+> Please refer to the [CssExtractRspackPlugin](https://rspack.rs/plugins/css-extract-rspack-plugin) plugin documentation to learn about all available options.

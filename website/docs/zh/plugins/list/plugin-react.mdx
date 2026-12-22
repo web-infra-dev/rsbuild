@@ -24,7 +24,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 Rsbuild 配置中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 
 export default {
@@ -95,7 +95,7 @@ pluginReact({
 
 当使用经典 JSX 运行时的时候，你必须在代码中手动导入 React：
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import React from 'react';
 
 function App() {
@@ -145,7 +145,7 @@ pluginReact({
 
 ### reactCompiler
 
-启用或配置 [React Compiler](https://react.dev/learn/react-compiler)，Rsbuild 会将该选项传递给 Rspack 的 [`builtin:swc-loader`](https://rspack.rs/zh/guide/tech/react#%E4%BD%BF%E7%94%A8-builtinswc-loader)，对应 `jsc.transform.reactCompiler` 配置。
+启用或配置 [React Compiler](https://react.dev/learn/react-compiler)，Rsbuild 会将该选项传递给 Rspack 的 [`builtin:swc-loader`](https://rspack.rs/zh/guide/integrations/react#%E4%BD%BF%E7%94%A8-builtinswc-loader)，对应 `jsc.transform.reactCompiler` 配置。
 
 :::tip
 该选项仅在 `@rsbuild/core` v2.1.0 及以上版本中支持。
@@ -210,6 +210,33 @@ pluginReact({
 
 更多选项请参考官方 [React Compiler 配置说明](https://react.dev/reference/react-compiler/configuration)。
 
+#### 在非 web 环境中启用 \{#enable-in-non-web-environments}
+
+`reactCompiler` 选项仅对 [output.target](/config/output/target) 为 `web` 的环境生效。React Compiler 主要用于减少组件重复渲染时的计算开销，对常规服务端渲染的帮助有限，跳过这一步可以节省构建时间。
+
+如果你的 React 应用运行在 Node.js 或 Web Worker 中，也可以通过 [tools.swc](/config/tools/swc) 的 `jsc.transform.reactCompiler` 手动启用，以优化组件的重复渲染。下面以 `node` 环境为例：
+
+```ts filename="rsbuild.config.ts"
+import { defineConfig } from '@rsbuild/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+
+export default defineConfig({
+  plugins: [pluginReact()],
+  output: {
+    target: 'node',
+  },
+  tools: {
+    swc: {
+      jsc: {
+        transform: {
+          reactCompiler: true,
+        },
+      },
+    },
+  },
+});
+```
+
 ### splitChunks
 
 当使用 Rsbuild 的 [默认拆包 preset](/config/split-chunks#default) 时，该插件会将与 `react` 和 `react-router` 相关的包拆分到独立的 chunk 中。
@@ -232,7 +259,7 @@ type SplitChunks =
 
 - **默认值：** `true`（等价于 `{ react: true, router: true }`）
 
-例如，禁用所有 chunks 拆分：
+例如，禁用此插件添加的 React 和 router 分包规则：
 
 ```ts
 pluginReact({ splitChunks: false });
@@ -256,7 +283,7 @@ pluginReact({
 
 当设置为 `true` 时，在生产构建中启用 React 性能分析器以用于性能分析。需要搭配 React DevTools 来检查分析结果并识别潜在的性能优化方案。分析会增加一些额外开销，因此出于性能考虑，在生产模式中默认是禁用的。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 pluginReact({
   // 仅在 REACT_PROFILER 为 true 时启用性能分析器
   // 因为该选项会增加构建时间并产生一些额外开销
@@ -266,7 +293,7 @@ pluginReact({
 
 执行构建脚本时，设置 `REACT_PROFILER=true` 即可：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build:profiler": "REACT_PROFILER=true rsbuild build"
@@ -276,7 +303,7 @@ pluginReact({
 
 由于 Windows 不支持上述用法，你也可以使用 [cross-env](https://npmjs.com/package/cross-env) 来设置环境变量，这可以确保在不同的操作系统中都能正常使用：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build:profiler": "cross-env REACT_PROFILER=true rsbuild build"

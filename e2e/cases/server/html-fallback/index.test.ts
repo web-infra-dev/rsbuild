@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/helper';
+import type { RsbuildPluginAPI } from '@rsbuild/core';
 import { getFileContent } from '@rstackjs/test-utils';
 
 test('should access / success and htmlFallback success by default', async ({
@@ -117,6 +118,26 @@ test('should access /main success when entry is main', async ({
 
   const locator = page.locator('#test');
   await expect(locator).toHaveText('Hello Rsbuild!');
+});
+
+test('should access /中文 success when entry name is not ASCII', async ({
+  page,
+  devOnly,
+}) => {
+  const rsbuild = await devOnly({
+    config: {
+      source: {
+        entry: {
+          中文: './src/index.js',
+        },
+      },
+    },
+  });
+
+  const res = await page.goto(`http://localhost:${rsbuild.port}/中文`);
+
+  expect(res?.status()).toBe(200);
+  await expect(page.locator('#test')).toHaveText('Hello Rsbuild!');
 });
 
 test('should access /main success when entry is main and use memoryFs', async ({
@@ -258,8 +279,8 @@ test('should access /main success when modify publicPath in compiler', async ({
       plugins: [
         {
           name: 'foo',
-          setup(api: any) {
-            api.modifyBundlerChain((chain: any) => {
+          setup(api: RsbuildPluginAPI) {
+            api.modifyBundlerChain((chain) => {
               chain.output.publicPath('/aaaa/');
             });
           },

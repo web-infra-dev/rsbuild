@@ -1,5 +1,7 @@
+import { isNativeError } from 'node:util/types';
 import type { SourceMapInput } from '@jridgewell/trace-mapping';
 import type { LoaderDefinition, RawSourceMap } from '@rspack/core';
+import { cachedImport } from '../helpers/cachedImport';
 import type { EnvironmentContext } from '../types';
 
 export type TransformLoaderOptions = {
@@ -7,13 +9,15 @@ export type TransformLoaderOptions = {
   getEnvironment: () => EnvironmentContext;
 };
 
+const getRemapping = cachedImport(
+  () => import(/* rspackChunkName: "remapping" */ '@jridgewell/remapping'),
+);
+
 const mergeSourceMap = async (
   originalSourceMap: RawSourceMap | string,
   generatedSourceMap: RawSourceMap | string,
 ): Promise<RawSourceMap> => {
-  const { default: remapping } = await import(
-    /* rspackChunkName: "remapping" */ '@jridgewell/remapping'
-  );
+  const { default: remapping } = await getRemapping();
   return remapping(
     [generatedSourceMap, originalSourceMap] as SourceMapInput[],
     () => null,
@@ -68,7 +72,7 @@ const transformLoader: LoaderDefinition<TransformLoaderOptions> =
           : (result.map ?? map);
       callback(null, result.code, mergedMap);
     } catch (error) {
-      if (error instanceof Error) {
+      if (isNativeError(error)) {
         callback(error);
       } else {
         callback(new Error(String(error)));

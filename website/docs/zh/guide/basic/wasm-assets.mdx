@@ -14,7 +14,7 @@ WebAssembly（缩写为 wasm）是一种可移植、高性能的字节码格式�
 
 你可以在 JavaScript 文件中通过具名导入来引用一个 WebAssembly 模块：
 
-```js title="index.js"
+```js filename="index.js"
 import { add } from './add.wasm';
 
 console.log(add); // [native code]
@@ -23,7 +23,7 @@ console.log(add(1, 2)); // 3
 
 也可以通过 dynamic import 来引用 WebAssembly 模块：
 
-```js title="index.js"
+```js filename="index.js"
 import('./add.wasm').then(({ add }) => {
   console.log('---- Async Wasm Module');
   console.log(add); // [native code]
@@ -33,7 +33,7 @@ import('./add.wasm').then(({ add }) => {
 
 还可以通过 `new URL` 语法来获取 WebAssembly 模块的路径：
 
-```js title="index.js"
+```js filename="index.js"
 const wasmURL = new URL('./add.wasm', import.meta.url);
 
 console.log(wasmURL.pathname); // "/static/wasm/[contenthash:10].module.wasm"
@@ -43,7 +43,7 @@ console.log(wasmURL.pathname); // "/static/wasm/[contenthash:10].module.wasm"
 
 你可以使用 [Source Phase Imports](https://github.com/tc39/proposal-source-phase-imports) 获取编译后的 `WebAssembly.Module`，而不是直接获取模块导出：
 
-```js title="index.js"
+```js filename="index.js"
 import source wasmModule from './add.wasm';
 
 const instance = await WebAssembly.instantiate(wasmModule);
@@ -80,6 +80,6 @@ export default {
 
 比如 `add.wasm` 文件导出了 `add()` 方法，那么你可以在同级目录下创建一个 `add.wasm.d.ts` 文件，并添加相应的类型声明：
 
-```ts title="add.wasm.d.ts"
+```ts filename="add.wasm.d.ts"
 export const add: (num1: number, num2: number) => number;
 ```

@@ -5,7 +5,11 @@ export default defineConfig({
     writeToDisk: true,
   },
   environments: {
-    web: {},
+    web: {
+      source: {
+        entry: { index: './src/client.js' },
+      },
+    },
     node: {
       output: {
         target: 'node',

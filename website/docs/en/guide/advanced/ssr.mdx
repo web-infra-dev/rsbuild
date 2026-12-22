@@ -29,7 +29,7 @@ A typical SSR application will have the following files:
 
 ```
 - index.html
-- server.js          # main application server
+- server.mjs         # main application server
 - src/
   - App.js           # exports app code
   - index.client.js  # client entry, mounts the app to a DOM element
@@ -48,7 +48,7 @@ In SSR scenarios, you need to generate web and node outputs at the same time for
 
 You can then use Rsbuild's [multi-environment builds](/guide/advanced/environments) capability to define the following configuration:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     // Configure the web environment for browsers
@@ -61,6 +61,9 @@ export default {
       output: {
         // Use 'web' target for the browser outputs
         target: 'web',
+        distPath: {
+          root: 'dist/client',
+        },
       },
       html: {
         // Custom HTML template
@@ -92,7 +95,7 @@ SSR server bundles usually run in Node.js. If your deployment installs `node_mod
 
 For this setup, prefer [output.autoExternal](/config/output/auto-external):
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     node: {
@@ -115,17 +118,23 @@ Rsbuild provides the [Server API](/api/javascript-api/server-api) and [environme
 
 Here is a basic example:
 
-```ts title="server.mjs"
+```ts filename="server.mjs"
 import express from 'express';
-import { createRsbuild } from '@rsbuild/core';
+import {
+  createRsbuild,
+  loadConfig,
+  logger,
+  mergeRsbuildConfig,
+} from '@rsbuild/core';
 
 async function initRsbuild() {
+  const { content } = await loadConfig();
   const rsbuild = await createRsbuild({
-    config: {
+    config: mergeRsbuildConfig(content, {
       server: {
         middlewareMode: true,
       },
-    },
+    }),
   });
   return rsbuild.createDevServer();
 }
@@ -166,15 +175,15 @@ startDevServer();
 
 ## Modify startup script
 
-When you use a custom server, change the startup command from `rsbuild dev` to `node ./server.mjs`.
+When you use a custom server, change the startup command from `rsbuild dev` to `node --experimental-vm-modules ./server.mjs`.
 
-To preview the production SSR output, update the preview command as well. For an example of a production SSR server, see [Example](https://github.com/rstackjs/rstack-examples/blob/main/rsbuild/ssr-express/prod-server.mjs).
+To preview the production SSR output, update the preview command as well. For an example of a production SSR server, see [Example](https://github.com/rstackjs/rstack-examples/blob/main/rsbuild/ssr-express/prod-server.js).
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "build": "rsbuild build",
-    "dev": "node ./server.mjs",
+    "dev": "node --experimental-vm-modules ./server.mjs",
     "preview": "node ./prod-server.mjs"
   }
 }
@@ -188,7 +197,7 @@ By default, Rsbuild automatically inserts the scripts and links for the current 
 
 When you need to dynamically generate HTML on the server side, you will need to inject the URLs of JavaScript and CSS assets into the HTML. By configuring [output.manifest](/config/output/manifest), you can easily obtain the manifest information of these assets. Here is an example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     manifest: true,
@@ -196,9 +205,12 @@ export default {
 };
 ```
 
-```ts title="server.ts"
+```ts filename="server.ts"
 async function renderHtmlPage(): Promise<string> {
-  const manifest = await fs.promises.readFile('./dist/manifest.json', 'utf-8');
+  const manifest = await fs.promises.readFile(
+    './dist/client/manifest.json',
+    'utf-8',
+  );
   const { entries } = JSON.parse(manifest);
 
   const { js, css } = entries['index'].initial;
@@ -284,7 +296,7 @@ export const myPlugin = () => ({
 
 In multi-environment SSR, keep [output.assetPrefix](/config/output/asset-prefix) and public asset [output.distPath](/config/output/dist-path) values consistent between server and client builds. This helps ensure that the server gets the same asset path as the client when using queries such as `?url`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const assetPaths = {
   css: 'assets/css',
   image: 'assets/image',

@@ -7,11 +7,25 @@ import zlib from 'node:zlib';
 import type { CompressOptions, RequestHandler } from '../types';
 
 const ENCODING_REGEX = /\bgzip\b/;
-const CONTENT_TYPE_REGEX = /text|javascript|\/json|xml/i;
+const TEXT_LIKE_MIME_TYPE = /text|javascript|\/json|xml|\+(?:json|yaml)$/;
+const COMPRESSIBLE_ASSET_TYPES = new Set([
+  'application/toml',
+  'application/wasm',
+  'application/yaml',
+  'font/collection',
+  'font/otf',
+  'font/ttf',
+  'image/bmp',
+]);
+
 type WriteHeadHeaders = OutgoingHttpHeaders | OutgoingHttpHeader[];
 
-const getMimeType = (contentType: string) =>
-  contentType.split(';', 1)[0].trim().toLowerCase();
+const getMimeType = (contentType: string) => {
+  const index = contentType.indexOf(';');
+  return (index === -1 ? contentType : contentType.slice(0, index))
+    .trim()
+    .toLowerCase();
+};
 
 const setWriteHeadHeaders = (
   res: ServerResponse,
@@ -57,15 +71,16 @@ const shouldCompress = (res: ServerResponse) => {
     return false;
   }
 
-  const contentTypeValue = String(contentType);
-
-  // Only compress text-like responses by default to avoid transforming binary assets.
-  if (!CONTENT_TYPE_REGEX.test(contentTypeValue)) {
+  const mimeType = getMimeType(String(contentType));
+  // Gzip buffering can delay server-sent events.
+  if (mimeType === 'text/event-stream') {
     return false;
   }
 
-  // SSE is text-like, but gzip buffering can delay event delivery.
-  if (getMimeType(contentTypeValue) === 'text/event-stream') {
+  if (
+    !TEXT_LIKE_MIME_TYPE.test(mimeType) &&
+    !COMPRESSIBLE_ASSET_TYPES.has(mimeType)
+  ) {
     return false;
   }
 
@@ -100,7 +115,15 @@ export function gzipMiddleware({
     const end = res.end.bind(res);
     const write = res.write.bind(res);
     const writeHead = res.writeHead.bind(res);
+
     const listeners: [string | symbol, (...args: any[]) => void][] = [];
+
+    // Node.js responses do not have flush(). Add it so frameworks can flush the gzip buffer.
+    res.flush = () => {
+      // Do not call start(): headers must remain editable if no body has been written yet.
+      // Flush without ending the stream or resetting compression history.
+      gzip?.flush(zlib.constants.Z_SYNC_FLUSH);
+    };
 
     const start = () => {
       if (started) {
@@ -110,10 +133,16 @@ export function gzipMiddleware({
 
       const compress = shouldCompress(res);
       if (compress) {
+        const contentLength = Number(res.getHeader('Content-Length'));
         res.setHeader('Content-Encoding', 'gzip');
         res.removeHeader('Content-Length');
 
-        gzip = zlib.createGzip({ level });
+        gzip = zlib.createGzip({
+          level,
+          // Reduce output callbacks for large assets without enlarging the
+          // buffer for small responses or streams with an unknown length.
+          chunkSize: contentLength > 512 * 1024 ? 64 * 1024 : undefined,
+        });
 
         gzip.on('data', (chunk) => {
           if (!write(chunk)) {
@@ -122,6 +151,7 @@ export function gzipMiddleware({
         });
 
         on('drain', () => gzip!.resume());
+        on('close', () => gzip!.destroy());
 
         gzip.on('end', () => {
           end();
@@ -171,14 +201,14 @@ export function gzipMiddleware({
     res.end = (...args: any[]) => {
       start();
       if (gzip) {
-        (gzip.end as (...args: any[]) => void)(...args);
+        gzip.end(...(args as Parameters<typeof gzip.end>));
         return res;
       }
 
       return end.apply(res, args as Parameters<typeof end>);
     };
 
-    res.on = (type, listener) => {
+    res.on = (type: string | symbol, listener: (...args: any[]) => void) => {
       if (started) {
         if (!gzip || type !== 'drain') {
           on(type, listener);

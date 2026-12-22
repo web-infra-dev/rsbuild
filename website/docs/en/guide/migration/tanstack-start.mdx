@@ -30,7 +30,7 @@ If you use `@vitejs/plugin-react-swc`, remove that package instead. Keep `@tanst
 
 Replace `vite.config.ts` with `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild';
@@ -44,17 +44,39 @@ This is the minimal configuration used by the [Rsbuild React example](https://gi
 
 ### Solid
 
-Remove Vite and its Solid plugin, then install the Rsbuild equivalents:
+Remove Vite and its Solid plugin:
 
 <PackageManagerTabs command="remove vite vite-plugin-solid" />
 
-<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-babel @rsbuild/plugin-solid -D" />
+Choose the configuration for your project's Solid version below.
 
-Keep `@tanstack/solid-start` and `@tanstack/solid-router` installed.
+#### Solid v2
+
+For projects already using Solid v2, install the Rsbuild dependencies:
+
+<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-solid -D" />
 
 Replace `vite.config.ts` with `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
+import { defineConfig } from '@rsbuild/core';
+import { pluginSolid } from '@rsbuild/plugin-solid';
+import { tanstackStart } from '@tanstack/solid-start/plugin/rsbuild';
+
+export default defineConfig({
+  plugins: [pluginSolid(), tanstackStart()],
+});
+```
+
+#### Solid v1
+
+Install version 1.x of the Solid plugin along with the Babel plugin:
+
+<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-babel @rsbuild/plugin-solid@1 -D" />
+
+Replace `vite.config.ts` with `rsbuild.config.ts`:
+
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
@@ -77,7 +99,7 @@ This is the minimal configuration used by the [Rsbuild Solid example](https://gi
 
 Retain `"type": "module"` in `package.json`, then replace the Vite scripts:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module",
   "scripts": {
@@ -97,7 +119,7 @@ Retain `"type": "module"` in `package.json`, then replace the Vite scripts:
 
 If the project has a `generate-routes` script that runs `tsr generate`, replace it with `rsbuild build`:
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "generate-routes": "tsr generate", // [!code --]
@@ -120,7 +142,7 @@ The configuration above replaces only the TanStack Start and Vite integration. M
 
 For React applications that use React Compiler through a Babel plugin, configure the built-in Rspack implementation instead:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -139,7 +161,7 @@ If a Babel or Rolldown Babel plugin was used only for React Compiler, remove tha
 
 Replace Vite's preset types in `tsconfig.json` with Rsbuild's preset types. If your project already defines a `types` array, replace only the Vite entries and retain the other required types:
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["vite/client", "vite-plugin-svgr/client"], // [!code --]
@@ -150,11 +172,11 @@ Replace Vite's preset types in `tsconfig.json` with Rsbuild's preset types. If y
 
 `@rsbuild/plugin-svgr` does not provide a TypeScript declaration for `*.svg?react` imports. If your application uses that query, add a declaration file such as `src/types/svg.d.ts`:
 
-```ts title="src/types/svg.d.ts"
+```ts filename="src/types/svg.d.ts"
 declare module '*.svg?react' {
-  import type React from 'react';
+  import type { FunctionComponent, SVGProps } from 'react';
 
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```
@@ -206,7 +228,7 @@ Replace the Vite adapter's build-time integration with [`@sentry/webpack-plugin`
 
 If you use a Sentry tunnel, define a TanStack Start route and limit it to your public DSN:
 
-```ts title="src/routes/monitoring.ts"
+```ts filename="src/routes/monitoring.ts"
 import * as Sentry from '@sentry/tanstackstart-react';
 import { createFileRoute } from '@tanstack/react-router';
 
@@ -231,7 +253,7 @@ Install Rstest and its Rsbuild adapter. Add the V8 coverage package when the Vit
 
 Create `rstest.config.ts` and reuse the application configuration:
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 import { defineConfig } from '@rstest/core';
 
@@ -287,7 +309,7 @@ If `nitro/vite` is used only for Node.js or Docker deployment, remove `nitro`. A
 
 <PackageManagerTabs command="add srvx" />
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "start": "srvx --prod -s ../client dist/server/index.js"
@@ -297,28 +319,6 @@ If `nitro/vite` is used only for Node.js or Docker deployment, remove `nitro`. A
 
 The production build emits client assets in `dist/client` and the fetch-style server entry in `dist/server/index.js`. If your build emits `dist/server/server.js`, use that path instead.
 
-For Docker, install production dependencies again in the final stage. The `runner` stage starts from a fresh base image: the builder's `node_modules` includes development dependencies and should not be copied to the runtime image.
-
-Use the following `runner` stage in your Dockerfile. It detects the package manager from the project's lockfile and supports npm, Yarn, and pnpm:
-
-```dockerfile title="Dockerfile (runner stage)"
-FROM node:24-alpine AS runner
-WORKDIR /app
-COPY package.json package-lock.json* yarn.lock* pnpm-lock.yaml* .npmrc* ./
-RUN corepack enable && \
-  if [ -f package-lock.json ]; then \
-    npm ci --omit=dev --ignore-scripts; \
-  elif [ -f yarn.lock ]; then \
-    yarn install --frozen-lockfile --production=true --ignore-scripts; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    pnpm install --prod --frozen-lockfile --ignore-scripts; \
-  else \
-    echo "No lockfile found." && exit 1; \
-  fi
-COPY --from=builder /app/dist ./dist
-CMD ["./node_modules/.bin/srvx", "--prod", "-s", "../client", "dist/server/index.js"]
-```
-
-Configure the preceding build stages according to the TanStack Start [React](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) or [Solid](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting) deployment guide.
+For Docker deployment, refer to the TanStack Start [React](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) or [Solid](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting) deployment guide.
 
 For deployment targets other than Node.js or Docker, Vite-specific deployment integrations cannot be used with Rsbuild. Use a supported non-Vite adapter, or retain the Vite integration. See the [React hosting guide](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) and [Solid hosting guide](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting).

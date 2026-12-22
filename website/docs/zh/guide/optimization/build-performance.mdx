@@ -1,5 +1,5 @@
 ---
-description: 'Rsbuild 默认对构建性能进行了充分优化，但是随着使用场景变复杂、项目代码量变大，你可能会遇到一些构建性能的问题。'
+description: '通过性能分析、持久化缓存、减少模块数量、并行处理和开发模式优化提升 Rsbuild 构建速度。'
 ---
 
 # 提升构建性能
@@ -67,7 +67,7 @@ Rsbuild 提供了 [performance.buildCache](/config/performance/build-cache) 配�
 
 启用 lazy compilation 可以显著减少开发启动时编译的模块数量，从而提升启动时间。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     lazyCompilation: true,
@@ -77,6 +77,22 @@ export default {
 
 > 请参考 [dev.lazyCompilation](/config/dev/lazy-compilation) 了解更多。
 
+### 开启 native watcher
+
+启用 Rspack 的 [native watcher](https://rspack.rs/zh/config/experiments#experimentsnativewatcher) 可以提升开发模式下的 HMR 性能。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  tools: {
+    rspack: {
+      experiments: {
+        nativeWatcher: true,
+      },
+    },
+  },
+};
+```
+
 ### Source map 格式
 
 为了提供良好的调试体验，Rsbuild 在开发模式下默认使用 `cheap-module-source-map` 格式 source map，这是一种高质量的 source map 格式，会带来一定的性能开销。
@@ -85,7 +101,7 @@ export default {
 
 比如禁用 source map：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -97,7 +113,7 @@ export default {
 
 或是把开发模式的 source map 格式设置为开销最小的 `eval` 格式：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     sourceMap: {
@@ -115,7 +131,7 @@ export default {
 
 比如，你可以在 `.browserslistrc` 中添加以下配置，表示在开发模式下只兼容最新的浏览器，在生产模式下兼容实际需要的浏览器：
 
-```yaml title=".browserslistrc"
+```yaml filename=".browserslistrc"
 [production]
 chrome >= 107
 edge >= 107
@@ -129,27 +145,3 @@ last 1 safari version
 ```
 
 注意，这项优化方法会导致开发模式与生产模式的构建产物存在一定差异。
-
-## 生产模式优化
-
-以下是针对生产构建进行提速的方法。
-
-### 开启更快的模块合并
-
-开启 Rspack 的实验性 [`experiments.fasterModuleConcatenation`](https://rspack.rs/zh/config/experiments#experimentsfastermoduleconcatenation) 配置，可以提升生产模式下的模块合并速度。
-
-```ts title="rsbuild.config.ts"
-export default {
-  tools: {
-    rspack: {
-      experiments: {
-        fasterModuleConcatenation: true,
-      },
-    },
-  },
-};
-```
-
-:::tip
-`experiments.fasterModuleConcatenation` 配置在 Rsbuild v2.2.0 及以上版本中支持。
-:::

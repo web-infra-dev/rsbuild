@@ -4,16 +4,14 @@
 import { color, require } from '../../helpers';
 import { CommonJsRunner } from './cjs';
 import { EsmRunner } from './esm';
-import type { BundleReader, CompilerOptions } from './type';
+import type { RunnerOptions } from './type';
 
 export const run = async <T>({
   bundlePath,
   compilerOptions,
   ...options
-}: BundleReader & {
+}: RunnerOptions & {
   bundlePath: string;
-  dist: string;
-  compilerOptions: CompilerOptions;
 }): Promise<T> => {
   const { target, output } = compilerOptions;
   if (target === 'web' || target === 'webworker') {

@@ -22,7 +22,7 @@ function cutPath(originalFilePath: string, root: string) {
 }
 
 function isLikelyFile(filePath: string): boolean {
-  const lastSegment = filePath.split(sep).pop() || '';
+  const lastSegment = filePath.slice(filePath.lastIndexOf(sep) + 1);
   return lastSegment.includes('.');
 }
 
@@ -34,10 +34,7 @@ function formatFileList(paths: string[], rootPath: string) {
     files = [paths[0]];
   }
 
-  const fileInfo = files
-    .slice(0, 1)
-    .map((file) => cutPath(file, rootPath))
-    .join(', ');
+  const fileInfo = files.length ? cutPath(files[0], rootPath) : '';
 
   if (files.length > 1) {
     return `${fileInfo} and ${files.length - 1} more`;
@@ -119,6 +116,33 @@ export async function createCompiler(options: InitConfigsOptions): Promise<{
 
   let isVersionLogged = false;
   let isCompiling = false;
+  // Fatal errors abort compilation and trigger `failed` instead of producing stats via `done`.
+  let hasFatalError = false;
+
+  const compilers = isMultiCompiler
+    ? (compiler as Rspack.MultiCompiler).compilers
+    : [compiler as Rspack.Compiler];
+
+  const deferBuildLogs =
+    isMultiCompiler &&
+    context.environmentList.some(({ config }) => config.dev.progressBar);
+  const pendingBuildLogs: (() => void)[] = [];
+
+  const finishFatalBuild = () => {
+    if (
+      !hasFatalError ||
+      compilers.some((item) =>
+        item.watching ? item.watching.running : item.running,
+      )
+    ) {
+      return;
+    }
+
+    context.buildState.status = 'failed';
+    context.buildState.hasErrors = true;
+    isCompiling = false;
+    pendingBuildLogs.length = 0;
+  };
 
   const logRspackVersion = () => {
     if (!isVersionLogged) {
@@ -131,7 +155,7 @@ export async function createCompiler(options: InitConfigsOptions): Promise<{
 
   // Collect lazy compiled modules from the infrastructure logs
   compiler.hooks.infrastructureLog.tap(HOOK_NAME, (name, _, args) => {
-    const log = args[0];
+    const log: unknown = args[0];
     if (
       name === 'LazyCompilation' &&
       typeof log === 'string' &&
@@ -143,10 +167,11 @@ export async function createCompiler(options: InitConfigsOptions): Promise<{
       }
 
       const { rootPath } = context;
+      const rootPrefix = rootPath.endsWith(sep) ? rootPath : rootPath + sep;
       const absolutePath = resource.split('!').pop();
 
-      if (absolutePath?.startsWith(rootPath)) {
-        const relativePath = absolutePath.replace(rootPath, '');
+      if (absolutePath?.startsWith(rootPrefix)) {
+        const relativePath = absolutePath.slice(rootPrefix.length);
         lazyModules.add(relativePath);
       }
     }
@@ -176,9 +201,24 @@ export async function createCompiler(options: InitConfigsOptions): Promise<{
   });
 
   compiler.hooks.invalid.tap(HOOK_NAME, () => {
+    hasFatalError = false;
     context.buildState.stats = null;
     context.buildState.status = 'idle';
     context.buildState.hasErrors = false;
+  });
+
+  for (const item of compilers) {
+    item.hooks.failed.tap(HOOK_NAME, () => {
+      hasFatalError = true;
+      context.buildState.hasErrors = true;
+      finishFatalBuild();
+    });
+    item.hooks.afterDone.tap(HOOK_NAME, finishFatalBuild);
+    item.hooks.watchClose.tap(HOOK_NAME, finishFatalBuild);
+  }
+
+  compiler.hooks.shutdown.tap(HOOK_NAME, () => {
+    pendingBuildLogs.length = 0;
   });
 
   if (context.action === 'build') {
@@ -206,24 +246,45 @@ export async function createCompiler(options: InitConfigsOptions): Promise<{
     const suffix = isMultiCompiler ? color.dim(` (${name})`) : '';
     const timeStr = `${prettyTime(time / 1000)}${suffix}`;
 
-    if (hasErrors) {
-      logger.error(`build failed in ${timeStr}`);
+    const log = () => {
+      if (hasErrors) {
+        logger.error(`build failed in ${timeStr}`);
+      } else {
+        logger.ready(`built in ${timeStr}`);
+      }
+    };
+
+    // Logging while another environment's progress bar is drawing moves the
+    // cursor and breaks subsequent redraws. Record the time now, but log later.
+    if (deferBuildLogs) {
+      pendingBuildLogs.push(log);
     } else {
-      logger.ready(`built in ${timeStr}`);
+      log();
     }
   };
 
   if (isMultiCompiler) {
     (compiler as Rspack.MultiCompiler).compilers.forEach((item, index) => {
-      item.hooks.done.tap(HOOK_NAME, (stats) => {
-        printTime(index, stats.hasErrors());
-      });
+      item.hooks.done.tap(
+        {
+          name: HOOK_NAME,
+          // Collect the last environment's log before Rspack fires MultiCompiler.done.
+          stage: -1,
+        },
+        (stats) => {
+          printTime(index, stats.hasErrors());
+        },
+      );
     });
   }
 
   compiler.hooks.done.tap(
     HOOK_NAME,
     (statsInstance: Rspack.Stats | Rspack.MultiStats) => {
+      hasFatalError = false;
+      for (const log of pendingBuildLogs.splice(0)) {
+        log();
+      }
       const stats = getRsbuildStats(
         statsInstance,
         compiler,

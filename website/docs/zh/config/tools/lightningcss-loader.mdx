@@ -12,8 +12,6 @@ const defaultOptions = {
   errorRecovery: true,
   // 使用当前项目的 browserslist 配置
   targets: browserslist,
-  // 在生产模式，且 output.injectStyles 为 true 时，minify 会被启用
-  minify: config.mode === 'production' && config.output.injectStyles,
 };
 ```
 
@@ -25,7 +23,7 @@ const defaultOptions = {
 
 比如，你可以通过 `tools.lightningcssLoader.exclude` 来关闭 vendor prefixes 的添加，此时你可以使用 PostCSS 的 autoprefixer 插件来添加 vendor prefixes。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     lightningcssLoader: {
@@ -41,7 +39,7 @@ export default {
 
 当 `tools.lightningcssLoader` 是一个 function 时，默认选项会作为第一个参数传入，你可以直接修改这个对象，也可以返回一个新的对象作为最终使用的选项。比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     lightningcssLoader: (config) => {
@@ -54,11 +52,18 @@ export default {
 };
 ```
 
+## CSS 压缩 \{#css-minification}
+
+启用 [CSS 压缩](/config/output/minify) 后，Rsbuild 会根据样式的引入方式进行压缩：
+
+- 通过 [`?inline`](/guide/styling/css-usage#inline) 或 [`?url`](/guide/styling/css-usage#url) 导入的样式，以及通过 [output.injectStyles](/config/output/inject-styles) 注入的样式，由 `lightningcss-loader` 压缩。
+- 其余样式会提取为独立的 CSS 文件，再由 CSS 压缩器处理。
+
 ## 禁用 loader
 
 将 `tools.lightningcssLoader` 设置为 `false`，可以禁用 Rsbuild 内置的 `lightningcss-loader`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     lightningcssLoader: false,

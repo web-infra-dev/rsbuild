@@ -91,11 +91,7 @@ const readPackageJsonList = async (
     }),
   );
 
-  return mergePackageJsonList(
-    packageJsonList.filter((pkgJson): pkgJson is PackageJson =>
-      Boolean(pkgJson),
-    ),
-  );
+  return mergePackageJsonList(packageJsonList.filter((pkgJson) => !!pkgJson));
 };
 
 const matchAutoExternalExclude = (
@@ -225,19 +221,6 @@ export function pluginExternals(): RsbuildPlugin {
 
         if (mergedExternals) {
           chain.externals(mergedExternals);
-        }
-      });
-
-      api.onBeforeCreateCompiler(({ bundlerConfigs }) => {
-        for (const config of bundlerConfigs) {
-          const isWebWorker = Array.isArray(config.target)
-            ? config.target.includes('webworker')
-            : config.target === 'webworker';
-
-          // externals will not take effect, the Worker environment can not access global variables.
-          if (isWebWorker && config.externals) {
-            delete config.externals;
-          }
         }
       });
     },

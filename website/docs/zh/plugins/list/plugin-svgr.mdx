@@ -1,5 +1,5 @@
 ---
-description: '默认情况下，Rsbuild 会将 SVG 图片当作静态资源处理，处理规则可参考：静态资源。'
+description: '使用 @rsbuild/plugin-svgr 将导入的 SVG 转换为 React 组件，并配置导入行为和 SVGR 选项。'
 ---
 
 # SVGR 插件
@@ -26,7 +26,7 @@ import { PackageManagerTabs } from '@theme';
 
 在 Rsbuild 配置中注册插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSvgr } from '@rsbuild/plugin-svgr';
 
@@ -41,7 +41,7 @@ export default {
 
 注册后，在 **JS 文件**中引用带有 `?react` 后缀的 SVG 资源时，Rsbuild 会调用 SVGR 将 SVG 图片转换为 React 组件。
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import Logo from './logo.svg?react';
 
 export const App = () => <Logo />;
@@ -67,7 +67,7 @@ pluginSvgr({
 });
 ```
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import { ReactComponent as Logo } from './logo.svg';
 
 export const App = () => <Logo />;
@@ -289,7 +289,7 @@ pluginSvgr({
 });
 ```
 
-```jsx title="App.jsx"
+```jsx filename="App.jsx"
 import Logo from './logo.svg?svgr';
 
 export const App = () => <Logo />;
@@ -331,7 +331,7 @@ pluginSvgr({
 
 在引用时，`a.svg` 会被转换为 React 组件，`b.svg` 会被当做普通的静态资源来处理：
 
-```ts title="src/index.ts"
+```ts filename="src/index.ts"
 import component from './a.svg';
 import url from './b.svg';
 
@@ -359,7 +359,7 @@ pluginSvgr({
 
 - page-a 中引用的 SVG 会被转换为 React 组件：
 
-```ts title="page-a/index.ts"
+```ts filename="page-a/index.ts"
 import Logo from './logo.svg';
 
 console.log(Logo); // => React 组件
@@ -367,7 +367,7 @@ console.log(Logo); // => React 组件
 
 - page-b 中引用的 SVG 会被当做普通的静态资源来处理：
 
-```ts title="page-b/index.ts"
+```ts filename="page-b/index.ts"
 import url from './logo.svg';
 
 console.log(url); // => 资源 url
@@ -395,7 +395,8 @@ declare module '*.svg' {
   export default content;
 }
 declare module '*.svg?react' {
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  import type { FunctionComponent, SVGProps } from 'react';
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```
@@ -404,11 +405,13 @@ declare module '*.svg?react' {
 
 ```ts
 declare module '*.svg' {
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  import type { FunctionComponent, SVGProps } from 'react';
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 declare module '*.svg?react' {
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  import type { FunctionComponent, SVGProps } from 'react';
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```
@@ -417,12 +420,12 @@ declare module '*.svg?react' {
 
 ```ts
 declare module '*.svg' {
-  export const ReactComponent: React.FunctionComponent<
-    React.SVGProps<SVGSVGElement>
-  >;
+  import type { FunctionComponent, SVGProps } from 'react';
+  export const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
 }
 declare module '*.svg?react' {
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  import type { FunctionComponent, SVGProps } from 'react';
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```
@@ -431,14 +434,14 @@ declare module '*.svg?react' {
 
 ```ts
 declare module '*.svg' {
-  export const ReactComponent: React.FunctionComponent<
-    React.SVGProps<SVGSVGElement>
-  >;
+  import type { FunctionComponent, SVGProps } from 'react';
+  export const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   const content: string;
   export default content;
 }
 declare module '*.svg?react' {
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  import type { FunctionComponent, SVGProps } from 'react';
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```

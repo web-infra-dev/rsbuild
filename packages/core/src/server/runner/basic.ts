@@ -4,9 +4,9 @@ import type {
   BasicGlobalContext,
   BasicModuleScope,
   BasicRunnerFile,
-  CompilerOptions,
   ModuleObject,
   Runner,
+  RunnerOptions,
   RunnerRequirer,
 } from './type';
 
@@ -32,19 +32,15 @@ const getSubPath = (p: string) => {
   return '';
 };
 
-export interface IBasicRunnerOptions {
+export interface BasicRunnerOptions extends RunnerOptions {
   name: string;
-  isBundleOutput: (modulePath: string) => boolean;
-  readFileSync: (path: string) => string;
-  dist: string;
-  compilerOptions: CompilerOptions;
 }
 
 export abstract class BasicRunner implements Runner {
   protected globalContext: BasicGlobalContext | null = null;
   protected baseModuleScope: BasicModuleScope | null = null;
   protected requirers: Map<string, RunnerRequirer> = new Map();
-  constructor(protected _options: IBasicRunnerOptions) {}
+  constructor(protected readonly options: BasicRunnerOptions) {}
 
   run(file: string): Promise<unknown> {
     if (!this.globalContext) {
@@ -53,7 +49,7 @@ export abstract class BasicRunner implements Runner {
     this.baseModuleScope = this.createBaseModuleScope();
     this.createRunner();
     const res = this.getRequire()(
-      this._options.dist,
+      this.options.dist,
       file.startsWith('./') ? file : `./${file}`,
     );
     if (res && typeof res === 'object' && 'then' in res) {
@@ -65,9 +61,11 @@ export abstract class BasicRunner implements Runner {
   getRequire(): RunnerRequirer {
     const entryRequire = this.requirers.get('entry')!;
     return (currentDirectory, modulePath, context = {}) => {
-      const p = Array.isArray(modulePath)
-        ? modulePath
-        : modulePath.split('?')[0];
+      let p = modulePath;
+      if (typeof modulePath === 'string') {
+        const index = modulePath.indexOf('?');
+        if (index !== -1) p = modulePath.slice(0, index);
+      }
       return entryRequire(currentDirectory, p, context);
     };
   }
@@ -81,9 +79,9 @@ export abstract class BasicRunner implements Runner {
   ): BasicModuleScope;
 
   /**
-   * Get the file information for a given module path.
+   * Resolve a module path without reading its content.
    *
-   * @returns An object containing the file path, content, and subPath, or null if the module is not an rspack output.
+   * @returns File information, or null if the module is not an rspack output.
    */
   protected getFile(
     modulePath: string[] | string,
@@ -105,14 +103,17 @@ export abstract class BasicRunner implements Runner {
       ? path.join(currentDirectory, modulePath)
       : modulePath;
 
-    if (!this._options.isBundleOutput(joinedPath)) {
+    if (!this.options.isOutputFile(joinedPath)) {
       return null;
     }
     return {
       path: joinedPath,
-      content: this._options.readFileSync(joinedPath),
       subPath: getSubPath(modulePath),
     };
+  }
+
+  protected getFileContent(file: BasicRunnerFile): string {
+    return (file.content ??= this.options.readFileSync(file.path));
   }
 
   protected preExecute(_code: string, _file: BasicRunnerFile): void {}

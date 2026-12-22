@@ -19,7 +19,7 @@ Rsbuild 使用 Rspack 内置的 [lightningcss-loader](https://rspack.rs/zh/guide
 ### 特性
 
 - Lightning CSS 会自动添加浏览器前缀，比如 `-webkit-`、`-moz-`、`-ms-` 等，因此你不需要手动添加前缀，也不需要使用 [autoprefixer](https://github.com/postcss/autoprefixer) 插件。
-- Lightning CSS 会自动将 CSS 语法降级，这允许你在代码中使用现代的 CSS 特性，比如 CSS nesting，custom media queries 等，而无需担心浏览器兼容性问题。
+- Lightning CSS 会根据目标浏览器自动降级 CSS 语法，让你可以使用 CSS nesting 等现代 CSS 特性，无需为旧版浏览器手动改写这些语法。
 - 你可以使用 [tools.lightningcssLoader](/config/tools/lightningcss-loader) 来自定义 `lightningcss-loader` 的选项。
 
 ### 禁用 Lightning CSS \{#disabling-lightning-css}
@@ -31,7 +31,7 @@ Rsbuild 使用 Rspack 内置的 [lightningcss-loader](https://rspack.rs/zh/guide
 1. 将 [tools.lightningcssLoader](/config/tools/lightningcss-loader) 设置为 `false` 来禁用 Lightning CSS loader。
 2. 使用 [@rsbuild/plugin-css-minimizer](https://github.com/rstackjs/rsbuild-plugin-css-minimizer) 来将 CSS 压缩工具从 Lightning CSS 切换到 cssnano 或其他 CSS 压缩器。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginCssMinimizer } from '@rsbuild/plugin-css-minimizer';
 
 export default {
@@ -50,7 +50,7 @@ export default {
 
 ## CSS 压缩
 
-在生产模式构建时，Rsbuild 会开启 Rspack 内置的 [LightningCssMinimizerRspackPlugin](https://rspack.rs/zh/plugins/rspack/lightning-css-minimizer-rspack-plugin) 插件，将 CSS 资源压缩，以达到更好的传输效率。
+在生产模式构建时，Rsbuild 会开启 Rspack 内置的 [LightningCssMinimizerRspackPlugin](https://rspack.rs/zh/plugins/lightning-css-minimizer-rspack-plugin) 插件，将 CSS 资源压缩，以达到更好的传输效率。
 
 - 你可以通过 [output.minify](/config/output/minify) 选项来禁用 CSS 压缩，或是自定义 `LightningCssMinimizerRspackPlugin` 的选项。
 - 你可以通过 [@rsbuild/plugin-css-minimizer](https://github.com/rstackjs/rsbuild-plugin-css-minimizer) 来自定义 CSS 压缩工具，切换到 [cssnano](https://github.com/cssnano/cssnano) 或是其他 CSS 压缩器。
@@ -63,7 +63,7 @@ Rsbuild 支持通过 [PostCSS](https://postcss.org/) 来转换 CSS 代码。你�
 
 Rsbuild 使用 [postcss-load-config](https://github.com/postcss/postcss-load-config) 来加载当前项目根目录下的 PostCSS 配置文件，比如 `postcss.config.js`：
 
-```js title="postcss.config.cjs"
+```js filename="postcss.config.cjs"
 module.exports = {
   plugins: {
     'postcss-px-to-viewport': {
@@ -85,7 +85,7 @@ module.exports = {
 
 你也可以通过 Rsbuild 的 [tools.postcss](/config/tools/postcss) 选项来配置 postcss-loader，该选项支持通过函数来修改内置配置，比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     postcss: (opts) => {
@@ -141,7 +141,7 @@ Rsbuild 支持引用 node_modules 里的 CSS 文件。
 
 - 在 JS 文件中引用：
 
-```ts title="src/index.js"
+```ts filename="src/index.js"
 /* 引用 normalize.css */
 /* https://github.com/necolas/normalize.css */
 import 'normalize.css';
@@ -149,7 +149,7 @@ import 'normalize.css';
 
 - 在 CSS 文件中引用：
 
-```css title="src/index.css"
+```css filename="src/index.css"
 @import 'normalize.css';
 
 body {
@@ -159,7 +159,7 @@ body {
 
 - 在 Sass 和 Less 文件中，也允许添加 `~` 前缀来解析 node_modules 里的样式文件，但这是一个**废弃的特性**，建议从代码中移除 `~` 前缀。
 
-```scss title="src/index.scss"
+```scss filename="src/index.scss"
 @import '~normalize.css';
 ```
 
@@ -167,7 +167,7 @@ body {
 
 Rsbuild 支持通过 `type: 'text'` 导入属性引用 CSS 文件的原始内容，并将其作为字符串导入到 JavaScript 中。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css' with { type: 'text' };
 
 console.log(rawCss); // 输出 CSS 文件的原始内容
@@ -182,6 +182,8 @@ console.log(rawCss); // 输出 CSS 文件的原始内容
 :::tip
 `type: 'text'` 在 Rsbuild >= 2.1.3 中支持。
 :::
+
+类型声明的配置方式请参阅[文本导入的 TypeScript 支持](/guide/basic/static-assets#typescript-support)。
 
 ## 查询参数
 
@@ -212,7 +214,7 @@ console.log(inlineCss); // 编译后的 CSS 内容
 
 Rsbuild 也支持通过 `?raw` 查询参数引用 CSS 文件的原始内容，并将其作为字符串导入到 JavaScript 中。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import rawCss from './style.css?raw';
 
 console.log(rawCss); // 输出 CSS 文件的原始内容
@@ -235,7 +237,7 @@ console.log(rawCss); // 输出 CSS 文件的原始内容
 
 Rsbuild 支持通过 `?url` 查询参数引用 CSS 文件编译后的 URL，并将其作为字符串导入到 JavaScript 中。
 
-```js title="src/index.js"
+```js filename="src/index.js"
 import styleUrl from './style.css?url';
 
 console.log(styleUrl); // 输出编译后 CSS 文件的 URL

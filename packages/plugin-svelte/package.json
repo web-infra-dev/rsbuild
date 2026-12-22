@@ -14,10 +14,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   },
   "types": "./dist/index.d.ts",
   "files": [
@@ -37,7 +34,7 @@
     "@scripts/test-helper": "workspace:*",
     "@types/node": "catalog:",
     "svelte": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:typescript-6"
   },
   "peerDependencies": {
     "@rsbuild/core": "^2.0.0",

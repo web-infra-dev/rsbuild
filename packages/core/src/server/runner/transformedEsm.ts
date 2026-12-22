@@ -91,7 +91,8 @@ const mapErrorStack = (
   moduleId: string,
 ): void => {
   if (
-    Error.prepareStackTrace === undefined ||
+    // A VM context can lack a stack formatter even with source maps disabled.
+    (process.sourceMapsEnabled && Error.prepareStackTrace === undefined) ||
     !(error instanceof Error) ||
     !error.stack
   ) {
@@ -154,7 +155,7 @@ export class TransformedEsmRunner {
   constructor(private readonly options: BundleReader & { dist: string }) {}
 
   async run(file: string): Promise<unknown> {
-    const { dist, isBundleOutput } = this.options;
+    const { dist, isOutputFile } = this.options;
     const id = path.resolve(dist, file.split('?', 1)[0]);
     const relative = path.relative(dist, id);
     if (
@@ -167,7 +168,7 @@ export class TransformedEsmRunner {
         `${color.dim('[rsbuild:runner]')} Bundle module is outside the output root: ${file}`,
       );
     }
-    if (!isBundleOutput(id)) {
+    if (!isOutputFile(id)) {
       throw new Error(
         `${color.dim('[rsbuild:runner]')} Unknown bundle module ${id}`,
       );
@@ -354,7 +355,7 @@ export class TransformedEsmRunner {
           request.startsWith('.') ? path.dirname(importer) : this.options.dist,
           request,
         );
-    return this.options.isBundleOutput(resolved) ? resolved : undefined;
+    return this.options.isOutputFile(resolved) ? resolved : undefined;
   }
 
   #resolveExternalModuleId(specifier: string, importer: string): string {

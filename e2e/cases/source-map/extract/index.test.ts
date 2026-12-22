@@ -1,5 +1,11 @@
 import path from 'node:path';
-import { type Build, expect, mapSourceMapPositions, test } from '@e2e/helper';
+import {
+  type Build,
+  expect,
+  getGeneratedPosition,
+  mapSourceMapPositions,
+  test,
+} from '@e2e/helper';
 import { getFileContent } from '@rstackjs/test-utils';
 import type { SourceMapExtract } from '@rsbuild/core';
 import fse from 'fs-extra';
@@ -28,22 +34,6 @@ const setupMappedPackage = () => {
     path.join(packageDir, 'index.ts'),
     "export const value = 'from-package-ts';\nconsole.log(value);\n",
   );
-};
-
-const getGeneratedPosition = (code: string, search: string) => {
-  const offset = code.indexOf(search);
-
-  if (offset === -1) {
-    throw new Error(`Failed to find "${search}" in generated output.`);
-  }
-
-  const before = code.slice(0, offset);
-  const lines = before.split('\n');
-
-  return {
-    line: lines.length,
-    column: lines[lines.length - 1].length,
-  };
 };
 
 async function buildWithExtract(build: Build, extract: SourceMapExtract) {

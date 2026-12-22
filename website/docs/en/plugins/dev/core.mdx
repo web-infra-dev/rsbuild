@@ -1,5 +1,5 @@
 ---
-description: 'This page explains the type definitions and usage of Rsbuild plugin APIs.'
+description: 'Define Rsbuild plugins and use APIs for configuration access, module transforms, resolution, asset processing, and shared capabilities.'
 ---
 
 # Plugin API
@@ -32,7 +32,7 @@ type RsbuildPlugin = {
 
 You can import this type from `@rsbuild/core`:
 
-```ts title="pluginFoo.ts"
+```ts filename="pluginFoo.ts"
 import type { RsbuildPlugin } from '@rsbuild/core';
 
 export const pluginFoo = (): RsbuildPlugin => ({
@@ -146,11 +146,13 @@ For example, consider the following two plugins:
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   pre: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -163,11 +165,13 @@ By setting the `post` property, you can force some specific plugins to execute a
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   post: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -180,11 +184,13 @@ You can remove other plugins within a plugin using the `remove` property.
 ```ts
 const pluginFoo = {
   name: 'plugin-foo',
+  setup() {},
 };
 
 const pluginBar = {
   name: 'plugin-bar',
   remove: ['plugin-foo'],
+  setup() {},
 };
 ```
 
@@ -202,6 +208,7 @@ The content of `api.context` is exactly the same as `rsbuild.context`, please re
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     console.log(api.context.distPath);
   },
@@ -218,6 +225,7 @@ import GetRsbuildConfig from '@en/shared/getRsbuildConfig.mdx';
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     const config = api.getRsbuildConfig();
     console.log(config.html?.title);
@@ -235,6 +243,7 @@ import GetNormalizedConfig from '@en/shared/getNormalizedConfig.mdx';
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     api.onBeforeBuild(({ bundlerConfigs }) => {
       const config = api.getNormalizedConfig();
@@ -248,6 +257,7 @@ When a plugin hook provides [`environment`](/api/javascript-api/environment-api#
 
 ```ts
 const pluginFoo = () => ({
+  name: 'plugin-foo',
   setup(api) {
     api.onBeforeEnvironmentCompile(({ environment }) => {
       const { config } = environment;
@@ -268,6 +278,7 @@ A logger instance that can be used to output logs in a format consistent with Rs
 
 ```ts
 const pluginLogging = () => ({
+  name: 'plugin-logging',
   setup(api) {
     api.logger.info('This is an info message');
     api.logger.warn('This is a warning message');
@@ -286,6 +297,7 @@ import IsPluginExists from '@en/shared/isPluginExists.mdx';
 
 ```ts
 export default () => ({
+  name: 'my-plugin',
   setup(api) {
     console.log(api.isPluginExists('plugin-foo'));
   },
@@ -296,6 +308,7 @@ Or check if a plugin exists in a specified environment:
 
 ```ts
 export default () => ({
+  name: 'my-plugin',
   setup(api) {
     console.log(api.isPluginExists('plugin-foo', { environment: 'web' }));
   },
@@ -306,7 +319,7 @@ export default () => ({
 
 A simplified wrapper around [Rspack loaders](https://rspack.rs/guide/features/loader), `api.transform` lets you easily transform the code of specific modules during the build process.
 
-You can match files by module path, query, or other conditions, and apply custom transformations to their contents.
+Each call registers a transform function. The `descriptor` controls which modules to transform and how the function runs.
 
 - **Type:**
 
@@ -319,7 +332,7 @@ function Transform(
 
 `api.transform` accepts two params:
 
-- `descriptor`: an object describing the module's matching conditions.
+- `descriptor`: an object that controls when and how the transform function runs.
 - `handler`: a transformation function that takes the current module code and returns the transformed code.
 
 ### Example
@@ -342,13 +355,14 @@ const pluginPug = () => ({
 
 ### Descriptor param
 
-The `descriptor` param is an object describing the module's matching conditions.
+The `descriptor` param controls which modules to transform and how the transform function runs.
 
 - **Type:**
 
 ```ts
 type TransformDescriptor = {
   test?: RuleSetCondition;
+  codeFilter?: string | RegExp;
   targets?: RsbuildTarget[];
   environments?: string[];
   resourceQuery?: RuleSetCondition;
@@ -358,15 +372,20 @@ type TransformDescriptor = {
   issuerLayer?: string;
   with?: Record<string, RuleSetCondition>;
   mimetype?: RuleSetCondition;
+  order?: 'pre' | 'post' | 'default';
+  as?: string;
   /** @deprecated Use `order` instead. */
   enforce?: 'pre' | 'post';
-  order?: 'pre' | 'post' | 'default';
 };
 ```
 
-The `descriptor` param supports the following matching conditions:
+The `descriptor` param supports the following options:
 
-- `test`: matches module's path (without query), the same as Rspack's [rules[].test](https://rspack.rs/config/module-rules#rulestest).
+#### test
+
+- **Type:** [RuleSetCondition](https://rspack.rs/config/module-rules#condition)
+
+Matches the module's path (without query), the same as Rspack's [rules[].test](https://rspack.rs/config/module-rules#rulestest).
 
 ```js
 api.transform({ test: /\.md$/ }, ({ code }) => {
@@ -374,7 +393,28 @@ api.transform({ test: /\.md$/ }, ({ code }) => {
 });
 ```
 
-- `targets`: matches the Rsbuild [output.target](/config/output/target), and applies the current transform function only to the matched targets.
+#### codeFilter
+
+- **Type:** `string | RegExp`
+- **Version:** `>= 2.3.0`
+
+Runs the transform function registered by this `api.transform` call only when its input code contains the given string or matches the regular expression. Otherwise, this transform is skipped and its input code is passed on unchanged.
+
+For example, this transform runs only for JavaScript modules whose code contains `console.log`:
+
+```js
+api.transform({ test: /\.js$/, codeFilter: 'console.log' }, ({ code }) => {
+  return code.replaceAll('console.log', 'console.debug');
+});
+```
+
+The filter checks the code that this transform function is about to receive, including any changes made by earlier loaders or transform functions. This option corresponds to Rspack's [rules[].use.codeFilter](https://rspack.rs/config/module-rules#rulesusecodefilter).
+
+#### targets
+
+- **Type:** `('web' | 'node' | 'web-worker')[]`
+
+Matches the Rsbuild [output.target](/config/output/target), and applies the current transform function only to the matched targets.
 
 ```js
 api.transform({ test: /\.md$/, targets: ['web'] }, ({ code }) => {
@@ -382,7 +422,11 @@ api.transform({ test: /\.md$/, targets: ['web'] }, ({ code }) => {
 });
 ```
 
-- `environments`: matches the Rsbuild [environment](/guide/advanced/environments) name, and applies the current transform function only to the matched environments.
+#### environments
+
+- **Type:** `string[]`
+
+Matches the Rsbuild [environment](/guide/advanced/environments) name, and applies the current transform function only to the matched environments.
 
 ```js
 api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
@@ -390,7 +434,11 @@ api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
 });
 ```
 
-- `resourceQuery`: matches module's query, the same as Rspack's [rules[].resourceQuery](https://rspack.rs/config/module-rules#rulesresourcequery).
+#### resourceQuery
+
+- **Type:** [RuleSetCondition](https://rspack.rs/config/module-rules#condition)
+
+Matches the module's query, the same as Rspack's [rules[].resourceQuery](https://rspack.rs/config/module-rules#rulesresourcequery).
 
 ```js
 // match raw query: "foo.ext?raw"
@@ -399,7 +447,12 @@ api.transform({ resourceQuery: /^\?raw$/ }, ({ code }) => {
 });
 ```
 
-- `raw`: if raw is `true`, the transform handler will receive the Buffer type code instead of the string type.
+#### raw
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+When `raw` is `true`, the transform function receives code as a Buffer. Otherwise, it receives code as a string.
 
 ```js
 api.transform({ test: /\.node$/, raw: true }, ({ code }) => {
@@ -407,7 +460,11 @@ api.transform({ test: /\.node$/, raw: true }, ({ code }) => {
 });
 ```
 
-- `layer`: marks the layer of the matching module, can be used to group a group of modules into one layer, the same as Rspack's [rules[].layer](https://rspack.rs/config/module-rules#ruleslayer).
+#### layer
+
+- **Type:** `string`
+
+Assigns matching modules to a layer, the same as Rspack's [rules[].layer](https://rspack.rs/config/module-rules#ruleslayer).
 
 ```js
 api.transform({ test: /\.md$/, layer: 'foo' }, ({ code }) => {
@@ -415,7 +472,11 @@ api.transform({ test: /\.md$/, layer: 'foo' }, ({ code }) => {
 });
 ```
 
-- `issuerLayer`: matches the layer of the module that issues the current module, the same as Rspack's [rules[].issuerLayer](https://rspack.rs/config/module-rules#rulesissuerlayer).
+#### issuerLayer
+
+- **Type:** `string`
+
+Matches the layer of the module that imports the current module, the same as Rspack's [rules[].issuerLayer](https://rspack.rs/config/module-rules#rulesissuerlayer).
 
 ```js
 api.transform({ test: /\.md$/, issuerLayer: 'foo' }, ({ code }) => {
@@ -423,7 +484,11 @@ api.transform({ test: /\.md$/, issuerLayer: 'foo' }, ({ code }) => {
 });
 ```
 
-- `issuer`: matches the absolute path of the module that issues the current module, the same as Rspack's [rules[].issuer](https://rspack.rs/config/module-rules#rulesissuer).
+#### issuer
+
+- **Type:** [RuleSetCondition](https://rspack.rs/config/module-rules#condition)
+
+Matches the absolute path of the module that imports the current module, the same as Rspack's [rules[].issuer](https://rspack.rs/config/module-rules#rulesissuer).
 
 ```js
 api.transform({ test: /\.md$/, issuer: /\.js$/ }, ({ code }) => {
@@ -431,7 +496,11 @@ api.transform({ test: /\.md$/, issuer: /\.js$/ }, ({ code }) => {
 });
 ```
 
-- `with`: matches [import attributes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with), the same as Rspack's [rules[].with](https://rspack.rs/config/module-rules#ruleswith).
+#### with
+
+- **Type:** `Record<string, RuleSetCondition>`
+
+Matches [import attributes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with), the same as Rspack's [rules[].with](https://rspack.rs/config/module-rules#ruleswith).
 
 ```js
 api.transform({ test: /\.md$/, with: { type: 'url' } }, ({ code }) => {
@@ -439,7 +508,11 @@ api.transform({ test: /\.md$/, with: { type: 'url' } }, ({ code }) => {
 });
 ```
 
-- `mimetype`: Matches modules based on MIME type instead of file extension. It's primarily useful for data URI module (like `data:text/javascript,...`), the same as Rspack's [rules[].mimetype](https://rspack.rs/config/module-rules#rulesmimetype).
+#### mimetype
+
+- **Type:** [RuleSetCondition](https://rspack.rs/config/module-rules#condition)
+
+Matches modules by MIME type, the same as Rspack's [rules[].mimetype](https://rspack.rs/config/module-rules#rulesmimetype). This is primarily useful for data URI modules, such as `data:text/javascript,...`.
 
 ```js
 api.transform({ mimetype: 'text/javascript' }, ({ code }) => {
@@ -447,10 +520,16 @@ api.transform({ mimetype: 'text/javascript' }, ({ code }) => {
 });
 ```
 
-- `order`: Specifies the execution order of the transform function, corresponding to Rspack's [rules[].enforce](https://rspack.rs/config/module-rules#rulesenforce).
-  - When `order` is `pre`, the transform function will be executed before other transform functions (or Rspack loaders).
-  - When `order` is `post`, the transform function will be executed after other transform functions (or Rspack loaders).
-  - When `order` is `default`, the transform function will use the default loader order.
+#### order
+
+- **Type:** `'pre' | 'post' | 'default'`
+- **Default:** `'default'`
+
+Specifies the execution order of the transform function, corresponding to Rspack's [rules[].enforce](https://rspack.rs/config/module-rules#rulesenforce).
+
+- When `order` is `pre`, the transform function will be executed before other transform functions (or Rspack loaders).
+- When `order` is `post`, the transform function will be executed after other transform functions (or Rspack loaders).
+- When `order` is `default`, the transform function will use the default loader order.
 
 ```js
 api.transform({ test: /\.md$/, order: 'pre' }, ({ code }) => {
@@ -458,7 +537,31 @@ api.transform({ test: /\.md$/, order: 'pre' }, ({ code }) => {
 });
 ```
 
-- `enforce`: Deprecated. Use `order` instead.
+#### as
+
+- **Type:** `string`
+- **Version:** `>= 2.3.3`
+
+`as` changes the path used to match subsequent rules, letting a file match or skip certain rules, the same as Rspack's [rules[].as](https://rspack.rs/config/module-rules#rulesas). It only affects rule matching; file reading and the handler still use the original resource.
+
+The value of `as` is a path template. The `[resource-path]` placeholder expands to the full file path currently used for matching, including its extension. For example, `[resource-path].js` appends `.js` to the current matching path.
+
+When both `as` and `order: 'pre'` are set, Rsbuild places the transform rule before its built-in rules, allowing files with different extensions to reuse existing compilation rules. For example, convert `.template` files to JavaScript and reuse the built-in SWC rule:
+
+```js
+api.transform(
+  { test: /\.template$/, as: '[resource-path].js', order: 'pre' },
+  ({ code }) => `export default ${JSON.stringify(code)};`,
+);
+```
+
+When you import `./example.template`, its matching path becomes `example.template.js`, so it also matches the SWC rule. The handler converts the content to JavaScript, then SWC compiles it to the configured target.
+
+#### enforce
+
+- **Type:** `'pre' | 'post'`
+
+Deprecated. Use [order](#order) instead.
 
 ### Handler param
 
@@ -467,8 +570,8 @@ The handler param is a transformation function that takes the current module cod
 - **Type:**
 
 ```ts
-type TransformContext = {
-  code: string;
+type TransformContext<Raw extends boolean = false> = {
+  code: Raw extends true ? Buffer : string;
   context: string | null;
   resource: string;
   resourcePath: string;
@@ -490,8 +593,8 @@ type TransformResult =
       map?: string | Rspack.sources.RawSourceMap | null;
     };
 
-type TransformHandler = (
-  context: TransformContext,
+type TransformHandler<Raw extends boolean = false> = (
+  context: TransformContext<Raw>,
 ) => MaybePromise<TransformResult>;
 ```
 
@@ -517,9 +620,10 @@ api.transform(
   { test: /\.md$/ },
   ({ code, resource, resourcePath, resourceQuery }) => {
     console.log(code); // -> some code
-    console.log(resource); // -> '/home/user/project/src/template.pug?foo=123'
-    console.log(resourcePath); // -> '/home/user/project/src/template.pug'
+    console.log(resource); // -> '/home/user/project/src/template.md?foo=123'
+    console.log(resourcePath); // -> '/home/user/project/src/template.md'
     console.log(resourceQuery); // -> '?foo=123'
+    return code;
   },
 );
 ```
@@ -550,7 +654,6 @@ api.transform({ test: /\.js$/ }, async ({ code }) => {
 
 Intercept and modify module request information before module resolution begins. The same as Rspack's [normalModuleFactory.hooks.resolve](https://rspack.rs/api/plugin-api/normal-module-factory-hooks#resolve) hook.
 
-- **Version:** `>= 1.0.17`
 - **Type:**
 
 ```ts
@@ -595,7 +698,6 @@ The `handler` function provides the following parameters:
 
 Modify assets before emitting, the same as Rspack's [compilation.hooks.processAssets](https://rspack.rs/api/plugin-api/compilation-hooks#processassets) hook.
 
-- **Version:** `>= 1.0.0`
 - **Type:**
 
 ```ts
@@ -639,7 +741,7 @@ api.processAssets(
     const newContent = oldContent + '\nconsole.log("hello world!")';
     const source = new sources.RawSource(newContent);
 
-    compilation.updateAsset(assetName, source);
+    compilation.updateAsset('foo.js', source);
   },
 );
 ```

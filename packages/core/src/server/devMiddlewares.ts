@@ -12,7 +12,11 @@ import type {
 import type { BuildManager } from './buildManager';
 import type { RsbuildDevServer } from './devServer';
 import { gzipMiddleware } from './gzipMiddleware';
-import type { UpgradeEvent } from './helper';
+import {
+  getPublicDirPaths,
+  isServingAssets,
+  type UpgradeEvent,
+} from './helper';
 import { historyApiFallbackMiddleware } from './historyApiFallback';
 import {
   faviconFallbackMiddleware,
@@ -84,9 +88,15 @@ const applyDefaultMiddlewares = async ({
 }): Promise<{
   onUpgrade: UpgradeEvent;
 }> => {
-  const upgradeEvents: UpgradeEvent[] = [];
+  let proxyUpgrade: UpgradeEvent | undefined;
   const { server } = config;
   const { logger } = context;
+  const servedEnvironments = context.environmentList.filter((environment) =>
+    isServingAssets(environment.config),
+  );
+  const distPaths = [
+    ...new Set(servedEnvironments.map((environment) => environment.distPath)),
+  ];
 
   if (server.cors) {
     const { default: corsMiddleware } = await import(
@@ -114,7 +124,7 @@ const applyDefaultMiddlewares = async ({
   if (server.proxy) {
     const { middlewares: proxyMiddlewares, upgrade } =
       await createProxyMiddleware(server.proxy, logger);
-    upgradeEvents.push(upgrade);
+    proxyUpgrade = upgrade;
 
     for (const middleware of proxyMiddlewares) {
       middlewares.use(middleware);
@@ -182,7 +192,10 @@ const applyDefaultMiddlewares = async ({
 
   middlewares.use(
     viewingServedFilesMiddleware({
-      environments: devServer.environments,
+      environments: pick(
+        devServer.environments,
+        servedEnvironments.map((environment) => environment.name),
+      ),
       logger,
     }),
   );
@@ -190,12 +203,21 @@ const applyDefaultMiddlewares = async ({
   if (buildManager) {
     middlewares.use(buildManager.assetsMiddleware);
 
-    // subscribe upgrade event to handle websocket
-    upgradeEvents.push(buildManager.socketServer.upgrade);
-
     middlewares.use(function hotUpdateJsonFallbackMiddleware(req, res, next) {
-      // [prevFullHash].hot-update.json will 404 (expected) when rsbuild restart and some file changed
-      if (req.url?.endsWith('.hot-update.json') && req.method !== 'OPTIONS') {
+      const url = req.url;
+      if (!url || req.method === 'OPTIONS') {
+        next();
+        return;
+      }
+
+      const queryIndex = url.indexOf('?');
+      const end = queryIndex === -1 ? url.length : queryIndex;
+
+      // Missing HMR manifests should return 404 after a restart, including ESM output.
+      if (
+        url.endsWith('.hot-update.json', end) ||
+        url.endsWith('.hot-update.json.mjs', end)
+      ) {
         notFoundMiddleware(req, res, next);
       } else {
         next();
@@ -207,22 +229,29 @@ const applyDefaultMiddlewares = async ({
     middlewares.use(
       getHtmlCompletionMiddleware({
         assetsMiddleware: buildManager.assetsMiddleware,
-        distPaths: [context.distPath],
+        distPaths,
         outputFileSystem: buildManager.outputFileSystem,
       }),
     );
   }
 
-  if (server.publicDir.length) {
+  const publicDirPaths = getPublicDirPaths(config);
+  if (publicDirPaths.length) {
     const { default: sirv } = await import(
       /* rspackChunkName: "sirv" */ 'sirv'
     );
-    for (const { name } of server.publicDir) {
+    for (const name of publicDirPaths) {
       const sirvMiddleware = sirv(name, {
         etag: true,
         dev: true,
       });
       middlewares.use(function publicDirMiddleware(req, res, next) {
+        // sirv serves files for any method, which would mask non-GET routes
+        // added later and differ from the assets middleware and preview server.
+        if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+          next();
+          return;
+        }
         sirvMiddleware(req, res, next);
       });
     }
@@ -256,7 +285,7 @@ const applyDefaultMiddlewares = async ({
     middlewares.use(
       getHtmlFallbackMiddleware({
         assetsMiddleware: buildManager.assetsMiddleware,
-        distPaths: [context.distPath],
+        distPaths,
         logger,
         outputFileSystem: buildManager.outputFileSystem,
       }),
@@ -267,22 +296,22 @@ const applyDefaultMiddlewares = async ({
 
   return {
     onUpgrade: (...args) => {
-      for (const cb of upgradeEvents) {
-        cb(...args);
+      // Internal HMR sockets belong to the dev server, not the proxy.
+      if (!buildManager?.socketServer.upgrade(...args)) {
+        proxyUpgrade?.(...args);
       }
     },
   };
 };
 
 export type GetDevMiddlewaresResult = {
-  close: () => Promise<void>;
   onUpgrade: UpgradeEvent;
 };
 
 export const getDevMiddlewares = async (
   options: RsbuildDevMiddlewareOptions,
 ): Promise<GetDevMiddlewaresResult> => {
-  const { buildManager, context, devServer } = options;
+  const { context, devServer } = options;
   const { middlewares } = devServer;
   const { logger } = context;
 
@@ -310,10 +339,5 @@ export const getDevMiddlewares = async (
     middlewares.use(middleware);
   }
 
-  return {
-    close: async () => {
-      await buildManager?.close();
-    },
-    onUpgrade,
-  };
+  return { onUpgrade };
 };

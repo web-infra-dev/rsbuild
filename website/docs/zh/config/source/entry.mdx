@@ -40,7 +40,7 @@ Rsbuild 会为 `source.entry` 中的每一个入口注册 [html-rspack-plugin](h
 
 - **示例：**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -75,7 +75,7 @@ export default {
 
 `source.entry` 同样支持 Rspack 的 entry 描述对象写法，比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -98,7 +98,7 @@ Rsbuild 为描述对象添加了 `html` 属性，用于控制是否生成 HTML �
 
 例如，`bar` 入口不生成 HTML 文件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -122,7 +122,7 @@ export default {
 
 比如为 `web` 和 `node` 环境设置不同的 entry：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -153,7 +153,7 @@ export default {
 
 如果你需要异步设置 entry，例如使用 [glob](https://npmjs.com/package/glob) 来扫描目录，可以在 `rsbuild.config.ts` 中导出一个异步函数：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 import { glob } from 'glob';
 import { defineConfig } from '@rsbuild/core';

@@ -11,7 +11,7 @@ authors:
     github: '9aoy'
 ---
 
-import { BlogAuthors } from '@rstack-dev/doc-ui/blog-authors';
+import { BlogAuthors } from '@rstackjs/doc-ui/blog-authors';
 
 # Rsbuild 0.4 发布
 
@@ -29,7 +29,7 @@ Rsbuild 现在提供一个内置的 [moduleFederation](/config/module-federation
 
 - **示例：**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   moduleFederation: {
     options: {
@@ -49,6 +49,7 @@ export default defineConfig({
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.modifyRsbuildConfig({
       handler: () => console.log('hello'),
@@ -102,7 +103,9 @@ npm add postcss-flexbugs-fixes -D
 
 ```js
 module.exports = {
-  'postcss-flexbugs-fixes': {},
+  plugins: {
+    'postcss-flexbugs-fixes': {},
+  },
 };
 ```
 
@@ -114,7 +117,7 @@ React 插件已移除对 [antd](https://npmjs.com/package/antd) v4 和 [@arco-de
 
 - 如果你的项目正在使用 `antd` v3 或 v4，你可以手动添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [
@@ -130,7 +133,7 @@ export default {
 
 - 如果你的项目正在使用 `@arco-design/web-react` v3 或 v4，你可以手动添加以下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

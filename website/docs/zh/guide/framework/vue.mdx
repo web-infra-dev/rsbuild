@@ -18,6 +18,7 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     pnpm: 'pnpm create rsbuild@latest',
     bun: 'bun create rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
@@ -31,7 +32,7 @@ import { PackageManagerTabs } from '@theme';
 
 例如，在 `rsbuild.config.ts` 中注册：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginVue } from '@rsbuild/plugin-vue';
 
@@ -50,9 +51,9 @@ export default defineConfig({
 
 ### TypeScript 支持
 
-Rsbuild 默认支持编译 TypeScript。
+Rsbuild 默认支持编译 TypeScript。如需对 `.vue` 文件进行类型检查，请参考 [TypeScript 指南](/guide/basic/typescript#vue-single-file-components)。
 
-请参考 Vue 官方文档的 [TypeScript - IDE 支持](https://cn.vuejs.org/guide/typescript/overview.html#ide-support) 小节，了解如何在 IDE 中设置 Vue TypeScript 支持。
+有关 IDE 配置，请参阅 Vue 官方文档中的 [IDE 支持](https://cn.vuejs.org/guide/typescript/overview.html#ide-support)。
 
 ## Vue 2
 
@@ -62,7 +63,7 @@ Rsbuild 默认支持编译 TypeScript。
 
 例如，在 `rsbuild.config.ts` 中注册：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginVue2 } from '@rsbuild/plugin-vue2';
 
@@ -88,7 +89,7 @@ export default defineConfig({
 
 请在 `src` 目录下创建 `env.d.ts`，并添加以下内容：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.vue' {
   import Vue from 'vue';
 

@@ -52,7 +52,7 @@ const applyExcludes = <T extends PrefetchOptions | PreloadOptions>(
     return {
       ...option,
       exclude: excludes.length ? [...castArray(exclude), ...excludes] : exclude,
-    } as T;
+    };
   });
 
   return Array.isArray(options) ? optionsList : optionsList[0];
@@ -88,15 +88,15 @@ export const pluginResourceHints = (): RsbuildPlugin => ({
     api.modifyBundlerChain((chain, { CHAIN_ID, environment, isDev }) => {
       const { config, htmlPaths } = environment;
 
-      if (Object.keys(htmlPaths).length === 0) {
-        return;
-      }
-
       const {
         performance: { preload, prefetch },
       } = config;
 
       if (!preload && !prefetch) {
+        return;
+      }
+
+      if (Object.keys(htmlPaths).length === 0) {
         return;
       }
 

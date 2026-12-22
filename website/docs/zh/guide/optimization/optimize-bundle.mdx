@@ -1,5 +1,5 @@
 ---
-description: '产物体积的优化在生产环境中是非常重要的，因为它直接影响到了线上的用户体验。在这篇文档中，我们将介绍在 Rsbuild 中一些常见的产物体积优化方式。'
+description: '通过依赖去重、轻量库、按需 polyfill、图片压缩和代码分割减小 Rsbuild 产物体积。'
 ---
 
 # 产物体积优化
@@ -50,7 +50,7 @@ npx yarn-deduplicate && yarn
 
 ## 提升 Browserslist 范围 \{#adjust-browserslist}
 
-Rsbuild 会根据项目的 Browserslist 配置范围进行代码编译，并注入相应的 Polyfill。如果项目不需要兼容旧版浏览器，可以根据实际情况来提升 Browserslist 范围，从而减少在语法和 Polyfill 上的编译开销。
+Rsbuild 根据 Browserslist 配置转换语法，并在启用 polyfill 注入时选择所需的 polyfill。如果不再需要兼容旧版浏览器，可以将其移出目标范围，减少语法转换和 polyfill。
 
 Rsbuild 默认的 Browserslist 配置为：
 
@@ -90,7 +90,7 @@ export default {
 
 在一般的前端项目中，图片资源的体积往往是项目产物体积的大头，因此如果能尽可能精简图片的体积，那么将会对项目的打包产物体积起到明显的优化效果。你可以在 Rsbuild 中注册插件来启用图片压缩功能:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginImageCompress } from '@rsbuild/plugin-image-compress';
 
 export default {

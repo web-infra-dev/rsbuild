@@ -17,7 +17,7 @@ Set `strictPort` to `true` and Rsbuild will throw an exception when the port is 
 
 Enable strict port mode to ensure the dev server fails if the specified port is occupied:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     strictPort: true,
@@ -29,7 +29,7 @@ export default {
 
 When you need to ensure your application runs on a specific port:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     port: 3333,

@@ -20,7 +20,7 @@ type TagsConfig = HtmlTag | HtmlTagHandler | Array<HtmlTag | HtmlTagHandler>;
 
 例如，在 `head` 中添加 `script` 标签，并插入到已有标签之后：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -73,7 +73,7 @@ type HtmlTag = {
 
 例如，注入一个 `script` 标签和一个 `link` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -105,7 +105,7 @@ export default {
 
 例如，注入一个带有 `src` 和 `type` 属性的 `script` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -130,7 +130,7 @@ export default {
 
 标签的 innerHTML 内容，内容会按原样插入，不进行 HTML 转义，因此请确保内容安全以避免 XSS 漏洞。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -152,11 +152,11 @@ export default {
 控制是否为资源的 URL 添加 hash 作为 query 参数，以进行缓存失效，仅影响 `script` 标签的 `src` 属性和 `link` 标签的 `href` 属性。
 
 - `false`：不添加 hash query 参数
-- `true`：基于 HTML 内容生成 hash
+- `true`：追加 Rspack 编译的 hash
 - `string`：使用自定义的 hash 字符串
-- `function`：通过函数自定义 hash 生成
+- `function`：根据资源 URL 和 Rspack 编译的 hash 返回 URL
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -183,7 +183,7 @@ export default {
 - `string`：使用自定义的前缀
 - `function`：通过函数自定义路径转换
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://cdn.example.com/',
@@ -211,7 +211,7 @@ export default {
 - `true`：在现有标签之后插入
 - `false`：在现有标签之前插入
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -237,7 +237,7 @@ export default {
 - `true`：注入到 `<head>` 中
 - `false`：注入到 `<body>` 中
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -275,7 +275,7 @@ export default {
 
 例如，Rsbuild 插件可以为标签添加元信息，用于标识标签的来源；在后续的流程中，你可以基于元信息对标签进行特殊处理：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const myPlugin = {
   name: 'my-plugin',
   setup(api) {
@@ -319,6 +319,7 @@ export default {
 - `append` 定义当前标签相对于已有标签的插入位置，默认值为 `true`
 - `head` 指定是否将当前标签添加到 HTML 的 `<head>` 元素中，对于允许在 `<head>` 中包含的元素类型，默认为 `true`，否则为 `false`
 - 如果两个标签对象的 `head` 和 `append` 选项一致，它们将被插入到相同区域，并且维持彼此之间的相对位置。
+- import map 会移至 module script 和 modulepreload 标签之前。
 
 ```html
 <html>
@@ -355,7 +356,7 @@ type HtmlTagHandler = (
 
 回调函数接受 tags 列表作为参数，并需要修改或直接返回新的 tags 数组：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     tags: [
@@ -411,7 +412,7 @@ web-app
 └── rsbuild.config.ts
 ```
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     assetPrefix: 'https://example.com/',
@@ -425,9 +426,9 @@ export default {
 这里的 tag 对象将会在简单处理后直接添加到 HTML 产物中，但对应的 `polyfill.ts` 将不会被转译、打包，也因此应用会在处理这行脚本时出现 404 错误。
 
 ```html
-<body>
+<head>
   <script src="https://example.com/src/polyfill.ts"></script>
-</body>
+</head>
 ```
 
 合理的使用场景包括：
@@ -446,16 +447,16 @@ web-app
 └── rsbuild.config.ts
 ```
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 function report() {
   fetch('https://www.example.com/report');
 }
 
 export default {
+  output: {
+    assetPrefix: 'https://example.com/',
+  },
   html: {
-    output: {
-      assetPrefix: 'https://example.com/',
-    },
     tags: [
       // Inject asset from the `public` directory.
       { tag: 'script', attrs: { src: 'service-worker.js' } },
@@ -478,7 +479,7 @@ export default {
 得到的产物将会类似：
 
 ```html
-<body>
+<head>
   <script src="https://example.com/service-worker.js"></script>
   <script src="https://cdn.example.com/foo.js"></script>
   <script>
@@ -487,7 +488,7 @@ export default {
     }
     report();
   </script>
-</body>
+</head>
 ```
 
 ## 版本历史

@@ -25,6 +25,7 @@ import { createPluginManager } from './pluginManager';
 import { pluginAppIcon } from './plugins/appIcon';
 import { pluginAsset } from './plugins/asset';
 import { pluginBasic } from './plugins/basic';
+import { pluginBuiltinCss } from './plugins/css/builtin';
 import { pluginCache } from './plugins/cache';
 import { pluginCleanOutput } from './plugins/cleanOutput';
 import { pluginCss } from './plugins/css';
@@ -41,6 +42,7 @@ import { pluginModuleFederation } from './plugins/moduleFederation';
 import { pluginNodeAddons } from './plugins/nodeAddons';
 import { pluginNonce } from './plugins/nonce';
 import { pluginOutput } from './plugins/output';
+import { createPostCSSTransform } from './plugins/css/postcss';
 import { pluginProgress } from './plugins/progress';
 import { pluginResolve } from './plugins/resolve';
 import { pluginResourceHints } from './plugins/resourceHints';
@@ -79,6 +81,7 @@ function applyDefaultPlugins(
   pluginManager: PluginManager,
   context: InternalContext,
 ) {
+  const applyPostCSS = createPostCSSTransform(context.rootPath);
   pluginManager.addPlugins([
     pluginBasic(),
     pluginEntry(),
@@ -96,7 +99,8 @@ function applyDefaultPlugins(
     pluginWasm(),
     pluginNodeAddons(),
     pluginDefine(),
-    pluginCss(),
+    pluginCss(applyPostCSS),
+    pluginBuiltinCss(applyPostCSS),
     pluginMinimize(),
     pluginProgress(),
     pluginWorker(),
@@ -304,10 +308,11 @@ export async function createRsbuild(
         context,
         pluginManager,
         rsbuildOptions: resolvedOptions,
+        eagerListen: true,
       },
       createCompiler,
       config,
-      { ...options },
+      options,
     );
 
     return server.listen();
@@ -422,6 +427,7 @@ export async function createRsbuild(
       'onBeforeStartPreviewServer',
       'onCloseBuild',
       'onCloseDevServer',
+      'onClosePreviewServer',
       'onDevCompileDone',
       'onExit',
       'onRestart',
@@ -436,6 +442,7 @@ export async function createRsbuild(
   const getFlattenedPlugins = async (pluginOptions: RsbuildPlugins) => {
     let plugins = pluginOptions;
     do {
+      // rslint-disable-next-line @typescript-eslint/await-thenable -- Plugin options intentionally mix synchronous values and promises.
       plugins = (await Promise.all(plugins)).flat(
         Number.POSITIVE_INFINITY as 1,
       );

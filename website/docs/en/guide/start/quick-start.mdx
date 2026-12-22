@@ -4,13 +4,6 @@ description: 'Get started with Rsbuild by creating a project, starting the dev s
 
 # Quick start
 
-## Online examples
-
-We provide online Rsbuild examples that showcase Rspack's build performance and Rsbuild's development experience:
-
-- [StackBlitz example](https://stackblitz.com/~/github.com/rstackjs/rsbuild-stackblitz-example)
-- [CodeSandbox example](https://codesandbox.io/p/github/rstackjs/rsbuild-codesandbox-example)
-
 ## Environment preparation
 
 Rsbuild supports using [Node.js](https://nodejs.org/), [Deno](https://deno.com/), or [Bun](https://bun.sh/) as the JavaScript runtime.
@@ -41,31 +34,34 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     bun: 'bun create rsbuild@latest',
     deno: 'deno init --npm rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
 Follow the prompts to complete the setup.
 
-After creating the application, do the following:
+Follow the instructions printed by the CLI to start your application:
 
-- Run `pnpm install` (or your package manager's install command) to install dependencies.
+- If dependencies have not been installed, run `pnpm install` (or your package manager's install command).
 - Run `pnpm run dev` to start the [dev server](/guide/basic/server).
 
 ### Templates
 
 When creating an application, choose from the following templates provided by `create-rsbuild`:
 
-| Template | Official docs                   | Rsbuild integration guide               |
-| -------- | ------------------------------- | --------------------------------------- |
-| vanilla  | Native JavaScript               | -                                       |
-| react    | [React](https://react.dev/)     | [Using React](/guide/framework/react)   |
-| vue      | [Vue](https://vuejs.org/)       | [Using Vue](/guide/framework/vue)       |
-| lit      | [Lit](https://lit.dev/)         | -                                       |
-| preact   | [Preact](https://preactjs.com/) | [Using Preact](/guide/framework/preact) |
-| svelte   | [Svelte](https://svelte.dev/)   | [Using Svelte](/guide/framework/svelte) |
-| solid    | [Solid](https://solidjs.com/)   | [Using Solid](/guide/framework/solid)   |
+| Framework | Official docs                   | Rsbuild integration guide                                     |
+| --------- | ------------------------------- | ------------------------------------------------------------- |
+| vanilla   | Native JavaScript               | -                                                             |
+| react     | [React](https://react.dev/)     | [Using React](/guide/framework/react)                         |
+| vue       | [Vue](https://vuejs.org/)       | [Using Vue](/guide/framework/vue)                             |
+| lit       | [Lit](https://lit.dev/)         | -                                                             |
+| preact    | [Preact](https://preactjs.com/) | [Using Preact](/guide/framework/preact)                       |
+| svelte    | [Svelte](https://svelte.dev/)   | [Using Svelte](/guide/framework/svelte)                       |
+| solid     | [Solid](https://solidjs.com/)   | [Using Solid](/guide/framework/solid)                         |
+| octane    | [Octane](https://octanejs.dev/) | [Using Octane](https://octanejs.dev/docs/build-tools#rsbuild) |
+| lynx      | [Lynx](https://lynxjs.org/)     | -                                                             |
 
-`create-rsbuild` provides basic templates. For more options, see:
+For more tools and templates, see:
 
 - Visit [Rspack - Ecosystem](https://rspack.rs/guide/start/quick-start#ecosystem) to learn about higher-level tools built on Rsbuild.
 - Visit [awesome-rstack - Starter](https://github.com/rstackjs/awesome-rstack#starter) for community-maintained templates.
@@ -115,6 +111,8 @@ npx -y create-rsbuild@latest my-app -t react
 npx -y create-rsbuild@latest my-app -t react --tools rslint,prettier
 ```
 
+> See [Template examples](https://github.com/web-infra-dev/rsbuild/tree/main/packages/create-rsbuild#template-examples) for commands that create each template.
+
 All CLI flags supported by `create-rsbuild`:
 
 ```text wrapCode
@@ -131,7 +129,7 @@ Options:
   --package-name <name>     specify the package name
   --template-version <ver>  specify the npm template version
 
-Available templates: vanilla-js, vanilla-ts, react-js, react-ts, vue-js, vue-ts, lit-js, lit-ts, preact-js, preact-ts, svelte-js, svelte-ts, solid-js, solid-ts, solid2-js, solid2-ts
+Available templates: vanilla-js, vanilla-ts, react-js, react-ts, tanstack-start-react, vue-js, vue-ts, lit-js, lit-ts, preact-js, preact-ts, svelte-js, svelte-ts, solid-js, solid-ts, tanstack-start-solid, octane-js, octane-ts, lynx-js, lynx-ts
 
 Optional tools: react-compiler, rstest, eslint, rslint, biome, prettier, tailwindcss, storybook
 
@@ -179,7 +177,7 @@ After installation, use the following documents to configure your project:
 
 Rsbuild includes a lightweight CLI with commands like `dev` and `build`.
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     // start the dev server, equivalent to "rsbuild dev"
@@ -198,7 +196,7 @@ Refer to the [CLI](/guide/basic/cli) to learn about all available commands and o
 
 By default, Rsbuild CLI auto-detects `src/index.(ts|js|tsx|jsx|mts|cts|mjs|cjs)` as the entry module. You can modify the entry module using the [source.entry](/config/source/entry) option.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {

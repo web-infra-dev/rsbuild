@@ -27,7 +27,7 @@ Rsbuild 支持通过 [environments](/config/environments) 为每个环境定义�
 
 例如，假如你的项目希望支持 SSR 功能，你需要分别为 client 和 SSR 定义不同的配置，你可以分别定义一个 web 和 node 的 environment。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     // 配置 web 环境，用于浏览器端
@@ -40,6 +40,9 @@ export default {
       output: {
         // 浏览器产物的 target 类型为 'web'
         target: 'web',
+        distPath: {
+          root: 'dist/client',
+        },
       },
       resolve: {
         alias: {
@@ -104,7 +107,7 @@ config inspection completed, generated files:
 
 当 environments 未指定时，Rsbuild 默认会根据当前的产物类型 ([output.target](/config/output/target) 的值) 创建一个同名的环境。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   output: {
     target: 'web',
@@ -114,7 +117,7 @@ export default {
 
 以上配置相当于下面配置的语法糖：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -150,7 +153,7 @@ rsbuild --environment web,node
 
 例如，仅在 web 环境下开启 React 插件：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginReact } from '@rsbuild/plugin-react';
 
 export default {
@@ -158,6 +161,9 @@ export default {
     web: {
       output: {
         target: 'web',
+        distPath: {
+          root: 'dist/client',
+        },
       },
       plugins: [pluginReact()],
     },
@@ -177,19 +183,24 @@ export default {
 
 ## 配置输出目录
 
-在多环境构建时，建议为不同的环境配置不同的输出目录，以避免不同环境的同名构建产物互相覆盖。
+在多环境构建时，建议为不同的环境配置相互独立且不存在包含关系的输出目录。这样既可以避免不同环境的同名构建产物互相覆盖，也可以避免服务端产物位于 Web 资源目录中。
 
 你可以通过 [output.distPath.root](/config/output/dist-path) 来为每个环境设置独立的输出根目录。
 
-比如，将 web 产物输出到默认的 `dist`，将 node 产物输出到 `dist/server`：
+比如，将 web 产物输出到 `dist/client`，将 node 产物输出到 `dist/server`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
       source: {
         entry: {
           index: './src/index.client.js',
+        },
+      },
+      output: {
+        distPath: {
+          root: 'dist/client',
         },
       },
     },
@@ -218,6 +229,7 @@ Rsbuild 支持通过 [modifyRsbuildConfig](/plugins/dev/hooks#modifyrsbuildconfi
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.modifyRsbuildConfig((config, { mergeRsbuildConfig }) => {
       return mergeRsbuildConfig(config, {
@@ -242,6 +254,7 @@ Rsbuild 支持通过 [modifyEnvironmentConfig](/plugins/dev/hooks#modifyenvironm
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.modifyEnvironmentConfig((config, { name }) => {
       if (name !== 'web') {
@@ -261,6 +274,7 @@ const myPlugin = () => ({
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.modifyRspackConfig((rspackConfig, { environment }) => {
       if (environment.name === 'node') {
@@ -275,6 +289,7 @@ const myPlugin = () => ({
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.onAfterDevCompile(({ environments }) => {
       for (const name in environments) {
@@ -353,7 +368,7 @@ export async function startDevServer() {
 
 例如，假设你需要先完成 `web` 环境的构建，再开始构建 `node` 环境，可以添加如下配置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {

@@ -1,18 +1,11 @@
-import { expect, test } from '@e2e/helper';
-import { getFileContent } from '@rstackjs/test-utils';
-import type { RspackChain } from '@rsbuild/core';
+import { expect, gotoPage, test } from '@e2e/helper';
+import { findFiles, getFileContent } from '@rstackjs/test-utils';
+import type { ToolsConfig } from '@rsbuild/core';
 
 // use source-map for easy to test. By default, Rsbuild use hidden-source-map
-const toolsConfig = {
-  bundlerChain: (chain: RspackChain) => {
+const toolsConfig: ToolsConfig = {
+  bundlerChain: (chain) => {
     chain.devtool('source-map');
-  },
-  htmlPlugin: (config: any) => {
-    // minify will remove sourcemap comment
-    if (typeof config.minify === 'object') {
-      config.minify.minifyJS = false;
-      config.minify.minifyCSS = false;
-    }
   },
 };
 
@@ -42,16 +35,14 @@ test('should inline all scripts and emit all source maps', async ({
 
   // no entry chunks or runtime chunks in output
   expect(
-    Object.keys(files).filter(
+    findFiles(
+      files,
       (fileName) => fileName.endsWith('.js') && !fileName.includes('/async/'),
     ).length,
   ).toEqual(0);
 
   // all source maps in output
-  expect(
-    Object.keys(files).filter((fileName) => fileName.endsWith('.js.map'))
-      .length,
-  ).toEqual(3);
+  expect(findFiles(files, '.js.map')).toHaveLength(3);
 });
 
 test('should inline scripts when matching a RegExp', async ({ build }) => {
@@ -66,17 +57,10 @@ test('should inline scripts when matching a RegExp', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // no index.js in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.js') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.js')).toHaveLength(0);
 
   // all source maps in output
-  expect(
-    Object.keys(files).filter((fileName) => fileName.endsWith('.js.map'))
-      .length,
-  ).toBeGreaterThanOrEqual(2);
+  expect(findFiles(files, '.js.map').length).toBeGreaterThanOrEqual(2);
 });
 
 test('should inline scripts based on filename and size', async ({ build }) => {
@@ -93,17 +77,10 @@ test('should inline scripts based on filename and size', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // no index.js in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.js') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.js')).toHaveLength(0);
 
   // all source maps in output
-  expect(
-    Object.keys(files).filter((fileName) => fileName.endsWith('.js.map'))
-      .length,
-  ).toBeGreaterThanOrEqual(2);
+  expect(findFiles(files, '.js.map').length).toBeGreaterThanOrEqual(2);
 });
 
 test('should inline styles when matching a RegExp', async ({ build }) => {
@@ -118,11 +95,7 @@ test('should inline styles when matching a RegExp', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // no index.css in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.css') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.css')).toHaveLength(0);
 });
 
 test('should inline styles based on filename and size', async ({ build }) => {
@@ -139,11 +112,7 @@ test('should inline styles based on filename and size', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // no index.css in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.css') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.css')).toHaveLength(0);
 });
 
 test('should not inline styles by default in dev', async ({ page, dev }) => {
@@ -226,17 +195,10 @@ test('should not inline scripts when disabled', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // all index.js in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.js') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(1);
+  expect(findFiles(files, '/index.js')).toHaveLength(1);
 
   // all source maps in output
-  expect(
-    Object.keys(files).filter((fileName) => fileName.endsWith('.js.map'))
-      .length,
-  ).toBeGreaterThanOrEqual(2);
+  expect(findFiles(files, '.js.map').length).toBeGreaterThanOrEqual(2);
 });
 
 test('should not inline styles when disabled', async ({ build }) => {
@@ -254,11 +216,7 @@ test('should not inline styles when disabled', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // all index.css in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.css') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(1);
+  expect(findFiles(files, '/index.css')).toHaveLength(1);
 });
 
 test('should inline assets in build when enable is auto', async ({ build }) => {
@@ -280,24 +238,13 @@ test('should inline assets in build when enable is auto', async ({ build }) => {
   const files = rsbuild.getDistFiles({ sourceMaps: true });
 
   // no index.js in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.js') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.js')).toHaveLength(0);
 
   // all source maps in output
-  expect(
-    Object.keys(files).filter((fileName) => fileName.endsWith('.js.map'))
-      .length,
-  ).toBeGreaterThanOrEqual(2);
+  expect(findFiles(files, '.js.map').length).toBeGreaterThanOrEqual(2);
 
   // no index.css in output
-  expect(
-    Object.keys(files).filter(
-      (fileName) => fileName.endsWith('.css') && fileName.includes('/index.'),
-    ).length,
-  ).toEqual(0);
+  expect(findFiles(files, '/index.css')).toHaveLength(0);
 });
 
 test('should not inline assets in dev when enable is auto', async ({
@@ -418,7 +365,8 @@ test('should inline assets independently for multiple environments', async ({
   expect(web1Html).toContain('window.test');
 
   const countJs = (root: string) =>
-    Object.keys(files).filter(
+    findFiles(
+      files,
       (file) =>
         file.includes(root) &&
         file.endsWith('.js') &&
@@ -426,9 +374,8 @@ test('should inline assets independently for multiple environments', async ({
     ).length;
 
   const countCss = (root: string) =>
-    Object.keys(files).filter(
-      (file) => file.includes(root) && file.endsWith('.css'),
-    ).length;
+    findFiles(files, (file) => file.includes(root) && file.endsWith('.css'))
+      .length;
 
   expect(countJs('/dist/web/')).toEqual(0);
   expect(countJs('/dist/web1/')).toEqual(0);
@@ -436,25 +383,61 @@ test('should inline assets independently for multiple environments', async ({
   expect(countCss('/dist/web1/')).toEqual(0);
 });
 
-test('should update source mapping URL in build', async ({ build }) => {
+test('should rebase source map annotations and preserve sourceMappingURL literals', async ({
+  build,
+}) => {
   const assetPrefix = 'https://example.com/base/';
   const rsbuild = await build({
     config: {
+      source: {
+        entry: { index: './src/source-map.js' },
+      },
       output: {
         filenameHash: false,
         inlineScripts: true,
+        inlineStyles: true,
+        sourceMap: true,
         assetPrefix,
       },
-      tools: toolsConfig,
     },
   });
 
-  const files = rsbuild.getDistFiles({ sourceMaps: true });
-  const indexHtml = getFileContent(files, '/index.html');
+  const html = getFileContent(rsbuild.getDistFiles(), '/index.html');
+  expect(html).toContain('# sourceMappingURL=js-literal');
+  expect(html).toContain('# sourceMappingURL=css-literal');
+  expect(html).toContain(
+    `//# sourceMappingURL=${assetPrefix}static/js/index.js.map`,
+  );
+  expect(html).toContain(
+    `/*# sourceMappingURL=${assetPrefix}static/css/index.css.map`,
+  );
+});
 
-  expect(
-    indexHtml.includes(
-      `//# sourceMappingURL=${assetPrefix}static/js/index.js.map`,
-    ),
-  ).toBeTruthy();
+test('should load the source map of an inlined stylesheet when JS source maps are disabled', async ({
+  build,
+  page,
+}) => {
+  const rsbuild = await build({
+    runServer: true,
+    config: {
+      css: true,
+      output: {
+        distPath: { html: 'pages' },
+        filename: { css: 'nested/[name].css' },
+        inlineStyles: true,
+        sourceMap: { js: false, css: true },
+      },
+    },
+  });
+
+  await gotoPage(page, rsbuild, 'pages/index');
+  const css = await page.locator('style').innerText();
+  const mapUrl = css.match(/sourceMappingURL=([^\s*]+)/)?.[1];
+  expect(mapUrl).toBeTruthy();
+
+  const response = await page.request.get(new URL(mapUrl!, page.url()).href);
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({
+    sources: [expect.stringMatching(/\/src\/style\.css$/)],
+  });
 });

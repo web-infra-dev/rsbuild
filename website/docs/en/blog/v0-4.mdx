@@ -11,7 +11,7 @@ authors:
     github: '9aoy'
 ---
 
-import { BlogAuthors } from '@rstack-dev/doc-ui/blog-authors';
+import { BlogAuthors } from '@rstackjs/doc-ui/blog-authors';
 
 # Announcing Rsbuild 0.4
 
@@ -29,7 +29,7 @@ Rsbuild now provides a built-in [moduleFederation](/config/module-federation/opt
 
 - **Example:**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default defineConfig({
   moduleFederation: {
     options: {
@@ -49,6 +49,7 @@ In Rsbuild plugin, you can now declare the order of hooks using the `order` fiel
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.modifyRsbuildConfig({
       handler: () => console.log('hello'),
@@ -102,7 +103,9 @@ npm add postcss-flexbugs-fixes -D
 
 ```js
 module.exports = {
-  'postcss-flexbugs-fixes': {},
+  plugins: {
+    'postcss-flexbugs-fixes': {},
+  },
 };
 ```
 
@@ -114,7 +117,7 @@ Configurations related to the UI library should be provided in the UI library-sp
 
 - If your project is using `antd` v3 or v4, you can manually add the following config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [
@@ -130,7 +133,7 @@ export default {
 
 - If your project is using `@arco-design/web-react`, you can manually add the following config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     transformImport: [

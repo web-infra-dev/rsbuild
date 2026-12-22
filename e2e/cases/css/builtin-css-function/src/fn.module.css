@@ -1,0 +1,7 @@
+@function --accent() {
+  result: rgb(255, 0, 0);
+}
+
+.wrapper {
+  padding: 0;
+}

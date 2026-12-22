@@ -40,7 +40,7 @@ Rsbuild will register [html-rspack-plugin](https://github.com/rstackjs/html-rspa
 
 - **Example:**
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -75,7 +75,7 @@ If you do not need to generate HTML files:
 
 `source.entry` also supports Rspack's entry description object. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -98,7 +98,7 @@ Rsbuild has added an `html` property to the description object that controls whe
 
 For example, the `bar` entry does not generate an HTML file:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     entry: {
@@ -122,7 +122,7 @@ When you build for multiple [environments](/config/environments), you can set di
 
 For example, set different entry for `web` and `node` environments:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     web: {
@@ -153,7 +153,7 @@ export default {
 
 To set entry asynchronously, for example, use [glob](https://npmjs.com/package/glob) to scan the directory, you can export an async function in `rsbuild.config.ts`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import path from 'node:path';
 import { glob } from 'glob';
 import { defineConfig } from '@rsbuild/core';

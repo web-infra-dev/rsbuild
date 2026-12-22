@@ -1,3 +1,5 @@
+import { definePlaywrightConfig } from '@rstest/playwright/config';
+import type { RstestConfig } from '@rstest/core';
 import { define } from 'rstack';
 
 define.test(() => {
@@ -7,18 +9,33 @@ define.test(() => {
   // https://playwright.dev/docs/service-workers-experimental
   process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
+  // Use 'off' to run e2e tests without persistent cache
+  process.env.RSBUILD_E2E_CACHE ??= 'on';
+
   const isCI = Boolean(process.env.CI);
+  const reportPath = process.env.RSBUILD_E2E_REPORT_PATH;
+  const reporters: RstestConfig['reporters'] = [
+    'default',
+    ['github-actions', { annotations: false }],
+  ];
+  if (reportPath) {
+    reporters.push(['json', { outputPath: reportPath }]);
+  }
 
   return {
+    extends: definePlaywrightConfig({
+      launchOptions: {
+        // Use the built-in Chrome browser to speed up CI tests
+        channel: isCI ? 'chrome' : undefined,
+      },
+    }),
     include: ['cases/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/.*/**', '**/test-temp-*/**'],
-    reporters: ['default', ['github-actions', { annotations: false }]],
+    reporters,
     isolate: false,
     // Existing e2e helpers capture build logs synchronously; interception delays them.
     disableConsoleIntercept: true,
     retry: isCI ? 3 : 0,
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
     output: {
       externals: ['@rsbuild/core'],
     },

@@ -1,4 +1,4 @@
-import type { LibConfig, Rsbuild } from 'rstack/lib';
+import type { LibConfig, Rsbuild, RslibConfig } from 'rstack/lib';
 
 export const nodeMinifyConfig = {
   jsOptions: {
@@ -13,12 +13,19 @@ export const nodeMinifyConfig = {
   },
 } satisfies Rsbuild.Minify;
 
-export const esmConfig: LibConfig = {
+export const esmLibConfig: LibConfig = {
   syntax: 'es2023',
   dts: {
     isolated: true,
   },
   output: {
     minify: nodeMinifyConfig,
+  },
+};
+
+export const esmConfig: RslibConfig = {
+  ...esmLibConfig,
+  exports: {
+    include: ['index'],
   },
 };

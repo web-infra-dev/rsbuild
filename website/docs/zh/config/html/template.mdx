@@ -24,7 +24,7 @@ description: '定义 HTML 模板的文件路径，可以是相对路径或绝对
 
 例如，使用 `static/index.html` 文件替代默认 HTML 模板，可以添加如下设置：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     template: './static/index.html',
@@ -50,7 +50,7 @@ type TemplateFunction = (context: {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称返回不同的 `template` 路径，从而为每个页面设置不同的模板：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     template({ entryName }) {
@@ -66,7 +66,7 @@ export default {
 
 你也可以使用异步函数加载模板路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import fs from 'node:fs/promises';
 
 export default {

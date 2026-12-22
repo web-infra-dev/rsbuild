@@ -50,18 +50,33 @@ type ResolveUrlJoinItem = {
   [key: string]: unknown;
 };
 
+type ResolveUrlJoinGenerator = (
+  item: ResolveUrlJoinItem,
+  ...rest: unknown[]
+) => unknown;
+
+type ResolveUrlHelpers = {
+  asGenerator: (generator: ResolveUrlJoinGenerator) => ResolveUrlJoinGenerator;
+  createJoinImplementation: (generator: ResolveUrlJoinGenerator) => unknown;
+  createJoinFunction: (
+    name: string,
+    implementation: unknown,
+  ) => (...args: unknown[]) => void;
+  defaultJoinGenerator: ResolveUrlJoinGenerator;
+};
+
 /**
  * fix resolve-url-loader can't deal with resolve.alias config
  *
  * reference: https://github.com/bholloway/resolve-url-loader/blob/e2695cde68f325f617825e168173df92236efb93/packages/resolve-url-loader/docs/advanced-features.md
  */
-export const getResolveUrlJoinFn = () => {
+export const getResolveUrlJoinFn = (): ((...args: unknown[]) => void) => {
   const {
     createJoinFunction,
     asGenerator,
     createJoinImplementation,
     defaultJoinGenerator,
-  } = resolveUrlHelpers;
+  } = resolveUrlHelpers as ResolveUrlHelpers;
 
   const rsbuildGenerator = asGenerator(
     (item: ResolveUrlJoinItem, ...rest: unknown[]) => {
@@ -69,11 +84,11 @@ export const getResolveUrlJoinFn = () => {
       if (!item.uri.startsWith('.')) {
         return [null];
       }
-      return defaultJoinGenerator(item, ...rest) as unknown;
+      return defaultJoinGenerator(item, ...rest);
     },
   );
   return createJoinFunction(
     'rsbuild-resolve-join-fn',
     createJoinImplementation(rsbuildGenerator),
-  ) as (...args: unknown[]) => void;
+  );
 };

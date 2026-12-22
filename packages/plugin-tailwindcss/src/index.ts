@@ -64,8 +64,9 @@ export const pluginTailwindcss = (
   name: PLUGIN_TAILWINDCSS_NAME,
 
   setup(api) {
-    api.modifyBundlerChain(
-      (chain, { CHAIN_ID, environment, isProd, target }) => {
+    api.modifyBundlerChain({
+      order: 'pre',
+      handler: (chain, { CHAIN_ID, environment, isProd, target }) => {
         if (!chain.module.rules.has(CHAIN_ID.RULE.CSS)) {
           return;
         }
@@ -97,12 +98,15 @@ export const pluginTailwindcss = (
         };
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
-        addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_URL));
+        const cssUrlRule = cssRule.oneOfs.get(CHAIN_ID.ONE_OF.CSS_URL);
+        if (cssUrlRule) {
+          addTailwindLoader(cssUrlRule);
+        }
         if (emitCss) {
           addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_MAIN));
         }
         addTailwindLoader(cssRule.oneOf(CHAIN_ID.ONE_OF.CSS_INLINE));
       },
-    );
+    });
   },
 });

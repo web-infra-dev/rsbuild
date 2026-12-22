@@ -21,7 +21,7 @@ description: 'assetPrefix 会影响构建产物中绝大部分静态资源的 UR
 
 需要注意的是，当自定义 `dev.assetPrefix` 选项时，如果希望静态资源能够通过 Rsbuild 开发服务器正常访问到，`dev.assetPrefix` 应和 `server.base` 包含相同的 URL 前缀，如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: '/foo/bar/',
@@ -34,9 +34,12 @@ export default {
 
 ## Boolean 类型
 
-如果设置 `assetPrefix` 为 `true`，Rsbuild 会使用 `http://localhost:<port>/` 作为 URL 前缀：
+- `true`：根据开发服务器的协议（[server.https](/config/server/https)）、主机名（[server.host](/config/server/host)）、实际监听端口和 [server.base](/config/server/base) 生成绝对 URL 前缀。
+- `false`：使用 `/` 作为资源前缀。
 
-```ts title="rsbuild.config.ts"
+例如，设置为 `true` 且使用默认服务器配置时，前缀为 `http://localhost:<port>/`：
+
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: true,
@@ -47,10 +50,8 @@ export default {
 在浏览器中加载的资源 URL 如下：
 
 ```html
-<script defer src="http://localhost:3000/static/js/main.js"></script>
+<script defer src="http://localhost:3000/static/js/index.js"></script>
 ```
-
-如果设置 `assetPrefix` 为 `false` 或不设置，则默认使用 `/` 作为访问前缀。
 
 ## String 类型
 
@@ -58,7 +59,7 @@ export default {
 
 - 比如设置为相对于根目录的路径：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: '/example/',
@@ -69,12 +70,12 @@ export default {
 在浏览器中加载的资源 URL 如下：
 
 ```html
-<script defer src="http://localhost:3000/example/static/js/index.js"></script>
+<script defer src="/example/static/js/index.js"></script>
 ```
 
 - 比如设置为完整 URL：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: 'https://example.com/assets/',
@@ -97,7 +98,7 @@ Rsbuild server 监听的端口号可能会发生变更。比如，当端口被�
 - 开启 [server.strictPort](/config/server/strict-port)。
 - 使用 `<port>` 占位符来指代当前端口号，Rsbuild 会将占位符替换为实际监听的端口号。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     assetPrefix: 'http://localhost:<port>/',

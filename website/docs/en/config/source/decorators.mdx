@@ -1,5 +1,5 @@
 ---
-description: 'If you want to know the differences between different decorators versions, you can refer to: How does this proposal compare to other versions of decorators?'
+description: 'Select legacy, 2022-03, or 2023-11 decorator syntax with source.decorators.version.'
 ---
 
 # source.decorators
@@ -33,7 +33,7 @@ If you want to know the differences between different decorators versions, you c
 
 `2023-11` corresponds to the November 2023 version of the Stage 3 decorator proposal.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -49,7 +49,7 @@ export default {
 
 `2022-03` corresponds to the Stage 3 decorator proposal, equivalent to the decorator syntax supported by TypeScript 5.0 by default.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {
@@ -67,7 +67,7 @@ Equivalent to TypeScript's `experimentalDecorators: true`.
 
 This is based on the legacy Stage 1 decorators proposal. It will not receive new feature updates, and Babel and TypeScript may behave differently in some edge cases. It is recommended to migrate to `2023-11` when possible.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   source: {
     decorators: {

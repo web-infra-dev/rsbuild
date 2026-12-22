@@ -6,7 +6,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
     "context": "<ROOT>",
     "devtool": "eval-source-map",
     "experiments": {
-      "nativeWatcher": true,
       "sourceImport": true,
     },
     "infrastructureLogging": {
@@ -51,6 +50,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
                   "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                   "options": {
                     "filename": "static/css/[name].css",
+                    "minimized": false,
                     "modules": {
                       "auto": true,
                       "exportGlobals": false,
@@ -501,8 +501,8 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
     "output": {
       "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
       "chunkFilename": "static/js/async/[name].js",
-      "devtoolFallbackModuleFilenameTemplate": [Function],
-      "devtoolModuleFilenameTemplate": [Function],
+      "devtoolFallbackModuleFilenameTemplate": "[absolute-resource-path]?[hash]",
+      "devtoolModuleFilenameTemplate": "[absolute-resource-path]",
       "environment": {
         "const": false,
       },
@@ -573,7 +573,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
     "context": "<ROOT>",
     "devtool": "eval",
     "experiments": {
-      "nativeWatcher": true,
       "sourceImport": true,
     },
     "infrastructureLogging": {
@@ -614,6 +613,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
                   "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                   "options": {
                     "filename": "static/css/[name].css",
+                    "minimized": false,
                     "modules": {
                       "auto": true,
                       "exportGlobals": false,
@@ -1066,7 +1066,10 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
     },
     "optimization": {
       "minimize": false,
-      "splitChunks": false,
+      "splitChunks": {
+        "chunks": "async",
+        "minSize": 0,
+      },
     },
     "output": {
       "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
@@ -1134,6 +1137,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
 
 exports[`environment config > should normalize environment config correctly 1`] = `
 {
+  "css": false,
   "dev": {
     "assetPrefix": "/",
     "browserLogs": {
@@ -1246,6 +1250,7 @@ exports[`environment config > should normalize environment config correctly 1`] 
     },
   },
   "server": {
+    "allowedHosts": true,
     "base": "/",
     "compress": true,
     "cors": {
@@ -1291,6 +1296,7 @@ exports[`environment config > should normalize environment config correctly 1`] 
 
 exports[`environment config > should normalize environment config correctly 2`] = `
 {
+  "css": false,
   "dev": {
     "assetPrefix": "/foo",
     "browserLogs": {
@@ -1403,6 +1409,7 @@ exports[`environment config > should normalize environment config correctly 2`] 
     },
   },
   "server": {
+    "allowedHosts": true,
     "base": "/",
     "compress": true,
     "cors": {
@@ -1449,6 +1456,7 @@ exports[`environment config > should normalize environment config correctly 2`] 
 exports[`environment config > should print environment config when inspecting config 1`] = `
 {
   "ssr": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1564,6 +1572,7 @@ exports[`environment config > should print environment config when inspecting co
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -1606,6 +1615,7 @@ exports[`environment config > should print environment config when inspecting co
     },
   },
   "web": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1721,6 +1731,7 @@ exports[`environment config > should print environment config when inspecting co
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -1783,6 +1794,7 @@ exports[`environment config > should support adding a single environment plugin 
 exports[`environment config > should support modifying environment config by api.modifyRsbuildConfig 1`] = `
 {
   "ssr": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -1898,6 +1910,7 @@ exports[`environment config > should support modifying environment config by api
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -1940,6 +1953,7 @@ exports[`environment config > should support modifying environment config by api
     },
   },
   "web": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2056,6 +2070,7 @@ exports[`environment config > should support modifying environment config by api
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -2098,6 +2113,7 @@ exports[`environment config > should support modifying environment config by api
     },
   },
   "web1": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2214,6 +2230,7 @@ exports[`environment config > should support modifying environment config by api
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -2259,6 +2276,7 @@ exports[`environment config > should support modifying environment config by api
 exports[`environment config > should support modifying single environment config by api.modifyEnvironmentConfig 1`] = `
 {
   "ssr": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2374,6 +2392,7 @@ exports[`environment config > should support modifying single environment config
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {
@@ -2416,6 +2435,7 @@ exports[`environment config > should support modifying single environment config
     },
   },
   "web": {
+    "css": false,
     "dev": {
       "assetPrefix": "/",
       "browserLogs": {
@@ -2532,6 +2552,7 @@ exports[`environment config > should support modifying single environment config
       },
     },
     "server": {
+      "allowedHosts": true,
       "base": "/",
       "compress": true,
       "cors": {

@@ -79,7 +79,7 @@ const mapProcessAssetsStage = (stage: ProcessAssetsStage) => {
       return Compilation.PROCESS_ASSETS_STAGE_REPORT;
     default:
       throw new Error(
-        `${color.dim('[rsbuild]')} Invalid process assets stage: ${stage}`,
+        `${color.dim('[rsbuild]')} Invalid process assets stage: ${String(stage)}`,
       );
   }
 };
@@ -168,6 +168,7 @@ export function initPluginAPI({
 
   let transformId = 0;
   const transformer: Record<string, TransformHandler<boolean>> = {};
+  const preTransformIds = new Set<string>();
   const processAssetsFns: {
     environment?: string;
     descriptor: ProcessAssetsDescriptor;
@@ -271,6 +272,10 @@ export function initPluginAPI({
       const id = `rsbuild-transform-${transformId++}`;
 
       transformer[id] = handler;
+      // Only explicit pre transforms with `as` need to match before the built-in rules.
+      if (descriptor.as !== undefined && descriptor.order === 'pre') {
+        preTransformIds.add(id);
+      }
 
       hooks.modifyBundlerChain.tapEnvironment({
         environment,
@@ -289,6 +294,19 @@ export function initPluginAPI({
           }
 
           const rule = chain.module.rule(id);
+          if (preTransformIds.has(id)) {
+            // Use the first ordinary rule as a shared anchor to preserve registration order.
+            const firstRuleName = chain.module.rules
+              .order()
+              .order.find((name) => !preTransformIds.has(name));
+            if (firstRuleName) {
+              rule.before(firstRuleName);
+            }
+          }
+
+          if (descriptor.as !== undefined) {
+            rule.set('as', descriptor.as);
+          }
 
           if (descriptor.test) {
             rule.test(descriptor.test);
@@ -323,13 +341,17 @@ export function initPluginAPI({
             : 'transformLoader.mjs';
           const loaderPath = join(LOADER_PATH, loaderName);
 
-          rule
+          const use = rule
             .use(id)
             .loader(loaderPath)
             .options({
               id,
               getEnvironment: () => environmentContext,
             } satisfies TransformLoaderOptions);
+
+          if (descriptor.codeFilter !== undefined) {
+            use.set('codeFilter', descriptor.codeFilter);
+          }
         },
       });
     };
@@ -376,6 +398,7 @@ export function initPluginAPI({
     onCloseBuild: hooks.onCloseBuild.tap,
     onBeforeBuild: hooks.onBeforeBuild.tap,
     onCloseDevServer: hooks.onCloseDevServer.tap,
+    onClosePreviewServer: hooks.onClosePreviewServer.tap,
     onBeforeDevCompile: hooks.onBeforeDevCompile.tap,
     onAfterDevCompile: hooks.onAfterDevCompile.tap,
     // alias for `onAfterDevCompile`

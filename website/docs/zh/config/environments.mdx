@@ -22,14 +22,14 @@ type Environments = {
 
 `EnvironmentConfig` 是 Rsbuild 配置的一个子集，支持大部分配置项。
 
-由于多个 environment 共享同一个 server 实例，以下选项暂不支持在 `EnvironmentConfig` 中配置：
+以下选项只能在全局配置，不能放在 `environments` 中：
 
 - `root`
 - `mode`
 - `logLevel`
 - `customLogger`
 - `environments`
-- `server.*`
+- `server.*`（[server.publicDir](/config/server/public-dir#multiple-environments) 和 [server.serveAssets](/config/server/serve-assets#multiple-environments) 除外）
 - `dev.watchFiles`
 - `dev.cliShortcuts`
 
@@ -37,7 +37,7 @@ type Environments = {
 
 分别为 `web` (client) 和 `node` (SSR) 环境配置 Rsbuild：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   // 所有环境共享配置
   resolve: {
@@ -55,6 +55,9 @@ export default {
       },
       output: {
         target: 'web',
+        distPath: {
+          root: 'dist/client',
+        },
       },
       resolve: {
         alias: {
@@ -96,6 +99,9 @@ const webConfig = {
   },
   output: {
     target: 'web',
+    distPath: {
+      root: 'dist/client',
+    },
   },
   resolve: {
     alias: {
@@ -134,7 +140,7 @@ const nodeConfig = {
 
 由于 environment 名称会用于目录名和对象属性名，因此建议只包含字母、数字、`-`、`_` 和 `$`，使用其他字符时，Rsbuild 会输出 warning 进行提示。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   environments: {
     someName: {}, // ✅

@@ -8,6 +8,13 @@ test('should create react-ts project as expected', async () => {
   expect(pkgJson.devDependencies['@rsbuild/plugin-react']).toBeTruthy();
 });
 
+test('should create octane project as expected', async () => {
+  const { pkgJson } = await createAndValidate(import.meta.dirname, 'octane-ts');
+  expect(pkgJson.dependencies.octane).toBeTruthy();
+  expect(pkgJson.devDependencies['@octanejs/rsbuild-plugin']).toBeTruthy();
+  expect(pkgJson.devDependencies['@tsrx/typescript-plugin']).toBeTruthy();
+});
+
 test('should create preact-ts project as expected', async () => {
   const { pkgJson } = await createAndValidate(import.meta.dirname, 'preact-ts');
   expect(pkgJson.dependencies.preact).toBeTruthy();
@@ -37,13 +44,6 @@ test('should create lit-ts project as expected', async () => {
 
 test('should create solid-ts project as expected', async () => {
   const { pkgJson } = await createAndValidate(import.meta.dirname, 'solid-ts');
-  expect(pkgJson.dependencies['solid-js']).toBeTruthy();
-  expect(pkgJson.dependencies['@solidjs/web']).toBeUndefined();
-  expect(pkgJson.devDependencies['@rsbuild/plugin-solid']).toBeTruthy();
-});
-
-test('should create solid2-ts project as expected', async () => {
-  const { pkgJson } = await createAndValidate(import.meta.dirname, 'solid2-ts');
   expect(pkgJson.dependencies['solid-js']).toBeTruthy();
   expect(pkgJson.dependencies['@solidjs/web']).toBeTruthy();
   expect(pkgJson.devDependencies['@rsbuild/plugin-solid']).toBeTruthy();

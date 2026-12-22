@@ -1,5 +1,5 @@
 ---
-description: '如果当前项目使用的 HTML 模板中已经包含了 title 标签，那么 html.title 将不会生效。'
+description: '通过 html.title 设置 HTML 页面标题，支持按入口设置和移除 title 标签。'
 ---
 
 # html.title
@@ -17,7 +17,7 @@ description: '如果当前项目使用的 HTML 模板中已经包含了 title �
 
 当 `html.title` 可以直接设置为一个字符串：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     title: 'Example',
@@ -49,7 +49,7 @@ type TitleFunction = (context: {
 
 在 MPA（多页面应用）场景下，你可以基于入口名称返回不同的 `title` 字符串，从而为每个页面生成不同的 `title` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     title({ entryName }) {
@@ -67,7 +67,7 @@ export default {
 
 当 `html.title` 设置为空字符串时，Rsbuild 不会注入 `<title>` 标签：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   html: {
     title: '',

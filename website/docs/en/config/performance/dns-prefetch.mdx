@@ -1,5 +1,5 @@
 ---
-description: 'Reference for the Rsbuild performance.dns-prefetch option, including behavior, defaults, configuration details, and usage examples.'
+description: 'Use performance.dnsPrefetch to add HTML resource hints for resolving specified domain names in advance.'
 ---
 
 # performance.dnsPrefetch
@@ -19,7 +19,7 @@ For more information, see [Using dns-prefetch](https://developer.mozilla.org/en-
 
 ## Example
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     dnsPrefetch: ['https://example.com'],

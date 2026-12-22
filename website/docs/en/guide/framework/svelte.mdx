@@ -18,6 +18,7 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     pnpm: 'pnpm create rsbuild@latest',
     bun: 'bun create rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
@@ -29,7 +30,7 @@ To compile Svelte components (`.svelte` files), you need to register the Rsbuild
 
 For example, register the plugin in Rsbuild config:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginSvelte } from '@rsbuild/plugin-svelte';
 

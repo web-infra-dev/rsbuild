@@ -30,7 +30,7 @@ import { PackageManagerTabs } from '@theme';
 
 将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/rsbuild';
@@ -44,17 +44,39 @@ export default defineConfig({
 
 ### Solid
 
-移除 Vite 及其 Solid 插件，然后安装对应的 Rsbuild 依赖：
+移除 Vite 及其 Solid 插件：
 
 <PackageManagerTabs command="remove vite vite-plugin-solid" />
 
-<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-babel @rsbuild/plugin-solid -D" />
+根据项目使用的 Solid 版本选择以下配置。
 
-请保留 `@tanstack/solid-start` 和 `@tanstack/solid-router`。
+#### Solid v2
+
+如果项目已经使用 Solid v2，安装以下 Rsbuild 依赖：
+
+<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-solid -D" />
 
 将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
+import { defineConfig } from '@rsbuild/core';
+import { pluginSolid } from '@rsbuild/plugin-solid';
+import { tanstackStart } from '@tanstack/solid-start/plugin/rsbuild';
+
+export default defineConfig({
+  plugins: [pluginSolid(), tanstackStart()],
+});
+```
+
+#### Solid v1
+
+安装 1.x 版本的 Solid 插件和 Babel 插件：
+
+<PackageManagerTabs command="add @rsbuild/core @rsbuild/plugin-babel @rsbuild/plugin-solid@1 -D" />
+
+将 `vite.config.ts` 替换为 `rsbuild.config.ts`：
+
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
@@ -77,7 +99,7 @@ export default defineConfig({
 
 请保留 `package.json` 中的 `"type": "module"`，然后替换 Vite scripts：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "type": "module",
   "scripts": {
@@ -97,7 +119,7 @@ export default defineConfig({
 
 如果项目的 `generate-routes` script 运行 `tsr generate`，请将其替换为 `rsbuild build`：
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "generate-routes": "tsr generate", // [!code --]
@@ -120,7 +142,7 @@ TanStack Start Rsbuild 插件会在构建期间生成 route tree，并向 `route
 
 对于通过 Babel 插件使用 React Compiler 的 React 应用，请改为配置内置的 Rspack 实现：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
@@ -139,7 +161,7 @@ export default defineConfig({
 
 请将 `tsconfig.json` 中 Vite 的预设类型替换为 Rsbuild 的预设类型。如果项目已定义 `types` 数组，请只替换 Vite 的条目，并保留其他必需的类型：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["vite/client", "vite-plugin-svgr/client"], // [!code --]
@@ -150,11 +172,11 @@ export default defineConfig({
 
 `@rsbuild/plugin-svgr` 不为 `*.svg?react` 导入提供 TypeScript 声明。如果应用使用该 query，请添加声明文件，例如 `src/types/svg.d.ts`：
 
-```ts title="src/types/svg.d.ts"
+```ts filename="src/types/svg.d.ts"
 declare module '*.svg?react' {
-  import type React from 'react';
+  import type { FunctionComponent, SVGProps } from 'react';
 
-  const ReactComponent: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
+  const ReactComponent: FunctionComponent<SVGProps<SVGSVGElement>>;
   export default ReactComponent;
 }
 ```
@@ -206,7 +228,7 @@ const handler = createStartHandler({
 
 如果使用 Sentry tunnel，请定义 TanStack Start 路由，并限制为你的公开 DSN：
 
-```ts title="src/routes/monitoring.ts"
+```ts filename="src/routes/monitoring.ts"
 import * as Sentry from '@sentry/tanstackstart-react';
 import { createFileRoute } from '@tanstack/react-router';
 
@@ -231,7 +253,7 @@ Vitest 通过 Vite 运行测试。如果希望从测试工具链中移除 Vite�
 
 创建 `rstest.config.ts` 并复用应用配置：
 
-```ts title="rstest.config.ts"
+```ts filename="rstest.config.ts"
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 import { defineConfig } from '@rstest/core';
 
@@ -287,7 +309,7 @@ afterEach(cleanup);
 
 <PackageManagerTabs command="add srvx" />
 
-```json title="package.json"
+```json filename="package.json"
 {
   "scripts": {
     "start": "srvx --prod -s ../client dist/server/index.js"
@@ -297,28 +319,6 @@ afterEach(cleanup);
 
 生产构建会将 client 资源输出到 `dist/client`，并将 fetch 风格的 server entry 输出到 `dist/server/index.js`。如果构建输出 `dist/server/server.js`，请改用该路径。
 
-对于 Docker，请在最终 stage 中重新安装生产依赖。`runner` stage 从新的基础镜像开始：builder 的 `node_modules` 包含开发依赖，不应复制到 runtime image。
-
-在 Dockerfile 中使用以下 `runner` stage。它会通过项目的 lockfile 自动识别包管理器，并支持 npm、Yarn 和 pnpm：
-
-```dockerfile title="Dockerfile（runner stage）"
-FROM node:24-alpine AS runner
-WORKDIR /app
-COPY package.json package-lock.json* yarn.lock* pnpm-lock.yaml* .npmrc* ./
-RUN corepack enable && \
-  if [ -f package-lock.json ]; then \
-    npm ci --omit=dev --ignore-scripts; \
-  elif [ -f yarn.lock ]; then \
-    yarn install --frozen-lockfile --production=true --ignore-scripts; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    pnpm install --prod --frozen-lockfile --ignore-scripts; \
-  else \
-    echo "No lockfile found." && exit 1; \
-  fi
-COPY --from=builder /app/dist ./dist
-CMD ["./node_modules/.bin/srvx", "--prod", "-s", "../client", "dist/server/index.js"]
-```
-
-请按照 TanStack Start 的 [React](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) 或 [Solid](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting) 部署指南配置之前的构建 stages。
+Docker 部署可参考 TanStack Start 的 [React](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) 或 [Solid](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting) 部署指南。
 
 对于 Node.js 或 Docker 之外的部署目标，不能继续使用 Vite 专用的部署集成。请使用受支持的非 Vite adapter，或保留 Vite 集成。可参考 [React hosting guide](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) 和 [Solid hosting guide](https://tanstack.com/start/latest/docs/framework/solid/guide/hosting)。

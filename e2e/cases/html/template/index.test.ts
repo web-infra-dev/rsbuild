@@ -190,3 +190,23 @@ test('should set template via tools.htmlPlugin correctly', async ({
   const indexHtml = getFileContent(files, 'index.html');
   expect(indexHtml).toContain('<div id="test-template">text</div>');
 });
+
+test('should use the default template when returned HTML options omit the configured template', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      html: {
+        template: './static/index.html',
+        mountId: 'app',
+      },
+      tools: {
+        htmlPlugin: () => ({ title: 'Hello' }),
+      },
+    },
+  });
+
+  const html = getFileContent(rsbuild.getDistFiles(), 'index.html');
+  expect(html).toContain('<div id="app"></div>');
+  expect(html).toContain('<title>Hello</title>');
+});

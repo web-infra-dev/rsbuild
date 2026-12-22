@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { gzipMiddleware } from '../src/server/gzipMiddleware';
-import type { Server } from 'node:http';
+import type { Server, ServerResponse } from 'node:http';
+
+type FlushableResponse = ServerResponse & { flush?: () => void };
 
 const closeServer = (server: Server) => {
   return new Promise<void>((resolve, reject) => {
@@ -151,6 +153,27 @@ test('should not compress responses with writeHead content-encoding', async () =
   }
 });
 
+test('should gzip +yaml responses with a charset parameter', async () => {
+  const body = '- item\n'.repeat(200);
+  const server = createServer((req, res) => {
+    gzipMiddleware()(req, res, () => {
+      res.setHeader('Content-Type', 'application/example+yaml; charset=utf-8');
+      res.end(body);
+    });
+  });
+  const port = await listen(server);
+
+  try {
+    const response = await fetch(`http://localhost:${port}`, {
+      headers: { 'accept-encoding': 'gzip' },
+    });
+    expect(response.headers.get('content-encoding')).toBe('gzip');
+    expect(await response.text()).toBe(body);
+  } finally {
+    await closeServer(server);
+  }
+});
+
 test('should not compress responses without content-type', async () => {
   const server = createServer((req, res) => {
     gzipMiddleware()(req, res, () => {
@@ -208,3 +231,39 @@ test('should not compress text/event-stream responses', async () => {
     await closeServer(server);
   }
 });
+
+test.each([
+  { contentType: 'text/html', encoding: 'gzip' },
+  { contentType: 'text/event-stream', encoding: null },
+])(
+  'should support flush before and after writing $contentType responses',
+  async ({ contentType, encoding }) => {
+    let headersSentBeforeWrite = false;
+    const body = 'hello '.repeat(300);
+    const server = createServer((req, res: FlushableResponse) => {
+      gzipMiddleware()(req, res, () => {
+        res.flush?.();
+        headersSentBeforeWrite = res.headersSent;
+        res.setHeader('Content-Type', contentType);
+        res.write(body);
+        res.flush?.();
+        res.flush?.();
+        res.end('done');
+      });
+    });
+
+    const port = await listen(server);
+
+    try {
+      const result = await fetch(`http://localhost:${port}`, {
+        headers: { 'accept-encoding': 'gzip' },
+      });
+
+      expect(await result.text()).toBe(`${body}done`);
+      expect(result.headers.get('content-encoding')).toBe(encoding);
+      expect(headersSentBeforeWrite).toBe(false);
+    } finally {
+      await closeServer(server);
+    }
+  },
+);

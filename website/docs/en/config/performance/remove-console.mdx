@@ -1,5 +1,5 @@
 ---
-description: 'Whether to remove console.[methodName] in production build.'
+description: 'Whether to remove console calls during JavaScript minification.'
 ---
 
 # performance.removeConsole
@@ -7,13 +7,15 @@ description: 'Whether to remove console.[methodName] in production build.'
 - **Type:** `boolean | ConsoleType[]`
 - **Default:** `false`
 
-Whether to remove `console.[methodName]` in production build.
+Whether to remove `console.[methodName]` calls during JavaScript minification. This requires [JavaScript minification](/config/output/minify) to be enabled.
+
+Side effects in the arguments are preserved. For example, removing `console.log(doWork())` still evaluates `doWork()`.
 
 ## Remove all
 
 When `removeConsole` is set to `true`, all types of `console.[methodName]` are removed:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: true,
@@ -25,7 +27,7 @@ export default {
 
 You can also specify to remove only certain types of `console.[methodName]`, such as `console.log` and `console.warn`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: ['log', 'warn'],

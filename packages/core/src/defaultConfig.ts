@@ -21,9 +21,10 @@ import {
   WASM_DIST_DIR,
 } from './constants';
 import { getNodeEnv, require } from './helpers';
-import { findExists, isFileExists } from './helpers/fs';
+import { findExists, pathExists } from './helpers/fs';
 import { mergeRsbuildConfig } from './mergeConfig';
 import type {
+  EnvironmentConfig,
   NormalizedConfig,
   NormalizedDevConfig,
   NormalizedHtmlConfig,
@@ -41,8 +42,7 @@ import type {
   RsbuildMode,
 } from './types';
 
-const getDefaultDevConfig = (): NormalizedDevConfig => ({
-  hmr: true,
+const getDefaultDevConfig = (): Omit<NormalizedDevConfig, 'hmr'> => ({
   liveReload: true,
   browserLogs: {
     stackTrace: DEFAULT_STACK_TRACE,
@@ -87,6 +87,7 @@ const getDefaultServerConfig = (): Omit<
 > => ({
   port: DEFAULT_PORT,
   host: LOCALHOST,
+  allowedHosts: true,
   open: false,
   base: '/',
   htmlFallback: 'index',
@@ -166,13 +167,7 @@ const getDefaultOutputConfig = (): NormalizedOutputConfig => ({
   filename: {},
   charset: 'utf8',
   polyfill: 'off',
-  dataUriLimit: {
-    svg: DEFAULT_DATA_URL_SIZE,
-    font: DEFAULT_DATA_URL_SIZE,
-    image: DEFAULT_DATA_URL_SIZE,
-    media: DEFAULT_DATA_URL_SIZE,
-    assets: DEFAULT_DATA_URL_SIZE,
-  },
+  dataUriLimit: DEFAULT_DATA_URL_SIZE,
   legalComments: 'linked',
   injectStyles: false,
   manifest: false,
@@ -297,12 +292,20 @@ export const withDefaultConfig = async (
   if (!config.source.tsconfigPath) {
     const tsconfigPath = join(rootPath, TS_CONFIG_FILE);
 
-    if (await isFileExists(tsconfigPath)) {
+    if (await pathExists(tsconfigPath)) {
       config.source.tsconfigPath = tsconfigPath;
     }
   }
 
   return config;
+};
+
+export type NormalizedBaseConfig = Omit<
+  NormalizedConfig,
+  'css' | 'environments'
+> & {
+  css?: EnvironmentConfig['css'];
+  environments: Record<string, EnvironmentConfig>;
 };
 
 /**
@@ -312,7 +315,7 @@ export const withDefaultConfig = async (
 export const normalizeConfig = (
   config: RsbuildConfig,
   rootPath: string,
-): NormalizedConfig => {
+): NormalizedBaseConfig => {
   const getMode = (): RsbuildMode => {
     if (config.mode) {
       return config.mode;
@@ -332,11 +335,15 @@ export const normalizeConfig = (
 
   const defaultConfig = createDefaultConfig();
   defaultConfig.mode = getMode();
+  defaultConfig.dev = {
+    ...defaultConfig.dev,
+    hmr: defaultConfig.mode === 'development',
+  };
 
   const mergedConfig = mergeRsbuildConfig(
     defaultConfig,
     config,
-  ) as NormalizedConfig;
+  ) as NormalizedBaseConfig;
 
   return mergedConfig;
 };
@@ -348,7 +355,7 @@ const normalizeHost = (host?: string | boolean): string => {
   return host === true ? ALL_INTERFACES_IPV4 : LOCALHOST;
 };
 
-const normalizePublicDirs = (
+export const normalizePublicDirs = (
   rootPath: string,
   publicDir?: PublicDir,
 ): Required<PublicDirOptions>[] => {

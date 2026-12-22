@@ -1,0 +1,5 @@
+@import './missing.css';
+
+.ignored {
+  color: blue;
+}

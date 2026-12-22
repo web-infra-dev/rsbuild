@@ -45,7 +45,7 @@ type Version = string;
 
 ### context.rootPath
 
-当前执行构建的根路径，对应调用 [createRsbuild](/api/javascript-api/core#creatersbuild) 时传入的 `cwd` 选项。
+当前构建的根目录绝对路径。默认使用传给 [createRsbuild](/api/javascript-api/core#creatersbuild) 的 `cwd`。如果设置了 [root](/config/root)，则基于 `cwd` 解析该路径。
 
 - **类型：**
 
@@ -98,7 +98,7 @@ type CachePath = string;
 - **默认值：** `'rsbuild'`
 - **示例：**
 
-```ts title="myPlugin.ts"
+```ts filename="myPlugin.ts"
 export const myPlugin = {
   name: 'my-plugin',
   setup(api) {
@@ -553,15 +553,15 @@ rsbuild.addPlugins([pluginFoo()], { environment: 'node' });
 
 ## rsbuild.getPlugins
 
-获取当前 Rsbuild 实例中注册的所有 Rsbuild 插件。
+默认获取全局注册的插件。指定 `environment` 时，还会包含在该环境中注册的插件。
 
 - **类型：**
 
 ```ts
 function GetPlugins(options?: {
   /**
-   * Get the plugins in the specified environment.
-   * If environment is not specified, get the global plugins.
+   * Get globally registered plugins and plugins in the specified environment.
+   * If environment is not specified, get the globally registered plugins.
    */
   environment: string;
 }): RsbuildPlugin[];
@@ -570,10 +570,10 @@ function GetPlugins(options?: {
 - **示例：**
 
 ```ts
-// get all plugins
+// get globally registered plugins
 console.log(rsbuild.getPlugins());
 
-// get plugins in `web` environment
+// get globally registered plugins and plugins in the `web` environment
 console.log(rsbuild.getPlugins({ environment: 'web' }));
 ```
 
@@ -948,6 +948,22 @@ import OnAfterStartPreviewServer from '@zh/shared/onAfterStartPreviewServer.mdx'
 rsbuild.onAfterStartPreviewServer(({ port, routes }) => {
   console.log('this port is: ', port);
   console.log('this routes is: ', routes);
+});
+```
+
+## rsbuild.onClosePreviewServer
+
+> 功能与 [onClosePreviewServer](/plugins/dev/hooks#onclosepreviewserver) 插件 hook 一致。
+
+import OnClosePreviewServer from '@zh/shared/onClosePreviewServer.mdx';
+
+<OnClosePreviewServer />
+
+- **示例：**
+
+```ts
+rsbuild.onClosePreviewServer(() => {
+  console.log('close preview server!');
 });
 ```
 

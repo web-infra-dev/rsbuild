@@ -1,5 +1,5 @@
 ---
-description: '在生产模式构建时，是否自动移除代码中的 console.[methodName]。'
+description: '是否在 JavaScript 压缩时移除 console 调用。'
 ---
 
 # performance.removeConsole
@@ -7,13 +7,15 @@ description: '在生产模式构建时，是否自动移除代码中的 console.
 - **类型：** `boolean | ConsoleType[]`
 - **默认值：** `false`
 
-在生产模式构建时，是否自动移除代码中的 `console.[methodName]`。
+是否在 JavaScript 压缩时移除 `console.[methodName]` 调用。此选项需要启用 [JavaScript 压缩](/config/output/minify) 才能生效。
+
+参数中的副作用会被保留。例如，移除 `console.log(doWork())` 后，仍会执行 `doWork()`。
 
 ## 全部移除
 
 当 `removeConsole` 被设置为 `true` 时，会移除所有类型的 `console.[methodName]`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: true,
@@ -25,7 +27,7 @@ export default {
 
 你也可以指定仅移除特定类型的 `console.[methodName]`，比如移除 `console.log` 和 `console.warn`：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   performance: {
     removeConsole: ['log', 'warn'],

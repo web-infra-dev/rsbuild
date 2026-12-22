@@ -14,6 +14,31 @@ describe('plugin-less', () => {
     expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
   });
 
+  it('should use the built-in CSS rules for Less when css is enabled', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        plugins: [pluginLess()],
+      },
+    });
+
+    const rspackConfigs = await rsbuild.initConfigs();
+    expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
+  });
+
+  it('should skip dependencies of non-emitted Less stylesheets with built-in CSS on Node', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        output: { target: 'node' },
+        plugins: [pluginLess({ exclude: /vendor/ })],
+      },
+    });
+
+    const rspackConfigs = await rsbuild.initConfigs();
+    expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
+  });
+
   it('should add less-loader and css-loader when injectStyles', async () => {
     const rsbuild = await createRsbuild({
       config: {
@@ -92,6 +117,32 @@ describe('plugin-less', () => {
 
     expect(matchRules(rspackConfigs[0], 'a.less')).toMatchSnapshot();
   });
+
+  const lessLoaderOptions = { additionalData: (source: string) => source };
+  it.each([
+    ['a per-file callback', { lessLoaderOptions }, false],
+    ['an explicit opt-in', { parallel: true, lessLoaderOptions }, true],
+    ['an explicit opt-out', { parallel: false }, false],
+  ] as const)(
+    'should select parallel compilation for %s',
+    async (_name, options, expected) => {
+      const rsbuild = await createRsbuild({
+        config: {
+          plugins: [pluginLess(options)],
+          tools: {
+            bundlerChain(chain, { CHAIN_ID }) {
+              const loader = chain.module
+                .rule(CHAIN_ID.RULE.LESS)
+                .oneOfs.get('less')
+                .uses.get(CHAIN_ID.USE.LESS);
+              expect(loader.get('parallel') ?? false).toBe(expected);
+            },
+          },
+        },
+      });
+      await rsbuild.initConfigs();
+    },
+  );
 
   it('should allow to add multiple less rules', async () => {
     const rsbuild = await createRsbuild({

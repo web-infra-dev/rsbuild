@@ -1,10 +1,12 @@
+import { once } from 'node:events';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Http2SecureServer } from 'node:http2';
-import type { Socket } from 'node:net';
+import type { Server as NetServer, Socket } from 'node:net';
 import os from 'node:os';
 import { posix, relative, sep } from 'node:path';
+import { isNativeError } from 'node:util/types';
 import { ALL_INTERFACES_IPV4, LOCALHOST } from '../constants';
-import { color, isFunction } from '../helpers';
+import { color, isFunction, isWebTarget } from '../helpers';
 import { getCommonParentPath } from '../helpers/path';
 import {
   addTrailingSlash,
@@ -13,15 +15,16 @@ import {
 } from '../helpers/url';
 import type { Logger } from '../logger';
 import type {
-  Connect,
   InternalContext,
   NormalizedConfig,
+  NormalizedEnvironmentConfig,
   OutputStructure,
   PrintUrls,
   PrintUrlsOptions,
   Routes,
   RsbuildConfig,
   RsbuildEntry,
+  RsbuildMiddlewares,
 } from '../types';
 import type { RsbuildDevServer } from './devServer';
 import type { RsbuildPreviewServer } from './previewServer';
@@ -32,7 +35,7 @@ import type { RsbuildPreviewServer } from './previewServer';
 export type UpgradeEvent = (
   req: IncomingMessage,
   socket: Socket,
-  head: any,
+  head: Buffer,
 ) => void;
 
 export type ServerStartResult<T> = {
@@ -161,9 +164,13 @@ export const removeBasePath = (url: string, base: string): string => {
   return url;
 };
 
+export const isServingAssets = (config: NormalizedEnvironmentConfig): boolean =>
+  config.server.serveAssets ?? isWebTarget(config.output.target);
+
 export const getRoutes = (context: InternalContext): Routes => {
   const environmentWithHtml = context.environmentList.filter(
-    (item) => Object.keys(item.htmlPaths).length > 0,
+    (item) =>
+      isServingAssets(item.config) && Object.keys(item.htmlPaths).length > 0,
   );
   if (environmentWithHtml.length === 0) {
     return [];
@@ -183,7 +190,7 @@ export const getRoutes = (context: InternalContext): Routes => {
       posix.join(distPrefix, config.output.distPath.html),
       config.html.outputStructure,
     );
-    return prev.concat(...routes);
+    return prev.concat(routes);
   }, []);
 };
 
@@ -198,20 +205,23 @@ export const formatRoutes = (
 ): Routes => {
   const prefix = joinUrlPath(base, formatPrefix(distPathPrefix));
 
-  return (
-    Object.keys(entry)
-      .map((entryName) => {
-        // fix case: /html/index/index.html
-        const isIndex = entryName === 'index' && outputStructure !== 'nested';
-        const displayName = isIndex ? '' : entryName;
-        return {
-          entryName,
-          pathname: prefix + displayName,
-        };
-      })
-      // adjust the index route to be the first
-      .sort((a) => (a.entryName === 'index' ? -1 : 1))
-  );
+  const entryNames = Object.keys(entry);
+  // Adjust the index route to be the first without sorting the other routes.
+  const index = entryNames.indexOf('index');
+  if (index > 0) {
+    entryNames.splice(index, 1);
+    entryNames.unshift('index');
+  }
+
+  return entryNames.map((entryName) => {
+    // fix case: /html/index/index.html
+    const isIndex = entryName === 'index' && outputStructure !== 'nested';
+    const displayName = isIndex ? '' : entryName;
+    return {
+      entryName,
+      pathname: prefix + displayName,
+    };
+  });
 };
 
 type AddressUrl = {
@@ -417,86 +427,124 @@ export function printServerURLs({
 }
 
 /**
+ * Bind a server instance to an available port, incrementing the port on `EADDRINUSE`
+ * unless `strictPort` is enabled.
+ */
+export const listenServer = async (
+  server: NetServer,
+  {
+    host,
+    port,
+    strictPort,
+    lastPort,
+    tryLimits = 20,
+  }: {
+    host: string;
+    port: string | number;
+    strictPort: boolean;
+    lastPort?: number;
+    tryLimits?: number;
+  },
+): Promise<number> => {
+  if (typeof port === 'string') {
+    port = Number.parseInt(port, 10);
+  }
+
+  if (port === 0 && lastPort !== undefined) {
+    try {
+      server.listen({ port: lastPort, host });
+      await once(server, 'listening');
+      return lastPort;
+    } catch (e) {
+      if (!isNativeError(e) || !('code' in e) || e.code !== 'EADDRINUSE') {
+        throw e;
+      }
+    }
+  }
+
+  const original = port;
+  let attempts = 0;
+  let lastError: unknown;
+
+  while (attempts <= tryLimits) {
+    try {
+      server.listen({ port, host });
+      await once(server, 'listening');
+      if (port === 0) {
+        const address = server.address();
+        if (address && typeof address !== 'string') {
+          return address.port;
+        }
+      }
+      return port;
+    } catch (e) {
+      if (!isNativeError(e) || !('code' in e) || e.code !== 'EADDRINUSE') {
+        throw e;
+      }
+      if (strictPort && original !== 0) {
+        throw new Error(
+          `${color.dim('[rsbuild:server]')} Port ${color.yellow(
+            original,
+          )} is occupied, please choose another one.`,
+          { cause: e },
+        );
+      }
+      lastError = e;
+      if (original !== 0) {
+        port++;
+      }
+      attempts++;
+    }
+  }
+
+  throw new Error(
+    `${color.dim('[rsbuild:server]')} Failed to find an available port after ${
+      tryLimits + 1
+    } attempts, starting from ${color.yellow(original)}.`,
+    { cause: lastError },
+  );
+};
+
+/**
  * Get available free port.
  * @param port - Current port want to use.
  * @param tryLimits - Maximum number of retries.
  * @param strictPort - Whether to throw an error when the port is occupied.
  * @returns Available port number.
  */
-export const getPort = async ({
-  host,
-  port,
-  strictPort,
-  tryLimits = 20,
-}: {
+export const getPort = async (options: {
   host: string;
   port: string | number;
   strictPort: boolean;
+  lastPort?: number;
   tryLimits?: number;
 }): Promise<number> => {
-  if (typeof port === 'string') {
-    port = Number.parseInt(port, 10);
-  }
-
-  if (strictPort) {
-    tryLimits = 1;
-  }
-
   const { createServer } = await import('node:net');
-  const original = port;
+  const server = createServer();
+  server.unref();
 
-  let found = false;
-  let attempts = 0;
-
-  while (!found && attempts <= tryLimits) {
-    try {
-      await new Promise((resolve, reject) => {
-        const server = createServer();
-        server.unref();
-        server.on('error', reject);
-        server.listen({ port, host }, () => {
-          if (port === 0) {
-            const address = server.address();
-            if (address && typeof address !== 'string') {
-              port = address.port;
-            }
-          }
-          found = true;
-          server.close(resolve);
-        });
+  try {
+    return await listenServer(server, options);
+  } finally {
+    if (server.listening) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
       });
-    } catch (e: any) {
-      if (e.code !== 'EADDRINUSE') {
-        throw e;
-      }
-      port++;
-      attempts++;
     }
   }
-
-  if (!found) {
-    throw new Error(
-      `${color.dim('[rsbuild:server]')} Failed to find an available port after ${
-        tryLimits + 1
-      } attempts, starting from ${color.yellow(original)}.`,
-    );
-  }
-
-  if (original !== 0 && port !== original) {
-    if (strictPort) {
-      throw new Error(
-        `${color.dim('[rsbuild:server]')} Port ${color.yellow(
-          original,
-        )} is occupied, please choose another one.`,
-      );
-    }
-  }
-
-  return port;
 };
+
+export const getPortTip = (
+  originalPort: number,
+  port: number,
+): string | undefined =>
+  originalPort !== 0 && port !== originalPort
+    ? `port ${originalPort} is in use, ${color.yellow(`using port ${port}.`)}`
+    : undefined;
 
 export const resolvePort = async (
   config: NormalizedConfig,
+  lastPort?: number,
 ): Promise<{
   port: number;
   portTip: string | undefined;
@@ -506,14 +554,11 @@ export const resolvePort = async (
     host,
     port: originalPort,
     strictPort,
+    lastPort,
   });
-  const portTip =
-    originalPort !== 0 && port !== originalPort
-      ? `port ${originalPort} is in use, ${color.yellow(`using port ${port}.`)}`
-      : undefined;
   return {
     port,
-    portTip,
+    portTip: getPortTip(originalPort, port),
   };
 };
 
@@ -578,7 +623,7 @@ export const getAddressUrls = async ({
   port: number;
   host?: string;
 }): Promise<AddressUrl[]> => {
-  if (host && host !== ALL_INTERFACES_IPV4) {
+  if (host && !isWildcardHost(host)) {
     const url = concatUrl({
       port,
       host: await getHostInUrl(host),
@@ -632,7 +677,7 @@ export const getAddressUrls = async ({
 export function getServerTerminator(
   server: Server | Http2SecureServer,
 ): () => Promise<void> {
-  let listened = false;
+  let listened = server.listening;
   const pendingSockets = new Set<Socket>();
 
   const onConnection = (socket: Socket) => {
@@ -644,9 +689,11 @@ export function getServerTerminator(
 
   server.on('connection', onConnection);
   server.on('secureConnection', onConnection);
-  server.once('listening', () => {
-    listened = true;
-  });
+  if (!listened) {
+    server.once('listening', () => {
+      listened = true;
+    });
+  }
 
   return () =>
     new Promise<void>((resolve, reject) => {
@@ -654,8 +701,9 @@ export function getServerTerminator(
         socket.destroy();
       }
       if (listened) {
-        server.close((err) => {
-          if (err) {
+        server.close((err?: NodeJS.ErrnoException) => {
+          // Continue cleanup if the caller has already closed the HTTP server.
+          if (err && err.code !== 'ERR_SERVER_NOT_RUNNING') {
             reject(err);
           } else {
             resolve();
@@ -702,7 +750,8 @@ export const HttpCode = {
 export type RsbuildServerBase = {
   /**
    * Close the server.
-   * In the dev server, this will call the `onCloseDevServer` hook.
+   * Calls the `onCloseDevServer` or `onClosePreviewServer` hook and waits for
+   * async cleanup callbacks to complete.
    */
   close: () => Promise<void>;
   /**
@@ -716,7 +765,7 @@ export type RsbuildServerBase = {
    * The `connect` app instance.
    * Can be used to attach custom middlewares to the server.
    */
-  middlewares: Connect.Server;
+  middlewares: RsbuildMiddlewares;
   /**
    * Open URL in the browser after starting the server.
    */
@@ -731,4 +780,21 @@ export type RsbuildServerBase = {
    * Print the server URLs.
    */
   printUrls: () => void;
+};
+
+export const getPublicDirPaths = (
+  config: NormalizedConfig,
+  watchOnly = false,
+): string[] => {
+  const paths = new Set<string>();
+
+  for (const { server } of Object.values(config.environments)) {
+    for (const { name, watch } of server.publicDir) {
+      if (!watchOnly || watch) {
+        paths.add(name);
+      }
+    }
+  }
+
+  return [...paths];
 };

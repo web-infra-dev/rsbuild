@@ -1,4 +1,5 @@
 import net from 'node:net';
+import { setImmediate } from 'node:timers/promises';
 import { expect, recordPluginHooks, test } from '@e2e/helper';
 import {
   createRsbuild,
@@ -129,10 +130,17 @@ test('should run plugin hooks correctly when running preview', async () => {
     },
   });
 
+  rsbuild.onClosePreviewServer(async () => {
+    // Verify that close() waits for async hooks to complete.
+    await setImmediate();
+    hooks.push('AsyncPreviewCleanup');
+  });
+
   const result = await rsbuild.preview({
     checkDistDir: false,
   });
 
+  await Promise.all([result.server.close(), result.server.close()]);
   await result.server.close();
 
   expect(hooks).toEqual([
@@ -140,7 +148,27 @@ test('should run plugin hooks correctly when running preview', async () => {
     'ModifyEnvironmentConfig',
     'BeforeStartPreviewServer',
     'AfterStartPreviewServer',
+    'AsyncPreviewCleanup',
+    'ClosePreviewServer',
   ]);
+});
+
+test('should run preview cleanup after the HTTP server has closed', async () => {
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: { server: { host: HOST, port: 0 } },
+  });
+  let closeCalls = 0;
+  rsbuild.onClosePreviewServer(() => {
+    closeCalls++;
+  });
+
+  const { server } = await rsbuild.preview({ checkDistDir: false });
+  await new Promise<void>((resolve, reject) => {
+    server.httpServer!.close((err) => (err ? reject(err) : resolve()));
+  });
+  await server.close();
+  expect(closeCalls).toBe(1);
 });
 
 test('should close dev server when onAfterStartDevServer throws', async () => {
@@ -180,9 +208,63 @@ test('should close dev server when onAfterStartDevServer throws', async () => {
   }
 });
 
+test('should close dev server resources when startup fails before listen', async () => {
+  const port = await getRandomPort();
+  const sigtermListeners = process.listenerCount('SIGTERM');
+  let closeHookCalled = false;
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: HOST,
+        port,
+        // Runs after the compiler has been created.
+        setup: () => () => {
+          throw new Error('Failed to set up dev server');
+        },
+      },
+    },
+  });
+  rsbuild.onCloseDevServer(() => {
+    closeHookCalled = true;
+  });
+
+  await expect(
+    rsbuild.startDevServer({ getPortSilently: true }),
+  ).rejects.toThrow('Failed to set up dev server');
+  expect(closeHookCalled).toBe(true);
+  expect(process.listenerCount('SIGTERM')).toBe(sigtermListeners);
+  await expectPortAvailable(port);
+});
+
+test('should release dev server port when onCloseDevServer throws after startup failure', async () => {
+  const port = await getRandomPort();
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: HOST,
+        port,
+        setup: () => {
+          throw new Error('Failed to set up dev server');
+        },
+      },
+    },
+  });
+  rsbuild.onCloseDevServer(() => {
+    throw new Error('Failed to run close hook');
+  });
+
+  await expect(
+    rsbuild.startDevServer({ getPortSilently: true }),
+  ).rejects.toThrow('Failed to set up dev server');
+  await expectPortAvailable(port);
+});
+
 test('should close preview server when onAfterStartPreviewServer throws', async () => {
   const port = await getRandomPort();
   let previewServer: RsbuildPreviewServer | undefined;
+  let closeHookCalled = false;
   const plugin: RsbuildPlugin = {
     name: 'throw-in-after-start-preview-server',
     setup(api) {
@@ -191,6 +273,9 @@ test('should close preview server when onAfterStartPreviewServer throws', async 
       });
       api.onAfterStartPreviewServer(() => {
         throw new Error('Failed to start preview server');
+      });
+      api.onClosePreviewServer(() => {
+        closeHookCalled = true;
       });
     },
   };
@@ -206,8 +291,37 @@ test('should close preview server when onAfterStartPreviewServer throws', async 
     await expect(
       rsbuild.preview({ checkDistDir: false, getPortSilently: true }),
     ).rejects.toThrow('Failed to start preview server');
+    expect(closeHookCalled).toBe(true);
     await expectPortAvailable(port);
   } finally {
     await previewServer?.close();
   }
+});
+
+test('should close preview server resources when startup fails before listen', async () => {
+  const port = await getRandomPort();
+  const sigtermListeners = process.listenerCount('SIGTERM');
+  let closeHookCalled = false;
+  const rsbuild = await createRsbuild({
+    cwd: import.meta.dirname,
+    config: {
+      server: {
+        host: HOST,
+        port,
+        setup: () => () => {
+          throw new Error('Failed to set up preview server');
+        },
+      },
+    },
+  });
+  rsbuild.onClosePreviewServer(() => {
+    closeHookCalled = true;
+  });
+
+  await expect(
+    rsbuild.preview({ checkDistDir: false, getPortSilently: true }),
+  ).rejects.toThrow('Failed to set up preview server');
+  expect(closeHookCalled).toBe(true);
+  expect(process.listenerCount('SIGTERM')).toBe(sigtermListeners);
+  await expectPortAvailable(port);
 });

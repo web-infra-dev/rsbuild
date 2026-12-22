@@ -12,14 +12,14 @@ Rsbuild 支持在代码中引用 JSON 文件，也支持引用 [YAML](https://ya
 
 ### 示例
 
-```json title="example.json"
+```json filename="example.json"
 {
   "name": "foo",
   "items": [1, 2]
 }
 ```
 
-```js title="index.js"
+```js filename="index.js"
 import example from './example.json';
 
 console.log(example.name); // 'foo';
@@ -42,7 +42,7 @@ console.log(name); // 'foo';
 
 Rsbuild 提供了 [@rsbuild/plugin-yaml](https://github.com/rstackjs/rsbuild-plugin-yaml)，在注册插件后，你可以在 JavaScript 中引用 `.yaml` 或 `.yml` 文件，它们会被自动转换为 JavaScript 对象。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginYaml } from '@rsbuild/plugin-yaml';
 
 export default {
@@ -52,7 +52,7 @@ export default {
 
 ### 示例
 
-```yaml title="example.yaml"
+```yaml filename="example.yaml"
 ---
 hello: world
 foo:
@@ -72,7 +72,7 @@ console.log(example.foo); // { bar: 'baz' };
 
 Rsbuild 提供了 [@rsbuild/plugin-toml](https://github.com/rstackjs/rsbuild-plugin-toml)，在注册插件后，你可以在 JavaScript 中引用 `.toml` 文件，它会被自动转换为 JavaScript 对象。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { pluginToml } from '@rsbuild/plugin-toml';
 
 export default {
@@ -82,7 +82,7 @@ export default {
 
 ### 示例
 
-```toml title="example.toml"
+```toml filename="example.toml"
 hello = "world"
 
 [foo]
@@ -102,7 +102,7 @@ console.log(example.foo); // { bar: 'baz' };
 
 - 方法一：如果项目里安装了 `@rsbuild/core` 包，你可以在 `tsconfig.json` 中添加 `@rsbuild/core` 提供的 [预设类型](/guide/basic/typescript#preset-types)：
 
-```json title="tsconfig.json"
+```json filename="tsconfig.json"
 {
   "compilerOptions": {
     "types": ["@rsbuild/core/types"]
@@ -112,7 +112,7 @@ console.log(example.foo); // { bar: 'baz' };
 
 - 方法二：手动添加需要的类型声明：
 
-```ts title="src/env.d.ts"
+```ts filename="src/env.d.ts"
 declare module '*.yaml' {
   const content: Record<string, any>;
   export default content;

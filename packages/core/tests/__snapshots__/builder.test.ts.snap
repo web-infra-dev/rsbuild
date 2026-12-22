@@ -10,7 +10,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
     ],
   },
   "experiments": {
-    "nativeWatcher": true,
     "sourceImport": true,
   },
   "infrastructureLogging": {
@@ -55,6 +54,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
                 "loader": "<ROOT>/packages/core/src/cssUrlLoader.mjs",
                 "options": {
                   "filename": "static/css/[name].css",
+                  "minimized": false,
                   "modules": {
                     "auto": true,
                     "exportGlobals": false,
@@ -505,8 +505,8 @@ exports[`default bundler > should use Rspack by default 1`] = `
   "output": {
     "assetModuleFilename": "static/assets/[name].[contenthash:10][ext]",
     "chunkFilename": "static/js/async/[name].js",
-    "devtoolFallbackModuleFilenameTemplate": [Function],
-    "devtoolModuleFilenameTemplate": [Function],
+    "devtoolFallbackModuleFilenameTemplate": "[absolute-resource-path]?[hash]",
+    "devtoolModuleFilenameTemplate": "[absolute-resource-path]",
     "environment": {
       "const": false,
     },

@@ -24,12 +24,10 @@ const updateConfigForTest = async (
   });
 
   const baseConfig: RsbuildConfig = {
+    performance: { buildCache: process.env.RSBUILD_E2E_CACHE === 'on' },
     server: {
       // make port random to avoid conflict
       port: await getRandomPort(),
-    },
-    performance: {
-      buildCache: false,
     },
   };
 
@@ -84,7 +82,8 @@ const collectOutputFiles = (rsbuild: RsbuildInstance) => {
     }
   });
 
-  return () => outputFiles;
+  return ({ sourceMaps }: { sourceMaps?: boolean } = {}) =>
+    sourceMaps ? outputFiles : filterSourceMaps(outputFiles);
 };
 
 export type DevOptions = CreateRsbuildOptions & {
@@ -117,7 +116,7 @@ export async function dev({
   options.config = await updateConfigForTest(options.config || {}, options.cwd);
 
   const rsbuild = await createRsbuild(options);
-  const getOutputFiles = collectOutputFiles(rsbuild);
+  const getDistFiles = collectOutputFiles(rsbuild);
 
   const wait = waitFirstCompileDone
     ? new Promise<void>((resolve) => {
@@ -151,8 +150,7 @@ export async function dev({
     distPath,
     server,
     instance: rsbuild,
-    getDistFiles: ({ sourceMaps }: { sourceMaps?: boolean } = {}) =>
-      sourceMaps ? getOutputFiles() : filterSourceMaps(getOutputFiles()),
+    getDistFiles,
     close: async () => {
       await result.server.close();
     },
@@ -199,7 +197,7 @@ export async function build({
   options.config = await updateConfigForTest(options.config || {}, options.cwd);
 
   const rsbuild = await createRsbuild(options);
-  const getOutputFiles = collectOutputFiles(rsbuild);
+  const getDistFiles = collectOutputFiles(rsbuild);
 
   let buildError: Error | undefined;
   let buildResult: RsbuildBuildResult | undefined;
@@ -228,7 +226,7 @@ export async function build({
 
   const getIndexBundle = () => {
     const [name, content] =
-      Object.entries(getOutputFiles()).find(
+      Object.entries(getDistFiles({ sourceMaps: true })).find(
         ([file]) => file.includes('index') && file.endsWith('.js'),
       ) || [];
     assert(name && content);
@@ -249,8 +247,7 @@ export async function build({
       await server.close();
     },
     buildError,
-    getDistFiles: ({ sourceMaps }: { sourceMaps?: boolean } = {}) =>
-      sourceMaps ? getOutputFiles() : filterSourceMaps(getOutputFiles()),
+    getDistFiles,
     getIndexBundle,
     instance: rsbuild,
   };

@@ -1,6 +1,6 @@
 {
   "name": "create-rsbuild",
-  "version": "2.2.0-beta.1",
+  "version": "2.4.0-beta.0",
   "description": "Create a new Rsbuild project",
   "homepage": "https://rsbuild.rs",
   "bugs": {
@@ -25,7 +25,7 @@
     "bin.js"
   ],
   "scripts": {
-    "build": "rs lib --syntax es2023",
+    "build": "rs lib --syntax es2023 --exports",
     "dev": "rs lib --syntax es2023 -w",
     "start": "node ./dist/index.js"
   },
@@ -34,10 +34,9 @@
   },
   "devDependencies": {
     "@rsbuild/core": "workspace:*",
-    "@rsbuild/plugin-babel": "workspace:*",
     "@rsbuild/plugin-preact": "workspace:*",
     "@rsbuild/plugin-react": "workspace:*",
-    "@rsbuild/plugin-solid": "workspace:*",
+    "@rsbuild/plugin-solid": "catalog:",
     "@rsbuild/plugin-svelte": "workspace:*",
     "@rsbuild/plugin-vue": "workspace:*",
     "@types/node": "catalog:",

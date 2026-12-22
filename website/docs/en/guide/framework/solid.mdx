@@ -18,10 +18,11 @@ import { PackageManagerTabs } from '@theme';
     yarn: 'yarn create rsbuild',
     pnpm: 'pnpm create rsbuild@latest',
     bun: 'bun create rsbuild@latest',
+    vlt: 'vlt create rsbuild@latest',
   }}
 />
 
-Then select `Solid` when prompted to "Select framework".
+Select `Solid` when prompted to "Select framework", then choose a template.
 
 ## Full-stack frameworks
 
@@ -34,33 +35,31 @@ The following full-stack Solid frameworks are built on Rsbuild and reuse Rsbuild
 - [Documentation](https://tanstack.com/start/latest)
 - [Example project](https://github.com/rstackjs/rstack-examples/tree/main/rsbuild/tanstack-start-solid)
 
-You can initialize the TanStack Start example project with:
+Create a TanStack Start application with Rsbuild:
 
-```bash
-npx giget gh:rstackjs/rstack-examples/rsbuild/tanstack-start-solid tanstack-start
-cd tanstack-start
-pnpm i
-```
+<PackageManagerTabs
+  command={{
+    npm: 'npm create rsbuild@latest my-app -- -t tanstack-start-solid\ncd my-app\nnpm run dev',
+    yarn: 'yarn create rsbuild my-app -t tanstack-start-solid\ncd my-app\nyarn dev',
+    pnpm: 'pnpm create rsbuild@latest my-app -t tanstack-start-solid\ncd my-app\npnpm dev',
+    bun: 'bun create rsbuild@latest my-app --template tanstack-start-solid\ncd my-app\nbun run dev',
+    vlt: 'vlt create rsbuild@latest my-app --template tanstack-start-solid\ncd my-app\nvlt run dev',
+  }}
+/>
 
 To migrate a TanStack Start project from Vite, see [TanStack Start migration](/guide/migration/tanstack-start).
 
 ## Use Solid in an existing project
 
-To compile Solid components, you need to register the Rsbuild [Solid plugin](/plugins/list/plugin-solid). The plugin will automatically add the necessary configuration for Solid builds.
+In an existing Solid v2 project, install the [Solid plugin](https://github.com/rstackjs/rsbuild-plugin-solid#quick-start), then register it in your Rsbuild config:
 
-For example, register the plugin in Rsbuild config:
-
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 import { defineConfig } from '@rsbuild/core';
-import { pluginBabel } from '@rsbuild/plugin-babel';
 import { pluginSolid } from '@rsbuild/plugin-solid';
 
 export default defineConfig({
-  plugins: [
-    pluginBabel({
-      include: /\.(?:jsx|tsx)$/,
-    }),
-    pluginSolid(),
-  ],
+  plugins: [pluginSolid()],
 });
 ```
+
+If you use Solid v1, see the [Solid v1 setup](https://github.com/rstackjs/rsbuild-plugin-solid#solid-1).

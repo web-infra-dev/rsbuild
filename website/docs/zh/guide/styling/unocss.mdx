@@ -1,5 +1,5 @@
 ---
-description: 'UnoCSS 是一个灵活可扩展的原子化的 CSS 引擎，所有 CSS 工具类都是通过 preset 提供的。'
+description: '通过 PostCSS 在 Rsbuild 中集成 UnoCSS，配置内容扫描和预设，并引入生成的工具类样式。'
 ---
 
 # UnoCSS
@@ -20,7 +20,7 @@ import { PackageManagerTabs } from '@theme';
 
 你可以通过 [postcss.config.mjs](https://github.com/webpack/postcss-loader#config) 或 [tools.postcss](/config/tools/postcss) 来注册 `unocss` 的 PostCSS 插件。
 
-```js title="postcss.config.mjs"
+```js filename="postcss.config.mjs"
 import UnoCSS from '@unocss/postcss';
 
 export default {
@@ -34,14 +34,14 @@ Rsbuild 默认使用 [Lightning CSS](/guide/styling/css-usage#lightning-css) 添
 
 在当前项目的根目录创建 `uno.config.ts` 文件，并添加以下内容：
 
-```js title="uno.config.ts"
-import { defineConfig, presetUno } from 'unocss';
+```js filename="uno.config.ts"
+import { defineConfig, presetWind3 } from 'unocss';
 
 export default defineConfig({
   content: {
     filesystem: ['./src/**/*.{html,js,ts,jsx,tsx}'],
   },
-  presets: [presetUno()],
+  presets: [presetWind3()],
 });
 ```
 
@@ -51,9 +51,9 @@ export default defineConfig({
 
 ## 引入 CSS
 
-在 CSS 入口文件中添加 `@unocss` 指令：
+在 CSS 文件中添加 `@unocss` 指令，并从 JavaScript 入口导入该文件（例如 `import './main.css'`）：
 
-```css title="main.css"
+```css filename="main.css"
 @unocss preflights;
 @unocss default;
 ```

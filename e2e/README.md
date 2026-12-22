@@ -6,7 +6,7 @@ This folder contains the E2E test cases of Rsbuild. The E2E suite is powered by 
 
 - `cases`: Test cases covering different Rsbuild features.
 - `assets`: Common static assets, can be accessed using the `@e2e/assets` package.
-- `scripts`: Shared helpers, can be accessed using the `@e2e/helper` package.
+- `helper`: Shared helpers, can be accessed using the `@e2e/helper` package.
 - `type-tests`: Test cases for type checking, checked via `rs check --type-check`.
 
 ## Commands
@@ -42,4 +42,13 @@ test('normalize path', () => {
 
 Use `@e2e/helper` for Rsbuild-specific fixtures and helpers. Import generic test utilities directly from `@rstackjs/test-utils`.
 
-You can use the local skill at [`write-e2e-cases`](../.agents/skills/write-e2e-cases/SKILL.md) to add new test cases.
+Tests fail on build warning logs by default. Use `expectWarning()` to assert an expected message and allow build warnings for the current test:
+
+```ts
+import { test } from '@e2e/helper';
+
+test('should report the expected warning', async ({ build }) => {
+  const rsbuild = await build();
+  await rsbuild.expectWarning('Expected warning message');
+});
+```

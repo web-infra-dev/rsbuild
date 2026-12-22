@@ -11,10 +11,11 @@ import type {
   ClientConfig,
   DevConfig,
   InternalContext,
+  RsbuildStats,
   RsbuildStatsItem,
   Rspack,
 } from '../types';
-import { type CachedTraceMap, formatBrowserErrorLog } from './browserLogs';
+import { type BrowserLogsCache, formatBrowserErrorLog } from './browserLogs';
 import { renderErrorToHtml } from './overlay';
 
 interface ExtWebSocket extends WebSocket {
@@ -59,6 +60,12 @@ export type ServerMessageHash = {
   data: string;
 };
 
+// Apply an early web update without settling full-build diagnostics.
+export type ServerMessageEarlyUpdate = {
+  type: 'early-update';
+  data: string;
+};
+
 export type ServerMessageOk = {
   type: 'ok';
 };
@@ -97,6 +104,7 @@ export type ServerMessage =
   | ServerMessageFullReload
   | ServerMessageStaticChanged
   | ServerMessageHash
+  | ServerMessageEarlyUpdate
   | ServerMessageWarnings
   | ServerMessageErrors
   | ServerMessageResolvedClientError
@@ -114,7 +122,26 @@ export type ClientMessagePing = {
   type: 'ping';
 };
 
-export type ClientMessage = ClientMessagePing | ClientMessageError;
+export type ClientMessageCustom = {
+  type: 'custom';
+  event: string;
+  data?: unknown;
+};
+
+export type ClientMessage =
+  ClientMessagePing | ClientMessageError | ClientMessageCustom;
+
+export type SocketConnectionListener = (
+  socket: WebSocket,
+  token: string,
+) => void;
+
+export type SocketCustomMessageListener = (
+  socket: WebSocket,
+  token: string,
+  event: string,
+  data: unknown,
+) => void;
 
 const parseQueryString = (req: IncomingMessage) => {
   const queryStr = req.url ? req.url.split('?')[1] : '';
@@ -166,14 +193,28 @@ export class SocketServer {
 
   private currentHash = new Map<string, string>();
 
+  /**
+   * Stats of web environments that finished compiling before the whole
+   * multi-environment build is done, keyed by WebSocket token.
+   */
+  private environmentStats = new Map<string, RsbuildStats>();
+
+  private onSocketConnect?: SocketConnectionListener;
+
+  private onSocketCustomMessage?: SocketCustomMessageListener;
+
   constructor(
     context: InternalContext,
     options: DevConfig,
     getOutputFileSystem: () => Rspack.OutputFileSystem,
+    onSocketConnect?: SocketConnectionListener,
+    onSocketCustomMessage?: SocketCustomMessageListener,
   ) {
     this.context = context;
     this.options = options;
     this.getOutputFileSystem = getOutputFileSystem;
+    this.onSocketConnect = onSocketConnect;
+    this.onSocketCustomMessage = onSocketCustomMessage;
   }
 
   // subscribe upgrade event to handle socket
@@ -181,25 +222,26 @@ export class SocketServer {
     req: IncomingMessage,
     socket: Socket,
     head: Buffer,
-  ): void => {
+  ): boolean => {
     if (!this.wsServer.shouldHandle(req)) {
-      return;
+      return false;
     }
 
     const query = parseQueryString(req);
-    const tokens = this.context.environmentList.map(
-      ({ webSocketToken }) => webSocketToken,
+    const hasValidToken = this.context.environmentList.some(
+      ({ webSocketToken }) => webSocketToken === query.token,
     );
 
     // If the request does not contain a valid token, reject the request.
-    if (!tokens.includes(query.token)) {
+    if (!hasValidToken) {
       socket.destroy();
-      return;
+      return true;
     }
 
     this.wsServer.handleUpgrade(req, socket, head, (connection) => {
       this.wsServer.emit('connection', connection, req);
     });
+    return true;
   };
 
   // detect and close broken connections
@@ -261,7 +303,31 @@ export class SocketServer {
     });
   }
 
+  /**
+   * Called when a single web environment finishes compiling while other
+   * environments (for example, a Node.js SSR bundle) are still compiling.
+   * Clients of this environment can apply HMR updates immediately instead of
+   * waiting for the slowest environment.
+   */
+  public onEnvironmentDone(token: string, getStats: () => RsbuildStats): void {
+    if (
+      this.context.buildState.status === 'done' ||
+      !this.socketsMap.has(token)
+    ) {
+      return;
+    }
+
+    this.environmentStats.set(token, getStats());
+    this.sendStats({ token });
+  }
+
+  public clearEnvironmentStats(token: string): void {
+    // Other environments can still have valid early results while this one rebuilds.
+    this.environmentStats.delete(token);
+  }
+
   public onBuildDone(): void {
+    this.environmentStats.clear();
     this.reportedBrowserLogs.clear();
     this.ensureInitialChunks();
 
@@ -339,11 +405,19 @@ export class SocketServer {
   /**
    * Send a server message to matching client sockets.
    * @param message - The message to send
-   * @param token - The token of the socket to send the message to,
-   * if not provided, the message will be sent to all sockets
+   * @param target - An environment token or a single socket.
+   * If not provided, the message will be sent to all sockets.
    */
-  public sendMessage(message: ServerMessage, token?: string): void {
+  public sendMessage(
+    message: ServerMessage,
+    target?: string | WebSocket,
+  ): void {
     const messageStr = JSON.stringify(message);
+
+    if (typeof target === 'object') {
+      this.sendRawMessage(target, messageStr);
+      return;
+    }
 
     const sendToSockets = (sockets: Set<WebSocket>) => {
       for (const socket of sockets) {
@@ -351,8 +425,8 @@ export class SocketServer {
       }
     };
 
-    if (token) {
-      const sockets = this.socketsMap.get(token);
+    if (target) {
+      const sockets = this.socketsMap.get(target);
       if (sockets) {
         sendToSockets(sockets);
       }
@@ -365,6 +439,8 @@ export class SocketServer {
 
   public async close(): Promise<void> {
     this.clearHeartbeatTimer();
+    this.onSocketConnect = undefined;
+    this.onSocketCustomMessage = undefined;
 
     // Remove all event listeners
     this.wsServer.removeAllListeners();
@@ -383,6 +459,8 @@ export class SocketServer {
     // Reset all properties
     this.socketsMap.clear();
     this.initialChunksMap.clear();
+    this.environmentStats.clear();
+    this.currentHash.clear();
     this.reportedBrowserLogs.clear();
 
     return new Promise<void>((resolve, reject) => {
@@ -407,10 +485,10 @@ export class SocketServer {
     // rslint-disable-next-line @typescript-eslint/no-misused-promises -- ws does not consume listener return values.
     socket.on('message', async (data) => {
       try {
-        const payload: ClientMessage = JSON.parse(
+        const payload = JSON.parse(
           // rslint-disable-next-line @typescript-eslint/no-base-to-string
           typeof data === 'string' ? data : data.toString(),
-        );
+        ) as ClientMessage;
 
         const { context } = this;
         const config = context.normalizedConfig;
@@ -420,6 +498,19 @@ export class SocketServer {
 
         const environment = this.getEnvironmentByToken(token);
         if (!environment) {
+          return;
+        }
+
+        // Custom events sent by `import.meta.webpackHot.send()`
+        if (payload.type === 'custom') {
+          if (typeof payload.event === 'string') {
+            this.onSocketCustomMessage?.(
+              socket,
+              token,
+              payload.event,
+              payload.data,
+            );
+          }
           return;
         }
 
@@ -436,7 +527,11 @@ export class SocketServer {
           const outputFs = this.getOutputFileSystem();
 
           const stackFrames = payload.stack ? parseStack(payload.stack) : null;
-          const cachedTraceMap: CachedTraceMap = new Map();
+          // Share source map lookups and parsed maps for this error only.
+          const cache: BrowserLogsCache = {
+            sourceMapPaths: new Map(),
+            traceMaps: new Map(),
+          };
 
           const log = await formatBrowserErrorLog(
             payload.message,
@@ -444,7 +539,7 @@ export class SocketServer {
             outputFs,
             stackTrace,
             stackFrames,
-            cachedTraceMap,
+            cache,
           );
 
           if (!this.reportedBrowserLogs.has(log)) {
@@ -467,7 +562,7 @@ export class SocketServer {
                     outputFs,
                     'full',
                     stackFrames,
-                    cachedTraceMap,
+                    cache,
                   );
 
             this.sendMessage(
@@ -511,6 +606,8 @@ export class SocketServer {
       force: true,
       token,
     });
+
+    this.onSocketConnect?.(socket, token);
   }
 
   private getEnvironmentByToken(token: string) {
@@ -524,14 +621,14 @@ export class SocketServer {
     const { entrypoints } = stats;
 
     if (!entrypoints) {
-      return initialChunks;
+      return;
     }
 
     const entryNames = Object.keys(entrypoints);
     for (let entryIndex = 0; entryIndex < entryNames.length; entryIndex++) {
       const chunks = entrypoints[entryNames[entryIndex]]?.chunks;
       if (!Array.isArray(chunks)) {
-        continue;
+        return;
       }
 
       for (let index = 0; index < chunks.length; index++) {
@@ -558,16 +655,25 @@ export class SocketServer {
 
       const result = this.getStats(webSocketToken);
       if (result) {
-        this.initialChunksMap.set(
-          webSocketToken,
-          this.getInitialChunks(result.stats),
-        );
+        const initialChunks = this.getInitialChunks(result.stats);
+        if (initialChunks) {
+          this.initialChunksMap.set(webSocketToken, initialChunks);
+        }
       }
     }
   }
 
   // Only use stats when environment is matched
   private getStats(token: string) {
+    const environmentStats = this.environmentStats.get(token);
+    if (environmentStats) {
+      return {
+        stats: environmentStats,
+        errors: getStatsErrors(environmentStats),
+        warnings: getStatsWarnings(environmentStats),
+      };
+    }
+
     const { stats } = this.context.buildState;
     const environment = this.getEnvironmentByToken(token);
 
@@ -615,14 +721,29 @@ export class SocketServer {
 
     const initialChunks = this.initialChunksMap.get(token);
     const shouldReload =
-      stats.entrypoints &&
+      newInitialChunks &&
       initialChunks &&
       !isEqualSet(initialChunks, newInitialChunks);
 
-    this.initialChunksMap.set(token, newInitialChunks);
+    // User stats options may omit entrypoints or chunk IDs. Preserve the previous
+    // baseline so missing data does not cause an unnecessary reload.
+    if (newInitialChunks) {
+      this.initialChunksMap.set(token, newInitialChunks);
+    }
 
     if (shouldReload) {
       this.sendMessage({ type: 'full-reload' }, token);
+      return;
+    }
+
+    // Apply web updates early without clearing existing build errors.
+    // Other environments may still be compiling, so wait for the full build
+    // before sending ok, warnings, or errors.
+    if (this.environmentStats.has(token)) {
+      if (stats.hash) {
+        this.currentHash.set(token, stats.hash);
+        this.sendMessage({ type: 'early-update', data: stats.hash }, token);
+      }
       return;
     }
 

@@ -1,11 +1,17 @@
-import { cloneDeep, isPlainObject } from './helpers';
-import type { RsbuildConfig } from './types';
+import {
+  cloneDeep,
+  isPlainObject,
+  normalizeCopyOptions,
+  normalizeFilenameHash,
+} from './helpers';
+import type { NormalizedDataUriLimit, RsbuildConfig } from './types';
 
 const OVERRIDE_PATHS = new Set([
   'performance.removeConsole',
   'output.inlineScripts',
   'output.inlineStyles',
   'output.cssModules.auto',
+  'output.cssModules.mode',
   'output.manifest.filter',
   'output.manifest.generate',
   'output.overrideBrowserslist',
@@ -14,11 +20,14 @@ const OVERRIDE_PATHS = new Set([
   'performance.printFileSize.total',
   'server.open',
   'server.compress.filter',
+  'server.cors.origin',
   'server.printUrls',
   'resolve.extensions',
   'resolve.conditionNames',
   'resolve.mainFields',
+  'splitChunks.chunks',
   'dev.writeToDisk',
+  'dev.cliShortcuts.custom',
   'dev.client.overlay.errors',
   'dev.client.overlay.runtime',
   'provider',
@@ -30,14 +39,15 @@ const OVERRIDE_PATHS = new Set([
  */
 const isOverridePath = (key: string) => {
   // ignore environments name prefix, such as `environments.web`
+  let realKey = key;
   if (key.startsWith('environments.')) {
-    const realKey = key.split('.').slice(2).join('.');
-    return OVERRIDE_PATHS.has(realKey);
+    const index = key.indexOf('.', 'environments.'.length);
+    realKey = index === -1 ? '' : key.slice(index + 1);
   }
   return (
-    OVERRIDE_PATHS.has(key) ||
+    OVERRIDE_PATHS.has(realKey) ||
     // output.filename.* supports function but we should not merge them as array
-    key.startsWith('output.filename.')
+    realKey.startsWith('output.filename.')
   );
 };
 
@@ -83,12 +93,35 @@ const merge = (x: unknown, y: unknown, path = ''): unknown => {
     return y;
   }
 
-  const merged: Record<string, unknown> = {};
-  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+  const merged: Record<PropertyKey, unknown> = {};
+  const xKeys = Object.keys(x);
+  const yKeys = Object.keys(y);
+  // Linear lookup avoids a Set allocation when either object has few keys.
+  const xKeySet =
+    xKeys.length > 8 && yKeys.length > 8 ? new Set(xKeys) : undefined;
 
-  for (const key of keys) {
+  for (const key of xKeys) {
     const childPath = path ? `${path}.${key}` : key;
     merged[key] = merge(x[key], y[key], childPath);
+  }
+  for (const key of yKeys) {
+    if (!(xKeySet ? xKeySet.has(key) : xKeys.includes(key))) {
+      const childPath = path ? `${path}.${key}` : key;
+      merged[key] = merge(x[key], y[key], childPath);
+    }
+  }
+
+  // Preserve symbol properties without deep merging or chaining functions.
+  const sources: Record<PropertyKey, unknown>[] = [x, y];
+  for (const source of sources) {
+    for (const key of Object.getOwnPropertySymbols(source)) {
+      if (Object.prototype.propertyIsEnumerable.call(source, key)) {
+        const value = source[key];
+        if (value !== undefined) {
+          merged[key] = value;
+        }
+      }
+    }
   }
 
   return merged;
@@ -99,17 +132,37 @@ const merge = (x: unknown, y: unknown, path = ''): unknown => {
  * object-based structure. This ensures some properties can be merged as expected.
  */
 const normalizeConfigStructure = <T = RsbuildConfig>(config: T): T => {
-  let { dev, output } = config as RsbuildConfig;
+  let { dev, output, environments } = config as RsbuildConfig;
   const normalizedConfig = { ...config } as RsbuildConfig;
+
+  if (normalizedConfig.css === true) {
+    normalizedConfig.css = {};
+  }
 
   if (output) {
     output = { ...output };
 
-    if (Array.isArray(output.copy)) {
-      output.copy = { patterns: output.copy };
+    if (output.copy) {
+      output.copy = normalizeCopyOptions(output.copy);
     }
     if (typeof output.distPath === 'string') {
       output.distPath = { root: output.distPath };
+    }
+    if (typeof output.filenameHash === 'string') {
+      output.filenameHash = normalizeFilenameHash(output.filenameHash);
+    }
+    if (typeof output.manifest === 'string') {
+      output.manifest = { filename: output.manifest };
+    }
+    const { dataUriLimit } = output;
+    if (typeof dataUriLimit === 'number') {
+      output.dataUriLimit = {
+        svg: dataUriLimit,
+        font: dataUriLimit,
+        image: dataUriLimit,
+        media: dataUriLimit,
+        assets: dataUriLimit,
+      } satisfies NormalizedDataUriLimit;
     }
 
     normalizedConfig.output = output;
@@ -123,6 +176,19 @@ const normalizeConfigStructure = <T = RsbuildConfig>(config: T): T => {
     }
 
     normalizedConfig.dev = dev;
+  }
+
+  // Environment configs accept the same shorthand values as the top level.
+  if (environments) {
+    environments = { ...environments };
+
+    for (const [name, environment] of Object.entries(environments)) {
+      if (environment) {
+        environments[name] = normalizeConfigStructure(environment);
+      }
+    }
+
+    normalizedConfig.environments = environments;
   }
 
   return normalizedConfig as T;

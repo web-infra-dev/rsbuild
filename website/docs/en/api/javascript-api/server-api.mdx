@@ -1,5 +1,5 @@
 ---
-description: 'Reference for the Rsbuild JavaScript API, covering How to use, Example, Shared API and related methods.'
+description: 'Access Rsbuild dev and preview server APIs to manage middleware, HTTP servers, WebSocket messages, and server lifecycle.'
 ---
 
 # Server API
@@ -12,7 +12,7 @@ Rsbuild provides server APIs for both dev and preview servers, available through
 
 Rsbuild provides the [server.setup](/config/server/setup) option to access dev and preview server instances.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   server: {
     setup: ({ server }) => {
@@ -28,6 +28,7 @@ Plugin authors can access dev and preview server instances through the [onBefore
 
 ```ts
 const myPlugin = () => ({
+  name: 'my-plugin',
   setup(api) {
     api.onBeforeStartDevServer(({ server }) => {
       console.log('the dev server is ', server);
@@ -89,19 +90,19 @@ async function startDevServer() {
   // Apply Rsbuild's built-in middleware
   app.use(rsbuildServer.middlewares);
 
-  const server = app.listen(rsbuildServer.port, async () => {
+  const httpServer = app.listen(rsbuildServer.port, async () => {
     // Notify Rsbuild that the custom server has started
     await rsbuildServer.afterListen();
   });
 
   // Activate WebSocket connection
-  rsbuildServer.connectWebSocket({ server });
+  rsbuildServer.connectWebSocket({ server: httpServer });
 }
 ```
 
 For detailed usage, see:
 
-- [Example code](https://github.com/rstackjs/rstack-examples/blob/main/rsbuild/express/server.mjs).
+- [Example code](https://github.com/rstackjs/rstack-examples/blob/main/rsbuild/express/server.js).
 - [rsbuild.createDevServer](/api/javascript-api/instance#rsbuildcreatedevserver)
 - [server.middlewareMode](/config/server/middleware-mode)
 
@@ -115,7 +116,7 @@ Common methods and properties that are available in both dev and preview servers
 
 Calling the `close()` method to perform necessary cleanup operations.
 
-In the dev server, this will also trigger the [onCloseDevServer](/plugins/dev/hooks#onclosedevserver) hook.
+This also triggers the [onCloseDevServer](/plugins/dev/hooks#onclosedevserver) or [onClosePreviewServer](/plugins/dev/hooks#onclosepreviewserver) hook and waits for async cleanup callbacks to complete.
 
 ```ts
 import { createRsbuild } from '@rsbuild/core';
@@ -139,7 +140,7 @@ The Node.js HTTP server instance.
 
 - **Type:** `Connect.Server`
 
-The `connect` instance. Can be used to attach custom middleware to the server.
+The [connect-next](https://github.com/rstackjs/connect-next) instance used by the server. Use it to add custom middleware.
 
 ```ts
 const rsbuildServer = await rsbuild.createDevServer();
@@ -206,13 +207,18 @@ For example:
 import express from 'express';
 import { createRsbuild } from '@rsbuild/core';
 
-const rsbuild = await createRsbuild();
+const rsbuild = await createRsbuild({
+  config: { server: { middlewareMode: true } },
+});
 const rsbuildServer = await rsbuild.createDevServer();
 const app = express();
+app.use(rsbuildServer.middlewares);
 
-const server = app.listen(rsbuildServer.port, async () => {
+const httpServer = app.listen(rsbuildServer.port, async () => {
   await rsbuildServer.afterListen();
 });
+
+rsbuildServer.connectWebSocket({ server: httpServer });
 ```
 
 ### connectWebSocket
@@ -242,11 +248,16 @@ At this time, you need to use the `connectWebSocket` method to enable Rsbuild to
 import express from 'express';
 import { createRsbuild } from '@rsbuild/core';
 
-const rsbuild = await createRsbuild();
+const rsbuild = await createRsbuild({
+  config: { server: { middlewareMode: true } },
+});
 const rsbuildServer = await rsbuild.createDevServer();
 const app = express();
+app.use(rsbuildServer.middlewares);
 
-const httpServer = app.listen(rsbuildServer.port);
+const httpServer = app.listen(rsbuildServer.port, async () => {
+  await rsbuildServer.afterListen();
+});
 
 rsbuildServer.connectWebSocket({ server: httpServer });
 ```
@@ -257,7 +268,7 @@ rsbuildServer.connectWebSocket({ server: httpServer });
 
 Provides Rsbuild's [environment API](/api/javascript-api/environment-api#environment-api), which allows you to get the build outputs information for a specific environment in the server side.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 const rsbuildServer = await rsbuild.createDevServer();
 const webStats = await rsbuildServer.environments.web.getStats();
 

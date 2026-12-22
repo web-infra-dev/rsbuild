@@ -1,5 +1,5 @@
 ---
-description: "This option also affects Rsbuild's log output in the browser. You can override this behavior through the client.logLevel option."
+description: 'Set the Rsbuild logLevel to control terminal and browser logs with info, warn, error, or silent output.'
 ---
 
 # logLevel
@@ -18,7 +18,7 @@ This option also affects Rsbuild's log output in the browser. You can override t
 
 When `logLevel` is set to `warn`, Rsbuild only outputs warning and error logs:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   logLevel: 'warn',
 };
@@ -26,7 +26,7 @@ export default {
 
 When `logLevel` is set to `error`, Rsbuild only outputs error logs:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   logLevel: 'error',
 };

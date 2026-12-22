@@ -6,22 +6,35 @@
  * modified from https://github.com/gregberge/svgr/blob/7595d378b73d4826a4cead165b3f32386b07315b/packages/webpack/src/index.ts
  */
 
-import { normalize } from 'node:path';
-import { callbackify } from 'node:util';
+import { normalize, resolve } from 'node:path';
+import { promisify } from 'node:util';
 import type { Rspack } from '@rsbuild/core';
-import { type Config, type Plugin, type State, transform } from '@svgr/core';
-import jsx from '@svgr/plugin-jsx';
-import svgo from '@svgr/plugin-svgo';
+import type { Config, Plugin } from '@svgr/core';
 
-const transformSvg = callbackify(
-  async (contents: string, config: Config, state: Partial<State>) =>
-    transform(contents, config, state),
+/** Share the pending import while allowing a failed import to be retried. */
+const cachedImport = <T>(importer: () => Promise<T>): (() => Promise<T>) => {
+  let promise: Promise<T> | undefined;
+
+  return () =>
+    (promise ??= importer().catch((error: unknown) => {
+      promise = undefined;
+      throw error;
+    }));
+};
+
+// With parallel compilation enabled, Rspack imports this loader on the main
+// thread to check for a pitch function. Defer loading SVGR and its plugins
+// until a worker actually transforms an SVG.
+const getSvgr = cachedImport(() =>
+  Promise.all([
+    import('@svgr/core'),
+    import('@svgr/plugin-jsx'),
+    import('@svgr/plugin-svgo'),
+  ]),
 );
 
-const svgrLoader: Rspack.LoaderDefinition<Config> = function (contents): void {
+const svgrLoader: Rspack.LoaderDefinition<Config> = async function (contents) {
   this?.cacheable();
-
-  const callback = this.async();
 
   const options = this.getOptions();
 
@@ -31,32 +44,41 @@ const svgrLoader: Rspack.LoaderDefinition<Config> = function (contents): void {
     return exportMatches ? `export default ${exportMatches[1]}` : null;
   })();
 
-  const state: Partial<State> = {
+  if (previousExport) {
+    const fs: NonNullable<Rspack.Compiler['inputFileSystem']> = this.fs;
+    this.addDependency(this.resourcePath);
+    contents = String(await promisify(fs.readFile).call(fs, this.resourcePath));
+  }
+
+  const filePath = normalize(this.resourcePath);
+  const [
+    { transform, resolveConfigFile },
+    { default: jsx },
+    { default: svgo },
+  ] = await getSvgr();
+
+  if (options.runtimeConfig !== false) {
+    // Only register resolved config files as build dependencies.
+    // `@svgr/core` keeps a process-wide cosmiconfig explorer with in-memory
+    // search/load caches (including rejected ENOENT promises), so registering
+    // missing config files via `addMissingDependency` would not recover on
+    // rebuild within the same process without a restart.
+    const configFile = options.configFile
+      ? resolve(options.configFile)
+      : await resolveConfigFile(filePath);
+    if (configFile) {
+      this.addBuildDependency(configFile);
+    }
+  }
+
+  return transform(contents, options, {
     caller: {
       name: '@rsbuild/plugin-svgr',
       previousExport,
       defaultPlugins: [svgo, jsx] as unknown as Plugin[],
     },
-    filePath: normalize(this.resourcePath),
-  };
-
-  if (!previousExport) {
-    transformSvg(contents, options, state, callback);
-  } else {
-    this.fs.readFile(this.resourcePath, (err: Error, result: unknown) => {
-      if (err) {
-        callback(err);
-        return;
-      }
-      transformSvg(String(result), options, state, (err, content) => {
-        if (err) {
-          callback(err);
-          return;
-        }
-        callback(null, content);
-      });
-    });
-  }
+    filePath,
+  });
 };
 
 export default svgrLoader;

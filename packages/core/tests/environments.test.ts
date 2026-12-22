@@ -1,8 +1,231 @@
 import { join } from 'node:path';
 import { matchPlugin } from '@scripts/test-helper';
-import { createRsbuild, type RsbuildPlugin } from '../src';
+import {
+  createRsbuild,
+  type EnvironmentConfig,
+  type RsbuildConfig,
+  type RsbuildPlugin,
+  type RsbuildPluginAPI,
+} from '../src';
 
 describe('environment config', () => {
+  it('should resolve built-in CSS defaults after environment hooks', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        mode: 'production',
+        css: { modules: { namedExports: true } },
+        environments: { web: {}, legacy: { css: false } },
+      },
+    });
+    rsbuild.modifyEnvironmentConfig((config, { name }) => {
+      if (name === 'web') config.mode = 'development';
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toEqual({
+      exportType: 'link',
+      modules: {
+        exclude: [],
+        exportsConvention: 'camel-case',
+        include: [],
+        localIdentName: '[local]-[hash:base64:6]',
+        mode: 'local',
+        namedExports: true,
+      },
+    });
+    expect(environments.web.css).toEqual({
+      exportType: 'link',
+      modules: {
+        exclude: [],
+        exportsConvention: 'camel-case',
+        include: [],
+        localIdentName: '[path][name]__[local]-[hash:base64:6]',
+        mode: 'local',
+        namedExports: true,
+      },
+    });
+    expect(environments.legacy.css).toBe(false);
+  });
+
+  it('should append environment CSS Modules conditions to the root conditions', async () => {
+    const dir = join(import.meta.dirname, 'components');
+    const legacy = join(dir, 'legacy');
+    const scopedPattern = /\.scoped\.css$/;
+    const globalPattern = /\.global\.css$/;
+    const rsbuild = await createRsbuild({
+      config: {
+        css: {
+          modules: {
+            include: [dir.replaceAll('\\', '/')],
+            exclude: [legacy.replaceAll('\\', '/')],
+          },
+        },
+        environments: {
+          web: {
+            css: {
+              modules: { include: [scopedPattern], exclude: [globalPattern] },
+            },
+          },
+        },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toMatchObject({
+      modules: { include: [dir], exclude: [legacy] },
+    });
+    expect(environments.web.css).toMatchObject({
+      modules: {
+        include: [dir, scopedPattern],
+        exclude: [legacy, globalPattern],
+      },
+    });
+  });
+
+  it('should normalize css.modules: false and allow environments to override it', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        mode: 'production',
+        css: { modules: false },
+        environments: {
+          inherited: {},
+          reenabled: { css: { modules: {} } },
+        },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    const { css, environments } = rsbuild.getNormalizedConfig();
+    expect(css).toEqual({
+      exportType: 'link',
+      modules: false,
+    });
+    expect(environments.inherited.css).toEqual({
+      exportType: 'link',
+      modules: false,
+    });
+    expect(environments.reenabled.css).toEqual({
+      exportType: 'link',
+      modules: {
+        exclude: [],
+        exportsConvention: 'camel-case',
+        include: [],
+        localIdentName: '[local]-[hash:base64:6]',
+        mode: 'local',
+        namedExports: false,
+      },
+    });
+  });
+
+  it.each(['root', 'environment'])(
+    'should warn once for legacy CSS Modules options set at the %s level',
+    async (level) => {
+      const output = {
+        cssModules: { namedExport: false, exportGlobals: true },
+      };
+      const environment = level === 'environment' ? { output } : {};
+      const rsbuild = await createRsbuild({
+        config: {
+          css: { modules: { namedExports: true } },
+          output: level === 'root' ? { cssModules: {} } : undefined,
+          environments: { web: environment, other: environment },
+        },
+      });
+      const warn = rs
+        .spyOn(rsbuild.logger, 'warn')
+        .mockImplementation(() => {});
+
+      await rsbuild.initConfigs();
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
+      );
+    },
+  );
+
+  it('should warn once for tools.cssLoader even after warning about output.cssModules', async () => {
+    const tools = { cssLoader: { url: false } };
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        output: { cssModules: {} },
+        environments: { first: {}, second: { tools }, third: { tools } },
+      },
+    });
+    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
+
+    await rsbuild.initConfigs();
+
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(
+      '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
+    );
+  });
+
+  it('should warn once for tools.styleLoader across built-in CSS environments', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        css: true,
+        tools: { styleLoader: { insert: 'body' } },
+        environments: { web: {}, other: {} },
+      },
+    });
+    const warn = rs.spyOn(rsbuild.logger, 'warn').mockImplementation(() => {});
+
+    await rsbuild.initConfigs();
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      '[rsbuild:config] Built-in CSS ignores `tools.styleLoader` because it does not use style-loader.',
+    );
+  });
+
+  it('should inherit the global data URI limit for unspecified asset types', async () => {
+    const rsbuild = await createRsbuild({
+      config: {
+        output: { dataUriLimit: 1024 },
+        environments: { web: { output: { dataUriLimit: { image: 0 } } } },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    expect(
+      rsbuild.getNormalizedConfig({ environment: 'web' }).output.dataUriLimit,
+    ).toEqual({ image: 0, svg: 1024, font: 1024, media: 1024, assets: 1024 });
+  });
+
+  it('should allow an environment to replace a disabled global publicDir', async () => {
+    const config: RsbuildConfig = {
+      server: { publicDir: { copyOnBuild: true } },
+    };
+    const environment: EnvironmentConfig = config;
+    const rsbuild = await createRsbuild({
+      config: {
+        server: { publicDir: false },
+        environments: { inherited: {}, web: environment },
+      },
+    });
+    await rsbuild.initConfigs();
+
+    expect(
+      rsbuild.getNormalizedConfig({ environment: 'inherited' }).server
+        .publicDir,
+    ).toEqual([]);
+    expect(
+      rsbuild.getNormalizedConfig({ environment: 'web' }).server.publicDir,
+    ).toEqual([
+      {
+        name: join(process.cwd(), 'public'),
+        copyOnBuild: true,
+        watch: false,
+        ignore: [],
+      },
+    ]);
+  });
+
   it('should normalize context correctly', async () => {
     rs.stubEnv('NODE_ENV', 'development');
     const cwd = process.cwd();
@@ -438,7 +661,7 @@ describe('environment config', () => {
         plugins: [
           {
             name: 'global-provider',
-            setup(api) {
+            setup(api: RsbuildPluginAPI) {
               api.expose('test-api', 'global');
             },
           },
@@ -449,7 +672,7 @@ describe('environment config', () => {
             plugins: [
               {
                 name: 'web-provider',
-                setup(api) {
+                setup(api: RsbuildPluginAPI) {
                   api.expose('test-api', 'web', { environment: 'web' });
                 },
               },

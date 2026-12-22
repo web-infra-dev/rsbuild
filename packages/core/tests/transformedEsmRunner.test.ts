@@ -6,7 +6,7 @@ import { TransformedEsmRunner } from '../src/server/runner/transformedEsm';
 import type { CompilerOptions } from '../src/server/runner/type';
 
 type ModuleFixture = readonly [moduleId: string, code: string];
-type TestNamespace = Record<string, any>;
+type TestNamespace = Record<string, unknown>;
 
 const DEFAULT_DIST = path.resolve('/virtual/module-runner-dist');
 
@@ -19,7 +19,7 @@ const createRunner = (
   );
   return new TransformedEsmRunner({
     dist,
-    isBundleOutput: (fileName) => files.has(fileName),
+    isOutputFile: (fileName) => files.has(fileName),
     readFileSync: (fileName) => {
       const content = files.get(fileName);
       if (content === undefined) {
@@ -44,7 +44,7 @@ test('runs ESM bundle output through the server runner', async () => {
       target: 'node',
     } as CompilerOptions,
     dist: DEFAULT_DIST,
-    isBundleOutput: (fileName: string) => files.has(fileName),
+    isOutputFile: (fileName: string) => files.has(fileName),
     readFileSync: (fileName: string) => files.get(fileName)!,
   };
 
@@ -97,7 +97,10 @@ await Promise.resolve();`,
   ]);
 
   try {
-    const result = (await runner.run('entry.mjs')) as TestNamespace;
+    const result = (await runner.run('entry.mjs')) as {
+      order: string;
+      load(): Promise<unknown>;
+    };
     expect(result.order).toBe('first:second');
     await expect(result.load()).resolves.toMatchObject({ value: 'lazy' });
   } finally {
@@ -172,7 +175,7 @@ export const readB = () => readA() + 'B';`,
     ],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as { cycle(): string };
   expect(result.cycle()).toBe('AB');
 });
 
@@ -234,7 +237,7 @@ test('waits for overlapping cycles entered through different modules', async () 
 
   const [, value] = await Promise.all([
     runner.run('a.mjs'),
-    runner.run('d.mjs').then((mod) => (mod as TestNamespace).read()),
+    runner.run('d.mjs').then((mod) => (mod as { read(): number }).read()),
   ]);
   expect(value).toBe(42);
 });
@@ -269,7 +272,7 @@ export const value = 42;`,
       reason: { message: 'cycle failed' },
     });
   }
-  const retry = (await runner.run('b.mjs')) as TestNamespace;
+  const retry = (await runner.run('b.mjs')) as { read(): number };
   expect(retry.read()).toBe(42);
 });
 
@@ -347,7 +350,10 @@ export const update = () => {
     ],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    read(): boolean;
+    update(): unknown[];
+  };
   expect(result.read()).toBe(false);
   expect(result.update()).toEqual([false, true, undefined, undefined]);
   expect(result.read()).toBe(true);
@@ -376,7 +382,7 @@ export const update = () => {
     ['star.mjs', `export * from './bridge.mjs';`],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as { update(): unknown[] };
   expect(result.update()).toEqual([[0, 0, 0], 1, 1, 1]);
   expect(result.update()).toEqual([[1, 1, 1], 2, 2, 2]);
 });
@@ -445,7 +451,9 @@ export const observe = async () => {
     ],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    observe(): Promise<boolean[]>;
+  };
   await expect(result.observe()).resolves.toEqual([false, true]);
 });
 
@@ -475,7 +483,11 @@ export const readTagThis = () => tag\`value\`;`,
     ],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    read(): number;
+    update(): void;
+    readTagThis(): unknown;
+  };
   expect(result.read()).toBe(0);
   result.update();
   expect(result.read()).toBe(1);
@@ -520,7 +532,10 @@ export const staticMissing = namespace.missing;
 export const dynamicMissing = () => import(${JSON.stringify(externalId)}).then((mod) => mod.missing);`,
     ],
   ]);
-  const result = (await namespaceRunner.run('entry.mjs')) as TestNamespace;
+  const result = (await namespaceRunner.run('entry.mjs')) as {
+    staticMissing: unknown;
+    dynamicMissing(): Promise<unknown>;
+  };
   expect(result.staticMissing).toBeUndefined();
   await expect(result.dynamicMissing()).resolves.toBeUndefined();
 
@@ -564,7 +579,10 @@ export const unsupported = () => import.meta.resolve('./dependency.mjs');`,
     ],
   ]);
 
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    meta: unknown;
+    unsupported(): never;
+  };
   expect(result.meta).toEqual({
     dirname: path.dirname(moduleId),
     filename: moduleId,
@@ -647,7 +665,7 @@ test('retries a failed module and isolates separate runner graphs', async () => 
   let attempt = 0;
   const options = {
     dist: DEFAULT_DIST,
-    isBundleOutput: (fileName: string) => fileName === entryPath,
+    isOutputFile: (fileName: string) => fileName === entryPath,
     readFileSync: () =>
       attempt++ === 0 ? 'export const = invalid;' : 'export const value = 1;',
   };
@@ -686,7 +704,14 @@ export const { local, nested: [other], ...rest } = { local: value, nested: [2], 
 export { value as "string name" };`,
     ],
   ]);
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    object: unknown;
+    parameter(value: number): { value: number };
+    defaults(): number[];
+    hoisted(): number;
+    scopes(): number[];
+    Child: new () => { 7(): number };
+  };
   expect(result.object).toEqual({ value: 7, 7: 7 });
   expect(result.parameter(9)).toEqual({ value: 9 });
   expect(result.defaults()).toEqual([7, 3]);
@@ -748,7 +773,11 @@ export function nested(_rsbuild_runtime2, _rsbuild_import_namespace2) {
     ],
     ['dependency.mjs', 'export const value = 5;'],
   ]);
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    beforeImport: number;
+    default: number[];
+    nested(a: number, b: number): [string, Promise<unknown>, ...number[]];
+  };
   expect(result.beforeImport).toBe(5);
   expect(result.default).toEqual([1, 2, 3, 5]);
   const [url, imported, ...values] = result.nested(6, 7);
@@ -766,7 +795,9 @@ test.each([
   '(function named() { return 42; })',
 ])('supports default export %s', async (declaration) => {
   const runner = createRunner([['entry.mjs', `export default ${declaration}`]]);
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    default(): number | Promise<number>;
+  };
   expect(await result.default()).toBe(42);
 });
 
@@ -776,7 +807,9 @@ test.each(['class Named {}', 'class {}'])(
     const runner = createRunner([
       ['entry.mjs', `export default ${declaration}`],
     ]);
-    const result = (await runner.run('entry.mjs')) as TestNamespace;
+    const result = (await runner.run('entry.mjs')) as {
+      default: new () => object;
+    };
     expect(new result.default()).toBeInstanceOf(result.default);
   },
 );
@@ -813,7 +846,10 @@ export function receiver() { return this; }
 export function tag() { return this; }`,
     ],
   ]);
-  const result = (await runner.run('entry.mjs')) as TestNamespace;
+  const result = (await runner.run('entry.mjs')) as {
+    result: unknown[];
+    namespace: { value: string };
+  };
   expect(result.result).toEqual([
     '😀',
     '你好',

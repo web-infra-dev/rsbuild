@@ -77,6 +77,8 @@ export type OnAfterBuildFn = (
 
 export type OnCloseDevServerFn = () => MaybePromise<void>;
 
+export type OnClosePreviewServerFn = () => MaybePromise<void>;
+
 export type OnAfterDevCompileFn = (params: {
   isFirstCompile: boolean;
   stats: Rspack.Stats | Rspack.MultiStats;
@@ -118,9 +120,11 @@ export type Routes = {
   pathname: string;
 }[];
 
+export type ReadonlyRoutes = ReadonlyArray<Readonly<Routes[number]>>;
+
 export type OnAfterStartDevServerFn = (params: {
   port: number;
-  routes: Routes;
+  routes: ReadonlyRoutes;
   /**
    * Context information for all environments.
    */
@@ -129,7 +133,7 @@ export type OnAfterStartDevServerFn = (params: {
 
 export type OnAfterStartPreviewServerFn = (params: {
   port: number;
-  routes: Routes;
+  routes: ReadonlyRoutes;
   /**
    * Context information for all environments.
    */
@@ -384,8 +388,3 @@ export type ModifyBundlerChainFn = (
   chain: RspackChain,
   utils: ModifyBundlerChainUtils,
 ) => MaybePromise<void>;
-
-export type CreateAsyncHook<Callback extends (...args: any[]) => any> = {
-  tap: (cb: Callback) => void;
-  call: (...args: Parameters<Callback>) => Promise<Parameters<Callback>>;
-};

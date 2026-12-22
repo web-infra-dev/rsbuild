@@ -1,5 +1,5 @@
 ---
-description: 'Reference for the Rsbuild tools.bundler-chain option, including behavior, defaults, configuration details, and usage examples.'
+description: 'Modify Rspack configuration through the rspack-chain API with tools.bundlerChain, utility functions, and CHAIN_ID constants.'
 ---
 
 # tools.bundlerChain
@@ -42,12 +42,12 @@ Please refer to: [RspackChain examples](/guide/configuration/rspack#use-bundler-
 
 The `env` parameter is the current value of `process.env.NODE_ENV`, or an empty string when it is unset. It may also contain a custom value such as `'staging'`. For example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { env }) => {
       if (env === 'development') {
-        chain.devtool('cheap-module-eval-source-map');
+        chain.devtool('eval-cheap-module-source-map');
       }
     },
   },
@@ -60,14 +60,13 @@ export default {
 
 A boolean value indicating whether this is a development build. Set to `true` when the [mode](/config/mode) is `development`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
-    bundlerChain: (config, { isDev }) => {
+    bundlerChain: (chain, { isDev }) => {
       if (isDev) {
-        config.devtool = 'eval-cheap-source-map';
+        chain.devtool('eval-cheap-source-map');
       }
-      return config;
     },
   },
 };
@@ -79,7 +78,7 @@ export default {
 
 A boolean value indicating whether this is a production build. Set to `true` when the [mode](/config/mode) is `production`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isProd }) => {
@@ -99,7 +98,7 @@ The current [build target](/config/output/target).
 
 You can set different Rspack configurations for different build targets, for example:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { target }) => {
@@ -118,7 +117,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `node`, equivalent to `target === 'node'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isServer }) => {
@@ -136,7 +135,7 @@ export default {
 
 A boolean value indicating whether the [build target](/config/output/target) is `web-worker`, equivalent to `target === 'web-worker'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isWebWorker }) => {
@@ -154,7 +153,7 @@ export default {
 
 The Rspack instance, the same as `import { rspack } from '@rsbuild/core'`.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { rspack }) => {
@@ -176,7 +175,7 @@ export default {
 
 Context information for the current environment.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environment }) => {
@@ -192,7 +191,7 @@ export default {
 
 Context information for all environments.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environments }) => {
@@ -208,7 +207,7 @@ export default {
 
 The default export of [html-rspack-plugin](https://github.com/rstackjs/html-rspack-plugin).
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { HtmlPlugin }) => {
@@ -283,7 +282,7 @@ See [Custom plugin](/guide/configuration/rspack#custom-plugin) for more details.
 
 `MINIMIZER.[ID]` can match a certain minimizer.
 
-| ID              | Description                                                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `MINIMIZER.JS`  | correspond to [SwcJsMinimizerRspackPlugin](https://rspack.rs/plugins/rspack/swc-js-minimizer-rspack-plugin)               |
-| `MINIMIZER.CSS` | correspond to [LightningCssMinimizerRspackPlugin](https://rspack.rs/plugins/rspack/lightning-css-minimizer-rspack-plugin) |
+| ID              | Description                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `MINIMIZER.JS`  | correspond to [SwcJsMinimizerRspackPlugin](https://rspack.rs/plugins/swc-js-minimizer-rspack-plugin)               |
+| `MINIMIZER.CSS` | correspond to [LightningCssMinimizerRspackPlugin](https://rspack.rs/plugins/lightning-css-minimizer-rspack-plugin) |

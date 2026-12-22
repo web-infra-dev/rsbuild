@@ -26,7 +26,7 @@ This feature is particularly useful when working with AI coding agents that can 
 
 For example, if you have the following code in your application:
 
-```jsx title="src/App.jsx"
+```jsx filename="src/App.jsx"
 const App = () => {
   const item = undefined;
   return <div>{item.name}</div>;
@@ -37,7 +37,7 @@ The browser will throw an error, and Rsbuild will forward this error to the term
 
 ```bash
 error   [browser] Uncaught TypeError: Cannot read properties of undefined (reading 'name')
- at handleClick (src/App.jsx:3:0)
+ at App (src/App.jsx:3:20)
 ```
 
 ## Options
@@ -55,7 +55,7 @@ Controls how the error stack trace is displayed in the terminal when forwarding 
 
 For example, setting `stackTrace` to `'full'`:
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     browserLogs: {
@@ -69,9 +69,7 @@ The full stack trace will be like:
 
 ```bash
 error   [browser] Uncaught TypeError: Cannot read properties of undefined (reading 'name')
-    at handleClick (src/App.jsx:6:0)
-    at someFunction (src/App.jsx:12:0)
-    at App (src/App.jsx:6:0)
+    at App (src/App.jsx:3:20)
     ...
 ```
 
@@ -79,7 +77,7 @@ error   [browser] Uncaught TypeError: Cannot read properties of undefined (readi
 
 Set `dev.browserLogs` to `false` to disable this behavior.
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   dev: {
     browserLogs: false,

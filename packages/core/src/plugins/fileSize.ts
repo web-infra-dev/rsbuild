@@ -7,6 +7,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { JS_REGEX } from '../constants';
 import { color, hash } from '../helpers';
+import { getAssetNames } from '../helpers/compilation';
+import { applyToCompiler } from '../helpers/compiler';
 import type { Logger } from '../logger';
 import type {
   InternalContext,
@@ -17,11 +19,79 @@ import type {
   Rspack,
 } from '../types';
 
+type CompressionType = 'gzip' | 'brotli';
+
+const MAX_CONCURRENT_ASSETS = 16;
+
+type AssetProcessor = (
+  names: string[],
+  processAsset: (name: string, index: number) => Promise<void>,
+) => Promise<void>;
+
+/**
+ * Processes up to 16 assets at a time across all environments in one build.
+ * Reads each asset only when a slot is available and starts the next asset
+ * as soon as one finishes. Passes the original index to preserve result order.
+ *
+ * On failure, stops starting new tasks. Each call waits for its running tasks
+ * to finish before throwing the first error. Create a new processor for each
+ * build to reset this error state.
+ */
+export function createAssetProcessor(): AssetProcessor {
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  let failure: { error: unknown } | undefined;
+
+  return async (names, processAsset) => {
+    let cursor = 0;
+
+    const consume = async () => {
+      while (cursor < names.length && !failure) {
+        const index = cursor++;
+        if (active >= MAX_CONCURRENT_ASSETS) {
+          await new Promise<void>((resolve) => waiting.push(resolve));
+        } else {
+          active++;
+        }
+
+        try {
+          // Another environment may have failed while this consumer waited.
+          if (failure) {
+            return;
+          }
+          await processAsset(names[index], index);
+        } catch (error) {
+          failure ??= { error };
+        } finally {
+          const next = waiting.shift();
+          if (next) {
+            // Transfer this slot to a waiting consumer.
+            next();
+          } else {
+            active--;
+          }
+        }
+      }
+    };
+
+    await Promise.all(
+      Array.from(
+        { length: Math.min(MAX_CONCURRENT_ASSETS, names.length) },
+        consume,
+      ),
+    );
+    if (failure) {
+      throw failure.error;
+    }
+  };
+}
+
 type SizeMap = Record<
   string,
   {
     size: number;
     gzippedSize?: number;
+    brotliSize?: number;
   }
 >;
 
@@ -29,32 +99,76 @@ type SizeSnapshot = {
   files: SizeMap;
   totalSize: number;
   totalGzipSize: number;
+  totalBrotliSize?: number;
+  compressionType?: CompressionType | false;
 };
 
 type SizeSnapshots = Record<string, SizeSnapshot>;
 
-type FormattedAsset = {
+type AssetSize = {
   filePath: string;
-  filenameLabel: string;
-  filenameLength: number;
   size: number;
-  sizeLabel: string;
-  sizeLabelLength: number;
-  gzippedSize: number | null;
-  gzipSizeLabel: string | null;
+  compressedSize: number | null;
 };
 
-async function gzipSize(input: Buffer | string) {
-  const data = await new Promise<Buffer>((resolve, reject) => {
-    zlib.gzip(input, (err, result) => {
-      if (err) {
-        reject(err);
-        return;
-      }
-      resolve(result);
+type FormattedAsset = AssetSize & {
+  filenameLabel: string;
+  filenameLength: number;
+  sizeLabel: string;
+  sizeLabelLength: number;
+  compressedSizeLabel: string | null;
+};
+
+function getCompression(compressed: PrintFileSizeOptions['compressed']) {
+  const { type = 'gzip', level = 6 } =
+    typeof compressed === 'object' ? compressed : {};
+
+  return type === 'brotli'
+    ? ({
+        type,
+        level,
+        header: 'Br',
+        label: 'brotli',
+        sizeKey: 'brotliSize',
+        totalKey: 'totalBrotliSize',
+      } as const)
+    : ({
+        type,
+        level,
+        header: 'Gzip',
+        label: 'gzipped',
+        sizeKey: 'gzippedSize',
+        totalKey: 'totalGzipSize',
+      } as const);
+}
+
+function calcCompressedSize(
+  input: Buffer | string,
+  type: CompressionType,
+  level: number,
+) {
+  return new Promise<number>((resolve, reject) => {
+    const stream =
+      type === 'brotli'
+        ? zlib.createBrotliCompress({
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: level },
+          })
+        : zlib.createGzip({
+            level,
+            // Larger chunks reduce callbacks for large bundles. At level 0,
+            // the chunk size can change the number of stored blocks and bytes.
+            chunkSize:
+              level !== 0 && input.length >= 256 * 1024 ? 64 * 1024 : undefined,
+          });
+    let size = 0;
+    // Only the size is needed; avoid retaining and concatenating compressed data.
+    stream.on('data', (chunk: Buffer) => {
+      size += chunk.length;
     });
+    stream.on('error', reject);
+    stream.on('end', () => resolve(size));
+    stream.end(input);
   });
-  return data.length;
 }
 
 /** Get the cache file path for storing previous build sizes */
@@ -134,13 +248,13 @@ function getHeader(
   maxFileLength: number,
   maxSizeLength: number,
   fileHeader: string,
-  showGzipHeader: boolean,
+  compressionHeader: string | false,
 ) {
   const lengths = [maxFileLength, maxSizeLength];
   const rowTypes = [fileHeader, 'Size'];
 
-  if (showGzipHeader) {
-    rowTypes.push('Gzip');
+  if (compressionHeader) {
+    rowTypes.push(compressionHeader);
   }
 
   const headerRow = rowTypes.reduce((prev, cur, index) => {
@@ -187,26 +301,91 @@ const getFilePath = (assetName: string) => {
   return queryIndex === -1 ? assetName : assetName.slice(0, queryIndex);
 };
 
-const calcTotalSize = (assets: FormattedAsset[], compressed?: boolean) => {
+const calcTotalSize = (assets: AssetSize[], compressed?: boolean) => {
   let totalSize = 0;
-  let totalGzipSize = 0;
+  let totalCompressedSize = 0;
 
-  for (const { size, gzippedSize } of assets) {
+  for (const { size, compressedSize } of assets) {
     totalSize += size;
     if (compressed) {
-      totalGzipSize += gzippedSize ?? size;
+      totalCompressedSize += compressedSize ?? size;
     }
   }
 
   return {
     totalSize,
-    totalGzipSize,
+    totalCompressedSize,
   };
 };
 
-async function printFileSizes(
+async function getFileSizes(
   options: PrintFileSizeOptions,
-  stats: Rspack.Stats,
+  compilation: Rspack.Compilation,
+  processAssets: AssetProcessor,
+  onAssetsRead: () => void,
+) {
+  if (
+    (options.detail === false || options.detail === 0) &&
+    options.total === false
+  ) {
+    return [];
+  }
+
+  const { exclude, include } = options;
+  const compression = getCompression(options.compressed);
+  const fileSizes: AssetSize[] = [];
+
+  const names = getAssetNames(compilation);
+  const includedNames = exclude
+    ? names
+    : names.filter((name) => !EXCLUDE_ASSET_REGEX.test(getFilePath(name)));
+  let unread = includedNames.length;
+  await processAssets(includedNames, async (assetName, index) => {
+    const filePath = getFilePath(assetName);
+
+    // Read bytes directly for compression to avoid creating a JS Source.
+    const content =
+      options.compressed && isCompressible(filePath)
+        ? compilation.getAssetBuffer(assetName)
+        : undefined;
+    const size =
+      content?.length ??
+      compilation.__internal__getAssetSource(assetName)!.size();
+    if (--unread === 0) {
+      onAssetsRead();
+    }
+
+    if (exclude || include) {
+      const publicAsset: PrintFileSizeAsset = {
+        name: filePath,
+        size,
+      };
+      if (exclude?.(publicAsset)) {
+        return;
+      }
+      if (include && !include(publicAsset)) {
+        return;
+      }
+    }
+
+    const compressedSize =
+      content === undefined
+        ? null
+        : await calcCompressedSize(
+            content,
+            compression.type,
+            compression.level,
+          );
+    // Preserve input order regardless of compression completion order.
+    fileSizes[index] = { filePath, size, compressedSize };
+  });
+
+  return exclude || include ? fileSizes.filter(Boolean) : fileSizes;
+}
+
+function printFileSizes(
+  options: PrintFileSizeOptions,
+  fileSizes: Awaited<ReturnType<typeof getFileSizes>>,
   rootPath: string,
   distPath: string,
   environmentName: string,
@@ -214,8 +393,18 @@ async function printFileSizes(
   saveSnapshot: boolean,
 ) {
   const logs: string[] = [];
-  const showDetail = options.detail !== false;
+  const compression = getCompression(options.compressed);
+  const prev = previousSizes?.[environmentName];
+  const detailLimit =
+    typeof options.detail === 'number'
+      ? Math.max(0, Math.floor(options.detail))
+      : Infinity;
+  const showDetail = options.detail !== false && detailLimit > 0;
   const showDiff = options.diff !== false && previousSizes !== null;
+  // Legacy snapshots have no compression type and a zero gzip total when disabled.
+  const prevType =
+    prev?.compressionType ?? (prev?.totalGzipSize ? 'gzip' : false);
+  const showCompressedDiff = showDiff && prevType === compression.type;
   let showTotal = options.total !== false;
 
   if (!showTotal && !showDetail) {
@@ -229,39 +418,37 @@ async function printFileSizes(
         files: {},
         totalSize: 0,
         totalGzipSize: 0,
+        compressionType: options.compressed ? compression.type : false,
       }
     : null;
 
-  const formatAsset = (
-    filePath: string,
-    size: number,
-    gzippedSize: number | null,
-  ): FormattedAsset => {
-    let normalizedPath = '';
-
-    // Store current size for next build
-    if (snapshot || showDiff) {
-      // Normalize filename for comparison (remove hash)
-      normalizedPath = normalizeFilePath(filePath);
-
-      if (snapshot) {
-        snapshot.files[normalizedPath] = {
-          size,
-          gzippedSize: gzippedSize ?? undefined,
-        };
-      }
+  if (snapshot) {
+    for (const { filePath, size, compressedSize } of fileSizes) {
+      snapshot.files[normalizeFilePath(filePath)] = {
+        size,
+        [compression.sizeKey]: compressedSize ?? undefined,
+      };
     }
+  }
 
+  let lastFolder:
+    { path: string | undefined; label: string; length: number } | undefined;
+
+  const formatAsset = ({
+    filePath,
+    size,
+    compressedSize,
+  }: AssetSize): FormattedAsset => {
     // Append inline diff to sizeLabel
     let sizeLabel = calcFileSize(size);
     let sizeLabelLength = sizeLabel.length;
-    let gzipSizeLabel = gzippedSize
-      ? getAssetColor(gzippedSize)(calcFileSize(gzippedSize))
+    let compressedSizeLabel = compressedSize
+      ? getAssetColor(compressedSize)(calcFileSize(compressedSize))
       : null;
 
     // Calculate size differences for inline display
     if (showDiff) {
-      const sizeData = previousSizes[environmentName]?.files[normalizedPath];
+      const sizeData = prev?.files[normalizeFilePath(filePath)];
       const sizeDiff = size - (sizeData?.size ?? 0);
       if (isSignificantDiff(sizeDiff)) {
         const { label, length } = formatDiff(sizeDiff);
@@ -269,23 +456,33 @@ async function printFileSizes(
         sizeLabelLength += length + 1;
       }
 
-      if (gzippedSize !== null) {
-        const gzipDiff = gzippedSize - (sizeData?.gzippedSize ?? 0);
-        if (isSignificantDiff(gzipDiff)) {
-          gzipSizeLabel += ` ${formatDiff(gzipDiff).label}`;
+      if (compressedSize !== null && showCompressedDiff) {
+        const compressedDiff =
+          compressedSize - (sizeData?.[compression.sizeKey] ?? 0);
+        if (isSignificantDiff(compressedDiff)) {
+          compressedSizeLabel += ` ${formatDiff(compressedDiff).label}`;
         }
       }
     }
 
     const separatorIndex = filePath.lastIndexOf('/');
-    const folderLabel =
-      separatorIndex === -1
-        ? rootFolderLabel
-        : `${path.join(relativeDistPath, filePath.slice(0, separatorIndex))}${path.sep}`;
+    const folder =
+      separatorIndex === -1 ? undefined : filePath.slice(0, separatorIndex);
+    if (!lastFolder || lastFolder.path !== folder) {
+      const label =
+        folder === undefined
+          ? rootFolderLabel
+          : `${path.join(relativeDistPath, folder)}${path.sep}`;
+      lastFolder = {
+        path: folder,
+        label: color.dim(label),
+        length: label.length,
+      };
+    }
     const filename =
       separatorIndex === -1 ? filePath : filePath.slice(separatorIndex + 1);
-    const filenameLabel = color.dim(folderLabel) + coloringAssetName(filename);
-    const filenameLength = folderLabel.length + filename.length;
+    const filenameLabel = lastFolder.label + coloringAssetName(filename);
+    const filenameLength = lastFolder.length + filename.length;
 
     return {
       filePath,
@@ -294,63 +491,22 @@ async function printFileSizes(
       size,
       sizeLabel,
       sizeLabelLength,
-      gzippedSize,
-      gzipSizeLabel,
+      compressedSize,
+      compressedSizeLabel,
     };
   };
 
-  const getAssets = async () => {
-    const { exclude, include } = options;
-    const formattedAssets: (FormattedAsset | Promise<FormattedAsset>)[] = [];
-    const compilationAssets = stats.compilation.assets;
-
-    for (const assetName of Object.keys(compilationAssets)) {
-      const filePath = getFilePath(assetName);
-
-      if (!exclude && EXCLUDE_ASSET_REGEX.test(filePath)) {
-        continue;
-      }
-
-      // Accessing an asset retrieves its Source through the Rust-JS bridge,
-      // so filter by filename before reading it.
-      const value = compilationAssets[assetName];
-      const content =
-        options.compressed && isCompressible(filePath)
-          ? value.source()
-          : undefined;
-      const size =
-        content === undefined ? value.size() : Buffer.byteLength(content);
-
-      if (exclude || include) {
-        const publicAsset: PrintFileSizeAsset = {
-          name: filePath,
-          size,
-        };
-        if (exclude?.(publicAsset)) {
-          continue;
-        }
-        if (include) {
-          if (!include(publicAsset)) {
-            continue;
-          }
-        }
-      }
-
-      if (content === undefined) {
-        formattedAssets.push(formatAsset(filePath, size, null));
-      } else {
-        formattedAssets.push(
-          gzipSize(content).then((gzippedSize) =>
-            formatAsset(filePath, size, gzippedSize),
-          ),
-        );
-      }
-    }
-
-    return (await Promise.all(formattedAssets)).sort((a, b) => a.size - b.size);
-  };
-
-  const assets = await getAssets();
+  const compareSize = (a: AssetSize, b: AssetSize) => a.size - b.size;
+  const allRows =
+    showDetail && detailLimit >= fileSizes.length
+      ? fileSizes.map(formatAsset).sort(compareSize)
+      : undefined;
+  // Custom total callbacks receive the assets in size order.
+  const assets =
+    allRows ??
+    (showDetail || typeof options.total === 'function'
+      ? fileSizes.slice().sort(compareSize)
+      : fileSizes);
 
   if (assets.length === 0) {
     return { logs };
@@ -363,14 +519,16 @@ async function printFileSizes(
     showTotal = false;
   }
 
-  const { totalSize, totalGzipSize } = calcTotalSize(
+  const { totalSize, totalCompressedSize } = calcTotalSize(
     assets,
-    options.compressed,
+    Boolean(options.compressed),
   );
 
   if (snapshot) {
     snapshot.totalSize = totalSize;
-    snapshot.totalGzipSize = totalGzipSize;
+    if (options.compressed) {
+      snapshot[compression.totalKey] = totalCompressedSize;
+    }
   }
 
   const fileHeader = showDetail ? `File (${environmentName})` : '';
@@ -391,8 +549,7 @@ async function printFileSizes(
     let totalSizeLabel = calcFileSize(totalSize);
     let totalSizeLabelLength = totalSizeLabel.length;
     if (showDiff) {
-      const totalSizeDiff =
-        totalSize - (previousSizes[environmentName]?.totalSize ?? 0);
+      const totalSizeDiff = totalSize - (prev?.totalSize ?? 0);
       if (isSignificantDiff(totalSizeDiff)) {
         const { label, length } = formatDiff(totalSizeDiff);
         totalSizeLabel += ` ${label}`;
@@ -406,6 +563,15 @@ async function printFileSizes(
   const { totalSizeTitle, totalSizeLabel, totalSizeLabelLength } =
     getTotalSizeLabel();
 
+  const getCompressedTotalDiff = () => {
+    if (!showCompressedDiff) {
+      return '';
+    }
+
+    const diff = totalCompressedSize - (prev?.[compression.totalKey] ?? 0);
+    return isSignificantDiff(diff) ? ` ${formatDiff(diff).label}` : '';
+  };
+
   const getCustomTotal = () => {
     if (typeof options.total === 'function') {
       return options.total({
@@ -416,41 +582,52 @@ async function printFileSizes(
           size: asset.size,
         })),
         totalSize,
-        totalGzipSize,
+        totalGzipSize: compression.type === 'gzip' ? totalCompressedSize : 0,
+        totalBrotliSize:
+          options.compressed && compression.type === 'brotli'
+            ? totalCompressedSize
+            : undefined,
       });
     }
     return null;
   };
 
   if (showDetail) {
+    const displayedAssets =
+      allRows ?? assets.slice(-detailLimit).map(formatAsset);
     let maxFileLength = Math.max(
       showTotal ? totalSizeTitle.length : 0,
       fileHeader.length,
     );
     let maxSizeLength = totalSizeLabelLength;
-    let hasGzipSize = false;
-
-    for (const asset of assets) {
+    for (const asset of displayedAssets) {
       if (asset.filenameLength > maxFileLength) {
         maxFileLength = asset.filenameLength;
       }
       if (asset.sizeLabelLength > maxSizeLength) {
         maxSizeLength = asset.sizeLabelLength;
       }
-      if (asset.gzippedSize !== null) {
-        hasGzipSize = true;
-      }
     }
 
-    const showGzipHeader = Boolean(options.compressed && hasGzipSize);
-
-    logs.push(
-      getHeader(maxFileLength, maxSizeLength, fileHeader, showGzipHeader),
+    const showCompressedHeader = Boolean(
+      options.compressed &&
+      (showTotal ? assets : displayedAssets).some(
+        (asset) => asset.compressedSize !== null,
+      ),
     );
 
-    for (const asset of assets) {
+    logs.push(
+      getHeader(
+        maxFileLength,
+        maxSizeLength,
+        fileHeader,
+        showCompressedHeader && compression.header,
+      ),
+    );
+
+    for (const asset of displayedAssets) {
       let { sizeLabel, filenameLabel } = asset;
-      const { sizeLabelLength, gzipSizeLabel, filenameLength } = asset;
+      const { sizeLabelLength, compressedSizeLabel, filenameLength } = asset;
 
       if (sizeLabelLength < maxSizeLength) {
         const rightPadding = ' '.repeat(maxSizeLength - sizeLabelLength);
@@ -464,11 +641,20 @@ async function printFileSizes(
 
       let log = `${filenameLabel}   ${sizeLabel}`;
 
-      if (gzipSizeLabel) {
-        log += `   ${gzipSizeLabel}`;
+      if (compressedSizeLabel) {
+        log += `   ${compressedSizeLabel}`;
       }
 
       logs.push(log);
+    }
+
+    const hiddenCount = assets.length - displayedAssets.length;
+    if (hiddenCount > 0) {
+      logs.push(
+        color.dim(
+          `... ${hiddenCount} more ${hiddenCount === 1 ? 'file' : 'files'} not shown`,
+        ),
+      );
     }
 
     if (showTotal) {
@@ -486,18 +672,9 @@ async function printFileSizes(
         log += `   ${totalSizeLabel}`;
 
         if (options.compressed) {
-          const colorFn = getAssetColor(totalGzipSize / assets.length);
+          const colorFn = getAssetColor(totalCompressedSize / assets.length);
           log += ' '.repeat(maxSizeLength - totalSizeLabelLength);
-          log += `   ${colorFn(calcFileSize(totalGzipSize))}`;
-
-          if (showDiff) {
-            const totalGzipSizeDiff =
-              totalGzipSize -
-              (previousSizes[environmentName]?.totalGzipSize ?? 0);
-            if (isSignificantDiff(totalGzipSizeDiff)) {
-              log += ` ${formatDiff(totalGzipSizeDiff).label}`;
-            }
-          }
+          log += `   ${colorFn(calcFileSize(totalCompressedSize))}${getCompressedTotalDiff()}`;
         }
 
         logs.push(log);
@@ -513,7 +690,9 @@ async function printFileSizes(
       let log = `${color.magenta(totalSizeTitle)} ${totalSizeLabel}`;
 
       if (options.compressed) {
-        log += color.green(` (${calcFileSize(totalGzipSize)} gzipped)`);
+        log += color.green(
+          ` (${calcFileSize(totalCompressedSize)}${getCompressedTotalDiff()} ${compression.label})`,
+        );
       }
 
       logs.push(log);
@@ -547,15 +726,67 @@ export const pluginFileSize = (context: InternalContext): RsbuildPlugin => ({
   name: 'rsbuild:file-size',
 
   setup(api) {
+    let fileSizeResults: ReturnType<typeof getFileSizes>[] | undefined;
+    let processAssets: AssetProcessor | undefined;
+
+    api.onBeforeBuild(({ isFirstCompile }) => {
+      fileSizeResults = isFirstCompile ? [] : undefined;
+      processAssets = isFirstCompile ? createAssetProcessor() : undefined;
+    });
+
+    api.onAfterCreateCompiler(({ compiler }) => {
+      if (context.action !== 'build') {
+        return;
+      }
+      applyToCompiler(compiler, (compiler, index) => {
+        const { config } = context.environmentList[index];
+        if (config.performance.printFileSize === false) {
+          return;
+        }
+        compiler.hooks.emit.tapPromise(
+          { name: 'rsbuild:file-size', stage: Infinity },
+          async (compilation) => {
+            if (
+              !fileSizeResults ||
+              !processAssets ||
+              compilation.errors.length
+            ) {
+              return;
+            }
+            // Rspack can release Sources after emit. Once all reads finish,
+            // compression can continue on the buffers while Rspack writes files.
+            let onAssetsRead!: () => void;
+            const assetsRead = new Promise<void>((resolve) => {
+              onAssetsRead = resolve;
+            });
+            fileSizeResults[index] = getFileSizes(
+              normalizeConfig(config),
+              compilation,
+              processAssets,
+              onAssetsRead,
+            );
+            // Empty or failed batches may finish without reading every asset.
+            // onAfterBuild reports any error from the original promise.
+            await Promise.race([assetsRead, fileSizeResults[index]]).catch(
+              () => {},
+            );
+          },
+        );
+      });
+    });
+
     api.onAfterBuild(async ({ stats, isFirstCompile }) => {
+      const results = fileSizeResults;
+      fileSizeResults = undefined;
+      processAssets = undefined;
       const { hasErrors } = context.buildState;
       // No need to print file sizes if there is any compilation error
-      if (!stats || hasErrors || !isFirstCompile) {
+      if (!stats || hasErrors || !isFirstCompile || !results) {
         return;
       }
 
       const environments = context.environmentList.filter(
-        ({ config }) => config.performance.printFileSize !== false,
+        ({ index }) => results[index] !== undefined,
       );
 
       // If no environment has printFileSize enabled, skip
@@ -585,10 +816,9 @@ export const pluginFileSize = (context: InternalContext): RsbuildPlugin => ({
 
       const logs = await Promise.all(
         environments.map(async ({ name, index, config, distPath }) => {
-          const statsItem = 'stats' in stats ? stats.stats[index] : stats;
-          const { logs: sizeLogs, snapshot } = await printFileSizes(
+          const { logs: sizeLogs, snapshot } = printFileSizes(
             normalizeConfig(config),
-            statsItem,
+            await results[index],
             api.context.rootPath,
             distPath,
             name,

@@ -23,40 +23,64 @@ interface DoesChunkBelongToHtmlOptions {
   chunk: Chunk;
   compilation?: Compilation;
   htmlPluginData: HtmlRspackPlugin.BeforeAssetTagGenerationData;
+  rootNames?: Map<ChunkGroup, string>;
   pluginOptions?: ResourceHintsOptions;
 }
 
-function recursiveChunkGroup(
-  chunkGroup: ChunkGroup,
-  visited = new Set<ChunkGroup>(),
-): (string | undefined)[] {
-  // check if the chunkGroup has been visited to prevent circular reference
-  if (visited.has(chunkGroup)) {
-    return [];
-  }
-  visited.add(chunkGroup);
+function someChunkEntryName(
+  chunk: Chunk,
+  match: (name: string) => boolean,
+  rootNames?: Map<ChunkGroup, string>,
+): boolean {
+  const visited = new Set<ChunkGroup>();
 
-  const parents = chunkGroup.getParents();
-  if (!parents.length) {
-    // EntryPoint
-    return [chunkGroup.name];
+  function visit(group: ChunkGroup): boolean {
+    const cachedName = rootNames?.get(group);
+    if (cachedName !== undefined) {
+      return match(cachedName);
+    }
+
+    // Parent groups may be shared or cyclic.
+    if (visited.has(group)) {
+      return false;
+    }
+    visited.add(group);
+
+    const parents = group.getParents();
+    if (parents.length) {
+      return parents.some(visit);
+    }
+
+    const { name } = group;
+    if (!name) {
+      return false;
+    }
+    rootNames?.set(group, name);
+    return match(name);
   }
 
-  return parents.flatMap((chunkParent) =>
-    recursiveChunkGroup(chunkParent, visited),
-  );
+  for (const group of chunk.groupsIterable) {
+    if (visit(group)) {
+      return true;
+    }
+  }
+  return false;
 }
 
-export function recursiveChunkEntryNames(chunk: Chunk): string[] {
-  const isChunkName = (name: string | undefined): name is string =>
-    Boolean(name);
-
-  const [...chunkGroups] = chunk.groupsIterable;
-  const names = chunkGroups
-    .flatMap((chunkGroup) => recursiveChunkGroup(chunkGroup))
-    .filter(isChunkName);
-
-  return [...new Set(names)];
+export function recursiveChunkEntryNames(
+  chunk: Chunk,
+  rootNames?: Map<ChunkGroup, string>,
+): string[] {
+  const names = new Set<string>();
+  someChunkEntryName(
+    chunk,
+    (name) => {
+      names.add(name);
+      return false;
+    },
+    rootNames,
+  );
+  return [...names];
 }
 
 // modified from html-rspack-plugin/index.js `filterChunks`
@@ -80,13 +104,13 @@ function isChunksFiltered(
 export function doesChunkBelongToHtml({
   chunk,
   htmlPluginData,
+  rootNames,
 }: DoesChunkBelongToHtmlOptions): boolean {
   const { options } = htmlPluginData.plugin;
 
-  // find the chunk belongs
-  const chunkNames = recursiveChunkEntryNames(chunk);
-
-  return chunkNames.some((chunkName) =>
-    isChunksFiltered(chunkName, options?.chunks, options?.excludeChunks),
+  return someChunkEntryName(
+    chunk,
+    (name) => isChunksFiltered(name, options?.chunks, options?.excludeChunks),
+    rootNames,
   );
 }

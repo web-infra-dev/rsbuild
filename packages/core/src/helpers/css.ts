@@ -1,5 +1,76 @@
 import type { LoaderContext, NormalModule } from '@rspack/core';
-import type { CSSLoaderOptions } from '../types';
+import type {
+  CSSLoaderOptions,
+  EnvironmentConfig,
+  InternalContext,
+  NormalizedCSSConfig,
+  RsbuildMode,
+} from '../types';
+import { normalizeRuleConditionPath } from './path';
+
+export const getDefaultLocalIdentName = (isProd: boolean): string =>
+  isProd ? '[local]-[hash:base64:6]' : '[path][name]__[local]-[hash:base64:6]';
+
+export const normalizeCssOptions = (
+  css: EnvironmentConfig['css'],
+  mode: RsbuildMode,
+): false | NormalizedCSSConfig => {
+  if (!css) return false;
+
+  const options = css === true ? undefined : css;
+  const modules = options?.modules;
+  return {
+    exportType: options?.exportType ?? 'link',
+    modules:
+      modules === false
+        ? false
+        : {
+            exclude: modules?.exclude?.map(normalizeRuleConditionPath) ?? [],
+            exportsConvention: modules?.exportsConvention ?? 'camel-case',
+            include: modules?.include?.map(normalizeRuleConditionPath) ?? [],
+            localIdentName:
+              modules?.localIdentName ??
+              getDefaultLocalIdentName(mode === 'production'),
+            mode: modules?.mode ?? 'local',
+            namedExports: modules?.namedExports ?? false,
+          },
+  };
+};
+
+export const warnOnLegacyCssOptions = (
+  { originalConfig, logger }: InternalContext,
+  name: string,
+  warned: Set<string>,
+): void => {
+  const environment = originalConfig.environments?.[name];
+  if (
+    !warned.has('output.cssModules') &&
+    (originalConfig.output?.cssModules || environment?.output?.cssModules)
+  ) {
+    warned.add('output.cssModules');
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `output.cssModules`. Use `css.modules` instead.',
+    );
+  }
+  if (
+    !warned.has('tools.cssLoader') &&
+    (originalConfig.tools?.cssLoader || environment?.tools?.cssLoader)
+  ) {
+    warned.add('tools.cssLoader');
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `tools.cssLoader` because it does not use css-loader.',
+    );
+  }
+  if (
+    !warned.has('tools.styleLoader') &&
+    (originalConfig.tools?.styleLoader || environment?.tools?.styleLoader)
+  ) {
+    warned.add('tools.styleLoader');
+    logger.warn(
+      '[rsbuild:config] Built-in CSS ignores `tools.styleLoader` because it does not use style-loader.',
+    );
+  }
+};
 
 const CSS_MODULE_REGEX = /\.module(s)?\.\w+$/i;
 const CSS_ICSS_REGEX = /\.icss\.\w+$/i;

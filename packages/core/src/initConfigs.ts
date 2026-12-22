@@ -3,8 +3,14 @@ import {
   updateContextByNormalizedConfig,
   updateEnvironmentContext,
 } from './createContext';
-import { getDefaultEntry, normalizeConfig } from './defaultConfig';
+import {
+  type NormalizedBaseConfig,
+  getDefaultEntry,
+  normalizeConfig,
+  normalizePublicDirs,
+} from './defaultConfig';
 import { camelCase, color, pick } from './helpers';
+import { normalizeCssOptions, warnOnLegacyCssOptions } from './helpers/css';
 import { ensureAbsolutePath } from './helpers/path';
 import { inspectConfig } from './inspectConfig';
 import { isDebug } from './logger';
@@ -99,9 +105,7 @@ const createEnvironmentNotFoundError = (environments: string[] = []) => {
 };
 
 const initEnvironmentConfigs = (
-  normalizedConfig: Omit<NormalizedConfig, 'environments'> & {
-    environments: Record<string, EnvironmentConfig>;
-  },
+  normalizedConfig: NormalizedBaseConfig,
   rootPath: string,
   specifiedEnvironments?: string[],
 ): Record<string, MergedEnvironmentConfig> => {
@@ -158,7 +162,7 @@ const initEnvironmentConfigs = (
       Object.entries(environments)
         .filter(([name]) => isEnvironmentEnabled(name))
         .map(([name, config]) => {
-          const environmentConfig = mergeRsbuildConfig(
+          const environmentConfig = mergeRsbuildConfig<EnvironmentConfig>(
             baseEnvironmentConfig,
             config,
           ) as unknown as MergedEnvironmentConfig;
@@ -181,7 +185,7 @@ const initEnvironmentConfigs = (
 
   return {
     [defaultEnvironmentName]: applyEnvironmentDefaultConfig(
-      baseEnvironmentConfig as MergedEnvironmentConfig,
+      baseEnvironmentConfig,
     ),
   };
 };
@@ -205,6 +209,7 @@ const validateRsbuildConfig = (
   const environmentNames = Object.keys(config.environments);
   const environmentNameRegexp = /^[\w$-]+$/;
   const validTargets = ['web', 'node', 'web-worker'];
+  let warnedCssOptions: Set<string> | undefined;
 
   for (const name of environmentNames) {
     // ensure environment names are filesystem and property access safe
@@ -214,7 +219,13 @@ const validateRsbuildConfig = (
       );
     }
 
-    const outputConfig = config.environments[name].output;
+    const environment = config.environments[name];
+    if (environment.css) {
+      warnedCssOptions ??= new Set();
+      warnOnLegacyCssOptions(context, name, warnedCssOptions);
+    }
+
+    const outputConfig = environment.output;
     if (outputConfig.target) {
       if (!validTargets.includes(outputConfig.target)) {
         throw new Error(
@@ -269,6 +280,14 @@ export async function initRsbuildConfig({
     context.specifiedEnvironments,
   );
 
+  const normalizedConfig: NormalizedConfig = {
+    ...normalizedBaseConfig,
+    css: normalizeCssOptions(
+      normalizedBaseConfig.css,
+      normalizedBaseConfig.mode,
+    ),
+    environments,
+  };
   const tsconfigPaths = new Set<string>();
 
   for (const [name, config] of Object.entries(mergedEnvironments)) {
@@ -278,13 +297,22 @@ export async function initRsbuildConfig({
       name,
     );
 
+    const publicDir = environmentConfig.server?.publicDir;
     const normalizedEnvironmentConfig = {
       ...environmentConfig,
+      css: normalizeCssOptions(environmentConfig.css, environmentConfig.mode),
       dev: {
         ...normalizedBaseConfig.dev,
         ...environmentConfig.dev,
       },
-      server: normalizedBaseConfig.server,
+      server: {
+        ...normalizedBaseConfig.server,
+        ...pick(environmentConfig.server ?? {}, ['serveAssets']),
+        publicDir:
+          publicDir === undefined
+            ? normalizedBaseConfig.server.publicDir
+            : normalizePublicDirs(context.rootPath, publicDir),
+      },
     };
 
     const { tsconfigPath } = normalizedEnvironmentConfig.source;
@@ -314,10 +342,7 @@ export async function initRsbuildConfig({
     });
   }
 
-  context.normalizedConfig = {
-    ...normalizedBaseConfig,
-    environments,
-  };
+  context.normalizedConfig = normalizedConfig;
 
   await updateEnvironmentContext(context, environments);
   updateContextByNormalizedConfig(context);

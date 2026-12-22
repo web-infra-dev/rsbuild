@@ -1,5 +1,5 @@
 ---
-description: 'Rsbuild 的 tools.bundler-chain 配置项参考，包含作用、默认值、配置行为和使用示例。'
+description: '通过 tools.bundlerChain 调用 rspack-chain API 修改 Rspack 配置，并使用工具函数和 CHAIN_ID 常量。'
 ---
 
 # tools.bundlerChain
@@ -42,12 +42,12 @@ Rsbuild 内置的 Rspack 配置会随着迭代而发生变化，这些变化不�
 
 `env` 参数是 `process.env.NODE_ENV` 的当前值，未设置时为空字符串，也可能包含 `'staging'` 等自定义值。比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { env }) => {
       if (env === 'development') {
-        chain.devtool('cheap-module-eval-source-map');
+        chain.devtool('eval-cheap-module-source-map');
       }
     },
   },
@@ -60,14 +60,13 @@ export default {
 
 一个布尔值，表示当前是否为开发模式构建，当 [mode](/config/mode) 为 `development` 时，值为 `true`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
-    bundlerChain: (config, { isDev }) => {
+    bundlerChain: (chain, { isDev }) => {
       if (isDev) {
-        config.devtool = 'eval-cheap-source-map';
+        chain.devtool('eval-cheap-source-map');
       }
-      return config;
     },
   },
 };
@@ -79,7 +78,7 @@ export default {
 
 一个布尔值，表示当前是否为生产模式构建，当 [mode](/config/mode) 为 `production` 时，值为 `true`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isProd }) => {
@@ -99,7 +98,7 @@ export default {
 
 你可以为不同的构建目标设置不同的 Rspack 配置，比如：
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { target }) => {
@@ -118,7 +117,7 @@ export default {
 
 一个布尔值，表示当前 [构建目标](/config/output/target) 是否为 `node`，等价于 `target === 'node'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isServer }) => {
@@ -136,7 +135,7 @@ export default {
 
 一个布尔值，表示当前 [构建目标](/config/output/target) 是否为 `web-worker`，等价于 `target === 'web-worker'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { isWebWorker }) => {
@@ -154,7 +153,7 @@ export default {
 
 Rspack 实例，等价于 `import { rspack } from '@rsbuild/core'`。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { rspack }) => {
@@ -176,7 +175,7 @@ export default {
 
 和当前环境有关的上下文信息。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environment }) => {
@@ -192,7 +191,7 @@ export default {
 
 所有环境的上下文信息。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { environments }) => {
@@ -208,7 +207,7 @@ export default {
 
 对应 [html-rspack-plugin](https://github.com/rstackjs/html-rspack-plugin) 插件的默认导出。
 
-```ts title="rsbuild.config.ts"
+```ts filename="rsbuild.config.ts"
 export default {
   tools: {
     bundlerChain: (chain, { HtmlPlugin }) => {
@@ -283,7 +282,7 @@ Rsbuild 中预先定义了一些常用的 Chain ID，你可以通过这些 ID �
 
 通过 `MINIMIZER.[ID]` 可以匹配到对应的压缩工具。
 
-| ID              | 描述                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `MINIMIZER.JS`  | 对应 [SwcJsMinimizerRspackPlugin](https://rspack.rs/zh/plugins/rspack/swc-js-minimizer-rspack-plugin)               |
-| `MINIMIZER.CSS` | 对应 [LightningCssMinimizerRspackPlugin](https://rspack.rs/zh/plugins/rspack/lightning-css-minimizer-rspack-plugin) |
+| ID              | 描述                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `MINIMIZER.JS`  | 对应 [SwcJsMinimizerRspackPlugin](https://rspack.rs/zh/plugins/swc-js-minimizer-rspack-plugin)               |
+| `MINIMIZER.CSS` | 对应 [LightningCssMinimizerRspackPlugin](https://rspack.rs/zh/plugins/lightning-css-minimizer-rspack-plugin) |

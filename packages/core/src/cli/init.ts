@@ -12,7 +12,7 @@ const cliState: {
   options: CommonOptions;
   command?: CommandName;
 } = {
-  options: {} as CommonOptions,
+  options: {},
 };
 
 export const initCliAction = (
@@ -52,6 +52,11 @@ const loadConfig = async (root: string) => {
     command,
   });
   const { content: config } = result;
+
+  if (process.env.RSBUILD_E2E_CACHE === 'on') {
+    config.performance ??= {};
+    config.performance.buildCache ??= true;
+  }
 
   config.dev ||= {};
   config.source ||= {};
