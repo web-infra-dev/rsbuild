@@ -357,8 +357,8 @@ snapshots:
 				},
 				"connect-next": "5.0.0",
 				"core-js": {
-					"specifier": "^3.51.0",
-					"version": "3.51.0",
+					"specifier": "^3.52.0",
+					"version": "3.52.0",
 				},
 				"cors": {
 					"specifier": "^2.8.6",
@@ -2892,7 +2892,7 @@ snapshots:
 				},
 				"core-js": {
 					"specifier": ">= 3.0.0",
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"optional": true,
 				},
 			},
@@ -3024,7 +3024,7 @@ snapshots:
 					"below": true,
 				},
 				"core-js": {
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"below": true,
 				},
 				"typescript": {
@@ -3488,7 +3488,7 @@ snapshots:
 					"below": true,
 				},
 				"core-js": {
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"below": true,
 				},
 				"micromark": {
@@ -3599,7 +3599,7 @@ snapshots:
 					"below": true,
 				},
 				"core-js": {
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"below": true,
 				},
 				"supports-color": {
@@ -3777,7 +3777,7 @@ snapshots:
 					"below": true,
 				},
 				"core-js": {
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"below": true,
 				},
 				"happy-dom": {
@@ -5394,8 +5394,8 @@ snapshots:
 			},
 		},
 
-		"core-js@3.51.0": {
-			"integrity": "sha512-7bDKx/5jm5MxzsXxc93g6Z2+4ZsuT/MddrfRmTDJNAkWsYWHU8EVNEsBiIEWnMAMCHMmRfUEjkuo3jeNBOIHRw==",
+		"core-js@3.52.0": {
+			"integrity": "sha512-mlIMGqd1XxzbdIJzEYnhj5V/z4ciyZ4V4xsw13z2ZINqviuET66XPGcqsUIWd4pcu7DIc9Ar/p9iwZV6PNDviA==",
 		},
 
 		"cors@2.8.6": {
@@ -8624,7 +8624,7 @@ snapshots:
 					"optional": true,
 				},
 				"core-js": {
-					"version": "3.51.0",
+					"version": "3.52.0",
 					"below": true,
 				},
 				"jiti": {
