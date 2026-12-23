@@ -492,8 +492,8 @@ snapshots:
 				"rspack-manifest-plugin": "5.3.0",
 				"rspack-merge": "1.0.1",
 				"rspack-vue-loader": {
-					"specifier": "^17.7.2",
-					"version": "17.7.2",
+					"specifier": "^17.7.3",
+					"version": "17.7.3",
 				},
 				"rspress-plugin-font-open-sans": {
 					"specifier": "^1.0.4",
@@ -8574,8 +8574,8 @@ snapshots:
 			"integrity": "sha512-W/mzCdxfV+EXOdpfwcLWc2TZ9EYa2LYumAMgpTn27bSEOO0BQz/SA8qfnJRCMkJyNST2URxmwqBmQbh5tLFwsg==",
 		},
 
-		"rspack-vue-loader@17.7.2": {
-			"integrity": "sha512-i6W3epmp98tibZ2rycV6YP4FhSJvvui9JnJm7SicSC1fXzkPBGSS1g9BNZLGUqVGM6opWEq/Aw2uzD3Q0pnQOg==",
+		"rspack-vue-loader@17.7.3": {
+			"integrity": "sha512-7hN0aj0p45FTJG2r0zaOurWLtpxhkG299MmtQ3xxpW4Lw9TGnM89PJU2aADQPB/lNUfgF2Qatoon2+acSedQnA==",
 			"peerDependencies": {
 				"@rspack/core": {
 					"specifier": "^1.0.0 || ^2.0.0",
