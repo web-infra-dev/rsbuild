@@ -280,6 +280,14 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
           ],
+          "with": {
+            "type": {
+              "not": [
+                "text",
+                "bytes",
+              ],
+            },
+          },
         },
         {
           "oneOf": [
@@ -836,6 +844,14 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               },
             },
           ],
+          "with": {
+            "type": {
+              "not": [
+                "text",
+                "bytes",
+              ],
+            },
+          },
         },
         {
           "oneOf": [
