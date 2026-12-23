@@ -30,6 +30,31 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
           "test": /\\\\\\.m\\?js/,
         },
         {
+          "as": "[resource-path].text",
+          "dependency": [
+            "esm",
+            "commonjs",
+          ],
+          "resourceQuery": {
+            "and": [
+              /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+              {
+                "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+              },
+            ],
+          },
+          "type": "asset/source",
+          "with": {
+            "type": {
+              "not": [
+                "text",
+                "bytes",
+                "json",
+              ],
+            },
+          },
+        },
+        {
           "dependency": {
             "not": "url",
           },
@@ -551,6 +576,31 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
             "fullySpecified": false,
           },
           "test": /\\\\\\.m\\?js/,
+        },
+        {
+          "as": "[resource-path].text",
+          "dependency": [
+            "esm",
+            "commonjs",
+          ],
+          "resourceQuery": {
+            "and": [
+              /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+              {
+                "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+              },
+            ],
+          },
+          "type": "asset/source",
+          "with": {
+            "type": {
+              "not": [
+                "text",
+                "bytes",
+                "json",
+              ],
+            },
+          },
         },
         {
           "dependency": {

@@ -14,6 +14,7 @@ import {
   TRACK_EXTENSIONS,
   URL_QUERY_REGEX,
   VIDEO_EXTENSIONS,
+  WORKER_QUERY_REGEX,
 } from '../constants';
 import { getFilename } from '../helpers';
 import type { RsbuildPlugin, RspackChain } from '../types';
@@ -54,8 +55,17 @@ const chainStaticAssetRule = ({
     .type('asset/inline')
     .resourceQuery(INLINE_QUERY_REGEX);
 
+  // get raw content: "foo.png?raw"
+  const rawRule = rule
+    .oneOf(`${assetType}-asset-raw`)
+    .type('asset/source')
+    .resourceQuery(RAW_QUERY_REGEX);
+
   // Custom assetsInclude conditions can still match after Rspack appends .text or .bytes.
   if (assetType === CHAIN_ID.RULE.ADDITIONAL_ASSETS) {
+    // Keep raw ahead of url and inline without overriding explicit bytes imports.
+    rawRule.before(`${assetType}-asset-url`).with({ type: { not: 'bytes' } });
+
     rule
       .oneOf(`${assetType}-asset-text`)
       .type('asset/source')
@@ -66,12 +76,6 @@ const chainStaticAssetRule = ({
       .type('asset/bytes')
       .with({ type: 'bytes' });
   }
-
-  // get raw content: "foo.png?raw"
-  rule
-    .oneOf(`${assetType}-asset-raw`)
-    .type('asset/source')
-    .resourceQuery(RAW_QUERY_REGEX);
 
   rule
     .oneOf(`${assetType}-asset`)
@@ -105,6 +109,22 @@ export const pluginAsset = (): RsbuildPlugin => ({
   name: 'rsbuild:asset',
 
   setup(api) {
+    api.modifyBundlerChain({
+      order: 'pre',
+      handler(chain) {
+        // Match raw imports before extension-based rules, like Rspack's text imports.
+        chain.module
+          .rule(CHAIN_ID.RULE.RAW)
+          .dependency(['esm', 'commonjs'])
+          .resourceQuery({
+            and: [RAW_QUERY_REGEX, { not: WORKER_QUERY_REGEX }],
+          })
+          .with({ type: { not: ['text', 'bytes', 'json'] } })
+          .type('asset/source')
+          .set('as', '[resource-path].text');
+      },
+    });
+
     api.modifyBundlerChain((chain, { isProd, environment }) => {
       const { config } = environment;
 

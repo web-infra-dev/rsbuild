@@ -57,6 +57,31 @@ exports[`should apply default plugins correctly 1`] = `
         "test": /\\\\\\.m\\?js/,
       },
       {
+        "as": "[resource-path].text",
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "resourceQuery": {
+          "and": [
+            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+            {
+              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+            },
+          ],
+        },
+        "type": "asset/source",
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+              "json",
+            ],
+          },
+        },
+      },
+      {
         "dependency": {
           "not": "url",
         },
@@ -585,6 +610,31 @@ exports[`should apply default plugins correctly in production 1`] = `
           "fullySpecified": false,
         },
         "test": /\\\\\\.m\\?js/,
+      },
+      {
+        "as": "[resource-path].text",
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "resourceQuery": {
+          "and": [
+            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+            {
+              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+            },
+          ],
+        },
+        "type": "asset/source",
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+              "json",
+            ],
+          },
+        },
       },
       {
         "dependency": {
@@ -1143,6 +1193,31 @@ exports[`should apply default plugins correctly when target is node 1`] = `
         "test": /\\\\\\.m\\?js/,
       },
       {
+        "as": "[resource-path].text",
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "resourceQuery": {
+          "and": [
+            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+            {
+              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+            },
+          ],
+        },
+        "type": "asset/source",
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+              "json",
+            ],
+          },
+        },
+      },
+      {
         "dependency": {
           "not": "url",
         },
@@ -1673,6 +1748,31 @@ exports[`tools.rspack > should match snapshot 1`] = `
           "fullySpecified": false,
         },
         "test": /\\\\\\.m\\?js/,
+      },
+      {
+        "as": "[resource-path].text",
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "resourceQuery": {
+          "and": [
+            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+            {
+              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
+            },
+          ],
+        },
+        "type": "asset/source",
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+              "json",
+            ],
+          },
+        },
       },
       {
         "dependency": {
