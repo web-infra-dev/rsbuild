@@ -116,6 +116,7 @@ outro
 pageerror
 paraglide
 pathinfo
+paymos
 pcss
 perfetto
 pftrace
