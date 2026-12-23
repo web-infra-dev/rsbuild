@@ -307,6 +307,14 @@ exports[`should apply default plugins correctly 1`] = `
             },
           },
         ],
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+            ],
+          },
+        },
       },
       {
         "oneOf": [
@@ -878,6 +886,14 @@ exports[`should apply default plugins correctly in production 1`] = `
             },
           },
         ],
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+            ],
+          },
+        },
       },
       {
         "oneOf": [
@@ -1460,6 +1476,14 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             },
           },
         ],
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+            ],
+          },
+        },
       },
       {
         "oneOf": [
@@ -2045,6 +2069,14 @@ exports[`tools.rspack > should match snapshot 1`] = `
             },
           },
         ],
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+            ],
+          },
+        },
       },
       {
         "oneOf": [

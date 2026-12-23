@@ -284,6 +284,14 @@ exports[`default bundler > should use Rspack by default 1`] = `
             },
           },
         ],
+        "with": {
+          "type": {
+            "not": [
+              "text",
+              "bytes",
+            ],
+          },
+        },
       },
       {
         "oneOf": [

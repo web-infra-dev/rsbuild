@@ -137,6 +137,7 @@ export const pluginSwc = (): RsbuildPlugin => ({
 
         const dataUriRule = chain.module
           .rule(CHAIN_ID.RULE.JS_DATA_URI)
+          .with({ type: { not: ['text', 'bytes'] } })
           .mimetype({
             or: ['text/javascript', 'application/javascript'],
           });
