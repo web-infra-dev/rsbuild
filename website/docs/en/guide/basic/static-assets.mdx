@@ -231,7 +231,7 @@ console.log(rawSvg); // The original content of the SVG file
 
 ## Importing as bytes
 
-Starting with Rsbuild 2.4, use the `type: 'bytes'` import attribute to read a file's original bytes as a `Uint8Array`. Rsbuild embeds the bytes in the JavaScript bundle regardless of the file size.
+Starting with Rsbuild 2.4, use the `type: 'bytes'` import attribute to read a file's original bytes as a `Uint8Array`. Rsbuild embeds the bytes in the JavaScript bundle.
 
 ```js
 import bytes from './static/image.png' with { type: 'bytes' };
@@ -260,7 +260,7 @@ declare module '*' with { type: 'bytes' } {
 
 ## Output files
 
-Rsbuild emits assets to the dist directory unless they are inlined or imported as strings or bytes. To customize the output, you can:
+Use these options to customize assets emitted as separate files.
 
 - Use [output.filename](/config/output/filename) to modify the output filename.
 - Use [output.distPath](/config/output/dist-path) to modify the output path.
