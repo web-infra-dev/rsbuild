@@ -34,6 +34,15 @@ exports[`default bundler > should use Rspack by default 1`] = `
         "test": /\\\\\\.m\\?js/,
       },
       {
+        "as": "[resource-path].text",
+        "dependency": [
+          "esm",
+          "commonjs",
+        ],
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
+        "type": "asset/source",
+      },
+      {
         "dependency": {
           "not": "url",
         },

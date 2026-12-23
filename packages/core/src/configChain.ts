@@ -29,6 +29,8 @@ export async function modifyBundlerChain(
 export const CHAIN_ID = {
   /** Predefined rules */
   RULE: {
+    /** Rule for `?raw` imports */
+    RAW: 'raw',
     /** Rule for .mjs */
     MJS: 'mjs',
     /** Rule for fonts */
