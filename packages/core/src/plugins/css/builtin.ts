@@ -111,6 +111,8 @@ export const pluginBuiltinCss = (
 
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
+
+        // Keep this query for older preprocessor plugins until the next major release.
         cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .resourceQuery(RAW_QUERY_REGEX)

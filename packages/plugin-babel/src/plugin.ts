@@ -158,6 +158,8 @@ export const pluginBabel = (
           const loader = rule
             .test(SCRIPT_REGEX)
             .dependency({ not: 'url' })
+            // TODO: Remove the `?raw` and text exclusions in the next major release
+            // once all supported versions of Rsbuild handle these imports globally.
             .resourceQuery({ not: /[?&]raw(?:&|=|$)/ })
             .with({ type: { not: 'text' } })
             .use(CHAIN_ID.USE.BABEL)
