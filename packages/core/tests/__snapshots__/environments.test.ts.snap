@@ -182,10 +182,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
             {
-              "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-              "type": "asset/source",
-            },
-            {
               "type": "javascript/auto",
               "use": [
                 {
@@ -420,15 +416,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
             },
           ],
           "test": /\\\\\\.\\(\\?:webmanifest\\|pdf\\|txt\\)\\$/i,
-        },
-        {
-          "oneOf": [
-            {
-              "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-              "type": "asset/source",
-            },
-          ],
-          "test": /\\\\\\.json\\$/i,
         },
         {
           "dependency": "url",
@@ -693,10 +680,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
             {
-              "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-              "type": "asset/source",
-            },
-            {
               "type": "javascript/auto",
               "use": [
                 {
@@ -925,15 +908,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
             },
           ],
           "test": /\\\\\\.\\(\\?:webmanifest\\|pdf\\|txt\\)\\$/i,
-        },
-        {
-          "oneOf": [
-            {
-              "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-              "type": "asset/source",
-            },
-          ],
-          "test": /\\\\\\.json\\$/i,
         },
         {
           "dependency": "url",

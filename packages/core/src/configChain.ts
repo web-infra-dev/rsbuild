@@ -35,8 +35,6 @@ export const CHAIN_ID = {
     MJS: 'mjs',
     /** Rule for fonts */
     FONT: 'font',
-    /** Rule for JSON */
-    JSON: 'json',
     /** Rule for images */
     IMAGE: 'image',
     /** Rule for media */
@@ -71,7 +69,6 @@ export const CHAIN_ID = {
     /** JS oneOf rules */
     JS_MAIN: 'js',
     JS_WORKER: 'js-worker',
-    JS_RAW: 'js-raw',
     /** CSS oneOf rules */
     CSS_MAIN: 'css',
     CSS_RAW: 'css-raw',

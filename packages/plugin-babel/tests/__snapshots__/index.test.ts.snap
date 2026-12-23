@@ -26,10 +26,6 @@ exports[`plugins/babel > babel-loader should works with builtin:swc-loader 1`] =
       ],
     },
     {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
-    },
-    {
       "type": "javascript/auto",
       "use": [
         {
@@ -130,10 +126,6 @@ exports[`plugins/babel > should allow to add multiple babel rules 1`] = `
             "loader": "<ROOT>/packages/core/dist/workerLoader.mjs",
           },
         ],
-      },
-      {
-        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "asset/source",
       },
       {
         "type": "javascript/auto",
@@ -288,10 +280,6 @@ exports[`plugins/babel > should apply decorators version 2023-11 correctly 1`] =
       ],
     },
     {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
-    },
-    {
       "type": "javascript/auto",
       "use": [
         {
@@ -388,10 +376,6 @@ exports[`plugins/babel > should apply environment config correctly 1`] = `
           "loader": "<ROOT>/packages/core/dist/workerLoader.mjs",
         },
       ],
-    },
-    {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
     },
     {
       "type": "javascript/auto",
@@ -492,10 +476,6 @@ exports[`plugins/babel > should apply environment config correctly 2`] = `
       ],
     },
     {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
-    },
-    {
       "type": "javascript/auto",
       "use": [
         {
@@ -588,10 +568,6 @@ exports[`plugins/babel > should set babel-loader 1`] = `
           "loader": "<ROOT>/packages/core/dist/workerLoader.mjs",
         },
       ],
-    },
-    {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
     },
     {
       "type": "javascript/auto",
@@ -687,10 +663,6 @@ exports[`plugins/babel > should set babel-loader when config is add 1`] = `
           "loader": "<ROOT>/packages/core/dist/workerLoader.mjs",
         },
       ],
-    },
-    {
-      "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-      "type": "asset/source",
     },
     {
       "type": "javascript/auto",

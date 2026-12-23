@@ -29,10 +29,6 @@ exports[`plugin-swc > should allow \`tools.swc\` to be a function 1`] = `
         ],
       },
       {
-        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "asset/source",
-      },
-      {
         "type": "javascript/auto",
         "use": [
           {
@@ -78,10 +74,6 @@ exports[`plugin-swc > should allow using \`tools.swc\` to configure swc-loader o
             "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
           },
         ],
-      },
-      {
-        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "asset/source",
       },
       {
         "type": "javascript/auto",
@@ -158,10 +150,6 @@ exports[`plugin-swc > should apply decorators version 2023-11 1`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "type": "javascript/auto",
@@ -241,10 +229,6 @@ exports[`plugin-swc > should apply environment config correctly 1`] = `
             "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
           },
         ],
-      },
-      {
-        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "asset/source",
       },
       {
         "resolve": {
@@ -338,10 +322,6 @@ exports[`plugin-swc > should apply environment config correctly 2`] = `
         ],
       },
       {
-        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-        "type": "asset/source",
-      },
-      {
         "type": "javascript/auto",
         "use": [
           {
@@ -420,10 +400,6 @@ exports[`plugin-swc > should apply overrideBrowserslist 1`] = `
           ],
         },
         {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
-        },
-        {
           "type": "javascript/auto",
           "use": [
             {
@@ -496,10 +472,6 @@ exports[`plugin-swc > should apply pluginImport 1`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "type": "javascript/auto",
@@ -582,10 +554,6 @@ exports[`plugin-swc > should apply pluginImport correctly with ConfigChain 1`] =
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "type": "javascript/auto",
@@ -673,10 +641,6 @@ exports[`plugin-swc > should disable pluginImport when it returns undefined 1`] 
           ],
         },
         {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
-        },
-        {
           "type": "javascript/auto",
           "use": [
             {
@@ -754,10 +718,6 @@ exports[`plugin-swc > should disable preset-env for non-web targets 1`] = `
           ],
         },
         {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
-        },
-        {
           "type": "javascript/auto",
           "use": [
             {
@@ -830,10 +790,6 @@ exports[`plugin-swc > should disable preset-env mode 1`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "type": "javascript/auto",
@@ -911,10 +867,6 @@ exports[`plugin-swc > should enable preset-env in entry mode 1`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "resolve": {
@@ -999,10 +951,6 @@ exports[`plugin-swc > should enable preset-env in usage mode 1`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "resolve": {
@@ -1090,10 +1038,6 @@ exports[`plugin-swc > should use the correct core-js version 1`] = `
           ],
         },
         {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
-        },
-        {
           "resolve": {
             "alias": {
               "core-js": "<PNPM_INNER>/core-js",
@@ -1176,10 +1120,6 @@ exports[`plugin-swc > should use the correct core-js version 2`] = `
               "loader": "<ROOT>/packages/core/src/workerLoader.mjs",
             },
           ],
-        },
-        {
-          "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-          "type": "asset/source",
         },
         {
           "type": "javascript/auto",

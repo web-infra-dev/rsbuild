@@ -181,14 +181,6 @@ export const pluginAsset = (): RsbuildPlugin => ({
       // other built-in assets
       createAssetRule(CHAIN_ID.RULE.ASSETS, ASSET_EXTENSIONS, emitAssets);
 
-      // Rspack handles JSON imports by default. Only handle "foo.json?raw" here.
-      chain.module
-        .rule(CHAIN_ID.RULE.JSON)
-        .test(/\.json$/i)
-        .oneOf('json-asset-raw')
-        .type('asset/source')
-        .resourceQuery(RAW_QUERY_REGEX);
-
       // assets
       const assetsFilename = getMergedFilename('assets');
       chain.output.assetModuleFilename(assetsFilename);

@@ -186,10 +186,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
             ],
           },
           {
-            "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            "type": "asset/source",
-          },
-          {
             "type": "javascript/auto",
             "use": [
               {
@@ -424,15 +420,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
           },
         ],
         "test": /\\\\\\.\\(\\?:webmanifest\\|pdf\\|txt\\)\\$/i,
-      },
-      {
-        "oneOf": [
-          {
-            "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            "type": "asset/source",
-          },
-        ],
-        "test": /\\\\\\.json\\$/i,
       },
       {
         "dependency": "url",
