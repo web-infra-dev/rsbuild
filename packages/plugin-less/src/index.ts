@@ -210,6 +210,7 @@ export const pluginLess = (
     const { include = /\.less$/ } = pluginOptions;
 
     const CSS_MAIN = 'css';
+    const CSS_TEXT = 'css-text';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
     const CSS_NON_EMITTED = 'css-non-emitted';
@@ -249,7 +250,7 @@ export const pluginLess = (
       const lessInlineRule = getRule(LESS_INLINE);
 
       // Older versions of Rsbuild need an explicit rule for text imports.
-      const cssTextCondition = cssRule.oneOfs.get('css-text')?.get('with');
+      const cssTextCondition = cssRule.oneOfs.get(CSS_TEXT)?.get('with');
       if (cssTextCondition) {
         getRule(LESS_TEXT).type('asset/source').with(cssTextCondition);
       }
