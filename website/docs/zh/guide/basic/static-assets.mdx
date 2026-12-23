@@ -229,9 +229,38 @@ import rawStyle from './style.css?raw';
 console.log(rawSvg); // 输出 SVG 文件的原始内容
 ```
 
+## 导入为字节数组 \{#importing-as-bytes}
+
+从 Rsbuild 2.4 开始，你可以通过 `type: 'bytes'` 导入属性将文件的原始字节读取为 `Uint8Array`。Rsbuild 会将这些字节嵌入 JavaScript 产物中。
+
+```js
+import bytes from './static/image.png' with { type: 'bytes' };
+
+console.log(bytes.byteLength);
+```
+
+你也可以通过动态导入按需加载文件的字节。
+
+```js
+const { default: bytes } = await import('./static/image.png', {
+  with: { type: 'bytes' },
+});
+```
+
+使用 TypeScript 7.1 及以上版本时，在 `src/env.d.ts` 中添加以下声明，即可为这类导入提供类型提示。
+
+```ts
+/// <reference types="@rsbuild/core/types" />
+
+declare module '*' with { type: 'bytes' } {
+  const bytes: Uint8Array;
+  export default bytes;
+}
+```
+
 ## 构建产物
 
-Rsbuild 会将资源输出到构建产物目录，但内联资源和作为字符串导入的资源除外。你可以通过以下配置自定义输出：
+对于单独输出的资源文件，你可以使用以下配置。
 
 - 通过 [output.filename](/config/output/filename) 来修改产物的文件名。
 - 通过 [output.distPath](/config/output/dist-path) 来修改产物的输出路径。
