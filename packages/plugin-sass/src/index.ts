@@ -180,10 +180,11 @@ export const pluginSass = (
         getRule(SASS_TEXT).type('asset/source').with(cssTextCondition);
       }
 
-      // Raw Sass for `?raw` imports
-      getRule(SASS_RAW)
-        .type('asset/source')
-        .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+      // Older versions of Rsbuild need an explicit rule for `?raw` imports.
+      const cssRawQuery = cssRule.oneOfs.get(CSS_RAW)?.get('resourceQuery');
+      if (cssRawQuery) {
+        getRule(SASS_RAW).type('asset/source').resourceQuery(cssRawQuery);
+      }
 
       if (config.css && cssNonEmittedRule?.uses.has(CHAIN_ID.USE.IGNORE_CSS)) {
         const sassNonEmittedRule = getRule(SASS_NON_EMITTED);
