@@ -11,6 +11,9 @@ export default defineConfig({
           { test: /value\.js$/ },
           () => "export default 'changed';",
         );
+        api.transform({ resourceQuery: /^\?raw=1$/ }, ({ code }) => {
+          return `${code}// by query`;
+        });
       },
     } satisfies RsbuildPlugin,
   ],

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@e2e/helper';
 
-test('should import arbitrary files as raw text and skip extension-based transforms', async ({
+test('should apply query transforms and skip extension-based transforms for raw imports', async ({
   page,
   runBothServe,
 }) => {
@@ -16,6 +16,7 @@ test('should import arbitrary files as raw text and skip extension-based transfo
       markdown: read('src/example.md'),
       value: 'changed',
       raw: source,
+      rawByQuery: `${source}// by query`,
       inline: svg,
       url: svg,
       worker: source,
