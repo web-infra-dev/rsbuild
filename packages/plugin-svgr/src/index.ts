@@ -199,8 +199,11 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
         .type('asset/inline')
         .resourceQuery(/^\?inline$/);
 
-      // get SVG source: `import source from "foo.svg" with { type: "text" }`
-      if (CHAIN_ID.ONE_OF.SVG_TEXT) {
+      // Older versions of Rsbuild need an explicit rule for SVG text imports.
+      if (
+        'SVG_TEXT' in CHAIN_ID.ONE_OF &&
+        typeof CHAIN_ID.ONE_OF.SVG_TEXT === 'string'
+      ) {
         rule
           .oneOf(CHAIN_ID.ONE_OF.SVG_TEXT)
           .type('asset/source')

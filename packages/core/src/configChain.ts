@@ -70,8 +70,6 @@ export const CHAIN_ID = {
     JS_MAIN: 'js',
     JS_WORKER: 'js-worker',
     JS_RAW: 'js-raw',
-    /** @deprecated Kept for plugin compatibility. Core no longer creates the JS text branch. */
-    JS_TEXT: 'js-text',
     /** CSS oneOf rules */
     CSS_MAIN: 'css',
     CSS_RAW: 'css-raw',
@@ -81,8 +79,6 @@ export const CHAIN_ID = {
     /** SVG oneOf rules */
     SVG: 'svg',
     SVG_RAW: 'svg-asset-raw',
-    /** @deprecated Kept for plugin compatibility. Core no longer creates the SVG text branch. */
-    SVG_TEXT: 'svg-asset-text',
     SVG_URL: 'svg-asset-url',
     SVG_ASSET: 'svg-asset',
     SVG_REACT: 'svg-react',
