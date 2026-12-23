@@ -19,6 +19,8 @@ test('should import arbitrary files as raw text and skip extension-based transfo
       inline: svg,
       url: svg,
       worker: source,
+      pngUrl: expect.stringMatching(/^data:image\/png/),
+      svgUrl: expect.stringMatching(/^data:image\/svg\+xml/),
     });
   });
 });

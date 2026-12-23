@@ -12,4 +12,6 @@ window.result = {
   inline,
   url,
   worker,
+  pngUrl: new URL('@e2e/assets/icon.png?raw', import.meta.url).href,
+  svgUrl: new URL('@e2e/assets/circle.svg?raw', import.meta.url).href,
 };
