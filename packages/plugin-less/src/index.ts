@@ -255,10 +255,11 @@ export const pluginLess = (
         getRule(LESS_TEXT).type('asset/source').with(cssTextCondition);
       }
 
-      // Raw Less for `?raw` imports
-      getRule(LESS_RAW)
-        .type('asset/source')
-        .resourceQuery(getRule(CSS_RAW).get('resourceQuery'));
+      // Older versions of Rsbuild need an explicit rule for `?raw` imports.
+      const cssRawQuery = cssRule.oneOfs.get(CSS_RAW)?.get('resourceQuery');
+      if (cssRawQuery) {
+        getRule(LESS_RAW).type('asset/source').resourceQuery(cssRawQuery);
+      }
 
       const { sourceMap } = config.output;
       const { excludes, options } = await getLessLoaderOptions(
