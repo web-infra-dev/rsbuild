@@ -112,10 +112,6 @@ export const pluginBuiltinCss = (
         const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
         cssRule.test(CSS_REGEX).dependency({ not: 'url' });
         cssRule
-          .oneOf(CHAIN_ID.ONE_OF.CSS_TEXT)
-          .with({ type: 'text' })
-          .type('asset/source');
-        cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .resourceQuery(RAW_QUERY_REGEX)
           .type('asset/source');
