@@ -16,6 +16,7 @@
   "mode",
   "plugins",
   "log-level",
+  "css",
   "split-chunks",
   "environments",
   "custom-logger",

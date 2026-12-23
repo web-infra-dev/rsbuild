@@ -1,0 +1,23 @@
+---
+description: '通过 Rsbuild 的 css 选项，为所有构建环境或指定环境启用 Rspack 内置的实验性 CSS 处理功能。'
+---
+
+# css
+
+- **类型：** `boolean | CSSConfig`
+- **默认值：** `false`
+- **版本：** `>= 2.4.0`
+
+省略 `css` 或将其设为 `false` 时，Rsbuild 使用 `css-loader` 处理样式。
+
+将 `css` 设为 `true` 可启用 Rspack 内置的 CSS 处理功能。该功能目前处于实验阶段。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: true,
+};
+```
+
+你也可以传入对象来配置内置 CSS。传入空对象 `css: {}` 与设置 `css: true` 的效果相同。
+
+如果只想在某个[构建环境](/config/environments)中启用内置 CSS，可以将 `environments.<name>.css` 设为 `true`，并省略顶层的 `css` 选项。

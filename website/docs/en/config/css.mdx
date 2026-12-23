@@ -1,0 +1,23 @@
+---
+description: "Enable Rspack's experimental built-in CSS support in Rsbuild for all environments or for a specific environment."
+---
+
+# css
+
+- **Type:** `boolean | CSSConfig`
+- **Default:** `false`
+- **Version:** `>= 2.4.0`
+
+When you omit `css` or set it to `false`, Rsbuild uses `css-loader` to process stylesheets.
+
+Set `css` to `true` to enable Rspack's experimental built-in CSS support.
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: true,
+};
+```
+
+You can also pass an object to configure built-in CSS. An empty object (`css: {}`) has the same effect as `css: true`.
+
+To enable built-in CSS for a single [environment](/config/environments), set `environments.<name>.css` to `true` and omit the top-level `css` option.
