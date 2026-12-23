@@ -79,7 +79,6 @@ export const CHAIN_ID = {
     CSS_INLINE: 'css-inline',
     /** SVG oneOf rules */
     SVG: 'svg',
-    SVG_RAW: 'svg-asset-raw',
     SVG_URL: 'svg-asset-url',
     SVG_ASSET: 'svg-asset',
     SVG_REACT: 'svg-react',

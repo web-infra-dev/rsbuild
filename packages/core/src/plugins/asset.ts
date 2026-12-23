@@ -54,16 +54,14 @@ const chainStaticAssetRule = ({
     .type('asset/inline')
     .resourceQuery(INLINE_QUERY_REGEX);
 
-  // get raw content: "foo.png?raw"
-  const rawRule = rule
-    .oneOf(`${assetType}-asset-raw`)
-    .type('asset/source')
-    .resourceQuery(RAW_QUERY_REGEX);
-
   // Custom assetsInclude conditions can still match after Rspack appends .text or .bytes.
   if (assetType === CHAIN_ID.RULE.ADDITIONAL_ASSETS) {
-    // Keep raw ahead of url and inline.
-    rawRule.before(`${assetType}-asset-url`);
+    rule
+      .oneOf(`${assetType}-asset-raw`)
+      .before(`${assetType}-asset-url`)
+      .dependency(['esm', 'commonjs'])
+      .type('asset/source')
+      .resourceQuery(RAW_QUERY_REGEX);
 
     rule
       .oneOf(`${assetType}-asset-text`)
