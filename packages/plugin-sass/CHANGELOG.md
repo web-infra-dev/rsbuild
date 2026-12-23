@@ -1,5 +1,28 @@
 # @rsbuild/plugin-sass
 
+## 2.1.1 (2026-12-23)
+
+### Bug fixes
+
+- fix(plugin-sass): skip dependencies of non-emitted Sass stylesheets by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9076
+- fix(plugin-sass): pass a boolean sourceMap option to sass-loader by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9196
+
+### Refactor
+
+- refactor: share the prebundle file replacement helper by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9123
+- refactor(plugin-sass): avoid relying on the CSS_TEXT chain ID by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9217
+- refactor(plugin-sass): support Rsbuild without the `css-raw` rule by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9229
+
+### Document
+
+- docs: upgrade Rspress to v2.2.0 and use code block filename meta by @SoonIter in https://github.com/web-infra-dev/rsbuild/pull/9119
+
+### Other changes
+
+- chore(deps): update all patch dependencies by @renovate in https://github.com/web-infra-dev/rsbuild/pull/9153
+- chore(deps): update prebundle to v1.7.0 by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9207
+- chore: document when to remove raw import compatibility rules by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9230
+
 ## 2.1.0 (2026-12-01)
 
 ### New features
