@@ -6,7 +6,7 @@ import type {
   BasicRunnerFile,
   ModuleObject,
   Runner,
-  RunnerFactoryOptions,
+  RunnerOptions,
   RunnerRequirer,
 } from './type';
 
@@ -32,7 +32,7 @@ const getSubPath = (p: string) => {
   return '';
 };
 
-export interface BasicRunnerOptions extends RunnerFactoryOptions {
+export interface BasicRunnerOptions extends RunnerOptions {
   name: string;
 }
 

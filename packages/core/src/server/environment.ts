@@ -2,6 +2,8 @@ import { join } from 'node:path';
 import { color } from '../helpers';
 import type { EnvironmentContext, Rspack } from '../types';
 import { run } from './runner';
+import { createBundleSnapshot } from './runner/bundleSnapshot';
+import type { BundleReader } from './runner/type';
 
 export type ServerUtils = {
   readFileSync: (fileName: string) => string;
@@ -13,6 +15,7 @@ type LoadBundleStats = Pick<
   'chunks' | 'entrypoints' | 'outputPath'
 > & {
   outputFilePaths?: Set<string>;
+  snapshot?: BundleReader;
 };
 
 // Reuse stats data across entries without retaining old compilations.
@@ -79,22 +82,31 @@ export const loadBundle = async <T>(
   if (!outputFilePaths) {
     outputFilePaths = new Set<string>();
     for (const chunk of chunks || []) {
-      for (const file of chunk.files!) {
+      for (const file of chunk.files ?? []) {
         outputFilePaths.add(join(outputPath!, file));
       }
     }
     loadBundleStats.outputFilePaths = outputFilePaths;
   }
 
-  const res = await run<T>({
+  const compilerOptions = stats.compilation.options;
+  // Keep lazy ESM imports tied to the compilation that loaded the entry.
+  const reader: BundleReader = compilerOptions.output.module
+    ? (loadBundleStats.snapshot ??= createBundleSnapshot(
+        outputFilePaths,
+        utils.readFileSync,
+      ))
+    : {
+        readFileSync: utils.readFileSync,
+        isOutputFile: (file) => outputFilePaths.has(file),
+      };
+
+  return run<T>({
     bundlePath: files[0],
     dist: outputPath!,
-    compilerOptions: stats.compilation.options,
-    readFileSync: utils.readFileSync,
-    isOutputFile: (modulePath: string) => outputFilePaths.has(modulePath),
+    compilerOptions,
+    ...reader,
   });
-
-  return res;
 };
 
 export const getTransformedHtml = (

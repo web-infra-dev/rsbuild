@@ -55,6 +55,7 @@ catalog:
   '@svgr/core': '8.1.0'
   '@svgr/plugin-jsx': '8.1.0'
   '@svgr/plugin-svgo': '8.1.0'
+  '@swc-next/core': '0.12.0'
   '@swc/helpers': '^0.5.24'
   '@swc/plugin-prefresh': '^18.0.4'
   '@swc/plugin-remove-console': '^18.0.4'

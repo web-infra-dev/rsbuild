@@ -42,14 +42,13 @@ export interface Runner {
   getRequire(): RunnerRequirer;
 }
 
-export type RunnerFactoryOptions = {
-  dist: string;
-  compilerOptions: CompilerOptions;
+export type BundleReader = {
   readFileSync: (path: string) => string;
   /** Whether the module path is an output file of the current compilation. */
   isOutputFile: (modulePath: string) => boolean;
 };
 
-export interface RunnerFactory {
-  create(options: RunnerFactoryOptions): Runner;
-}
+export type RunnerOptions = BundleReader & {
+  dist: string;
+  compilerOptions: CompilerOptions;
+};

@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@rspack/core": "catalog:",
+    "@swc-next/core": "catalog:",
     "@swc/helpers": "catalog:"
   },
   "devDependencies": {
