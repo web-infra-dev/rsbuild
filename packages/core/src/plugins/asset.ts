@@ -54,12 +54,17 @@ const chainStaticAssetRule = ({
     .type('asset/inline')
     .resourceQuery(INLINE_QUERY_REGEX);
 
-  // Custom assetsInclude conditions can still match after Rspack appends .text.
+  // Custom assetsInclude conditions can still match after Rspack appends .text or .bytes.
   if (assetType === CHAIN_ID.RULE.ADDITIONAL_ASSETS) {
     rule
       .oneOf(`${assetType}-asset-text`)
       .type('asset/source')
       .with({ type: 'text' });
+
+    rule
+      .oneOf(`${assetType}-asset-bytes`)
+      .type('asset/bytes')
+      .with({ type: 'bytes' });
   }
 
   // get raw content: "foo.png?raw"
