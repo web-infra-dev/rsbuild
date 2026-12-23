@@ -1,5 +1,27 @@
 # @rsbuild/plugin-less
 
+## 2.2.1 (2026-12-23)
+
+### Bug fixes
+
+- fix(plugin-less): skip dependencies of non-emitted Less stylesheets by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9080
+- fix(plugin-less): pass a boolean sourceMap option to less-loader by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9195
+
+### Refactor
+
+- refactor: share the prebundle file replacement helper by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9123
+- refactor(plugin-less): avoid relying on the CSS_TEXT chain ID by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9216
+- refactor(plugin-less): support Rsbuild without the `css-raw` rule by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9228
+
+### Document
+
+- docs: upgrade Rspress to v2.2.0 and use code block filename meta by @SoonIter in https://github.com/web-infra-dev/rsbuild/pull/9119
+
+### Other changes
+
+- chore(deps): update prebundle to v1.7.0 by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9207
+- chore: document when to remove raw import compatibility rules by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9230
+
 ## 2.2.0 (2026-12-02)
 
 ### New features
