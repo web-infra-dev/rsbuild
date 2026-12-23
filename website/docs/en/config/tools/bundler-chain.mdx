@@ -231,6 +231,7 @@ For example, the `RULE.STYLUS` rule exists only when the Stylus plugin is regist
 
 | ID            | Description                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------- |
+| `RULE.RAW`    | Rule for `?raw` imports                                                                         |
 | `RULE.JS`     | Rule for `js` and `ts`                                                                          |
 | `RULE.SVG`    | Rule for `svg`                                                                                  |
 | `RULE.CSS`    | Rule for `css`                                                                                  |
@@ -247,12 +248,11 @@ For example, the `RULE.STYLUS` rule exists only when the Stylus plugin is regist
 
 ### CHAIN_ID.ONE_OF
 
-`ONE_OF.[ID]` points to a specific branch inside a rule's `oneOf` list, such as the main branch or `?raw`/`?inline` branches. It is not a top-level rule; it lives under `RULE.JS`, `RULE.CSS`, and similar rules.
+`ONE_OF.[ID]` identifies a branch in a rule's `oneOf` list, such as `ONE_OF.JS_MAIN` under `RULE.JS`.
 
 | ID                  | Description                                             |
 | ------------------- | ------------------------------------------------------- |
 | `ONE_OF.JS_MAIN`    | Main JS branch under `RULE.JS` (SWC transforms)         |
-| `ONE_OF.JS_RAW`     | `?raw` branch under `RULE.JS`                           |
 | `ONE_OF.CSS_MAIN`   | Main CSS branch under `RULE.CSS`                        |
 | `ONE_OF.CSS_RAW`    | `?raw` branch under `RULE.CSS`                          |
 | `ONE_OF.CSS_INLINE` | `?inline` branch under `RULE.CSS`                       |

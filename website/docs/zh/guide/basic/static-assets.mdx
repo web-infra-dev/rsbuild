@@ -217,16 +217,16 @@ declare module '*' with { type: 'text' } {
 
 ### 通过查询参数
 
-Rsbuild 也支持通过 `?raw` 查询参数将文件内容作为字符串导入：
+你可以通过 `?raw` 查询参数将任意文件的原始内容作为字符串导入。
 
 ```ts
+import rawMarkdown from './README.md?raw';
 import rawSvg from './static/logo.svg?raw';
-import rawImage from './static/image.png?raw';
 import rawJson from './data.json?raw';
 import rawComponent from './component.tsx?raw';
 import rawStyle from './style.css?raw';
 
-console.log(rawSvg); // 输出 SVG 文件的原始内容
+console.log(rawMarkdown); // 输出 Markdown 文件的原始内容
 ```
 
 ## 导入为字节数组 \{#importing-as-bytes}
