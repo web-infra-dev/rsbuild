@@ -239,6 +239,8 @@ export const pluginLess = (
       };
 
       const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
+      const cssTextRuleId = CHAIN_ID.ONE_OF.CSS_TEXT;
+      const hasCssTextRule = cssTextRuleId && cssRule.oneOfs.has(cssTextRuleId);
       const cssUrlRuleId = CHAIN_ID.ONE_OF.CSS_URL;
       const hasCssUrlRule = cssUrlRuleId && cssRule.oneOfs.has(cssUrlRuleId);
 
@@ -248,10 +250,11 @@ export const pluginLess = (
       // Inline Less for `?inline` imports
       const lessInlineRule = getRule(LESS_INLINE);
 
-      // Older versions of Rsbuild need an explicit rule for text imports.
-      const cssTextCondition = cssRule.oneOfs.get('css-text')?.get('with');
-      if (cssTextCondition) {
-        getRule(LESS_TEXT).type('asset/source').with(cssTextCondition);
+      // Less text import with import attributes.
+      if (hasCssTextRule) {
+        getRule(LESS_TEXT)
+          .type('asset/source')
+          .with(getRule(cssTextRuleId).get('with'));
       }
 
       // Raw Less for `?raw` imports

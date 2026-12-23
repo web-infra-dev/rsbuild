@@ -150,6 +150,8 @@ export const pluginSass = (
         .end();
 
       const cssRule = chain.module.rule(CHAIN_ID.RULE.CSS);
+      const cssTextRuleId = CHAIN_ID.ONE_OF.CSS_TEXT;
+      const hasCssTextRule = cssTextRuleId && cssRule.oneOfs.has(cssTextRuleId);
       const cssUrlRuleId = CHAIN_ID.ONE_OF.CSS_URL;
       const hasCssUrlRule = cssUrlRuleId && cssRule.oneOfs.has(cssUrlRuleId);
       const cssNonEmittedRule = cssRule.oneOfs.get(CSS_NON_EMITTED);
@@ -173,10 +175,11 @@ export const pluginSass = (
       // Inline Sass for `?inline` imports
       const sassInlineRule = getRule(SASS_INLINE);
 
-      // Older versions of Rsbuild need an explicit rule for text imports.
-      const cssTextCondition = cssRule.oneOfs.get('css-text')?.get('with');
-      if (cssTextCondition) {
-        getRule(SASS_TEXT).type('asset/source').with(cssTextCondition);
+      // Sass text import with import attributes.
+      if (hasCssTextRule) {
+        getRule(SASS_TEXT)
+          .type('asset/source')
+          .with(getRule(cssTextRuleId).get('with'));
       }
 
       // Raw Sass for `?raw` imports
