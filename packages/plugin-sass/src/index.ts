@@ -115,6 +115,7 @@ export const pluginSass = (
     const { rewriteUrls = true, include = /\.s(?:a|c)ss$/ } = pluginOptions;
 
     const CSS_MAIN = 'css';
+    const CSS_TEXT = 'css-text';
     const CSS_INLINE = 'css-inline';
     const CSS_RAW = 'css-raw';
     const CSS_NON_EMITTED = 'css-non-emitted';
@@ -174,7 +175,7 @@ export const pluginSass = (
       const sassInlineRule = getRule(SASS_INLINE);
 
       // Older versions of Rsbuild need an explicit rule for text imports.
-      const cssTextCondition = cssRule.oneOfs.get('css-text')?.get('with');
+      const cssTextCondition = cssRule.oneOfs.get(CSS_TEXT)?.get('with');
       if (cssTextCondition) {
         getRule(SASS_TEXT).type('asset/source').with(cssTextCondition);
       }
