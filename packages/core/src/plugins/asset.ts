@@ -14,7 +14,6 @@ import {
   TRACK_EXTENSIONS,
   URL_QUERY_REGEX,
   VIDEO_EXTENSIONS,
-  WORKER_QUERY_REGEX,
 } from '../constants';
 import { getFilename } from '../helpers';
 import type { RsbuildPlugin, RspackChain } from '../types';
@@ -116,9 +115,7 @@ export const pluginAsset = (): RsbuildPlugin => ({
         chain.module
           .rule(CHAIN_ID.RULE.RAW)
           .dependency(['esm', 'commonjs'])
-          .resourceQuery({
-            and: [RAW_QUERY_REGEX, { not: WORKER_QUERY_REGEX }],
-          })
+          .resourceQuery(RAW_QUERY_REGEX)
           .type('asset/source')
           .set('as', '[resource-path].text');
       },

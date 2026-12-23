@@ -62,14 +62,7 @@ exports[`should apply default plugins correctly 1`] = `
           "esm",
           "commonjs",
         ],
-        "resourceQuery": {
-          "and": [
-            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            {
-              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
-            },
-          ],
-        },
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
       {
@@ -608,14 +601,7 @@ exports[`should apply default plugins correctly in production 1`] = `
           "esm",
           "commonjs",
         ],
-        "resourceQuery": {
-          "and": [
-            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            {
-              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
-            },
-          ],
-        },
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
       {
@@ -1180,14 +1166,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
           "esm",
           "commonjs",
         ],
-        "resourceQuery": {
-          "and": [
-            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            {
-              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
-            },
-          ],
-        },
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
       {
@@ -1728,14 +1707,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
           "esm",
           "commonjs",
         ],
-        "resourceQuery": {
-          "and": [
-            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            {
-              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
-            },
-          ],
-        },
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
       {

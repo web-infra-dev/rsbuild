@@ -18,7 +18,7 @@ test('should import arbitrary files as raw text and skip extension-based transfo
       raw: source,
       inline: svg,
       url: svg,
-      worker: 'function',
+      worker: source,
     });
   });
 });

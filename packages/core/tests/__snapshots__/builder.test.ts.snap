@@ -39,14 +39,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
           "esm",
           "commonjs",
         ],
-        "resourceQuery": {
-          "and": [
-            /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
-            {
-              "not": /\\[\\?&\\]worker\\(\\?:&\\|=\\|\\$\\)/,
-            },
-          ],
-        },
+        "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
       {
