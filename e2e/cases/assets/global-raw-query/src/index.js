@@ -1,4 +1,3 @@
-import bytes from '@e2e/assets/circle.svg?raw' with { type: 'bytes' };
 import inline from '@e2e/assets/circle.svg?inline&raw';
 import url from '@e2e/assets/circle.svg?raw&url';
 import markdown from './example.md?raw';
@@ -12,6 +11,5 @@ window.result = {
   raw,
   inline,
   url,
-  bytes,
   worker: typeof Worker,
 };

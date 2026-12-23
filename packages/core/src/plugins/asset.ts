@@ -63,8 +63,8 @@ const chainStaticAssetRule = ({
 
   // Custom assetsInclude conditions can still match after Rspack appends .text or .bytes.
   if (assetType === CHAIN_ID.RULE.ADDITIONAL_ASSETS) {
-    // Keep raw ahead of url and inline without overriding explicit bytes imports.
-    rawRule.before(`${assetType}-asset-url`).with({ type: { not: 'bytes' } });
+    // Keep raw ahead of url and inline.
+    rawRule.before(`${assetType}-asset-url`);
 
     rule
       .oneOf(`${assetType}-asset-text`)
@@ -119,7 +119,6 @@ export const pluginAsset = (): RsbuildPlugin => ({
           .resourceQuery({
             and: [RAW_QUERY_REGEX, { not: WORKER_QUERY_REGEX }],
           })
-          .with({ type: { not: ['text', 'bytes', 'json'] } })
           .type('asset/source')
           .set('as', '[resource-path].text');
       },

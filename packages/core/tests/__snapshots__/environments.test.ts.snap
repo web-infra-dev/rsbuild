@@ -44,15 +44,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
             ],
           },
           "type": "asset/source",
-          "with": {
-            "type": {
-              "not": [
-                "text",
-                "bytes",
-                "json",
-              ],
-            },
-          },
         },
         {
           "dependency": {
@@ -592,15 +583,6 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
             ],
           },
           "type": "asset/source",
-          "with": {
-            "type": {
-              "not": [
-                "text",
-                "bytes",
-                "json",
-              ],
-            },
-          },
         },
         {
           "dependency": {
