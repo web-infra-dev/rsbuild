@@ -10,9 +10,13 @@ import type {
   Rspack,
 } from '../types';
 
+type AssetType = 'js' | 'css';
+// Map each inlined asset name to whether its source map should be kept.
+type InlinedAssets = Map<string, boolean>;
+
 function getSourceMapURLStart(
   source: string,
-  type: 'js' | 'css',
+  type: AssetType,
 ): number | undefined {
   let end = source.length;
 
@@ -55,38 +59,51 @@ function getSourceMapURLStart(
   }
 }
 
-// A separate SourceMapDevToolPlugin can emit CSS maps when devtool is disabled.
-function hasRelatedCssMap(compilation: Rspack.Compilation, name: string) {
-  return (
-    CSS_REGEX.test(name) &&
-    Boolean(compilation.getAsset(name)?.info.related?.sourceMap)
-  );
+function shouldPreserveSourceMap(
+  compilation: Rspack.Compilation,
+  name: string,
+  type: AssetType,
+): boolean {
+  const { devtool } = compilation.options;
+  if (!devtool) {
+    // A separate SourceMapDevToolPlugin can emit CSS maps when devtool is disabled.
+    return (
+      type === 'css' &&
+      Boolean(compilation.getAsset(name)?.info.related?.sourceMap)
+    );
+  }
+
+  // Rspack uses the last matching entry and ignores eval devtools for CSS.
+  const value = Array.isArray(devtool)
+    ? devtool.findLast(({ type: target, use }) =>
+        type === 'js'
+          ? target !== 'css'
+          : target !== 'javascript' && (!use || !use.startsWith('eval')),
+      )?.use
+    : devtool;
+
+  return Boolean(value && !/^(inline|eval|hidden)/.test(value));
 }
 
-/**
- * If we inlined the chunk to HTML, we should update the value of sourceMappingURL,
- * because the relative path of source code has been changed.
- */
-export function updateSourceMappingURL({
+export function inlineAsset({
   source,
   compilation,
   publicPath,
   type,
   assetName,
+  inlinedAssets,
 }: {
   source: string;
   compilation: Rspack.Compilation;
   publicPath: string;
-  type: 'js' | 'css';
+  type: AssetType;
   assetName: string;
+  inlinedAssets: InlinedAssets;
 }): string {
-  const { devtool } = compilation.options;
+  const preserveMap = shouldPreserveSourceMap(compilation, assetName, type);
+  inlinedAssets.set(assetName, preserveMap);
 
-  if (
-    (typeof devtool === 'string' &&
-      (devtool.includes('inline') || devtool.includes('hidden'))) ||
-    (!devtool && !hasRelatedCssMap(compilation, assetName))
-  ) {
+  if (!preserveMap) {
     return source;
   }
 
@@ -178,22 +195,22 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
   name: 'rsbuild:inline-chunk',
 
   setup(api) {
-    const inlineAssetsByEnvironment = new Map<string, Set<string>>();
+    const inlineAssetsByEnvironment = new Map<string, InlinedAssets>();
 
-    const getInlinedAssetsSet = (name: string) => {
-      let set = inlineAssetsByEnvironment.get(name);
-      if (!set) {
-        set = new Set<string>();
-        inlineAssetsByEnvironment.set(name, set);
+    const getInlinedAssets = (name: string) => {
+      let assets = inlineAssetsByEnvironment.get(name);
+      if (!assets) {
+        assets = new Map();
+        inlineAssetsByEnvironment.set(name, assets);
       }
-      return set;
+      return assets;
     };
 
     const getInlinedScriptTag = (
       publicPath: string,
       tag: HtmlBasicTag,
       compilation: Rspack.Compilation,
-      inlinedAssets: Set<string>,
+      inlinedAssets: InlinedAssets,
       scriptTests: InlineChunkTest[],
     ) => {
       const { assets } = compilation;
@@ -211,32 +228,25 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
         return tag;
       }
 
-      const source = asset.source().toString();
-      const ret: HtmlBasicTag = {
+      return {
         tag: 'script',
-        children: updateSourceMappingURL({
-          source,
+        children: inlineAsset({
+          source: asset.source().toString(),
           compilation,
           publicPath,
           type: 'js',
           assetName: scriptName,
+          inlinedAssets,
         }),
-        attrs: {
-          ...otherAttrs,
-        },
+        attrs: otherAttrs,
       };
-
-      // mark asset has already been inlined
-      inlinedAssets.add(scriptName);
-
-      return ret;
     };
 
     const getInlinedCSSTag = (
       publicPath: string,
       tag: HtmlBasicTag,
       compilation: Rspack.Compilation,
-      inlinedAssets: Set<string>,
+      inlinedAssets: InlinedAssets,
       styleTests: InlineChunkTest[],
     ) => {
       const { assets } = compilation;
@@ -255,29 +265,24 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
         return tag;
       }
 
-      const source = asset.source().toString();
-      const ret: HtmlBasicTag = {
+      return {
         tag: 'style',
-        children: updateSourceMappingURL({
-          source,
+        children: inlineAsset({
+          source: asset.source().toString(),
           compilation,
           publicPath,
           type: 'css',
           assetName: linkName,
+          inlinedAssets,
         }),
       };
-
-      // mark asset has already been inlined
-      inlinedAssets.add(linkName);
-
-      return ret;
     };
 
     const getInlinedTag = (
       publicPath: string,
       tag: HtmlBasicTag,
       compilation: Rspack.Compilation,
-      inlinedAssets: Set<string>,
+      inlinedAssets: InlinedAssets,
       scriptTests: InlineChunkTest[],
       styleTests: InlineChunkTest[],
     ) => {
@@ -310,21 +315,14 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
          */
         stage: 'summarize',
       },
-      ({ compiler, compilation, environment }) => {
+      ({ compilation, environment }) => {
         const inlinedAssets = inlineAssetsByEnvironment.get(environment.name);
         if (!inlinedAssets || inlinedAssets.size === 0) {
           return;
         }
 
-        const { devtool } = compiler.options;
-
-        const hasSourceMap =
-          devtool !== 'hidden-source-map' && devtool !== false;
-        for (const name of inlinedAssets) {
-          if (
-            hasSourceMap ||
-            (!devtool && hasRelatedCssMap(compilation, name))
-          ) {
+        for (const [name, preserveMap] of inlinedAssets) {
+          if (preserveMap) {
             const asset = compilation.assets[name];
             if (!asset) {
               continue;
@@ -334,11 +332,6 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
             compilation.updateAsset(name, asset, {
               related: { sourceMap: null },
             });
-          } else {
-            // Check existence without retrieving the Source through the Rust-JS bridge.
-            if (!(name in compilation.assets)) {
-              continue;
-            }
           }
           compilation.deleteAsset(name);
         }
@@ -355,14 +348,13 @@ export const pluginInlineChunk = (): RsbuildPlugin => ({
           return { headTags, bodyTags };
         }
 
-        const inlinedAssets = getInlinedAssetsSet(environment.name);
-
         const { scriptTests, styleTests } = getInlineTests(config);
 
         if (!scriptTests.length && !styleTests.length) {
           return { headTags, bodyTags };
         }
 
+        const inlinedAssets = getInlinedAssets(environment.name);
         const publicPath = getPublicPathFromCompiler(compiler);
 
         const updateTag = (tag: HtmlBasicTag) =>
