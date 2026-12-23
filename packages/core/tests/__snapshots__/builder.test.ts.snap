@@ -39,12 +39,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
         },
         "oneOf": [
           {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
-          {
             "resolve": {
               "preferRelative": true,
             },
@@ -183,12 +177,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
             ],
           },
           {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
-          {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -307,12 +295,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
             "type": "asset/inline",
           },
           {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
-          {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -342,12 +324,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
           {
             "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/inline",
-          },
-          {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
           },
           {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
@@ -381,12 +357,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
             "type": "asset/inline",
           },
           {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
-          {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -416,12 +386,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
           {
             "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/inline",
-          },
-          {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
           },
           {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
@@ -455,12 +419,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
             "type": "asset/inline",
           },
           {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
-          {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",
           },
@@ -480,12 +438,6 @@ exports[`default bundler > should use Rspack by default 1`] = `
       },
       {
         "oneOf": [
-          {
-            "type": "asset/source",
-            "with": {
-              "type": "text",
-            },
-          },
           {
             "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
             "type": "asset/source",

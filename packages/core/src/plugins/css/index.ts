@@ -231,12 +231,6 @@ export const pluginCss = (applyPostCSS: PostCSSTransform): RsbuildPlugin => ({
           // the module should be treated as an asset module rather than a JS module.
           .dependency({ not: 'url' });
 
-        // Support for `import cssText from "a.css" with { type: "text" }`
-        cssRule
-          .oneOf(CHAIN_ID.ONE_OF.CSS_TEXT)
-          .with({ type: 'text' })
-          .type('asset/source');
-
         // Support for `import cssUrl from "a.css?url"`
         const urlRule = cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_URL)

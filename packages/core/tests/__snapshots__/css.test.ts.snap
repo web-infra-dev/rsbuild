@@ -8,12 +8,6 @@ exports[`plugin-css > should skip dependencies of non-emitted stylesheets with b
     },
     "oneOf": [
       {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
-      {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -112,12 +106,6 @@ exports[`plugin-css > should use custom cssModules rule when using output.cssMod
       "not": "url",
     },
     "oneOf": [
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
       {
         "resolve": {
           "preferRelative": true,
@@ -246,12 +234,6 @@ exports[`plugin-css > should use the native CSS rule when css is enabled 1`] = `
     },
     "oneOf": [
       {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
-      {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -353,12 +335,6 @@ exports[`plugin-css injectStyles > should apply ignoreCssLoader when injectStyle
       "not": "url",
     },
     "oneOf": [
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
       {
         "resolve": {
           "preferRelative": true,
@@ -480,12 +456,6 @@ exports[`plugin-css injectStyles > should use css-loader + style-loader when inj
       "not": "url",
     },
     "oneOf": [
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
       {
         "resolve": {
           "preferRelative": true,
@@ -613,12 +583,6 @@ exports[`should ensure isolation of PostCSS config objects between different bui
       "not": "url",
     },
     "oneOf": [
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
       {
         "resolve": {
           "preferRelative": true,
@@ -791,12 +755,6 @@ exports[`should ensure isolation of PostCSS config objects between different bui
       "not": "url",
     },
     "oneOf": [
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
       {
         "resolve": {
           "preferRelative": true,
