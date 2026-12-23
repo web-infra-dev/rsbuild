@@ -210,8 +210,11 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
           .with({ type: 'text' });
       }
 
-      // get raw content: "foo.svg?raw"
-      if (CHAIN_ID.ONE_OF.SVG_RAW) {
+      // Older versions of Rsbuild need an explicit rule for SVG raw imports.
+      if (
+        'SVG_RAW' in CHAIN_ID.ONE_OF &&
+        typeof CHAIN_ID.ONE_OF.SVG_RAW === 'string'
+      ) {
         rule
           .oneOf(CHAIN_ID.ONE_OF.SVG_RAW)
           .type('asset/source')
