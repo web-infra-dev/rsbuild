@@ -6,7 +6,6 @@ import { reduceConfigs } from 'reduce-configs';
 import {
   NODE_MODULES_REGEX,
   PLUGIN_SWC_NAME,
-  RAW_QUERY_REGEX,
   SCRIPT_REGEX,
 } from '../constants';
 import { castArray, color, isFunction, isWebTarget, require } from '../helpers';
@@ -117,12 +116,6 @@ export const pluginSwc = (): RsbuildPlugin => ({
           // When using `new URL('./path/to/foo.js', import.meta.url)`,
           // the module should be treated as an asset module rather than a JS module.
           .dependency({ not: 'url' });
-
-        // Support for `import rawJs from "a.js?raw"`
-        rule
-          .oneOf(CHAIN_ID.ONE_OF.JS_RAW)
-          .resourceQuery(RAW_QUERY_REGEX)
-          .type('asset/source');
 
         // Transform TypeScript/JSX/ESNext code
         const mainRule = rule
