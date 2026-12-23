@@ -217,16 +217,16 @@ For earlier TypeScript versions, use `?raw` instead. Its types are included in `
 
 ### With query parameters
 
-Rsbuild also supports using the `?raw` query parameter to import file content as a string:
+Use the `?raw` query parameter to import the original contents of any file as a string.
 
 ```ts
+import rawMarkdown from './README.md?raw';
 import rawSvg from './static/logo.svg?raw';
-import rawImage from './static/image.png?raw';
 import rawJson from './data.json?raw';
 import rawComponent from './component.tsx?raw';
 import rawStyle from './style.css?raw';
 
-console.log(rawSvg); // The original content of the SVG file
+console.log(rawMarkdown); // The original contents of the Markdown file
 ```
 
 ## Importing as bytes

@@ -440,8 +440,9 @@ api.transform({ test: /\.md$/, environments: ['web'] }, ({ code }) => {
 
 Matches the module's query, the same as Rspack's [rules[].resourceQuery](https://rspack.rs/config/module-rules#rulesresourcequery).
 
+Files imported with `?raw` skip transforms that match the original file extension. Use `resourceQuery` to match these imports explicitly.
+
 ```js
-// match raw query: "foo.ext?raw"
 api.transform({ resourceQuery: /^\?raw$/ }, ({ code }) => {
   // ...
 });
