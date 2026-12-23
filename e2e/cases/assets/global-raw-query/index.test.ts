@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@e2e/helper';
 
-test('should apply query transforms and skip extension-based transforms for raw imports', async ({
+test('should handle raw imports with custom transforms', async ({
   page,
   runBothServe,
 }) => {
