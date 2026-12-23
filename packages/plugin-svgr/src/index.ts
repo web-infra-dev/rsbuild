@@ -199,7 +199,8 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
         .type('asset/inline')
         .resourceQuery(/^\?inline$/);
 
-      // Older versions of Rsbuild need an explicit rule for SVG text imports.
+      // TODO: Remove the text and `?raw` branches in the next major release
+      // once all supported versions of Rsbuild handle these imports globally.
       if (
         'SVG_TEXT' in CHAIN_ID.ONE_OF &&
         typeof CHAIN_ID.ONE_OF.SVG_TEXT === 'string'
@@ -210,7 +211,6 @@ export const pluginSvgr = (options: PluginSvgrOptions = {}): RsbuildPlugin => ({
           .with({ type: 'text' });
       }
 
-      // Older versions of Rsbuild need an explicit rule for SVG raw imports.
       if (
         'SVG_RAW' in CHAIN_ID.ONE_OF &&
         typeof CHAIN_ID.ONE_OF.SVG_RAW === 'string'

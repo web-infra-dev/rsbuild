@@ -249,7 +249,8 @@ export const pluginLess = (
       // Inline Less for `?inline` imports
       const lessInlineRule = getRule(LESS_INLINE);
 
-      // Older versions of Rsbuild need an explicit rule for text imports.
+      // TODO: Remove the text and `?raw` branches in the next major release
+      // once all supported versions of Rsbuild handle these imports globally.
       const cssTextCondition = cssRule.oneOfs.get(CSS_TEXT)?.get('with');
       if (cssTextCondition) {
         getRule(LESS_TEXT).type('asset/source').with(cssTextCondition);

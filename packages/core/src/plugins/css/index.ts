@@ -244,7 +244,7 @@ export const pluginCss = (applyPostCSS: PostCSSTransform): RsbuildPlugin => ({
           .oneOf(CHAIN_ID.ONE_OF.CSS_INLINE)
           .resourceQuery(INLINE_QUERY_REGEX);
 
-        // Support for `import rawCss from "a.css?raw"`
+        // Keep this query for older preprocessor plugins until the next major release.
         cssRule
           .oneOf(CHAIN_ID.ONE_OF.CSS_RAW)
           .type('asset/source')

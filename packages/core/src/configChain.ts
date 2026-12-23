@@ -71,6 +71,9 @@ export const CHAIN_ID = {
     JS_WORKER: 'js-worker',
     /** CSS oneOf rules */
     CSS_MAIN: 'css',
+    // Older Less, Sass and Stylus plugins read this branch's resourceQuery.
+    // Without it, their raw rules match ordinary stylesheets too.
+    // TODO: Remove this ID and both `css-raw` rules in the next major release.
     CSS_RAW: 'css-raw',
     CSS_URL: 'css-url',
     CSS_INLINE: 'css-inline',

@@ -255,6 +255,8 @@ export const pluginReact = (
               test: jsRule.get('test'),
               include: jsRule.include.values(),
               exclude: jsRule.exclude.values(),
+              // TODO: Remove this exclusion in the next major release once all
+              // supported versions of Rsbuild handle `?raw` imports globally.
               resourceQuery: { not: /^\?raw$/ },
               ...finalOptions.reactRefreshOptions,
             },
