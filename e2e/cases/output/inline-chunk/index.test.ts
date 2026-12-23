@@ -413,11 +413,11 @@ test('should rebase source map annotations and preserve sourceMappingURL literal
   );
 });
 
-for (const { js, entryMaps } of [
-  { js: 'hidden-source-map', entryMaps: 0 },
-  { js: 'hidden-nosources-source-map', entryMaps: 1 },
+for (const js of [
+  'hidden-source-map',
+  'hidden-nosources-source-map',
 ] as const) {
-  test(`should handle ${js} for inlined scripts and async chunks`, async ({
+  test(`should remove only the inlined script's map with ${js}`, async ({
     build,
   }) => {
     const rsbuild = await build({
@@ -433,7 +433,7 @@ for (const { js, entryMaps } of [
 
     const files = rsbuild.getDistFiles({ sourceMaps: true });
     expect(findFiles(files, '/index.js')).toHaveLength(0);
-    expect(findFiles(files, '/index.js.map')).toHaveLength(entryMaps);
+    expect(findFiles(files, '/index.js.map')).toHaveLength(0);
     expect(findFiles(files, '/foo.js.map')).toHaveLength(1);
   });
 }
@@ -454,7 +454,7 @@ test('should respect the CSS devtool override when inlining scripts and styles',
         rspack: {
           devtool: [
             { type: 'all', use: 'source-map' },
-            { type: 'css', use: 'hidden-source-map' },
+            { type: 'css', use: 'hidden-cheap-source-map' },
           ],
         },
       },

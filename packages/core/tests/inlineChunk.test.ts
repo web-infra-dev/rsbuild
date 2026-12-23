@@ -107,6 +107,7 @@ describe('inlineAsset', () => {
     false,
     'inline-source-map',
     'hidden-source-map',
+    'hidden-nosources-source-map',
   ])('should skip rebasing when devtool is %s', (devtool) => {
     const source = 'console.log(1);\n//# sourceMappingURL=index.js.map';
     expect(inlineAsset(createOptions(source, 'js', devtool))).toBe(source);

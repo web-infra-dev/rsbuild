@@ -59,17 +59,18 @@ function getSourceMapURLStart(
   }
 }
 
-function getSourceMapMode(
+function shouldPreserveSourceMap(
   compilation: Rspack.Compilation,
   name: string,
   type: AssetType,
-) {
+): boolean {
   const { devtool } = compilation.options;
   if (!devtool) {
     // A separate SourceMapDevToolPlugin can emit CSS maps when devtool is disabled.
-    return type === 'css' && compilation.getAsset(name)?.info.related?.sourceMap
-      ? 'rebase'
-      : 'none';
+    return (
+      type === 'css' &&
+      Boolean(compilation.getAsset(name)?.info.related?.sourceMap)
+    );
   }
 
   // Rspack uses the last matching entry and ignores eval devtools for CSS.
@@ -81,14 +82,7 @@ function getSourceMapMode(
       )?.use
     : devtool;
 
-  if (!value || value.startsWith('inline') || value.startsWith('eval')) {
-    return 'none';
-  }
-  if (value.startsWith('hidden')) {
-    // Historically only hidden-source-map drops its map when inlined.
-    return value === 'hidden-source-map' ? 'none' : 'preserve';
-  }
-  return 'rebase';
+  return Boolean(value && !/^(inline|eval|hidden)/.test(value));
 }
 
 export function inlineAsset({
@@ -106,10 +100,10 @@ export function inlineAsset({
   assetName: string;
   inlinedAssets: InlinedAssets;
 }): string {
-  const mode = getSourceMapMode(compilation, assetName, type);
-  inlinedAssets.set(assetName, mode !== 'none');
+  const preserveMap = shouldPreserveSourceMap(compilation, assetName, type);
+  inlinedAssets.set(assetName, preserveMap);
 
-  if (mode !== 'rebase') {
+  if (!preserveMap) {
     return source;
   }
 
