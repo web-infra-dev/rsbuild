@@ -62,5 +62,5 @@ export const getCSSSourceMap = (
   config: NormalizedEnvironmentConfig,
 ): boolean => {
   const { sourceMap } = config.output;
-  return typeof sourceMap === 'boolean' ? sourceMap : sourceMap.css;
+  return typeof sourceMap === 'boolean' ? sourceMap : Boolean(sourceMap.css);
 };

@@ -28,8 +28,11 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
 
   const jsDevtool =
     sourceMap.js ?? (isProd ? false : 'cheap-module-source-map');
-  if (jsDevtool === false && sourceMap.css) {
-    return [{ type: 'css', use: 'source-map' }];
+  let cssDevtool = sourceMap.css;
+  if (jsDevtool === false && cssDevtool) {
+    return [
+      { type: 'css', use: cssDevtool === true ? 'source-map' : cssDevtool },
+    ];
   }
 
   if (typeof jsDevtool !== 'string') {
@@ -37,16 +40,19 @@ const getDevtool = (config: NormalizedEnvironmentConfig): Rspack.DevTool => {
   }
 
   // Prevent built-in CSS from inheriting the JavaScript source map settings.
-  if (!sourceMap.css && config.css) {
+  if (!cssDevtool && config.css) {
     return [{ type: 'javascript', use: jsDevtool }];
   }
 
   // Only JavaScript supports eval. Preserve modifiers such as "nosources" for CSS.
-  if (sourceMap.css && jsDevtool.startsWith('eval')) {
-    const cssDevtool =
+  if (cssDevtool === true && jsDevtool.startsWith('eval')) {
+    cssDevtool =
       jsDevtool === 'eval'
         ? 'source-map'
         : (jsDevtool.slice('eval-'.length) as Rspack.CssDevToolValue);
+  }
+
+  if (typeof cssDevtool === 'string') {
     return [
       { type: 'javascript', use: jsDevtool },
       { type: 'css', use: cssDevtool },

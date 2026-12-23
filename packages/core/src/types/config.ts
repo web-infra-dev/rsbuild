@@ -1171,10 +1171,10 @@ export type SourceMap = {
    */
   js?: Rspack.DevToolValue;
   /**
-   * Whether to generate source map for CSS files.
+   * Set a source map format for CSS files, or use `true` to follow the JS setting.
    * @default false
    */
-  css?: boolean;
+  css?: true | Rspack.CssDevToolValue;
   /**
    * Whether to extract existing source maps from matching input files.
    * This is useful when a third-party package already ships both output files
@@ -1625,7 +1625,7 @@ export interface NormalizedOutputConfig extends OutputConfig {
     | boolean
     | {
         js?: Rspack.DevToolValue;
-        css: boolean;
+        css: true | Rspack.CssDevToolValue;
         extract: SourceMapExtract;
       };
   cleanDistPath: CleanDistPath;

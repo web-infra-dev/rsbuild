@@ -168,6 +168,43 @@ test.for(['dev', 'build'] as const)(
   },
 );
 
+test('should inline CSS source maps while keeping JS source maps external', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      performance: { buildCache: false },
+      output: {
+        sourceMap: { js: 'source-map', css: 'inline-source-map' },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  expect(findFiles(files, '.js.map')).toHaveLength(1);
+  expect(findFiles(files, '.css.map')).toHaveLength(0);
+  expect(getFileContent(files, '.css')).toContain('sourceMappingURL=data:');
+});
+
+test('should emit hidden CSS source maps with JS source maps disabled', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      css: true,
+      performance: { buildCache: false },
+      output: {
+        sourceMap: { js: false, css: 'hidden-source-map' },
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles({ sourceMaps: true });
+  expect(findFiles(files, '.js.map')).toHaveLength(0);
+  expect(getFileContent(files, '.css.map')).toContain('src/index.css');
+  expect(getFileContent(files, '.css')).not.toContain('sourceMappingURL=');
+});
+
 test('should emit CSS source maps when JS uses eval-source-map', async ({
   build,
 }) => {
