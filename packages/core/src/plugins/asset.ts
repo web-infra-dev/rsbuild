@@ -54,11 +54,13 @@ const chainStaticAssetRule = ({
     .type('asset/inline')
     .resourceQuery(INLINE_QUERY_REGEX);
 
-  // get asset source: `import source from "foo.png" with { type: "text" }`
-  rule
-    .oneOf(`${assetType}-asset-text`)
-    .type('asset/source')
-    .with({ type: 'text' });
+  // Custom assetsInclude conditions can still match after Rspack appends .text.
+  if (assetType === CHAIN_ID.RULE.ADDITIONAL_ASSETS) {
+    rule
+      .oneOf(`${assetType}-asset-text`)
+      .type('asset/source')
+      .with({ type: 'text' });
+  }
 
   // get raw content: "foo.png?raw"
   rule
@@ -160,13 +162,10 @@ export const pluginAsset = (): RsbuildPlugin => ({
       // other built-in assets
       createAssetRule(CHAIN_ID.RULE.ASSETS, ASSET_EXTENSIONS, emitAssets);
 
-      // JSON
-      // Rspack has built-in rule for JSON, so we only need to handle imports with query or import attributes
-      const rule = chain.module.rule(CHAIN_ID.RULE.JSON).test(/\.json$/i);
-      // get JSON source: `import source from "foo.json" with { type: "text" }`
-      rule.oneOf('json-asset-text').type('asset/source').with({ type: 'text' });
-      // get raw content: "foo.json?raw"
-      rule
+      // Rspack handles JSON imports by default. Only handle "foo.json?raw" here.
+      chain.module
+        .rule(CHAIN_ID.RULE.JSON)
+        .test(/\.json$/i)
         .oneOf('json-asset-raw')
         .type('asset/source')
         .resourceQuery(RAW_QUERY_REGEX);
@@ -193,7 +192,7 @@ export const pluginAsset = (): RsbuildPlugin => ({
           rule,
           maxSize,
           filename: assetsFilename,
-          assetType: 'additional-assets',
+          assetType: CHAIN_ID.RULE.ADDITIONAL_ASSETS,
         });
       }
     });

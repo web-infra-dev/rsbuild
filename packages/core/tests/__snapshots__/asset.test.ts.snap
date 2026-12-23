@@ -16,12 +16,6 @@ exports[`plugin-asset > should add image rules correctly 1`] = `
         "type": "asset/inline",
       },
       {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
-      {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -56,12 +50,6 @@ exports[`plugin-asset > should add media rules correctly 1`] = `
       {
         "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/inline",
-      },
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
       },
       {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
@@ -100,12 +88,6 @@ exports[`plugin-asset > should add other asset rules correctly 1`] = `
         "type": "asset/inline",
       },
       {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
-      {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -140,12 +122,6 @@ exports[`plugin-asset > should allow setting distPath.image to an empty string 1
       {
         "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/inline",
-      },
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
       },
       {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
@@ -184,12 +160,6 @@ exports[`plugin-asset > should allow using distPath.image to modify dist path 1`
         "type": "asset/inline",
       },
       {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
-      },
-      {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/source",
       },
@@ -224,12 +194,6 @@ exports[`plugin-asset > should allow using filename.image to modify filename 1`]
       {
         "resourceQuery": /\\[\\?&\\]inline\\(\\?:&\\|=\\|\\$\\)/,
         "type": "asset/inline",
-      },
-      {
-        "type": "asset/source",
-        "with": {
-          "type": "text",
-        },
       },
       {
         "resourceQuery": /\\[\\?&\\]raw\\(\\?:&\\|=\\|\\$\\)/,
