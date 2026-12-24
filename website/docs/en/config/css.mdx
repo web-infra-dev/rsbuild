@@ -34,16 +34,19 @@ export default {
 
 ### Enable built-in CSS for one environment
 
-In a [multi-environment build](/config/environments), you can set `css` for each environment separately. Here, `web` uses built-in CSS and `node` continues to use `css-loader`.
+In a [multi-environment build](/config/environments), you can set `css` for each environment separately. This example builds for mobile and desktop browsers. The `mobile` environment uses built-in CSS, while `desktop` continues to use `css-loader`.
 
 ```ts filename="rsbuild.config.ts"
 export default {
   environments: {
-    web: {
+    mobile: {
       css: true,
+      source: { entry: { index: './src/mobile.js' } },
+      output: { distPath: { root: 'dist/mobile' } },
     },
-    node: {
-      output: { target: 'node' },
+    desktop: {
+      source: { entry: { index: './src/desktop.js' } },
+      output: { distPath: { root: 'dist/desktop' } },
     },
   },
 };

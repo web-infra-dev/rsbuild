@@ -34,16 +34,19 @@ export default {
 
 ### 仅在指定环境中启用 \{#enable-built-in-css-for-one-environment}
 
-在[多环境构建](/config/environments)中，你可以为每个环境单独配置 `css`。以下示例仅在 `web` 环境中启用内置 CSS，`node` 环境仍使用 `css-loader`。
+在[多环境构建](/config/environments)中，你可以为每个环境单独配置 `css`。以下示例定义了两个 Web 环境，移动端（`mobile`）启用内置 CSS，桌面端（`desktop`）继续使用 `css-loader`。
 
 ```ts filename="rsbuild.config.ts"
 export default {
   environments: {
-    web: {
+    mobile: {
       css: true,
+      source: { entry: { index: './src/mobile.js' } },
+      output: { distPath: { root: 'dist/mobile' } },
     },
-    node: {
-      output: { target: 'node' },
+    desktop: {
+      source: { entry: { index: './src/desktop.js' } },
+      output: { distPath: { root: 'dist/desktop' } },
     },
   },
 };
