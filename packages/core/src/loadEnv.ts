@@ -185,8 +185,9 @@ export function loadEnv({
   }
 
   // dotenv-expand writes the effective values back to both parsed and processEnv.
+  const keys = Object.keys(parsed);
   const previousValues = new Map<string, string>();
-  for (const key of Object.keys(parsed)) {
+  for (const key of keys) {
     if (Object.hasOwn(processEnv, key)) {
       const value = processEnv[key];
       previousValues.set(key, value);
@@ -219,20 +220,23 @@ export function loadEnv({
       return;
     }
 
-    for (const key of Object.keys(parsed)) {
+    for (const key of keys) {
       // do not cleanup NODE_ENV,
       // otherwise the .env.${mode} file will not be loaded
       if (key === 'NODE_ENV') {
         continue;
       }
 
-      if (processEnv[key] === parsed[key]) {
-        const previous = previousValues.get(key);
-        if (previous === undefined) {
-          delete processEnv[key];
-        } else if (previous !== parsed[key]) {
-          processEnv[key] = previous;
-        }
+      const previous = previousValues.get(key);
+      const value = parsed[key];
+      if (previous === value || processEnv[key] !== value) {
+        continue;
+      }
+
+      if (previous === undefined) {
+        delete processEnv[key];
+      } else {
+        processEnv[key] = previous;
       }
     }
 
