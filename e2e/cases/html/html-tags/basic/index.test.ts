@@ -12,6 +12,8 @@ test('should inject tags correctly', async ({ build }) => {
   expect(
     indexHtml.includes('<script src="https://www.cdn.com/foo.js"></script>'),
   ).toBeTruthy();
+  expect(indexHtml).toContain('src="/widget.js?lang=fr&build42"');
+  expect(indexHtml).toMatch(/href="\/theme\.css\?[^"#]+#dark"/);
   expect(
     indexHtml.includes('<meta name="referrer" content="origin">'),
   ).toBeTruthy();
