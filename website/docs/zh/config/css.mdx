@@ -10,7 +10,13 @@ description: '通过 Rsbuild 的 css 选项，为所有构建环境或指定环�
 
 省略 `css` 或将其设为 `false` 时，Rsbuild 使用 `css-loader` 处理样式。
 
-将 `css` 设为 `true` 可启用 Rspack 内置的 CSS 处理功能。该功能目前处于实验阶段。
+将 `css` 设为 `true` 可启用 Rspack 内置的 CSS 处理功能。与 `css-loader` 相比，内置 CSS 通常能提升构建性能，但部分配置项和处理行为可能有所不同。该功能目前处于实验阶段。
+
+## 示例 \{#examples}
+
+### 在所有环境中启用 \{#enable-built-in-css-for-all-environments}
+
+所有构建环境都会继承顶层的 `css` 配置。
 
 ```ts filename="rsbuild.config.ts"
 export default {
@@ -18,6 +24,29 @@ export default {
 };
 ```
 
-你也可以传入对象来配置内置 CSS。传入空对象 `css: {}` 与设置 `css: true` 的效果相同。
+### 传入配置对象 \{#pass-an-options-object}
 
-如果只想在某个[构建环境](/config/environments)中启用内置 CSS，可以将 `environments.<name>.css` 设为 `true`，并省略顶层的 `css` 选项。
+你可以传入配置对象来自定义内置 CSS 的行为。传入空对象与设置 `css: true` 的效果相同。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {},
+};
+```
+
+### 仅在指定环境中启用 \{#enable-built-in-css-for-one-environment}
+
+在[多环境构建](/config/environments)中，你可以为每个环境单独配置 `css`。以下示例仅在 `web` 环境中启用内置 CSS，`node` 环境仍使用 `css-loader`。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  environments: {
+    web: {
+      css: true,
+    },
+    node: {
+      output: { target: 'node' },
+    },
+  },
+};
+```
