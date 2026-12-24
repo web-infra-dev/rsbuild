@@ -709,6 +709,10 @@ export class SocketServer {
   }) {
     const result = this.getStats(token);
     if (!result) {
+      // A new client still needs the next hash even if this environment hasn't changed.
+      if (force) {
+        this.currentHash.delete(token);
+      }
       return null;
     }
 

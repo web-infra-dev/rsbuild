@@ -1,10 +1,8 @@
 import { once } from 'node:events';
-import { expect, test } from '@e2e/helper';
+import { type Dev, expect, test } from '@e2e/helper';
 import type { Rspack } from '@rsbuild/core';
 
-test('should invalidate early results only for the rebuilding environment', async ({
-  devOnly,
-}) => {
+async function setupNodeRebuild(devOnly: Dev) {
   const compilers: Record<string, Rspack.Compiler> = {};
   const nodeBuilding = Promise.withResolvers<void>();
   const webBuilding = Promise.withResolvers<void>();
@@ -68,11 +66,39 @@ test('should invalidate early results only for the rebuilding environment', asyn
   };
 
   const first = await connect();
-  try {
-    pauseNode = true;
-    compilers.node.watching!.invalidate();
-    await nodeBuilding.promise;
+  pauseNode = true;
+  compilers.node.watching!.invalidate();
+  await nodeBuilding.promise;
 
+  return {
+    first,
+    connect,
+    compilers,
+    release: releaseBuilds.resolve,
+    pauseWebRebuild: () => {
+      pauseWeb = true;
+      compilers.web.watching!.invalidate();
+      return webBuilding.promise;
+    },
+  };
+}
+
+test('should send the unchanged web hash to clients joining during a Node rebuild', async ({
+  devOnly,
+}) => {
+  const { first, connect, release } = await setupNodeRebuild(devOnly);
+  const initialMessages = [...first.messages];
+  const second = await connect().finally(release);
+  await expect.poll(() => second.messages.at(-1)?.type).toBe('ok');
+  expect(second.messages).toEqual(initialMessages);
+});
+
+test('should invalidate early results only for the rebuilding environment', async ({
+  devOnly,
+}) => {
+  const { first, connect, compilers, pauseWebRebuild, release } =
+    await setupNodeRebuild(devOnly);
+  try {
     const earlyUpdate = once(first.socket, 'message');
     compilers.web.watching!.invalidate();
     await earlyUpdate;
@@ -84,11 +110,9 @@ test('should invalidate early results only for the rebuilding environment', asyn
     expect((await connect()).messages).toEqual([message]);
 
     // Rebuilding Web must stop replaying its previous result until it finishes.
-    pauseWeb = true;
-    compilers.web.watching!.invalidate();
-    await webBuilding.promise;
+    await pauseWebRebuild();
     expect((await connect()).messages).toEqual([]);
   } finally {
-    releaseBuilds.resolve();
+    release();
   }
 });
