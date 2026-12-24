@@ -1,5 +1,5 @@
 ---
-description: "Use the css option in Rsbuild to enable Rspack's experimental built-in CSS support."
+description: "Enable Rspack's experimental built-in CSS support in Rsbuild and use css.exportType to load separate stylesheets or inject styles at runtime."
 ---
 
 # css
@@ -24,7 +24,7 @@ export default {
 
 ### Pass an options object
 
-You can pass an object to customize built-in CSS. An empty object has the same effect as `css: true`.
+You can pass an object to configure options such as [css.exportType](#cssexporttype). An empty object has the same effect as `css: true`.
 
 ```ts filename="rsbuild.config.ts"
 export default {
@@ -51,3 +51,36 @@ export default {
   },
 };
 ```
+
+## css.exportType
+
+- **Type:** `'link' | 'style'`
+- **Default:** `'link'`
+
+Controls how web applications load styles when built-in CSS is enabled. Setting [output.emitCss](/config/output/emit-css) to `false` disables both CSS file output and runtime style injection.
+
+### link
+
+Rsbuild emits separate `.css` files and adds `<link rel="stylesheet">` tags for entry stylesheets to the generated HTML. The browser can load CSS and JavaScript in parallel and cache them independently.
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {
+    exportType: 'link',
+  },
+};
+```
+
+### style
+
+Rsbuild bundles CSS into JavaScript without emitting separate `.css` files. When the script runs, it inserts `<style>` tags into the document's `<head>`. This is useful for embedded widgets because the host page only needs to load the script.
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {
+    exportType: 'style',
+  },
+};
+```
+
+To inline CSS into the generated HTML at build time, keep `exportType` set to `'link'` and enable [output.inlineStyles](/config/output/inline-styles).
