@@ -5,7 +5,6 @@ test('should expand env variables with existing processEnv values', () => {
   const targetEnv: Record<string, string> = {
     PUBLIC_PASSWORD: 'pa$word',
     PUBLIC_NAME: 'rsbuild',
-    PUBLIC_DEFAULT: '',
   };
   const env = loadEnv({
     cwd: import.meta.dirname,
@@ -28,9 +27,29 @@ test('should expand env variables with existing processEnv values', () => {
   expect(targetEnv).toEqual({
     PUBLIC_PASSWORD: 'pa$word',
     PUBLIC_NAME: 'rsbuild',
-    PUBLIC_DEFAULT: '',
     PUBLIC_REF: 'changed',
   });
+});
+
+test('should preserve empty environment variables during expansion', () => {
+  const processEnv = { PUBLIC_NAME: '', PUBLIC_MISSING: '' };
+  const env = loadEnv({
+    cwd: import.meta.dirname,
+    mode: 'production',
+    processEnv,
+  });
+
+  expect(processEnv.PUBLIC_NAME).toBe('');
+  expect(env.parsed).toMatchObject({
+    PUBLIC_NAME: '',
+    PUBLIC_REF: '',
+    PUBLIC_DEFAULT: 'fallback',
+  });
+  expect(env.rawPublicVars.PUBLIC_NAME).toBe('');
+  expect(env.publicVars['process.env.PUBLIC_NAME']).toBe('""');
+
+  env.cleanup();
+  expect(processEnv).toEqual({ PUBLIC_NAME: '', PUBLIC_MISSING: '' });
 });
 
 test('cleanup should be independent of edits to the returned parsed values', () => {

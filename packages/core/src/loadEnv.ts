@@ -188,7 +188,13 @@ export function loadEnv({
   const previousValues = new Map<string, string>();
   for (const key of Object.keys(parsed)) {
     if (Object.hasOwn(processEnv, key)) {
-      previousValues.set(key, processEnv[key]);
+      const value = processEnv[key];
+      previousValues.set(key, value);
+
+      // dotenv-expand treats an empty string as unset.
+      if (value === '') {
+        parsed[key] = '';
+      }
     }
   }
 
