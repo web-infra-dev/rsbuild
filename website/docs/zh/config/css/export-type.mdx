@@ -1,0 +1,37 @@
+---
+description: '通过 css.exportType 将 CSS 输出为独立文件，或在运行时通过 JavaScript 注入样式。'
+---
+
+# css.exportType
+
+- **类型：** `'link' | 'style'`
+- **默认值：** `'link'`
+- **版本：** `>= 2.4.0`
+
+启用[内置 CSS](/config/css) 后，`css.exportType` 用于控制 Web 应用加载样式的方式。将 [output.emitCss](/config/output/emit-css) 设为 `false` 后，Rsbuild 既不会输出 CSS 文件，也不会在运行时注入样式。
+
+## link
+
+Rsbuild 将样式输出为独立的 `.css` 文件，并在生成的 HTML 中通过 `<link rel="stylesheet">` 标签引入入口样式表。浏览器可以并行加载 CSS 和 JavaScript，并分别缓存它们。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {
+    exportType: 'link',
+  },
+};
+```
+
+## style
+
+Rsbuild 将 CSS 打包到 JavaScript 中，不会输出独立的 `.css` 文件。脚本执行时会在页面的 `<head>` 中插入 `<style>` 标签。这种方式适合嵌入式组件，宿主页面只需加载组件脚本。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {
+    exportType: 'style',
+  },
+};
+```
+
+如果需要在构建时将 CSS 内联到生成的 HTML 中，请保留 `exportType` 的默认值 `'link'`，并启用 [output.inlineStyles](/config/output/inline-styles)。

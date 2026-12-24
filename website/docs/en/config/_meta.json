@@ -16,7 +16,6 @@
   "mode",
   "plugins",
   "log-level",
-  "css",
   "split-chunks",
   "environments",
   "custom-logger",
@@ -40,6 +39,12 @@
     "name": "output",
     "label": "Output options"
   },
+  {
+    "type": "section-header",
+    "label": "CSS options"
+  },
+  "css",
+  "css/export-type",
   {
     "type": "dir-section-header",
     "name": "html",
