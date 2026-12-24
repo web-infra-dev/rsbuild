@@ -1,0 +1,53 @@
+---
+description: '通过 Rsbuild 的 css 选项启用 Rspack 内置的实验性 CSS 处理功能。'
+---
+
+# css
+
+- **类型：** `boolean | CSSConfig`
+- **默认值：** `false`
+- **版本：** `>= 2.4.0`
+
+省略 `css` 或将其设为 `false` 时，Rsbuild 使用 `css-loader` 处理样式。
+
+将 `css` 设为 `true` 可启用 Rspack 内置的 CSS 处理功能。与 `css-loader` 相比，内置 CSS 通常能提升构建性能，但部分配置项和处理行为可能有所不同。该功能目前处于实验阶段。
+
+## 示例 \{#examples}
+
+### 启用内置 CSS \{#enable-built-in-css}
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: true,
+};
+```
+
+### 传入配置对象 \{#pass-an-options-object}
+
+你可以传入配置对象来自定义内置 CSS 的行为。传入空对象与设置 `css: true` 的效果相同。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {},
+};
+```
+
+### 仅在指定环境中启用 \{#enable-built-in-css-for-one-environment}
+
+在[多环境构建](/config/environments)中，你可以为每个环境单独配置 `css`。以下示例定义了两个 Web 环境，移动端（`mobile`）启用内置 CSS，桌面端（`desktop`）继续使用 `css-loader`。
+
+```ts filename="rsbuild.config.ts"
+export default {
+  environments: {
+    mobile: {
+      css: true,
+      source: { entry: { index: './src/mobile.js' } },
+      output: { distPath: { root: 'dist/mobile' } },
+    },
+    desktop: {
+      source: { entry: { index: './src/desktop.js' } },
+      output: { distPath: { root: 'dist/desktop' } },
+    },
+  },
+};
+```

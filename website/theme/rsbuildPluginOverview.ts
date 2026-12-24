@@ -35,6 +35,10 @@ export const rsbuildPluginOverview: RsbuildPlugin = {
             link: '/config/log-level',
           },
           {
+            text: 'css',
+            link: '/config/css',
+          },
+          {
             text: 'splitChunks',
             link: '/config/split-chunks',
           },

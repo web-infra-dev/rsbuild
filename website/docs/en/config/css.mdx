@@ -1,0 +1,53 @@
+---
+description: "Use the css option in Rsbuild to enable Rspack's experimental built-in CSS support."
+---
+
+# css
+
+- **Type:** `boolean | CSSConfig`
+- **Default:** `false`
+- **Version:** `>= 2.4.0`
+
+When you omit `css` or set it to `false`, Rsbuild uses `css-loader` to process stylesheets.
+
+Set `css` to `true` to enable Rspack's experimental built-in CSS support. Built-in CSS can speed up builds compared with `css-loader`, but some configuration options and behaviors may differ.
+
+## Examples
+
+### Enable built-in CSS
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: true,
+};
+```
+
+### Pass an options object
+
+You can pass an object to customize built-in CSS. An empty object has the same effect as `css: true`.
+
+```ts filename="rsbuild.config.ts"
+export default {
+  css: {},
+};
+```
+
+### Enable built-in CSS for one environment
+
+In a [multi-environment build](/config/environments), you can set `css` for each environment separately. This example builds for mobile and desktop browsers. The `mobile` environment uses built-in CSS, while `desktop` continues to use `css-loader`.
+
+```ts filename="rsbuild.config.ts"
+export default {
+  environments: {
+    mobile: {
+      css: true,
+      source: { entry: { index: './src/mobile.js' } },
+      output: { distPath: { root: 'dist/mobile' } },
+    },
+    desktop: {
+      source: { entry: { index: './src/desktop.js' } },
+      output: { distPath: { root: 'dist/desktop' } },
+    },
+  },
+};
+```
