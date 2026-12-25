@@ -91,6 +91,25 @@ test('should recognize charset attributes with different HTML syntax', async ({
   );
 });
 
+test('should keep the charset meta within the first 1024 bytes of a long head', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      html: {
+        template: './src/long-head.html',
+      },
+    },
+  });
+
+  const html = getFileContent(rsbuild.getDistFiles(), 'index.html');
+  const charsetIndex = html.indexOf('<meta charset="utf-8">');
+
+  expect(charsetIndex).toBeGreaterThanOrEqual(0);
+  expect(charsetIndex).toBeLessThan(1024);
+  expect(html.match(/<meta\b[^>]*\scharset\s*=[^>]*>/gi)).toHaveLength(1);
+});
+
 test('should keep the charset when tools.htmlPlugin removes the template', async ({
   build,
 }) => {
