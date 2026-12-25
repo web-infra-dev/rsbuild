@@ -35,10 +35,6 @@ export const rsbuildPluginOverview: RsbuildPlugin = {
             link: '/config/log-level',
           },
           {
-            text: 'css',
-            link: '/config/css',
-          },
-          {
             text: 'splitChunks',
             link: '/config/split-chunks',
           },
@@ -49,6 +45,15 @@ export const rsbuildPluginOverview: RsbuildPlugin = {
           {
             text: 'customLogger',
             link: '/config/custom-logger',
+          },
+        ],
+      },
+      {
+        name: 'css',
+        items: [
+          {
+            text: 'css',
+            link: '/config/css',
           },
         ],
       },
@@ -81,6 +86,7 @@ export const rsbuildPluginOverview: RsbuildPlugin = {
       'base',
       'source',
       'output',
+      'css',
       'html',
       'server',
       'security',
