@@ -115,6 +115,40 @@ test('should not probe next port when strictPort is enabled', async () => {
   }
 });
 
+test('should detect an occupied 127.0.0.1 port when host is localhost', async () => {
+  const blocker = net.createServer();
+  blocker.listen({ host: '127.0.0.1', port: 0 });
+  await once(blocker, 'listening');
+  const blockerAddress = blocker.address();
+  const occupiedPort =
+    blockerAddress && typeof blockerAddress !== 'string'
+      ? blockerAddress.port
+      : 0;
+
+  try {
+    await expect(
+      resolvePort({
+        server: {
+          host: 'localhost',
+          port: occupiedPort,
+          strictPort: true,
+        },
+      } as NormalizedConfig),
+    ).rejects.toThrow(/Port .* is occupied, please choose another one\./);
+
+    const result = await resolvePort({
+      server: {
+        host: 'localhost',
+        port: occupiedPort,
+        strictPort: false,
+      },
+    } as NormalizedConfig);
+    expect(result.port).toBeGreaterThan(occupiedPort);
+  } finally {
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
+  }
+});
+
 test('should bind an HTTP server directly and retry on EADDRINUSE', async () => {
   const blocker = net.createServer();
   blocker.listen({ host: '127.0.0.1', port: 0 });

@@ -426,6 +426,40 @@ export function printServerURLs({
   return message;
 }
 
+const LOOPBACK_PROBE_HOSTS = ['127.0.0.1', '::1'];
+
+/**
+ * `localhost` can resolve to either the IPv4 or the IPv6 loopback address, so
+ * check both before listening. Otherwise a server that already holds the port
+ * on the other loopback address is not detected.
+ */
+const checkLocalhostPortConflict = async (port: number): Promise<void> => {
+  const { createServer } = await import('node:net');
+
+  for (const host of LOOPBACK_PROBE_HOSTS) {
+    const probe = createServer();
+    probe.unref();
+
+    try {
+      probe.listen({ host, port });
+      await once(probe, 'listening');
+    } catch (e) {
+      if (isNativeError(e) && 'code' in e && e.code === 'EADDRINUSE') {
+        throw Object.assign(new Error('address already in use'), {
+          code: 'EADDRINUSE',
+        });
+      }
+      // Ignore address families that are not available on this machine.
+    } finally {
+      if (probe.listening) {
+        await new Promise<void>((resolve, reject) => {
+          probe.close((err) => (err ? reject(err) : resolve()));
+        });
+      }
+    }
+  }
+};
+
 /**
  * Bind a server instance to an available port, incrementing the port on `EADDRINUSE`
  * unless `strictPort` is enabled.
@@ -452,6 +486,9 @@ export const listenServer = async (
 
   if (port === 0 && lastPort !== undefined) {
     try {
+      if (host === LOCALHOST) {
+        await checkLocalhostPortConflict(lastPort);
+      }
       server.listen({ port: lastPort, host });
       await once(server, 'listening');
       return lastPort;
@@ -468,6 +505,9 @@ export const listenServer = async (
 
   while (attempts <= tryLimits) {
     try {
+      if (host === LOCALHOST && port !== 0) {
+        await checkLocalhostPortConflict(port);
+      }
       server.listen({ port, host });
       await once(server, 'listening');
       if (port === 0) {
