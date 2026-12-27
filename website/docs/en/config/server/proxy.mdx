@@ -18,6 +18,8 @@ type ProxyConfig = ProxyOptions[] | Record<string, string | ProxyOptions>;
 
 Configure proxy rules for the dev server or preview server, and forward requests to the specified service.
 
+When `mergeRsbuildConfig` combines a path map with an array of proxy rules, each map entry becomes a rule with the path as its default `pathFilter`. An explicit `pathFilter` takes precedence. The rules follow the order of the configurations. Two maps still merge by path.
+
 ## Proxy options
 
 This feature is powered by [http-proxy-middleware](https://github.com/chimurai/http-proxy-middleware). You can use [all options](https://github.com/chimurai/http-proxy-middleware#options) provided by `http-proxy-middleware`, plus the extra [bypass](#bypass) option from Rsbuild.

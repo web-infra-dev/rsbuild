@@ -1,6 +1,6 @@
 import { format } from 'node:util';
 import type { RequestHandler } from 'http-proxy-middleware';
-import { color } from '../helpers';
+import { color, proxyMapToRules } from '../helpers';
 import type { Logger } from '../logger';
 import type {
   RequestHandler as Middleware,
@@ -33,11 +33,7 @@ function formatProxyOptions(proxyOptions: ProxyConfig, logger: Logger) {
     }));
   }
 
-  return Object.entries(proxyOptions).map(([pathFilter, value]) => ({
-    ...defaultOptions,
-    pathFilter,
-    ...(typeof value === 'string' ? { target: value } : value),
-  }));
+  return proxyMapToRules(proxyOptions, defaultOptions);
 }
 
 export async function createProxyMiddleware(

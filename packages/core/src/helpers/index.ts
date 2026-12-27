@@ -7,6 +7,7 @@ import type {
   NormalizedConfig,
   NormalizedEnvironmentConfig,
   OutputConfig,
+  ProxyOptions,
   RsbuildTarget,
   Rspack,
 } from '../types';
@@ -62,6 +63,16 @@ export const cloneDeep = <T>(value: T): T => {
     isMergeableObject: isPlainObject,
   });
 };
+
+export const proxyMapToRules = (
+  proxy: Record<string, string | ProxyOptions>,
+  defaults?: ProxyOptions,
+): ProxyOptions[] =>
+  Object.entries(proxy).map(([pathFilter, value]) => ({
+    ...defaults,
+    pathFilter,
+    ...(typeof value === 'string' ? { target: value } : value),
+  }));
 
 export const normalizeCopyOptions = (
   copy: NonNullable<OutputConfig['copy']>,

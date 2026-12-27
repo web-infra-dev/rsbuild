@@ -3,6 +3,7 @@ import {
   isPlainObject,
   normalizeCopyOptions,
   normalizeFilenameHash,
+  proxyMapToRules,
 } from './helpers';
 import type { NormalizedDataUriLimit, RsbuildConfig } from './types';
 
@@ -76,6 +77,11 @@ const merge = (x: unknown, y: unknown, path = ''): unknown => {
   // combine array
   const isArrayX = Array.isArray(x);
   const isArrayY = Array.isArray(y);
+  // Keep proxy maps keyed by path unless one side uses ordered rules.
+  if (path === 'server.proxy') {
+    if (isArrayX && isPlainObject(y)) return x.concat(proxyMapToRules(y));
+    if (isArrayY && isPlainObject(x)) return proxyMapToRules(x).concat(y);
+  }
   if (isArrayX && isArrayY) {
     return x.concat(y);
   } else if (isArrayX) {

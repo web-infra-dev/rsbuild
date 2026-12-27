@@ -282,6 +282,27 @@ describe('mergeRsbuildConfig', () => {
     });
   });
 
+  it('should preserve rule order when merging proxy maps and arrays', () => {
+    const target = 'http://localhost:3000';
+    const map = { '/api': target, '/auth': { target, changeOrigin: false } };
+    const rules = [{ pathFilter: '/assets', target }];
+    const fromMap = [
+      { pathFilter: '/api', target },
+      { pathFilter: '/auth', target, changeOrigin: false },
+    ];
+    const a: RsbuildConfig = { server: { proxy: map } };
+    const b: RsbuildConfig = { server: { proxy: rules } };
+
+    expect(mergeRsbuildConfig(a, b).server?.proxy).toEqual([
+      ...fromMap,
+      ...rules,
+    ]);
+    expect(mergeRsbuildConfig(b, a).server?.proxy).toEqual([
+      ...rules,
+      ...fromMap,
+    ]);
+  });
+
   test('should merge server.open correctly', () => {
     expect(
       mergeRsbuildConfig(
