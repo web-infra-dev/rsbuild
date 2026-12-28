@@ -106,22 +106,19 @@ not dead
 
 ### Baseline 查询 \{#baseline-queries}
 
-从 Rsbuild v2.1.11 开始，你可以使用 [Baseline](https://web.dev/baseline) 查询来选择要兼容的浏览器，无需逐一指定浏览器版本。
+[Baseline](https://web.dev/baseline) 跟踪一组核心浏览器对 Web 特性的支持情况。这些浏览器包括 Chrome、Edge、Firefox 和 Safari。
 
-如果希望兼容更多浏览器版本，可以在 `.browserslistrc` 中使用 `baseline widely available`。
+当所有核心浏览器都支持某项特性时，Baseline 会将它标记为**新近可用（Newly available）**。30 个月后，这项特性的状态会变为**广泛可用（Widely available）**。
+
+从 Rsbuild v2.1.11 开始，你可以在 Browserslist 中使用 Baseline 查询，根据浏览器支持的特性来选择目标版本。例如，下面的配置会选出支持所有「广泛可用」特性的浏览器版本。
 
 ```yaml filename=".browserslistrc"
 baseline widely available
 ```
 
-如果只需兼容较新的浏览器版本，可以改用 `baseline newly available`。
+如果希望目标浏览器也支持所有「新近可用」的特性，可以使用 `baseline newly available`。
 
-两者的区别在于何时要求浏览器支持某项新特性。假设从今天起，所有 Baseline 核心浏览器都支持某个新的 CSS 特性。
-
-- `baseline newly available` 从今天起就要求目标浏览器支持该特性。
-- `baseline widely available` 在 30 个月后才会有这个要求。
-
-这两种查询选出的浏览器版本都会随时间变化。要固定所需的特性，可以指定年份或日期，如 `baseline 2024` 或 `baseline widely available on 2025-05-01`。
+随着更多特性进入这两个阶段，查询选出的浏览器版本也会变化。如果希望固定特性范围，可以指定年份或日期，如 `baseline 2024` 或 `baseline widely available on 2025-05-01`。
 
 :::tip
 更多信息请参考 [在 Browserslist 中使用 Baseline](https://web.dev/articles/use-baseline-with-browserslist)。

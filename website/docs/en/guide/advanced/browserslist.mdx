@@ -106,22 +106,19 @@ not dead
 
 ### Baseline queries
 
-Starting with Rsbuild v2.1.11, you can use [Baseline](https://web.dev/baseline) queries to choose which browsers to support without listing individual browser versions.
+[Baseline](https://web.dev/baseline) tracks support for web features across a core set of browsers that includes Chrome, Edge, Firefox, and Safari.
 
-For broader browser support, use `baseline widely available` in your `.browserslistrc` file.
+Once all core browsers support a feature, Baseline marks it as **Newly available**. After 30 months, its status changes to **Widely available**.
+
+Starting with Rsbuild v2.1.11, you can use Baseline queries in Browserslist to select browser versions based on the features they support. For example, the following configuration targets browser versions that support all Widely available features.
 
 ```yaml filename=".browserslistrc"
 baseline widely available
 ```
 
-If you only need to support recent browser versions, you can use `baseline newly available` instead.
+To also require support for Newly available features, use `baseline newly available`.
 
-The difference is when each query starts requiring a feature. Suppose a new CSS feature becomes available across all Baseline core browsers today.
-
-- `baseline newly available` requires support for that feature starting today.
-- `baseline widely available` requires support for it 30 months later.
-
-The target browser versions change over time. To keep the feature requirements fixed, specify a year or date, such as `baseline 2024` or `baseline widely available on 2025-05-01`.
+As more features reach these milestones, the target browser versions change. To use a fixed set of features, specify a year or date, such as `baseline 2024` or `baseline widely available on 2025-05-01`.
 
 :::tip
 For more information, see [Use Baseline with Browserslist](https://web.dev/articles/use-baseline-with-browserslist).
