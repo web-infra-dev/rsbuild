@@ -11,7 +11,7 @@ When a port is occupied, Rsbuild will automatically increment the port number un
 
 Set `strictPort` to `true` and Rsbuild will throw an exception when the port is occupied.
 
-Different IP addresses can use the same port number. For example, [server.host](/config/server/host) defaults to `localhost`. If Node.js resolves `localhost` to `::1`, Rsbuild can listen on `[::1]:3000` without conflicting with a server on `127.0.0.1:3000`.
+Different IP addresses can use the same port number. For example, if Node.js resolves the default [server.host](/config/server/host) (`localhost`) to `::1`, Rsbuild can listen on `[::1]:3000` even if `127.0.0.1:3000` is already in use.
 
 ## Example
 
@@ -41,4 +41,4 @@ export default {
 };
 ```
 
-With this configuration, if port 3333 is already in use, Rsbuild will throw an error instead of automatically using port 3334.
+With this configuration, if `127.0.0.1:3333` is already in use, Rsbuild will throw an error instead of automatically using port 3334.
