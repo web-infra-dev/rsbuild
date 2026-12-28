@@ -1,5 +1,5 @@
 ---
-description: '控制在指定端口被占用时，Rsbuild 是否直接抛出错误，而不是自动使用下一个可用端口。'
+description: '指定地址上的端口被占用时，控制 Rsbuild 是抛出错误还是尝试下一个端口。'
 ---
 
 # server.strictPort
@@ -7,15 +7,15 @@ description: '控制在指定端口被占用时，Rsbuild 是否直接抛出错�
 - **类型：** `boolean`
 - **默认值：** `false`
 
-当端口被占用时，Rsbuild 会自动递增端口号，直至找到一个可用端口。
+如果指定地址上的端口已被占用，Rsbuild 默认会尝试下一个端口。将 `strictPort` 设置为 `true` 后，Rsbuild 会直接抛出错误。
 
-如果你希望在端口被占用时抛出异常，可以将 `strictPort` 设置为 `true`。
+[server.host](/config/server/host) 的默认值为 `localhost`。如果 Node.js 将其解析为 `::1`，Rsbuild 可以监听 `[::1]:3000`，同时另一个服务可以监听 `127.0.0.1:3000`。由于监听地址不同，即使设置了 `strictPort: true`，Rsbuild 也不会报错。
 
 ## 示例
 
 ### 基础用法
 
-启用严格端口模式，确保在指定端口被占用时开发服务器会失败：
+使用默认的主机名和端口启用严格端口模式。
 
 ```ts filename="rsbuild.config.ts"
 export default {
@@ -27,15 +27,16 @@ export default {
 
 ### 配合指定端口使用
 
-当你需要确保应用运行在特定端口上时：
+如果需要监听指定的地址和端口，可以同时设置 `host`、`port` 和 `strictPort`。
 
 ```ts filename="rsbuild.config.ts"
 export default {
   server: {
+    host: '127.0.0.1',
     port: 3333,
     strictPort: true,
   },
 };
 ```
 
-使用此配置，如果端口 3333 已被占用，Rsbuild 将抛出错误，而不是自动使用端口 3334。
+如果已有其他服务监听 `127.0.0.1:3333`，Rsbuild 会抛出错误。

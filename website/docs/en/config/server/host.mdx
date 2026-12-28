@@ -15,6 +15,12 @@ By default, the Rsbuild server listens on `localhost`. You can configure it in t
 - `true`: equals to `0.0.0.0`, listen on all IPv4 interfaces.
 - `false`: equals to `localhost`.
 
+:::tip
+`localhost` can resolve to `127.0.0.1` (IPv4) or `::1` (IPv6). Node.js listens on one of these addresses. If your browser uses the other address, you may reach a different server on the same port.
+
+To use IPv4 consistently, set `server.host` to `'127.0.0.1'` and use the same address in your browser. With the default port, open `http://127.0.0.1:3000/`.
+:::
+
 ## All IPv4 interfaces
 
 To listen to all IPv4 network interfaces (including public network addresses), set it to `0.0.0.0` or `true`:
