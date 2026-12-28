@@ -15,6 +15,10 @@ description: '指定 Rsbuild server 启动时监听的 host。'
 - `true`：等同于 `0.0.0.0`，监听所有 IPv4 网络接口。
 - `false`：等同于 `localhost`。
 
+:::tip
+Node.js 和浏览器可能将 `localhost` 解析为不同的地址。你可以将 `server.host` 设为 `127.0.0.1`（IPv4）或 `::1`（IPv6），并在浏览器中使用相同的 IP 地址。
+:::
+
 ## 所有 IPv4 网络接口
 
 如果你希望 Rsbuild server 监听所有 IPv4 的网络接口（包括公网地址），可以设置为 `0.0.0.0` 或 `true`：

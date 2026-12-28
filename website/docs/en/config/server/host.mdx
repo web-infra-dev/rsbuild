@@ -15,6 +15,10 @@ By default, the Rsbuild server listens on `localhost`. You can configure it in t
 - `true`: equals to `0.0.0.0`, listen on all IPv4 interfaces.
 - `false`: equals to `localhost`.
 
+:::tip
+Node.js and your browser may resolve `localhost` to different addresses. To avoid this, set `server.host` to `127.0.0.1` (IPv4) or `::1` (IPv6) and use the same IP address in your browser.
+:::
+
 ## All IPv4 interfaces
 
 To listen to all IPv4 network interfaces (including public network addresses), set it to `0.0.0.0` or `true`:
