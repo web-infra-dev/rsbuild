@@ -7,7 +7,9 @@ description: '指定 Rsbuild server 启动时监听的 host。'
 - **类型：** `string | boolean`
 - **默认值：** `localhost`
 
-指定 Rsbuild server 的监听地址。
+指定 Rsbuild server 启动时监听的 host。
+
+默认情况下，Rsbuild server 会监听 `localhost`。你可以通过以下方式配置：
 
 - `string`：指定要监听的主机名或 IP 地址。
 - `true`：等同于 `0.0.0.0`，监听所有 IPv4 网络接口。

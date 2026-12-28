@@ -1,5 +1,5 @@
 ---
-description: 'Controls whether Rsbuild throws an error or tries the next port when the requested address and port are already in use.'
+description: 'Controls whether Rsbuild throws an error instead of using the next available port when the specified port is occupied.'
 ---
 
 # server.strictPort
@@ -7,15 +7,17 @@ description: 'Controls whether Rsbuild throws an error or tries the next port wh
 - **Type:** `boolean`
 - **Default:** `false`
 
-If the port is in use on the address specified by [server.host](/config/server/host), Rsbuild tries the next port by default. Set `strictPort: true` to throw an error instead.
+When a port is occupied, Rsbuild will automatically increment the port number until an available port is found.
 
-For example, if `localhost` resolves to `::1`, Rsbuild can listen on `[::1]:3000` even when `127.0.0.1:3000` is in use.
+Set `strictPort` to `true` and Rsbuild will throw an exception when the port is occupied.
+
+Port availability depends on the address specified by [server.host](/config/server/host). For example, if `localhost` resolves to `::1`, Rsbuild can listen on `[::1]:3000` even when `127.0.0.1:3000` is in use.
 
 ## Example
 
 ### Basic usage
 
-Enable strict port mode with the default host and port.
+Enable strict port mode to ensure the dev server fails if the specified port is occupied:
 
 ```ts filename="rsbuild.config.ts"
 export default {
@@ -27,6 +29,8 @@ export default {
 
 ### Use with specific port
 
+When you need to ensure your application runs on a specific port:
+
 ```ts filename="rsbuild.config.ts"
 export default {
   server: {
@@ -37,4 +41,4 @@ export default {
 };
 ```
 
-If another server is already listening on `127.0.0.1:3333`, Rsbuild throws an error.
+With this configuration, if port 3333 is already in use, Rsbuild will throw an error instead of automatically using port 3334.
