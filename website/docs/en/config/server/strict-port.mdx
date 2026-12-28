@@ -7,9 +7,9 @@ description: 'Controls whether Rsbuild throws an error or tries the next port wh
 - **Type:** `boolean`
 - **Default:** `false`
 
-If the requested address and port are already in use, Rsbuild tries the next port by default. Set `strictPort` to `true` to make Rsbuild throw an error instead.
+If the port is in use on the address specified by [server.host](/config/server/host), Rsbuild tries the next port by default. Set `strictPort: true` to throw an error instead.
 
-The default [server.host](/config/server/host) is `localhost`. If Node.js resolves it to `::1`, Rsbuild can listen on `[::1]:3000` while another server listens on `127.0.0.1:3000`. These are different addresses, so `strictPort: true` does not trigger an error.
+For example, if `localhost` resolves to `::1`, Rsbuild can listen on `[::1]:3000` even when `127.0.0.1:3000` is in use.
 
 ## Example
 
@@ -26,8 +26,6 @@ export default {
 ```
 
 ### Use with specific port
-
-To require a specific address and port, set both `host` and `port` along with `strictPort`.
 
 ```ts filename="rsbuild.config.ts"
 export default {

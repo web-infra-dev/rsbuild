@@ -7,9 +7,9 @@ description: '指定地址上的端口被占用时，控制 Rsbuild 是抛出错
 - **类型：** `boolean`
 - **默认值：** `false`
 
-如果指定地址上的端口已被占用，Rsbuild 默认会尝试下一个端口。将 `strictPort` 设置为 `true` 后，Rsbuild 会直接抛出错误。
+如果 [server.host](/config/server/host) 对应地址上的端口已被占用，Rsbuild 默认会尝试下一个端口。设置 `strictPort: true` 后，Rsbuild 会直接报错。
 
-[server.host](/config/server/host) 的默认值为 `localhost`。如果 Node.js 将其解析为 `::1`，Rsbuild 可以监听 `[::1]:3000`，同时另一个服务可以监听 `127.0.0.1:3000`。由于监听地址不同，即使设置了 `strictPort: true`，Rsbuild 也不会报错。
+例如，当 `localhost` 解析为 `::1` 时，即使 `127.0.0.1:3000` 已被占用，Rsbuild 仍可监听 `[::1]:3000`。
 
 ## 示例
 
@@ -26,8 +26,6 @@ export default {
 ```
 
 ### 配合指定端口使用
-
-如果需要监听指定的地址和端口，可以同时设置 `host`、`port` 和 `strictPort`。
 
 ```ts filename="rsbuild.config.ts"
 export default {

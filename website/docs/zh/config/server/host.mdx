@@ -7,20 +7,14 @@ description: '指定 Rsbuild server 启动时监听的 host。'
 - **类型：** `string | boolean`
 - **默认值：** `localhost`
 
-指定 Rsbuild server 启动时监听的 host。
-
-默认情况下，Rsbuild server 会监听 `localhost`。你可以通过以下方式配置：
+指定 Rsbuild server 的监听地址。
 
 - `string`：指定要监听的主机名或 IP 地址。
 - `true`：等同于 `0.0.0.0`，监听所有 IPv4 网络接口。
 - `false`：等同于 `localhost`。
 
 :::tip
-`localhost` 可以解析为 `127.0.0.1`（IPv4）或 `::1`（IPv6）。Rsbuild 只监听 Node.js 选定的地址，浏览器则可能连接到另一个地址。
-
-例如，假设 Rsbuild 监听 `[::1]:3000`，后端服务监听 `127.0.0.1:3000`。打开 `http://localhost:3000/` 时，如果浏览器连接到 `127.0.0.1`，请求就会发往后端服务。此时可以直接打开 `http://[::1]:3000/` 访问 Rsbuild。
-
-你也可以将 `server.host` 设置为 `'127.0.0.1'` 或 `'::1'`，明确指定 Rsbuild 监听的地址。
+Node.js 和浏览器可能将 `localhost` 解析为不同的地址。你可以将 `server.host` 设为 `127.0.0.1`（IPv4）或 `::1`（IPv6），并在浏览器中使用相同的 IP 地址。
 :::
 
 ## 所有 IPv4 网络接口
