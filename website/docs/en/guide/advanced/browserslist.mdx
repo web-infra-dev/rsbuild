@@ -106,13 +106,16 @@ not dead
 
 ### Baseline queries
 
-Starting with v2.1.11, Rsbuild supports Baseline queries, which let you target browser versions based on a Baseline feature set. For example, to target browsers that support all features classified as [Baseline Widely available](https://web.dev/baseline):
+Starting with v2.1.11, Rsbuild supports [Baseline](https://web.dev/baseline) queries. You can use them in `.browserslistrc` to target browser versions that support a specific set of features.
 
 ```yaml filename=".browserslistrc"
 baseline widely available
 ```
 
-You can also use a year query such as `baseline 2024`, or a fixed-date query such as `baseline widely available on 2025-05-01`.
+- `baseline widely available` includes features that all Baseline core browsers have supported for at least 30 months.
+- `baseline newly available` includes all features supported across the core browsers today, so it typically targets newer browser versions.
+
+The results of both queries change over time. To target a fixed feature set, use a year query such as `baseline 2024` or a fixed-date query such as `baseline widely available on 2025-05-01`.
 
 :::tip
 For more information, see [Use Baseline with Browserslist](https://web.dev/articles/use-baseline-with-browserslist).
