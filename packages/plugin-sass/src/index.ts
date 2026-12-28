@@ -223,10 +223,7 @@ export const pluginSass = (
 
       const resolveUrlLoaderOptions = {
         join: getResolveUrlJoinFn(),
-        // 'resolve-url-loader' relies on 'adjust-sourcemap-loader',
-        // it has performance regression issues in some scenarios,
-        // so we need to disable the sourceMap option.
-        sourceMap: false,
+        sourceMap: isUseSourceMap,
       };
 
       updateRules((rule, cssBranchRule, type) => {
