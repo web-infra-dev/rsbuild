@@ -11,7 +11,7 @@ When a port is occupied, Rsbuild will automatically increment the port number un
 
 Set `strictPort` to `true` and Rsbuild will throw an exception when the port is occupied.
 
-Port availability depends on the address specified by [server.host](/config/server/host). For example, if `localhost` resolves to `::1`, Rsbuild can listen on `[::1]:3000` even when `127.0.0.1:3000` is in use.
+Different IP addresses can use the same port number. For example, [server.host](/config/server/host) defaults to `localhost`. If Node.js resolves `localhost` to `::1`, Rsbuild can listen on `[::1]:3000` without conflicting with a server on `127.0.0.1:3000`.
 
 ## Example
 
