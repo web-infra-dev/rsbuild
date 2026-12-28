@@ -11,7 +11,7 @@ description: '控制在指定端口被占用时，Rsbuild 是否直接抛出错�
 
 如果你希望在端口被占用时抛出异常，可以将 `strictPort` 设置为 `true`。
 
-端口是否被占用取决于 [server.host](/config/server/host) 对应的监听地址。例如，当 `localhost` 解析为 `::1` 时，即使 `127.0.0.1:3000` 已被占用，Rsbuild 仍可监听 `[::1]:3000`。
+不同的 IP 地址可以使用同一个端口号。以 [server.host](/config/server/host) 的默认值 `localhost` 为例。如果 Node.js 将其解析为 `::1`，Rsbuild 监听的 `[::1]:3000` 就不会与 `127.0.0.1:3000` 冲突。
 
 ## 示例
 
