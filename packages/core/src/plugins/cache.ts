@@ -7,6 +7,7 @@ import type {
   RsbuildContext,
   RsbuildPlugin,
 } from '../types';
+import type { PostCSSConfigLoader } from './css/postcss';
 
 function getCacheDirectory(
   { cacheDirectory }: BuildCacheOptions,
@@ -21,12 +22,13 @@ function getCacheDirectory(
 }
 
 /**
- * Rspack can't detect the changes of framework config, tsconfig, tailwind config and browserslist config.
+ * Rspack can't detect the changes of framework config, tsconfig, postcss config, tailwind config and browserslist config.
  * but they will affect the compilation result, so they need to be added to buildDependencies.
  */
 async function getBuildDependencies(
   context: Readonly<RsbuildContext>,
   environmentContext: EnvironmentContext,
+  loadPostCSSConfig: PostCSSConfigLoader,
   additionalDependencies?: string[],
 ) {
   const rootPackageJson = join(context.rootPath, 'package.json');
@@ -54,6 +56,12 @@ async function getBuildDependencies(
     buildDependencies.browserslistrc = [browserslistConfig];
   }
 
+  const { file: postcssConfig } = await loadPostCSSConfig();
+
+  if (postcssConfig) {
+    buildDependencies.postcss = [postcssConfig];
+  }
+
   const tailwindExts = ['ts', 'js', 'cjs', 'mjs'];
   const configs = tailwindExts.map((ext) =>
     join(context.rootPath, `tailwind.config.${ext}`),
@@ -71,7 +79,9 @@ async function getBuildDependencies(
   return buildDependencies;
 }
 
-export const pluginCache = (): RsbuildPlugin => ({
+export const pluginCache = (
+  loadPostCSSConfig: PostCSSConfigLoader,
+): RsbuildPlugin => ({
   name: 'rsbuild:cache',
 
   setup(api) {
@@ -93,6 +103,7 @@ export const pluginCache = (): RsbuildPlugin => ({
       const buildDependencies = await getBuildDependencies(
         context,
         environment,
+        loadPostCSSConfig,
         cacheConfig.buildDependencies,
       );
 
