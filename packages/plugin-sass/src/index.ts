@@ -14,6 +14,11 @@ import type { PluginSassOptions, SassLoaderOptions } from './types.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
+const isPlainObject = (obj: unknown): obj is Record<string, unknown> =>
+  obj !== null &&
+  typeof obj === 'object' &&
+  Object.getPrototypeOf(obj) === Object.prototype;
+
 export const PLUGIN_SASS_NAME = 'rsbuild:sass';
 
 export type { PluginSassOptions };
@@ -48,6 +53,8 @@ const getSassLoaderOptions = async (
         return deepmerge<SassLoaderOptions['sassOptions']>(
           defaults.sassOptions,
           userOptions.sassOptions,
+          // Keep the prototype of class instances, such as `NodePackageImporter`.
+          { isMergeableObject: isPlainObject },
         );
       }
       return userOptions.sassOptions || defaults.sassOptions;

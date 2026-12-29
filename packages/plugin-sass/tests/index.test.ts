@@ -1,5 +1,6 @@
 import { createRsbuild } from '@rsbuild/core';
 import { matchRules } from '@scripts/test-helper';
+import { NodePackageImporter } from 'sass-embedded';
 import { pluginSass } from '../src';
 
 describe('plugin-sass', () => {
@@ -85,6 +86,40 @@ describe('plugin-sass', () => {
 
     const rspackConfigs = await rsbuild.initConfigs();
     expect(matchRules(rspackConfigs[0], 'a.scss')).toMatchSnapshot();
+  });
+
+  it('should preserve importer instances in sassOptions', async () => {
+    const importer = new NodePackageImporter();
+    const rsbuild = await createRsbuild({
+      config: {
+        plugins: [
+          pluginSass({
+            sassLoaderOptions: {
+              sassOptions: {
+                importers: [importer],
+              },
+            },
+          }),
+        ],
+      },
+    });
+
+    const rspackConfigs = await rsbuild.initConfigs();
+    const [rule] = matchRules(rspackConfigs[0], 'a.scss') as {
+      oneOf: {
+        use?: {
+          loader: string;
+          options: { sassOptions: { importers: unknown[] } };
+        }[];
+      }[];
+    }[];
+    const importers = rule.oneOf
+      .flatMap(({ use = [] }) => use)
+      .filter(({ loader }) => loader.includes('sass-loader'))
+      .map(({ options }) => options.sassOptions.importers[0]);
+
+    expect(importers.length).toBeGreaterThan(0);
+    expect(importers.every((item) => item === importer)).toBe(true);
   });
 
   it('should allow to add multiple sass rules', async () => {
