@@ -27,7 +27,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
           "resolve": {
             "fullySpecified": false,
           },
-          "test": /\\\\\\.m\\?js/,
+          "test": /\\\\\\.m\\?js\\$/,
         },
         {
           "as": "[resource-path].text",
@@ -526,7 +526,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
           "resolve": {
             "fullySpecified": false,
           },
-          "test": /\\\\\\.m\\?js/,
+          "test": /\\\\\\.m\\?js\\$/,
         },
         {
           "as": "[resource-path].text",

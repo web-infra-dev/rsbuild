@@ -6,7 +6,7 @@ exports[`plugin-svelte > should add rule for \`.svelte.js\` and \`.svelte.ts\` a
     "resolve": {
       "fullySpecified": false,
     },
-    "test": /\\\\\\.m\\?js/,
+    "test": /\\\\\\.m\\?js\\$/,
   },
   {
     "dependency": {
