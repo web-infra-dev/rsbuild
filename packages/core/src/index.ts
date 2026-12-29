@@ -40,6 +40,7 @@ export type {
   HotClient,
   HotOn,
   HotOnConnect,
+  HotSend,
   RsbuildDevServer,
 } from './server/devServer';
 export type {
