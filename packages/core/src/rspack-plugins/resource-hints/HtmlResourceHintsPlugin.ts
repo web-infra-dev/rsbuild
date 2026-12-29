@@ -29,9 +29,13 @@ import type {
   HtmlRspackPlugin,
   ResourceHintsFilter,
   ResourceHintsFilterFn,
+  ResourceHintsIncludeType,
   ResourceHintsOptions,
 } from '../../types';
-import { doesChunkBelongToHtml } from './doesChunkBelongToHtml';
+import {
+  doesChunkBelongToHtml,
+  recursiveChunkEntryNames,
+} from './doesChunkBelongToHtml';
 import { extractChunks } from './extractChunks';
 import { getResourceType, type ResourceType } from './getResourceType';
 
@@ -60,6 +64,13 @@ interface ResourceHintGroup {
   links: ResourceHint[];
   dedupe: boolean;
 }
+
+interface ChunkHint {
+  entryNames: string[];
+  files: string[];
+}
+
+type ChunkHintsCache = Map<ResourceHintsOptions, ChunkHint[]>;
 
 const applyFilter = (
   files: string[],
@@ -176,12 +187,31 @@ function shouldHintFile(file: string, isDev: boolean): boolean {
   return !file.endsWith('.map') && !(isDev && file.endsWith('.hot-update.js'));
 }
 
+function collectChunkHints(
+  compilation: Compilation,
+  includeType: Exclude<ResourceHintsIncludeType, 'all-assets'> | undefined,
+  HTMLCount: number,
+  isDev: boolean,
+): ChunkHint[] {
+  const rootNames = new Map<ChunkGroup, string>();
+
+  return extractChunks(compilation, includeType).map((chunk) => ({
+    // Entry names are only needed to match chunks with multiple HTML pages.
+    entryNames:
+      HTMLCount === 1 ? [] : recursiveChunkEntryNames(chunk, rootNames),
+    files: [...chunk.files, ...(chunk.auxiliaryFiles ?? [])].filter((file) =>
+      shouldHintFile(file, isDev),
+    ),
+  }));
+}
+
 function collectHintFiles(
   options: ResourceHintsOptions,
   compilation: Compilation,
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
+  chunkHintsCache: ChunkHintsCache,
 ): string[] {
   if (options.type === 'all-assets') {
     // Linked legal comments are emitted as separate *.LICENSE.txt assets and
@@ -191,28 +221,17 @@ function collectHintFiles(
     );
   }
 
-  const chunks = extractChunks(compilation, options.type);
-  const rootNames = HTMLCount === 1 ? undefined : new Map<ChunkGroup, string>();
-  const htmlChunks =
-    rootNames === undefined
-      ? chunks
-      : chunks.filter((chunk) =>
-          doesChunkBelongToHtml({
-            chunk,
-            compilation,
-            htmlPluginData: data,
-            rootNames,
-            pluginOptions: options,
-          }),
-        );
+  let chunkHints = chunkHintsCache.get(options);
+  if (!chunkHints) {
+    chunkHints = collectChunkHints(compilation, options.type, HTMLCount, isDev);
+    chunkHintsCache.set(options, chunkHints);
+  }
 
   const uniqueFiles = new Set<string>();
-  for (const chunk of htmlChunks) {
-    for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
+  for (const { entryNames, files } of chunkHints) {
+    if (HTMLCount === 1 || doesChunkBelongToHtml(entryNames, data)) {
       for (const file of files) {
-        if (shouldHintFile(file, isDev)) {
-          uniqueFiles.add(file);
-        }
+        uniqueFiles.add(file);
       }
     }
   }
@@ -226,8 +245,16 @@ function generateLinks(
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
+  chunkHintsCache: ChunkHintsCache,
 ): ResourceHint[] {
-  const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
+  const files = collectHintFiles(
+    options,
+    compilation,
+    data,
+    HTMLCount,
+    isDev,
+    chunkHintsCache,
+  );
   const filteredFiles = applyFilter(files, options.include, options.exclude);
 
   // Sort to ensure the output is predictable.
@@ -315,6 +342,8 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
     compiler.hooks.compilation.tap(this.name, (compilation) => {
       const pluginHooks = this.getHTMLPlugin().getCompilationHooks(compilation);
       const pluginName = `HTML${upperFirst(this.type)}Plugin`;
+      // Reading chunks from Rspack is slow, so share the result between pages.
+      const chunkHintsCache: ChunkHintsCache = new Map();
 
       pluginHooks.beforeAssetTagGeneration.tap(pluginName, (data) => {
         this.resourceHints = this.options.map((option) => ({
@@ -325,6 +354,7 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
             data,
             this.HTMLCount,
             this.isDev,
+            chunkHintsCache,
           ),
           dedupe: option.dedupe !== false,
         }));

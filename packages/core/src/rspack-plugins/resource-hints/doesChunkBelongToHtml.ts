@@ -16,70 +16,45 @@
  * limitations under the License.
  */
 
-import type { Chunk, ChunkGroup, Compilation } from '@rspack/core';
-import type { HtmlRspackPlugin, ResourceHintsOptions } from '../../types';
-
-interface DoesChunkBelongToHtmlOptions {
-  chunk: Chunk;
-  compilation?: Compilation;
-  htmlPluginData: HtmlRspackPlugin.BeforeAssetTagGenerationData;
-  rootNames?: Map<ChunkGroup, string>;
-  pluginOptions?: ResourceHintsOptions;
-}
-
-function someChunkEntryName(
-  chunk: Chunk,
-  match: (name: string) => boolean,
-  rootNames?: Map<ChunkGroup, string>,
-): boolean {
-  const visited = new Set<ChunkGroup>();
-
-  function visit(group: ChunkGroup): boolean {
-    const cachedName = rootNames?.get(group);
-    if (cachedName !== undefined) {
-      return match(cachedName);
-    }
-
-    // Parent groups may be shared or cyclic.
-    if (visited.has(group)) {
-      return false;
-    }
-    visited.add(group);
-
-    const parents = group.getParents();
-    if (parents.length) {
-      return parents.some(visit);
-    }
-
-    const { name } = group;
-    if (!name) {
-      return false;
-    }
-    rootNames?.set(group, name);
-    return match(name);
-  }
-
-  for (const group of chunk.groupsIterable) {
-    if (visit(group)) {
-      return true;
-    }
-  }
-  return false;
-}
+import type { Chunk, ChunkGroup } from '@rspack/core';
+import type { HtmlRspackPlugin } from '../../types';
 
 export function recursiveChunkEntryNames(
   chunk: Chunk,
   rootNames?: Map<ChunkGroup, string>,
 ): string[] {
   const names = new Set<string>();
-  someChunkEntryName(
-    chunk,
-    (name) => {
+  const visited = new Set<ChunkGroup>();
+
+  function visit(group: ChunkGroup): void {
+    const cachedName = rootNames?.get(group);
+    if (cachedName !== undefined) {
+      names.add(cachedName);
+      return;
+    }
+
+    // Parent groups may be shared or cyclic.
+    if (visited.has(group)) {
+      return;
+    }
+    visited.add(group);
+
+    const parents = group.getParents();
+    if (parents.length) {
+      parents.forEach(visit);
+      return;
+    }
+
+    const { name } = group;
+    if (name) {
+      rootNames?.set(group, name);
       names.add(name);
-      return false;
-    },
-    rootNames,
-  );
+    }
+  }
+
+  for (const group of chunk.groupsIterable) {
+    visit(group);
+  }
   return [...names];
 }
 
@@ -101,16 +76,13 @@ function isChunksFiltered(
   return true;
 }
 
-export function doesChunkBelongToHtml({
-  chunk,
-  htmlPluginData,
-  rootNames,
-}: DoesChunkBelongToHtmlOptions): boolean {
+export function doesChunkBelongToHtml(
+  entryNames: string[],
+  htmlPluginData: HtmlRspackPlugin.BeforeAssetTagGenerationData,
+): boolean {
   const { options } = htmlPluginData.plugin;
 
-  return someChunkEntryName(
-    chunk,
-    (name) => isChunksFiltered(name, options?.chunks, options?.excludeChunks),
-    rootNames,
+  return entryNames.some((name) =>
+    isChunksFiltered(name, options?.chunks, options?.excludeChunks),
   );
 }
