@@ -143,7 +143,7 @@ export const pluginResolve = (): RsbuildPlugin => ({
         // In some cases (modern.js), there is an error if the fullySpecified rule is after the js rule
         chain.module
           .rule(CHAIN_ID.RULE.MJS)
-          .test(/\.m?js/)
+          .test(/\.m?js$/)
           .resolve.set('fullySpecified', false);
 
         const { aliasStrategy } = config.resolve;

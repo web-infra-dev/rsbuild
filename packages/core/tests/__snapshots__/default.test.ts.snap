@@ -54,7 +54,7 @@ exports[`should apply default plugins correctly 1`] = `
         "resolve": {
           "fullySpecified": false,
         },
-        "test": /\\\\\\.m\\?js/,
+        "test": /\\\\\\.m\\?js\\$/,
       },
       {
         "as": "[resource-path].text",
@@ -560,7 +560,7 @@ exports[`should apply default plugins correctly in production 1`] = `
         "resolve": {
           "fullySpecified": false,
         },
-        "test": /\\\\\\.m\\?js/,
+        "test": /\\\\\\.m\\?js\\$/,
       },
       {
         "as": "[resource-path].text",
@@ -1092,7 +1092,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
         "resolve": {
           "fullySpecified": false,
         },
-        "test": /\\\\\\.m\\?js/,
+        "test": /\\\\\\.m\\?js\\$/,
       },
       {
         "as": "[resource-path].text",
@@ -1600,7 +1600,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
         "resolve": {
           "fullySpecified": false,
         },
-        "test": /\\\\\\.m\\?js/,
+        "test": /\\\\\\.m\\?js\\$/,
       },
       {
         "as": "[resource-path].text",

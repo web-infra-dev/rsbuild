@@ -6,7 +6,7 @@ exports[`plugin-swc > should allow \`tools.swc\` to be a function 1`] = `
     "resolve": {
       "fullySpecified": false,
     },
-    "test": /\\\\\\.m\\?js/,
+    "test": /\\\\\\.m\\?js\\$/,
   },
   {
     "dependency": {
@@ -53,7 +53,7 @@ exports[`plugin-swc > should allow using \`tools.swc\` to configure swc-loader o
     "resolve": {
       "fullySpecified": false,
     },
-    "test": /\\\\\\.m\\?js/,
+    "test": /\\\\\\.m\\?js\\$/,
   },
   {
     "dependency": {
@@ -129,7 +129,7 @@ exports[`plugin-swc > should apply decorators version 2023-11 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -205,7 +205,7 @@ exports[`plugin-swc > should apply environment config correctly 1`] = `
     "resolve": {
       "fullySpecified": false,
     },
-    "test": /\\\\\\.m\\?js/,
+    "test": /\\\\\\.m\\?js\\$/,
   },
   {
     "dependency": {
@@ -296,7 +296,7 @@ exports[`plugin-swc > should apply environment config correctly 2`] = `
     "resolve": {
       "fullySpecified": false,
     },
-    "test": /\\\\\\.m\\?js/,
+    "test": /\\\\\\.m\\?js\\$/,
   },
   {
     "dependency": {
@@ -377,7 +377,7 @@ exports[`plugin-swc > should apply overrideBrowserslist 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -451,7 +451,7 @@ exports[`plugin-swc > should apply pluginImport 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -533,7 +533,7 @@ exports[`plugin-swc > should apply pluginImport correctly with ConfigChain 1`] =
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -618,7 +618,7 @@ exports[`plugin-swc > should disable pluginImport when it returns undefined 1`] 
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -695,7 +695,7 @@ exports[`plugin-swc > should disable preset-env for non-web targets 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -769,7 +769,7 @@ exports[`plugin-swc > should disable preset-env mode 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -846,7 +846,7 @@ exports[`plugin-swc > should enable preset-env in entry mode 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -930,7 +930,7 @@ exports[`plugin-swc > should enable preset-env in usage mode 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -1015,7 +1015,7 @@ exports[`plugin-swc > should use the correct core-js version 1`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
@@ -1099,7 +1099,7 @@ exports[`plugin-swc > should use the correct core-js version 2`] = `
       "resolve": {
         "fullySpecified": false,
       },
-      "test": /\\\\\\.m\\?js/,
+      "test": /\\\\\\.m\\?js\\$/,
     },
     {
       "dependency": {
