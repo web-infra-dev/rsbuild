@@ -212,9 +212,7 @@ For more options, refer to the official [React Compiler configuration documentat
 
 #### Enable in non-web environments
 
-The `reactCompiler` option applies to environments whose [output.target](/config/output/target) is `web`. In Rstest v0.11.2 and later, it also applies to `jsdom` and `happy-dom` tests because they render client components in Node.js.
-
-The plugin skips React Compiler for the `node` test environment and typical server-side rendering builds. These workloads rarely benefit from memoizing component re-renders.
+The `reactCompiler` option only applies to environments whose [output.target](/config/output/target) is `web`. React Compiler primarily reduces computation during component re-renders. This offers limited benefit for typical server-side rendering, so skipping this step saves build time.
 
 If your React app runs in Node.js or a Web Worker, you can enable React Compiler manually through `jsc.transform.reactCompiler` in [tools.swc](/config/tools/swc) to optimize component re-renders. For example, in a `node` environment:
 
