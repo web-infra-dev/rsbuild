@@ -59,7 +59,7 @@ export default {
 在浏览器中，你可以通过 [`import.meta.webpackHot.on()`](/api/javascript-api/environment-api#custom) 监听与开发服务器之间的 HMR 连接状态。
 
 - `rsbuild:ws:connect` 在 WebSocket 首次连接或重新连接成功时触发。
-- `rsbuild:ws:disconnect` 在已建立的连接断开时触发一次，即使关闭了自动重连也会触发。连接尝试失败时不会触发此事件。
+- `rsbuild:ws:disconnect` 在已建立的 WebSocket 连接断开时触发。
 
 ```ts
 if (import.meta.webpackHot) {
@@ -73,7 +73,7 @@ if (import.meta.webpackHot) {
 }
 ```
 
-建议在入口模块中注册监听器，以便捕获首次连接事件。Rsbuild 不会重放过去的事件，并会在 HMR 销毁模块时移除该模块注册的监听器。`rsbuild:` 前缀保留给内置事件。
+建议在入口模块中注册监听器，以便捕获首次连接事件。
 
 ## 文件监听 \{#file-watching}
 

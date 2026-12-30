@@ -59,7 +59,7 @@ export default {
 Use [`import.meta.webpackHot.on()`](/api/javascript-api/environment-api#custom) in the browser to track the HMR connection to the dev server.
 
 - `rsbuild:ws:connect` fires when the WebSocket connects or reconnects.
-- `rsbuild:ws:disconnect` fires once when an established connection closes, even if automatic reconnection is disabled. Failed connection attempts don't trigger this event.
+- `rsbuild:ws:disconnect` fires when an established WebSocket connection closes.
 
 ```ts
 if (import.meta.webpackHot) {
@@ -73,7 +73,7 @@ if (import.meta.webpackHot) {
 }
 ```
 
-Register listeners in your entry module to catch the initial connection. Rsbuild doesn't replay past events and removes listeners when HMR disposes of the module. The `rsbuild:` prefix is reserved for built-in events.
+Register listeners in your entry module to catch the initial connection.
 
 ## File watching
 
