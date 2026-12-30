@@ -81,7 +81,7 @@ interface ImportMeta {
 declare namespace Rspack {
   interface Hot {
     on: {
-      /** Listen for HMR WebSocket connections, reconnections, and disconnections. */
+      /** Listen for the HMR WebSocket to connect, reconnect, or disconnect. */
       (
         event: 'rsbuild:ws:connect' | 'rsbuild:ws:disconnect',
         cb: () => void,
