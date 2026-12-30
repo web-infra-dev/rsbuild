@@ -17,7 +17,10 @@ import { logger } from './log';
 let createOverlay: undefined | ((title: string, content: string) => void);
 let clearOverlay: undefined | (() => void);
 
-type CustomListenersMap = Map<string, ((data: unknown) => void)[]>;
+const WS_CONNECT = 'rsbuild:ws:connect';
+const WS_DISCONNECT = 'rsbuild:ws:disconnect';
+
+type CustomListenersMap = Map<string, ((data?: unknown) => void)[]>;
 
 declare const RSPACK_INTERCEPT_MODULE_EXECUTION: ((options: {
   module: { hot: Rspack.Hot };
@@ -61,7 +64,7 @@ function setupCustomHMR(
     const addToMap = (
       map: CustomListenersMap,
       event: string,
-      cb: (payload: unknown) => void,
+      cb: (payload?: unknown) => void,
     ) => {
       const existing = map.get(event) || [];
       existing.push(cb);
@@ -290,6 +293,7 @@ export function init(
   }
 
   let socket: WebSocket | null = null;
+  let connected = false;
   let reconnectCount = 0;
   let pingIntervalId: ReturnType<typeof setInterval>;
 
@@ -309,6 +313,23 @@ export function init(
     }
   };
 
+  function setConnected(value: boolean) {
+    // Failed handshakes and retries don't close an established connection.
+    if (connected === value) {
+      return;
+    }
+    connected = value;
+    const event = connected ? WS_CONNECT : WS_DISCONNECT;
+    customListenersMap.get(event)?.forEach((cb) => {
+      try {
+        cb();
+      } catch (error) {
+        // A listener must not prevent reconnection or other listeners from running.
+        logger.error(`[rsbuild] Error in ${event} listener:`, error);
+      }
+    });
+  }
+
   function onOpen() {
     // Notify users that the WebSocket has successfully connected.
     logger.info('[rsbuild] WebSocket connected.');
@@ -326,6 +347,7 @@ export function init(
       queuedMessages.forEach(socketSend);
       queuedMessages.length = 0;
     }
+    setConnected(true);
   }
 
   function onMessage(e: MessageEvent<string>) {
@@ -369,7 +391,7 @@ export function init(
         break;
       case 'custom': {
         const { event, data } = message.data;
-        if (event) {
+        if (event && event !== WS_CONNECT && event !== WS_DISCONNECT) {
           const cbs = customListenersMap.get(event);
           if (cbs) {
             cbs.forEach((cb) => {
@@ -384,6 +406,8 @@ export function init(
   }
 
   function onClose() {
+    cleanupSocket();
+
     if (reconnectCount >= config.reconnect) {
       if (config.reconnect > 0) {
         logger.warn(
@@ -396,8 +420,6 @@ export function init(
     if (reconnectCount === 0) {
       logger.info('[rsbuild] WebSocket connection lost. Reconnecting...');
     }
-    removeListeners();
-    socket = null;
     reconnectCount++;
     setTimeout(connect, 1000 * 1.5 ** reconnectCount);
   }
@@ -411,8 +433,7 @@ export function init(
       logger.error(
         '[rsbuild] WebSocket connection failed. Trying direct connection fallback.',
       );
-      removeListeners();
-      socket = null;
+      cleanupSocket();
       connect(true);
     }
   }
@@ -469,14 +490,16 @@ export function init(
     }
   }
 
-  function removeListeners() {
+  function cleanupSocket() {
     clearInterval(pingIntervalId);
     if (socket) {
       socket.removeEventListener('open', onOpen);
       socket.removeEventListener('close', onClose);
       socket.removeEventListener('message', onMessage);
       socket.removeEventListener('error', onSocketError);
+      socket = null;
     }
+    setConnected(false);
   }
 
   function fullReload(data?: ServerMessageFullReload['data']) {
