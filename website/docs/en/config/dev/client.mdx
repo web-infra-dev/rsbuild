@@ -307,7 +307,9 @@ Optional values:
 
 Controls the maximum number of automatic reconnection attempts after the WebSocket connection is disconnected.
 
-Rsbuild waits 1 second before each of the first 5 retries and 5 seconds before each subsequent retry. It stops retrying when it reaches the limit. HMR and related features resume automatically when the connection is restored.
+Rsbuild waits 1 second before each of the first 5 retries and 5 seconds before each subsequent retry. It stops retrying when it reaches the limit.
+
+Rsbuild pauses retries while the page is hidden and retries immediately when it becomes visible again. If the browser comes back online while the page is visible, Rsbuild also skips the remaining wait. HMR and related features resume automatically when the connection is restored.
 
 ```ts filename="rsbuild.config.ts"
 export default {
