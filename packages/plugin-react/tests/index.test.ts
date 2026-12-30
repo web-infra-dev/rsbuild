@@ -182,7 +182,7 @@ describe('plugins/react', () => {
     );
   });
 
-  it('should apply react compiler only to web environments outside Rstest', async () => {
+  it('should apply react compiler only to web environments', async () => {
     const rsbuild = await createRsbuild({
       config: {
         environments: {
@@ -194,9 +194,6 @@ describe('plugins/react', () => {
     });
 
     rsbuild.addPlugins([pluginReact({ reactCompiler: true })]);
-    rsbuild.expose('rstest', {
-      getRstestConfig: () => ({ testEnvironment: { name: 'jsdom' } }),
-    });
     const [web, node, worker] = await rsbuild.initConfigs();
 
     expect(JSON.stringify(matchRules(web, 'a.tsx'))).toContain(
