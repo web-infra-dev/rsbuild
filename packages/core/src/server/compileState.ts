@@ -1,14 +1,14 @@
 import type { Rspack } from '../types';
 
 type Deferred = {
-  promise: Promise<Rspack.Stats>;
-  resolve: (stats: Rspack.Stats) => void;
+  promise: Promise<Rspack.Stats | undefined>;
+  resolve: (stats?: Rspack.Stats) => void;
 };
 
 const createDeferred = (): Deferred => {
   const deferred = {} as Deferred;
 
-  deferred.promise = new Promise<Rspack.Stats>((resolve) => {
+  deferred.promise = new Promise<Rspack.Stats | undefined>((resolve) => {
     deferred.resolve = resolve;
   });
 
@@ -30,17 +30,26 @@ export const createCompileState = (environmentCount: number) => {
     },
 
     done(index: number, nextStats: Rspack.Stats): void {
+      if (!waiters[index]) {
+        return;
+      }
       stats[index] = nextStats;
       waiters[index].resolve(nextStats);
     },
 
-    async wait(index: number): Promise<Rspack.Stats> {
-      const currentStats = stats[index];
-      if (currentStats) {
-        return currentStats;
+    close(): void {
+      stats.length = 0;
+      for (const waiter of waiters.splice(0)) {
+        waiter.resolve();
       }
+    },
 
-      return waiters[index].promise;
+    async wait(index: number): Promise<Rspack.Stats> {
+      const currentStats = stats[index] ?? (await waiters[index]?.promise);
+      if (!currentStats || !waiters[index]) {
+        throw new Error('[rsbuild:server] The dev server has been closed.');
+      }
+      return currentStats;
     },
   };
 };

@@ -48,6 +48,12 @@ export type RunnerFactoryOptions = {
   readFileSync: (path: string) => string;
   /** Whether the module path is an output file of the current compilation. */
   isOutputFile: (modulePath: string) => boolean;
+  /** A runner cannot advance to another compilation mid-evaluation. */
+  onImport?: (evaluation: Promise<unknown>) => void;
+  /** Modules loaded by Node rather than from the compilation. */
+  onExternal?: (specifier: string) => void;
+  /** Synchronous module compilation or execution failure. */
+  onError?: () => void;
 };
 
 export interface RunnerFactory {
