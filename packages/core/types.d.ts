@@ -80,10 +80,15 @@ interface ImportMeta {
 
 declare namespace Rspack {
   interface Hot {
-    /**
-     * Listen for custom events sent by the dev server.
-     */
-    on: <Data = any>(event: string, cb: (data: Data) => void) => void;
+    on: {
+      /** Listen for the HMR WebSocket to connect, reconnect, or disconnect. */
+      (
+        event: 'rsbuild:ws:connect' | 'rsbuild:ws:disconnect',
+        cb: () => void,
+      ): void;
+      /** Listen for custom events sent by the dev server. */
+      <Data = any>(event: string, cb: (data: Data) => void): void;
+    };
     /**
      * Send a custom event to the dev server, handled by
      * `server.environments[name].hot.on()`.

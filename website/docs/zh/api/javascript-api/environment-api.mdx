@@ -387,6 +387,8 @@ if (import.meta.webpackHot) {
 }
 ```
 
+你也可以在浏览器中通过 `import.meta.webpackHot.on()` 监听[内置的 WebSocket 事件](/guide/advanced/hmr#websocket-events)。
+
 ### hot.onConnect
 
 注册一个回调，在 HMR 客户端连接或重新连接到当前 environment 时调用。
