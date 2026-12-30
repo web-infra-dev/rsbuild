@@ -188,6 +188,7 @@ tsrx
 twoslash
 TYPELESS
 uncompiled
+unirate
 unjs
 unminified
 unocss
