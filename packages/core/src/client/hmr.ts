@@ -421,7 +421,28 @@ export function init(
       logger.info('[rsbuild] WebSocket connection lost. Reconnecting...');
     }
     reconnectCount++;
-    setTimeout(connect, reconnectCount <= 5 ? 1000 : 5000);
+    const delay = reconnectCount <= 5 ? 1000 : 5000;
+
+    if (typeof document === 'undefined') {
+      setTimeout(connect, delay);
+      return;
+    }
+
+    // Only listen while a retry is pending. A hidden page waits for visibility.
+    const timer = setTimeout(reconnect, delay);
+    document.addEventListener('visibilitychange', reconnect);
+    window.addEventListener('online', reconnect);
+
+    function reconnect() {
+      if (document.hidden) {
+        return;
+      }
+
+      document.removeEventListener('visibilitychange', reconnect);
+      window.removeEventListener('online', reconnect);
+      clearTimeout(timer);
+      connect();
+    }
   }
 
   function onSocketError() {
