@@ -421,7 +421,7 @@ export function init(
       logger.info('[rsbuild] WebSocket connection lost. Reconnecting...');
     }
     reconnectCount++;
-    setTimeout(connect, 1000 * 1.5 ** reconnectCount);
+    setTimeout(connect, reconnectCount <= 5 ? 1000 : 5000);
   }
 
   function onSocketError() {
