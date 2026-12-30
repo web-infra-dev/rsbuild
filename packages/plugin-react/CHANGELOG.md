@@ -1,5 +1,27 @@
 # @rsbuild/plugin-react
 
+## 2.1.2 (2026-12-30)
+
+### Performance
+
+- perf(plugins): check the core version without splitting by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8914
+- perf(plugin-react): skip disabled chunk groups by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8917
+
+### Bug fixes
+
+- fix(plugin-react): honor reactCompiler in Rstest DOM environments by @9aoy in https://github.com/web-infra-dev/rsbuild/pull/9260
+
+### Document
+
+- docs: clarify the React plugin's splitChunks option by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8809
+
+### Other changes
+
+- chore(deps): update @rspack/plugin-react-refresh to ^2.0.3 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/8886
+- chore: generate package exports with Rslib by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/8934
+- chore(deps): update @rspack/plugin-react-refresh to ^2.0.4 by @renovate in https://github.com/web-infra-dev/rsbuild/pull/9089
+- chore: document when to remove raw import compatibility rules by @chenjiahan in https://github.com/web-infra-dev/rsbuild/pull/9230
+
 ## 2.1.1 (2026-09-28)
 
 ### Bug fixes
