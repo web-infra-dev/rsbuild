@@ -182,7 +182,7 @@ describe('plugins/react', () => {
     );
   });
 
-  it('should apply react compiler only to web environments', async () => {
+  it('should apply react compiler only to web environments outside Rstest', async () => {
     const rsbuild = await createRsbuild({
       config: {
         environments: {
@@ -194,6 +194,9 @@ describe('plugins/react', () => {
     });
 
     rsbuild.addPlugins([pluginReact({ reactCompiler: true })]);
+    rsbuild.expose('rstest', {
+      getRstestConfig: () => ({ testEnvironment: { name: 'jsdom' } }),
+    });
     const [web, node, worker] = await rsbuild.initConfigs();
 
     expect(JSON.stringify(matchRules(web, 'a.tsx'))).toContain(
@@ -203,6 +206,22 @@ describe('plugins/react', () => {
       'reactCompiler',
     );
     expect(JSON.stringify(matchRules(worker, 'a.tsx'))).not.toContain(
+      'reactCompiler',
+    );
+  });
+
+  it('should skip react compiler when Rstest does not expose getRstestConfig', async () => {
+    const rsbuild = await createRsbuild({
+      callerName: 'rstest',
+      config: {
+        output: { target: 'node' },
+        plugins: [pluginReact({ reactCompiler: true })],
+      },
+    });
+    rsbuild.expose('rstest', {});
+
+    const [config] = await rsbuild.initConfigs();
+    expect(JSON.stringify(matchRules(config, 'a.tsx'))).not.toContain(
       'reactCompiler',
     );
   });
