@@ -1,0 +1,11 @@
+Rsbuild 完成所有环境的配置规范化和校验后，会调用一次 `onConfigResolved`。你可以在此时初始化各环境共享的插件状态。Rsbuild 会等待异步回调执行完毕，再创建服务器或生成 Rspack 配置。
+
+`config` 参数与 [getNormalizedConfig()](/plugins/dev/core#apigetnormalizedconfig) 返回的是同一个对象。如需修改配置，请使用 [modifyRsbuildConfig](/plugins/dev/hooks#modifyrsbuildconfig) 或 [modifyEnvironmentConfig](/plugins/dev/hooks#modifyenvironmentconfig)。
+
+- **类型：**
+
+```ts
+function onConfigResolved(
+  callback: (params: { config: NormalizedConfig }) => void | Promise<void>,
+): void;
+```

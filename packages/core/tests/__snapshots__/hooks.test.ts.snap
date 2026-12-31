@@ -11,6 +11,7 @@ exports[`initHooks > should initialize hooks correctly 1`] = `
   "onAfterDevCompile",
   "onCloseDevServer",
   "onClosePreviewServer",
+  "onConfigResolved",
   "onAfterStartDevServer",
   "onBeforeStartDevServer",
   "onAfterStartPreviewServer",

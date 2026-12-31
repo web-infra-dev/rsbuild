@@ -29,6 +29,7 @@ import type {
   OnCloseBuildFn,
   OnCloseDevServerFn,
   OnClosePreviewServerFn,
+  OnConfigResolvedFn,
   OnExitFn,
   OnRestartFn,
 } from './hooks';
@@ -552,9 +553,8 @@ export type RsbuildPluginAPI = Readonly<{
    */
   getRsbuildConfig: GetRsbuildConfig;
   /**
-   * Get the all normalized Rsbuild config or the Rsbuild config of a specified
-   * environment, this method must be called after the
-   * `modifyRsbuildConfig` hook is executed.
+   * Get the normalized Rsbuild config for all environments or a specific
+   * environment. Available from the `onConfigResolved` hook onwards.
    */
   getNormalizedConfig: GetNormalizedConfig;
   /**
@@ -683,6 +683,11 @@ export type RsbuildPluginAPI = Readonly<{
    * Async callbacks are awaited before `server.close()` resolves.
    */
   onClosePreviewServer: PluginHook<OnClosePreviewServerFn>;
+  /**
+   * Called once after Rsbuild normalizes and validates the configuration for
+   * all environments, before it generates any Rspack configurations.
+   */
+  onConfigResolved: PluginHook<OnConfigResolvedFn>;
   /**
    * Alias for the `onAfterDevCompile` hook.
    * @deprecated Use `onAfterDevCompile` instead (added in v1.5.0).

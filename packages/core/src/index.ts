@@ -155,6 +155,7 @@ export type {
   OnCloseBuildFn,
   OnCloseDevServerFn,
   OnClosePreviewServerFn,
+  OnConfigResolvedFn,
   OnDevCompileDoneFn,
   OnExitFn,
   OnRestartFn,

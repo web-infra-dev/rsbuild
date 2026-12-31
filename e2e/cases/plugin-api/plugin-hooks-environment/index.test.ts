@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { expect, test } from '@e2e/helper';
 import type { RsbuildPlugin } from '@rsbuild/core';
 
@@ -15,6 +16,15 @@ const createPlugin = () => {
       });
       api.modifyEnvironmentConfig((_config, { name }) => {
         names.push(`ModifyEnvironmentConfig ${name}`);
+      });
+      api.onConfigResolved(async ({ config }) => {
+        expect(config).toBe(api.getNormalizedConfig());
+        expect(Object.keys(config.environments).sort()).toEqual([
+          'node',
+          'web',
+        ]);
+        await setImmediate();
+        names.push('ConfigResolved');
       });
       api.modifyBundlerChain((_chain, { environment }) => {
         names.push(`ModifyBundlerChain ${environment.name}`);
@@ -163,6 +173,7 @@ test('should run plugin hooks correctly when running build with multiple environ
   expect(names.filter((name) => !name.includes(' node'))).toEqual([
     'ModifyRsbuildConfig',
     'ModifyEnvironmentConfig web',
+    'ConfigResolved',
     'ModifyBundlerChain web',
     'ModifyBundlerConfig web',
     'BeforeCreateCompiler',
@@ -178,6 +189,7 @@ test('should run plugin hooks correctly when running build with multiple environ
   expect(names.filter((name) => !name.includes(' web'))).toEqual([
     'ModifyRsbuildConfig',
     'ModifyEnvironmentConfig node',
+    'ConfigResolved',
     'ModifyBundlerChain node',
     'ModifyBundlerConfig node',
     'BeforeCreateCompiler',
@@ -244,6 +256,7 @@ test('should run plugin hooks correctly when running startDevServer with multipl
   ).toEqual([
     'ModifyRsbuildConfig',
     'ModifyEnvironmentConfig web',
+    'ConfigResolved',
     'BeforeStartDevServer',
     'ModifyBundlerChain web',
     'ModifyBundlerConfig web',
@@ -266,6 +279,7 @@ test('should run plugin hooks correctly when running startDevServer with multipl
   ).toEqual([
     'ModifyRsbuildConfig',
     'ModifyEnvironmentConfig node',
+    'ConfigResolved',
     'BeforeStartDevServer',
     'ModifyBundlerChain node',
     'ModifyBundlerConfig node',

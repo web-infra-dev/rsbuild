@@ -12,6 +12,7 @@ description: '使用 Rsbuild 插件钩子定制配置、编译、HTML 和服务�
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)：修改传递给 Rsbuild 的配置。
 - [modifyEnvironmentConfig](#modifyenvironmentconfig): 修改特定 environment 的 Rsbuild 配置。
+- [onConfigResolved](#onconfigresolved)：读取所有环境规范化后的 Rsbuild 配置。
 - [modifyRspackConfig](#modifyrspackconfig)：修改传递给 Rspack 的配置。
 - [modifyBundlerChain](#modifybundlerchain)：通过 chain API 修改 Rspack 的配置。
 - [modifyHTMLTags](#modifyhtmltags)：修改注入到 HTML 中的标签。
@@ -57,6 +58,7 @@ description: '使用 Rsbuild 插件钩子定制配置、编译、HTML 和服务�
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartDevServer](#onbeforestartdevserver)
 - [modifyBundlerChain](#modifybundlerchain)
 - [modifyRspackConfig](#modifyrspackconfig)
@@ -87,6 +89,7 @@ description: '使用 Rsbuild 插件钩子定制配置、编译、HTML 和服务�
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [modifyBundlerChain](#modifybundlerchain)
 - [modifyRspackConfig](#modifyrspackconfig)
 - [onBeforeCreateCompiler](#onbeforecreatecompiler)
@@ -115,6 +118,7 @@ description: '使用 Rsbuild 插件钩子定制配置、编译、HTML 和服务�
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartPreviewServer](#onbeforestartpreviewserver)
 - [onAfterStartPreviewServer](#onafterstartpreviewserver)
 - [onClosePreviewServer](#onclosepreviewserver)
@@ -132,6 +136,7 @@ description: '使用 Rsbuild 插件钩子定制配置、编译、HTML 和服务�
 ### Global hooks
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartDevServer](#onbeforestartdevserver)
 - [onBeforeCreateCompiler](#onbeforecreatecompiler)
 - [onAfterCreateCompiler](#onaftercreatecompiler)
@@ -351,6 +356,27 @@ const myPlugin = () => ({
       // extraConfig 会覆盖 userConfig 里的字段
       // 如果你不希望覆盖 userConfig，可以调整为 `mergeEnvironmentConfig(extraConfig, userConfig)`
       return mergeEnvironmentConfig(userConfig, extraConfig);
+    });
+  },
+});
+```
+
+### onConfigResolved
+
+import OnConfigResolved from '@zh/shared/onConfigResolved.mdx';
+
+<OnConfigResolved />
+
+- **示例：**
+
+```ts
+const myPlugin = () => ({
+  name: 'my-plugin',
+  setup(api) {
+    api.onConfigResolved(({ config }) => {
+      for (const [name, env] of Object.entries(config.environments)) {
+        console.log(name, env.output.target);
+      }
     });
   },
 });
