@@ -783,6 +783,24 @@ await rsbuild.inspectConfig({
 });
 ```
 
+## rsbuild.onConfigResolved
+
+> 功能与 [onConfigResolved](/plugins/dev/hooks#onconfigresolved) 插件 hook 一致。
+
+import OnConfigResolved from '@zh/shared/onConfigResolved.mdx';
+
+<OnConfigResolved />
+
+- **示例：**
+
+```ts
+rsbuild.onConfigResolved(({ config }) => {
+  console.log(Object.keys(config.environments));
+});
+
+await rsbuild.build();
+```
+
 ## rsbuild.onBeforeCreateCompiler
 
 > 功能与 [onBeforeCreateCompiler](/plugins/dev/hooks#onbeforecreatecompiler) 插件 hook 一致。

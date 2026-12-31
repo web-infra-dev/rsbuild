@@ -207,6 +207,22 @@ describe('plugins/react', () => {
     );
   });
 
+  it('should skip react compiler when Rstest does not expose getRstestConfig', async () => {
+    const rsbuild = await createRsbuild({
+      callerName: 'rstest',
+      config: {
+        output: { target: 'node' },
+        plugins: [pluginReact({ reactCompiler: true })],
+      },
+    });
+    rsbuild.expose('rstest', {});
+
+    const [config] = await rsbuild.initConfigs();
+    expect(JSON.stringify(matchRules(config, 'a.tsx'))).not.toContain(
+      'reactCompiler',
+    );
+  });
+
   it('should allow to add react plugin as single environment plugin', async () => {
     rs.stubEnv('NODE_ENV', 'production');
 

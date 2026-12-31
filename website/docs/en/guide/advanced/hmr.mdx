@@ -52,6 +52,29 @@ export default {
 };
 ```
 
+## WebSocket events
+
+- **Version:** `>= 2.4.0`
+
+Use [`import.meta.webpackHot.on()`](/api/javascript-api/environment-api#custom) in the browser to track the HMR connection to the dev server.
+
+- `rsbuild:ws:connect` fires when the WebSocket connects or reconnects.
+- `rsbuild:ws:disconnect` fires when an established WebSocket connection closes.
+
+```ts
+if (import.meta.webpackHot) {
+  import.meta.webpackHot.on('rsbuild:ws:connect', () => {
+    console.log('Connected to the dev server');
+  });
+
+  import.meta.webpackHot.on('rsbuild:ws:disconnect', () => {
+    console.log('Disconnected from the dev server');
+  });
+}
+```
+
+Register listeners in your entry module to catch the initial connection.
+
 ## File watching
 
 By default, Rsbuild doesn't watch files in the `.git/` and `node_modules/` directories. Changes to these files won't trigger a rebuild, which reduces memory usage and improves build performance.

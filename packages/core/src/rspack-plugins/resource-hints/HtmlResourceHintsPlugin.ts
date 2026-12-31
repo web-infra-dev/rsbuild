@@ -29,9 +29,13 @@ import type {
   HtmlRspackPlugin,
   ResourceHintsFilter,
   ResourceHintsFilterFn,
+  ResourceHintsIncludeType,
   ResourceHintsOptions,
 } from '../../types';
-import { doesChunkBelongToHtml } from './doesChunkBelongToHtml';
+import {
+  doesChunkBelongToHtml,
+  recursiveChunkEntryNames,
+} from './doesChunkBelongToHtml';
 import { extractChunks } from './extractChunks';
 import { getResourceType, type ResourceType } from './getResourceType';
 
@@ -60,6 +64,13 @@ interface ResourceHintGroup {
   links: ResourceHint[];
   dedupe: boolean;
 }
+
+interface ChunkHint {
+  entryNames: string[];
+  files: string[];
+}
+
+type ChunkHints = Set<string> | ChunkHint[];
 
 const applyFilter = (
   files: string[],
@@ -176,43 +187,46 @@ function shouldHintFile(file: string, isDev: boolean): boolean {
   return !file.endsWith('.map') && !(isDev && file.endsWith('.hot-update.js'));
 }
 
-function collectHintFiles(
-  options: ResourceHintsOptions,
+function collectChunkHints(
   compilation: Compilation,
-  data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
-  HTMLCount: number,
+  includeType: Exclude<ResourceHintsIncludeType, 'all-assets'>,
+  htmlCount: number,
   isDev: boolean,
-): string[] {
-  if (options.type === 'all-assets') {
-    // Linked legal comments are emitted as separate *.LICENSE.txt assets and
-    // should not be hinted.
-    return getAssetNames(compilation).filter(
-      (file) => !file.endsWith('.LICENSE.txt') && shouldHintFile(file, isDev),
-    );
+): ChunkHints {
+  const chunks = extractChunks(compilation, includeType);
+  if (htmlCount === 1) {
+    // A single page only needs the unique files across all chunks.
+    const files = new Set<string>();
+    const addFile = (file: string) => {
+      if (shouldHintFile(file, isDev)) {
+        files.add(file);
+      }
+    };
+    for (const chunk of chunks) {
+      chunk.files.forEach(addFile);
+      chunk.auxiliaryFiles?.forEach(addFile);
+    }
+    return files;
   }
 
-  const chunks = extractChunks(compilation, options.type);
-  const rootNames = HTMLCount === 1 ? undefined : new Map<ChunkGroup, string>();
-  const htmlChunks =
-    rootNames === undefined
-      ? chunks
-      : chunks.filter((chunk) =>
-          doesChunkBelongToHtml({
-            chunk,
-            compilation,
-            htmlPluginData: data,
-            rootNames,
-            pluginOptions: options,
-          }),
-        );
+  const rootNames = new Map<ChunkGroup, string>();
+  return chunks.map((chunk) => ({
+    entryNames: recursiveChunkEntryNames(chunk, rootNames),
+    files: [...chunk.files, ...(chunk.auxiliaryFiles ?? [])].filter((file) =>
+      shouldHintFile(file, isDev),
+    ),
+  }));
+}
 
+function getPageFiles(
+  hints: ChunkHint[],
+  data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
+): string[] {
   const uniqueFiles = new Set<string>();
-  for (const chunk of htmlChunks) {
-    for (const files of [chunk.files, chunk.auxiliaryFiles ?? []]) {
+  for (const { entryNames, files } of hints) {
+    if (doesChunkBelongToHtml(entryNames, data)) {
       for (const file of files) {
-        if (shouldHintFile(file, isDev)) {
-          uniqueFiles.add(file);
-        }
+        uniqueFiles.add(file);
       }
     }
   }
@@ -220,22 +234,15 @@ function collectHintFiles(
 }
 
 function generateLinks(
-  options: ResourceHintsOptions,
+  files: string[],
   type: LinkType,
   compilation: Compilation,
-  data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
-  HTMLCount: number,
-  isDev: boolean,
 ): ResourceHint[] {
-  const files = collectHintFiles(options, compilation, data, HTMLCount, isDev);
-  const filteredFiles = applyFilter(files, options.include, options.exclude);
-
-  // Sort to ensure the output is predictable.
-  const sortedFilteredFiles = filteredFiles.sort();
   const links: ResourceHint[] = [];
   const { publicPath, crossOriginLoading } = compilation.outputOptions;
 
-  for (const file of sortedFilteredFiles) {
+  // Sort to ensure the output is predictable.
+  for (const file of files.sort()) {
     const href = ensureAssetPrefix(file, publicPath);
     const attributes: Attributes = {
       href,
@@ -288,7 +295,7 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
 
   type: LinkType;
 
-  HTMLCount: number;
+  htmlCount: number;
 
   isDev: boolean;
 
@@ -297,7 +304,7 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
   constructor(
     options: ResourceHintsInputOptions,
     type: LinkType,
-    HTMLCount: number,
+    htmlCount: number,
     isDev: boolean,
     getHTMLPlugin: () => typeof HtmlRspackPlugin,
   ) {
@@ -306,28 +313,55 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
       ...option,
     }));
     this.type = type;
-    this.HTMLCount = HTMLCount;
+    this.htmlCount = htmlCount;
     this.isDev = isDev;
     this.getHTMLPlugin = getHTMLPlugin;
+  }
+
+  private collectHintFiles(
+    compilation: Compilation,
+    data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
+    type: ResourceHintsIncludeType = 'async-chunks',
+    cache?: Map<ResourceHintsIncludeType, ChunkHints>,
+  ): string[] {
+    if (type === 'all-assets') {
+      // Skip linked legal comments emitted as separate *.LICENSE.txt assets.
+      return getAssetNames(compilation).filter(
+        (file) =>
+          !file.endsWith('.LICENSE.txt') && shouldHintFile(file, this.isDev),
+      );
+    }
+
+    let hints = cache?.get(type);
+    if (!hints) {
+      hints = collectChunkHints(compilation, type, this.htmlCount, this.isDev);
+      cache?.set(type, hints);
+    }
+
+    return hints instanceof Set ? [...hints] : getPageFiles(hints, data);
   }
 
   apply(compiler: Compiler): void {
     compiler.hooks.compilation.tap(this.name, (compilation) => {
       const pluginHooks = this.getHTMLPlugin().getCompilationHooks(compilation);
       const pluginName = `HTML${upperFirst(this.type)}Plugin`;
+      // Share chunk reads across pages and rules with the same type.
+      const cache =
+        this.htmlCount === 1 && this.options.length === 1
+          ? undefined
+          : new Map<ResourceHintsIncludeType, ChunkHints>();
 
       pluginHooks.beforeAssetTagGeneration.tap(pluginName, (data) => {
-        this.resourceHints = this.options.map((option) => ({
-          links: generateLinks(
-            option,
-            this.type,
-            compilation,
-            data,
-            this.HTMLCount,
-            this.isDev,
-          ),
-          dedupe: option.dedupe !== false,
-        }));
+        this.resourceHints = this.options.map(
+          ({ type, include, exclude, dedupe }) => {
+            const files = this.collectHintFiles(compilation, data, type, cache);
+            const filtered = applyFilter(files, include, exclude);
+            return {
+              links: generateLinks(filtered, this.type, compilation),
+              dedupe: dedupe !== false,
+            };
+          },
+        );
 
         return data;
       });

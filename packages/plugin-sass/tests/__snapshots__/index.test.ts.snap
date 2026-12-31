@@ -46,7 +46,7 @@ exports[`plugin-sass > should add sass-loader 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -94,7 +94,7 @@ exports[`plugin-sass > should add sass-loader 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -153,7 +153,7 @@ exports[`plugin-sass > should add sass-loader 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -230,7 +230,7 @@ exports[`plugin-sass > should add sass-loader and css-loader when injectStyles 1
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -278,7 +278,7 @@ exports[`plugin-sass > should add sass-loader and css-loader when injectStyles 1
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -337,7 +337,7 @@ exports[`plugin-sass > should add sass-loader and css-loader when injectStyles 1
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -417,7 +417,7 @@ exports[`plugin-sass > should add sass-loader with excludes 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -468,7 +468,7 @@ exports[`plugin-sass > should add sass-loader with excludes 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -530,7 +530,7 @@ exports[`plugin-sass > should add sass-loader with excludes 1`] = `
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -607,7 +607,7 @@ exports[`plugin-sass > should allow to use legacy API and mute deprecation warni
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -656,7 +656,7 @@ exports[`plugin-sass > should allow to use legacy API and mute deprecation warni
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -716,7 +716,7 @@ exports[`plugin-sass > should allow to use legacy API and mute deprecation warni
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -784,7 +784,7 @@ exports[`plugin-sass > should skip dependencies of non-emitted Sass stylesheets 
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -861,7 +861,7 @@ exports[`plugin-sass > should skip dependencies of non-emitted Sass stylesheets 
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -931,7 +931,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,
@@ -990,7 +990,7 @@ exports[`plugin-sass > should use the built-in CSS rules for Sass when css is en
             },
           },
           {
-            "loader": "<ROOT>/packages/plugin-sass/compiled/resolve-url-loader/index.js",
+            "loader": "<ROOT>/packages/plugin-sass/src/resolveUrlLoader.mjs",
             "options": {
               "join": [Function],
               "sourceMap": false,

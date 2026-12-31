@@ -52,6 +52,29 @@ export default {
 };
 ```
 
+## WebSocket 事件 \{#websocket-events}
+
+- **版本：** `>= 2.4.0`
+
+在浏览器中，你可以通过 [`import.meta.webpackHot.on()`](/api/javascript-api/environment-api#custom) 监听与开发服务器之间的 HMR 连接状态。
+
+- `rsbuild:ws:connect` 在 WebSocket 首次连接或重新连接成功时触发。
+- `rsbuild:ws:disconnect` 在已建立的 WebSocket 连接断开时触发。
+
+```ts
+if (import.meta.webpackHot) {
+  import.meta.webpackHot.on('rsbuild:ws:connect', () => {
+    console.log('Connected to the dev server');
+  });
+
+  import.meta.webpackHot.on('rsbuild:ws:disconnect', () => {
+    console.log('Disconnected from the dev server');
+  });
+}
+```
+
+建议在入口模块中注册监听器，以便捕获首次连接事件。
+
 ## 文件监听 \{#file-watching}
 
 Rsbuild 默认不监听 `.git/` 和 `node_modules/` 目录下的文件，当这些目录下的文件发生变化时，Rsbuild 不会触发重新构建。这有助于减少内存占用和提升构建性能。

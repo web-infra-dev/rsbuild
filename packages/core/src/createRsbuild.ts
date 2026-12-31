@@ -428,6 +428,7 @@ export async function createRsbuild(
       'onCloseBuild',
       'onCloseDevServer',
       'onClosePreviewServer',
+      'onConfigResolved',
       'onDevCompileDone',
       'onExit',
       'onRestart',

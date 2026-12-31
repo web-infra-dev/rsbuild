@@ -130,6 +130,11 @@ test('should run plugin hooks correctly when running preview', async () => {
     },
   });
 
+  rsbuild.onConfigResolved(({ config }) => {
+    expect(config).toBe(rsbuild.getNormalizedConfig());
+    hooks.push('ConfigResolved');
+  });
+
   rsbuild.onClosePreviewServer(async () => {
     // Verify that close() waits for async hooks to complete.
     await setImmediate();
@@ -146,6 +151,7 @@ test('should run plugin hooks correctly when running preview', async () => {
   expect(hooks).toEqual([
     'ModifyRsbuildConfig',
     'ModifyEnvironmentConfig',
+    'ConfigResolved',
     'BeforeStartPreviewServer',
     'AfterStartPreviewServer',
     'AsyncPreviewCleanup',

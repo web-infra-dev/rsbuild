@@ -41,7 +41,7 @@ export type PluginReactOptions = {
   /**
    * Enable or configure React Compiler via `builtin:swc-loader`,
    * the same as Rspack's `jsc.transform.reactCompiler` option.
-   * Only applied to environments whose `output.target` is `web`.
+   * Applies to web builds and Rstest tests using jsdom or happy-dom.
    *
    * @see https://rspack.rs/guide/integrations/react#using-builtinswc-loader
    */
@@ -95,6 +95,18 @@ function assertReactCompilerVersion(): void {
       `"@rsbuild/plugin-react" requires "@rspack/core" >= 2.1.0 to use the "reactCompiler" option, but found ${rspack.rspackVersion}.`,
     );
   }
+}
+
+function isRstestDomEnvironment(api: RsbuildPluginAPI): boolean {
+  if (api.context.callerName !== 'rstest') {
+    return false;
+  }
+
+  const rstest = api.useExposed<{
+    getRstestConfig?: () => { testEnvironment: { name: string } };
+  }>('rstest');
+  const name = rstest?.getRstestConfig?.().testEnvironment.name;
+  return name === 'jsdom' || name === 'happy-dom';
 }
 
 function applyReactProfiler(api: RsbuildPluginAPI): void {
@@ -198,10 +210,11 @@ export const pluginReact = (
         react: reactOptions,
       };
 
-      // React Compiler memoizes re-renders, which only happen in the browser.
+      // Rstest also renders client components in DOM environments targeting Node.js.
       if (
         finalOptions.reactCompiler !== undefined &&
-        config.output.target === 'web'
+        (config.output.target === 'web' ||
+          (config.output.target === 'node' && isRstestDomEnvironment(api)))
       ) {
         transformOptions.reactCompiler = finalOptions.reactCompiler;
       }

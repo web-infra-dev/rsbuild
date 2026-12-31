@@ -223,10 +223,7 @@ export const pluginSass = (
         '../compiled/sass-loader/index.js',
       );
 
-      const resolveUrlLoaderPath = path.join(
-        __dirname,
-        '../compiled/resolve-url-loader/index.js',
-      );
+      const resolveUrlLoaderPath = path.join(__dirname, 'resolveUrlLoader.mjs');
 
       const resolveUrlLoaderOptions = {
         join: getResolveUrlJoinFn(),

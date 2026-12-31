@@ -783,6 +783,24 @@ await rsbuild.inspectConfig({
 });
 ```
 
+## rsbuild.onConfigResolved
+
+> Provides the same functionality as the [onConfigResolved](/plugins/dev/hooks#onconfigresolved) plugin hook.
+
+import OnConfigResolved from '@en/shared/onConfigResolved.mdx';
+
+<OnConfigResolved />
+
+- **Example:**
+
+```ts
+rsbuild.onConfigResolved(({ config }) => {
+  console.log(Object.keys(config.environments));
+});
+
+await rsbuild.build();
+```
+
 ## rsbuild.onBeforeCreateCompiler
 
 > Provides the same functionality as the [onBeforeCreateCompiler](/plugins/dev/hooks#onbeforecreatecompiler) plugin hook.

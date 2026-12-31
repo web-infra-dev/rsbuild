@@ -386,6 +386,8 @@ if (import.meta.webpackHot) {
 }
 ```
 
+You can also use `import.meta.webpackHot.on()` to listen for [built-in WebSocket events](/guide/advanced/hmr#websocket-events) in the browser.
+
 ### hot.onConnect
 
 Register a callback that runs when an HMR client connects or reconnects to the current environment.
