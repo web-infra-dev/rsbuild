@@ -253,7 +253,7 @@ export const pluginSass = (
           rule
             .use(CHAIN_ID.USE.RESOLVE_URL)
             .loader(resolveUrlLoaderPath)
-            .options({ sourceMap: false })
+            .options({ sourceMap: isUseSourceMap })
             .end();
         }
 
