@@ -100,7 +100,7 @@ export const pluginResourceHints = (): RsbuildPlugin => ({
         return;
       }
 
-      const HTMLCount = chain.entryPoints.values().length;
+      const htmlCount = chain.entryPoints.values().length;
       const excludes = getInlineExcludes(config);
       const assetExclude = getRegExpForExts(ASSET_EXTENSIONS);
 
@@ -116,7 +116,7 @@ export const pluginResourceHints = (): RsbuildPlugin => ({
           .use(HtmlResourceHintsPlugin, [
             options,
             'prefetch',
-            HTMLCount,
+            htmlCount,
             isDev,
             () => getHTMLPlugin(config),
           ]);
@@ -134,7 +134,7 @@ export const pluginResourceHints = (): RsbuildPlugin => ({
           .use(HtmlResourceHintsPlugin, [
             options,
             'preload',
-            HTMLCount,
+            htmlCount,
             isDev,
             () => getHTMLPlugin(config),
           ]);
