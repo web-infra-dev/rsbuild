@@ -268,7 +268,7 @@ test('should generate prefetch link with exclude array', async ({ build }) => {
   expect(content).toContain(`<link href="${textHref}" rel="prefetch">`);
 });
 
-test('should generate prefetch link by config (distinguish html)', async ({
+test('should filter prefetch links independently for the same chunk type on each page', async ({
   build,
 }) => {
   const rsbuild = await build({
@@ -281,9 +281,10 @@ test('should generate prefetch link by config (distinguish html)', async ({
         },
       },
       performance: {
-        prefetch: {
-          type: 'all-chunks',
-        },
+        prefetch: [
+          { type: 'all-chunks', include: /\.(js|css)$/ },
+          { type: 'all-chunks', include: /\.png$/ },
+        ],
       },
     },
   });

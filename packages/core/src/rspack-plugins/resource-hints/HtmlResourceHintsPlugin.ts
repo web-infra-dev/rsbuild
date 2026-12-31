@@ -70,7 +70,8 @@ interface ChunkHint {
   files: string[];
 }
 
-type ChunkHintsCache = Map<ResourceHintsOptions, ChunkHint[]>;
+type ChunkHintType = Exclude<ResourceHintsIncludeType, 'all-assets'>;
+type ChunkHintsCache = Map<ChunkHintType, Set<string> | ChunkHint[]>;
 
 const applyFilter = (
   files: string[],
@@ -189,16 +190,29 @@ function shouldHintFile(file: string, isDev: boolean): boolean {
 
 function collectChunkHints(
   compilation: Compilation,
-  includeType: Exclude<ResourceHintsIncludeType, 'all-assets'> | undefined,
+  includeType: ChunkHintType,
   HTMLCount: number,
   isDev: boolean,
-): ChunkHint[] {
-  const rootNames = new Map<ChunkGroup, string>();
+): Set<string> | ChunkHint[] {
+  const chunks = extractChunks(compilation, includeType);
+  if (HTMLCount === 1) {
+    // A single page needs only the files, not the chunks they belong to.
+    const files = new Set<string>();
+    const addFile = (file: string) => {
+      if (shouldHintFile(file, isDev)) {
+        files.add(file);
+      }
+    };
+    for (const chunk of chunks) {
+      chunk.files.forEach(addFile);
+      chunk.auxiliaryFiles?.forEach(addFile);
+    }
+    return files;
+  }
 
-  return extractChunks(compilation, includeType).map((chunk) => ({
-    // Entry names are only needed to match chunks with multiple HTML pages.
-    entryNames:
-      HTMLCount === 1 ? [] : recursiveChunkEntryNames(chunk, rootNames),
+  const rootNames = new Map<ChunkGroup, string>();
+  return chunks.map((chunk) => ({
+    entryNames: recursiveChunkEntryNames(chunk, rootNames),
     files: [...chunk.files, ...(chunk.auxiliaryFiles ?? [])].filter((file) =>
       shouldHintFile(file, isDev),
     ),
@@ -211,7 +225,7 @@ function collectHintFiles(
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
-  chunkHintsCache: ChunkHintsCache,
+  chunkHintsCache?: ChunkHintsCache,
 ): string[] {
   if (options.type === 'all-assets') {
     // Linked legal comments are emitted as separate *.LICENSE.txt assets and
@@ -221,15 +235,20 @@ function collectHintFiles(
     );
   }
 
-  let chunkHints = chunkHintsCache.get(options);
+  const type = options.type ?? 'async-chunks';
+  let chunkHints = chunkHintsCache?.get(type);
   if (!chunkHints) {
-    chunkHints = collectChunkHints(compilation, options.type, HTMLCount, isDev);
-    chunkHintsCache.set(options, chunkHints);
+    chunkHints = collectChunkHints(compilation, type, HTMLCount, isDev);
+    chunkHintsCache?.set(type, chunkHints);
+  }
+
+  if (chunkHints instanceof Set) {
+    return [...chunkHints];
   }
 
   const uniqueFiles = new Set<string>();
   for (const { entryNames, files } of chunkHints) {
-    if (HTMLCount === 1 || doesChunkBelongToHtml(entryNames, data)) {
+    if (doesChunkBelongToHtml(entryNames, data)) {
       for (const file of files) {
         uniqueFiles.add(file);
       }
@@ -245,7 +264,7 @@ function generateLinks(
   data: HtmlRspackPlugin.BeforeAssetTagGenerationData,
   HTMLCount: number,
   isDev: boolean,
-  chunkHintsCache: ChunkHintsCache,
+  chunkHintsCache?: ChunkHintsCache,
 ): ResourceHint[] {
   const files = collectHintFiles(
     options,
@@ -342,8 +361,11 @@ export class HtmlResourceHintsPlugin implements RspackPluginInstance {
     compiler.hooks.compilation.tap(this.name, (compilation) => {
       const pluginHooks = this.getHTMLPlugin().getCompilationHooks(compilation);
       const pluginName = `HTML${upperFirst(this.type)}Plugin`;
-      // Reading chunks from Rspack is slow, so share the result between pages.
-      const chunkHintsCache: ChunkHintsCache = new Map();
+      // Share chunk reads across pages and options with the same include type.
+      const chunkHintsCache: ChunkHintsCache | undefined =
+        this.HTMLCount === 1 && this.options.length === 1
+          ? undefined
+          : new Map();
 
       pluginHooks.beforeAssetTagGeneration.tap(pluginName, (data) => {
         this.resourceHints = this.options.map((option) => ({
