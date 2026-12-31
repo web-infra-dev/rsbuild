@@ -1,11 +1,25 @@
-import { esmConfig } from '@scripts/config/lib';
+import { esmConfig, esmLibConfig } from '@scripts/config/lib';
 import { baseConfig } from '@scripts/config/test';
 import { define } from 'rstack';
 
 define.lib({
-  ...esmConfig,
+  exports: esmConfig.exports,
+  lib: [
+    esmLibConfig,
+    {
+      source: {
+        entry: {
+          resolveUrlLoader: './src/resolveUrlLoader.ts',
+        },
+      },
+      output: {
+        filename: {
+          js: '[name].mjs',
+        },
+      },
+    },
+  ],
   output: {
-    ...esmConfig.output,
     externals: /[\\/]compiled[\\/]/,
   },
 });
