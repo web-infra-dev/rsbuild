@@ -311,6 +311,37 @@ test('should generate prefetch link by config (distinguish html)', async ({
   expect(content2.match(/rel="prefetch"/g)?.length).toBe(3);
 });
 
+test('should apply same-type prefetch filters independently on each page', async ({
+  build,
+}) => {
+  const rsbuild = await build({
+    config: {
+      plugins: [pluginReact()],
+      source: {
+        entry: {
+          page1: join(fixtures, 'src/page1/index.ts'),
+          page2: join(fixtures, 'src/page2/index.ts'),
+        },
+      },
+      performance: {
+        prefetch: [
+          { type: 'all-chunks', include: /\.css$/ },
+          { type: 'all-chunks', include: /icon\..+\.png$/ },
+        ],
+      },
+    },
+  });
+
+  const files = rsbuild.getDistFiles();
+  const page1 = getFileContent(files, 'page1.html');
+  const page2 = getFileContent(files, 'page2.html');
+
+  expect(page1).toContain('.css" rel="prefetch"');
+  expect(page1).toContain('.png" rel="prefetch"');
+  expect(page2).toContain('.css" rel="prefetch"');
+  expect(page2).not.toContain('.png" rel="prefetch"');
+});
+
 test('should not generate prefetch link for linked legal comment assets in all-assets mode', async ({
   build,
 }) => {
