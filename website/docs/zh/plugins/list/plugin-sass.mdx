@@ -105,11 +105,11 @@ pluginSass({
 - **默认值：** `true`
 - **版本：** `>= 1.2.0`
 
-是否使用 [resolve-url-loader](https://github.com/bholloway/resolve-url-loader/tree/v5/packages/resolve-url-loader) 来重写 URL。
+是否以声明 URL 的 Sass 文件所在目录为基准，解析以 `./` 或 `../` 开头的相对路径。
 
-当启用时，`resolve-url-loader` 允许你在 Sass 文件中写相对路径的 URL，这些 URL 会被正确地从当前 Sass 文件的位置解析，而不是相对于 Sass 入口文件（例如 `main.scss`）。
+例如，如果 `main.scss` 引入了 `components/button.scss`，插件会将 `button.scss` 中的 `url("./icon.svg")` 解析为 `components/icon.svg`。
 
-如果设置为 `false`，构建性能会得到提升，但 Rsbuild 会使用 Sass 的原生 URL 解析，这意味着所有 URL 必须相对于 Sass 入口文件。
+设置为 `false` 时，插件会跳过 URL 重写，相对路径将以 Sass 入口文件所在目录为基准进行解析。
 
 ```ts
 pluginSass({

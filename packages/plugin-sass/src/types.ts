@@ -57,7 +57,7 @@ export type PluginSassOptions = {
   exclude?: Rspack.RuleSetCondition;
 
   /**
-   * Whether to use `resolve-url-loader` to rewrite urls.
+   * Whether to resolve relative URLs from the Sass file that declares them.
    * @default true
    */
   rewriteUrls?: boolean;

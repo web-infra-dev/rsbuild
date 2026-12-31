@@ -105,11 +105,11 @@ pluginSass({
 - **Default:** `true`
 - **Version:** `>= 1.2.0`
 
-Whether to use [resolve-url-loader](https://github.com/bholloway/resolve-url-loader/tree/v5/packages/resolve-url-loader) to rewrite URLs.
+Resolve URLs starting with `./` or `../` relative to the Sass file that declares them.
 
-When enabled, `resolve-url-loader` allows you to write relative URLs in your Sass files that are correctly resolved from the current Sass file's location, rather than being relative to the Sass entry file (e.g. `main.scss`).
+For example, if `main.scss` loads `components/button.scss`, the plugin resolves `url("./icon.svg")` in `button.scss` to `components/icon.svg`.
 
-If you set this option to `false`, the build performance will be improved, but Rsbuild will use the native URL resolution of Sass, which means all URLs must be relative to the Sass entry file.
+Set this option to `false` to skip URL rewriting and resolve relative URLs from the Sass entry file.
 
 ```ts
 pluginSass({

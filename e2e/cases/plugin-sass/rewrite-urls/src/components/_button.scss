@@ -1,0 +1,8 @@
+@use '../mixins';
+
+.button {
+  @include mixins.background('./icon.svg?url#arrow');
+  color: blue;
+  content: 'url(./literal.svg)';
+  mask: if(style(--size: s): none; style(--size: m): url('./icon.svg#mask'));
+}

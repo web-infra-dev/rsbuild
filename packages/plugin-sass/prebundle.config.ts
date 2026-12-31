@@ -23,13 +23,5 @@ export default {
         );
       },
     },
-    {
-      name: 'resolve-url-loader',
-      ignoreDts: true,
-      externals: {
-        postcss: 'postcss',
-        'loader-utils': 'loader-utils',
-      },
-    },
   ],
 } satisfies Config;

@@ -8,7 +8,7 @@ import type {
 } from '@rsbuild/core';
 import deepmerge from 'deepmerge';
 import { reduceConfigsWithContext } from 'reduce-configs';
-import { getResolveUrlJoinFn, patchCompilerGlobalLocation } from './helpers.js';
+import { patchCompilerGlobalLocation } from './helpers.js';
 import type { PluginSassOptions, SassLoaderOptions } from './types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -138,9 +138,8 @@ export const pluginSass = (
 
       const { excludes, options } = await getSassLoaderOptions(
         pluginOptions.sassLoaderOptions,
-        // If `rewriteUrls` is true, source maps are required for loaders that run before
-        // `resolve-url-loader`, otherwise the `resolve-url-loader` will throw an error.
-        rewriteUrls ? true : isUseSourceMap,
+        // URL rewriting needs Sass source locations even when CSS maps are disabled.
+        rewriteUrls || isUseSourceMap,
       );
 
       const sassRule = chain.module
@@ -218,14 +217,6 @@ export const pluginSass = (
 
       const resolveUrlLoaderPath = path.join(__dirname, 'resolveUrlLoader.mjs');
 
-      const resolveUrlLoaderOptions = {
-        join: getResolveUrlJoinFn(),
-        // 'resolve-url-loader' relies on 'adjust-sourcemap-loader',
-        // it has performance regression issues in some scenarios,
-        // so we need to disable the sourceMap option.
-        sourceMap: false,
-      };
-
       updateRules((rule, cssBranchRule, type) => {
         if (config.css) {
           rule.cloneFrom(cssBranchRule);
@@ -247,7 +238,7 @@ export const pluginSass = (
             const clonedOptions = deepmerge({}, options);
 
             if (id === CHAIN_ID.USE.CSS) {
-              // add sass-loader and resolve-url-loader
+              // Count the Sass transforms that also apply to CSS imports.
               clonedOptions.importLoaders =
                 (clonedOptions.importLoaders ?? 0) + (rewriteUrls ? 2 : 1);
             }
@@ -258,12 +249,11 @@ export const pluginSass = (
 
         applyExcludes(rule);
 
-        // use `resolve-url-loader` to rewrite urls
         if (rewriteUrls) {
           rule
             .use(CHAIN_ID.USE.RESOLVE_URL)
             .loader(resolveUrlLoaderPath)
-            .options(resolveUrlLoaderOptions)
+            .options({ sourceMap: false })
             .end();
         }
 

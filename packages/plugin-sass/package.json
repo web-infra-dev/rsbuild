@@ -28,9 +28,9 @@
     "test": "rs test"
   },
   "dependencies": {
+    "@csstools/css-tokenizer": "catalog:",
+    "@jridgewell/trace-mapping": "catalog:",
     "deepmerge": "catalog:",
-    "loader-utils": "catalog:loader-utils-2",
-    "postcss": "catalog:",
     "reduce-configs": "catalog:",
     "sass-embedded": "catalog:"
   },
@@ -40,7 +40,6 @@
     "@types/node": "catalog:",
     "@types/sass-loader": "catalog:",
     "prebundle": "catalog:",
-    "resolve-url-loader": "catalog:",
     "sass-loader": "catalog:",
     "typescript": "catalog:"
   },
