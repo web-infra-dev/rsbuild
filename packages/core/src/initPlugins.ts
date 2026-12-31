@@ -115,7 +115,7 @@ export function initPluginAPI({
     }
     throw new Error(
       `${color.dim('[rsbuild]')} Cannot access normalized config until ${color.yellow(
-        'modifyRsbuildConfig',
+        'onConfigResolved',
       )} is called.`,
     );
   }
@@ -399,6 +399,7 @@ export function initPluginAPI({
     onBeforeBuild: hooks.onBeforeBuild.tap,
     onCloseDevServer: hooks.onCloseDevServer.tap,
     onClosePreviewServer: hooks.onClosePreviewServer.tap,
+    onConfigResolved: hooks.onConfigResolved.tap,
     onBeforeDevCompile: hooks.onBeforeDevCompile.tap,
     onAfterDevCompile: hooks.onAfterDevCompile.tap,
     // alias for `onAfterDevCompile`

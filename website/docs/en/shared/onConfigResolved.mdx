@@ -1,0 +1,13 @@
+Rsbuild calls `onConfigResolved` once after it normalizes and validates the configuration for all environments. Use this hook to initialize shared plugin state before Rsbuild sets up a server or generates any Rspack configurations. Rsbuild waits for async callbacks to finish before continuing.
+
+The `config` parameter is the same object returned by [getNormalizedConfig()](/plugins/dev/core#apigetnormalizedconfig). To change the configuration, use [modifyRsbuildConfig](/plugins/dev/hooks#modifyrsbuildconfig) or [modifyEnvironmentConfig](/plugins/dev/hooks#modifyenvironmentconfig).
+
+- **Type:**
+
+```ts
+function onConfigResolved(
+  callback: (params: { config: NormalizedConfig }) => void | Promise<void>,
+): void;
+```
+
+- **Version:** `>= 2.4.1`

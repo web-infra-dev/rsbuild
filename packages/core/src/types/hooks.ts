@@ -7,6 +7,7 @@ import type {
   EnvironmentConfig,
   HtmlBasicTag,
   MergedEnvironmentConfig,
+  NormalizedConfig,
   NormalizedEnvironmentConfig,
   RsbuildConfig,
 } from './config';
@@ -78,6 +79,10 @@ export type OnAfterBuildFn = (
 export type OnCloseDevServerFn = () => MaybePromise<void>;
 
 export type OnClosePreviewServerFn = () => MaybePromise<void>;
+
+export type OnConfigResolvedFn = (params: {
+  config: NormalizedConfig;
+}) => MaybePromise<void>;
 
 export type OnAfterDevCompileFn = (params: {
   isFirstCompile: boolean;

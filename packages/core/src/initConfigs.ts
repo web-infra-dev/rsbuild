@@ -248,6 +248,7 @@ const validateRsbuildConfig = (
  * 4. Initialize the configs for each environment
  * 5. Run all the `modifyEnvironmentConfig` hooks
  * 6. Validate the final Rsbuild config
+ * 7. Run all the `onConfigResolved` hooks
  */
 export async function initRsbuildConfig({
   context,
@@ -347,6 +348,8 @@ export async function initRsbuildConfig({
   await updateEnvironmentContext(context, environments);
   updateContextByNormalizedConfig(context);
   validateRsbuildConfig(context, context.normalizedConfig);
+
+  await context.hooks.onConfigResolved.callBatch({ config: normalizedConfig });
 
   return context.normalizedConfig;
 }

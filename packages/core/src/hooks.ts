@@ -26,6 +26,7 @@ import type {
   OnCloseBuildFn,
   OnCloseDevServerFn,
   OnClosePreviewServerFn,
+  OnConfigResolvedFn,
   OnExitFn,
   OnRestartFn,
   Rspack,
@@ -231,6 +232,7 @@ export function initHooks(): {
   onAfterDevCompile: AsyncHook<OnAfterDevCompileFn>;
   onCloseDevServer: AsyncHook<OnCloseDevServerFn>;
   onClosePreviewServer: AsyncHook<OnClosePreviewServerFn>;
+  onConfigResolved: AsyncHook<OnConfigResolvedFn>;
   onAfterStartDevServer: AsyncHook<OnAfterStartDevServerFn>;
   onBeforeStartDevServer: AsyncHook<OnBeforeStartDevServerFn>;
   onAfterStartPreviewServer: AsyncHook<OnAfterStartPreviewServerFn>;
@@ -257,6 +259,7 @@ export function initHooks(): {
     onAfterDevCompile: createAsyncHook<OnAfterDevCompileFn>(),
     onCloseDevServer: createAsyncHook<OnCloseDevServerFn>(),
     onClosePreviewServer: createAsyncHook<OnClosePreviewServerFn>(),
+    onConfigResolved: createAsyncHook<OnConfigResolvedFn>(),
     onAfterStartDevServer: createAsyncHook<OnAfterStartDevServerFn>(),
     onBeforeStartDevServer: createAsyncHook<OnBeforeStartDevServerFn>(),
     onAfterStartPreviewServer: createAsyncHook<OnAfterStartPreviewServerFn>(),

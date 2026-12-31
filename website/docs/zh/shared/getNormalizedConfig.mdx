@@ -17,4 +17,4 @@ type GetNormalizedConfig = {
 
 - **调用时机：**
 
-请在配置规范化完成后执行的钩子中调用，例如 `modifyBundlerChain` 或 `onBeforeBuild`。在 `setup`、`modifyRsbuildConfig` 和 `modifyEnvironmentConfig` 中，此方法尚不可用。
+请在配置规范化完成后执行的钩子中调用，例如 [onConfigResolved](/plugins/dev/hooks#onconfigresolved) 或 `modifyBundlerChain`。在 `setup`、`modifyRsbuildConfig` 和 `modifyEnvironmentConfig` 中，此方法尚不可用。

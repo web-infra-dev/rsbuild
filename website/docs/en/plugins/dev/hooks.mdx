@@ -12,6 +12,7 @@ This page outlines the plugin hooks available for Rsbuild plugins.
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig): Modify the configuration passed to Rsbuild.
 - [modifyEnvironmentConfig](#modifyenvironmentconfig): Modify the Rsbuild configuration of a specific environment.
+- [onConfigResolved](#onconfigresolved): Read the normalized Rsbuild config for all environments.
 - [modifyRspackConfig](#modifyrspackconfig): Modify the configuration passed to Rspack.
 - [modifyBundlerChain](#modifybundlerchain): Modify the configuration of Rspack through the chain API.
 - [modifyHTMLTags](#modifyhtmltags): Modify the tags that are injected into the HTML.
@@ -57,6 +58,7 @@ When the `rsbuild dev` command or `rsbuild.startDevServer()` method is executed,
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartDevServer](#onbeforestartdevserver)
 - [modifyBundlerChain](#modifybundlerchain)
 - [modifyRspackConfig](#modifyrspackconfig)
@@ -87,6 +89,7 @@ When the `rsbuild build` command or `rsbuild.build()` method is executed, Rsbuil
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [modifyBundlerChain](#modifybundlerchain)
 - [modifyRspackConfig](#modifyrspackconfig)
 - [onBeforeCreateCompiler](#onbeforecreatecompiler)
@@ -115,6 +118,7 @@ When executing the `rsbuild preview` command or `rsbuild.preview()` method, Rsbu
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
 - [modifyEnvironmentConfig](#modifyenvironmentconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartPreviewServer](#onbeforestartpreviewserver)
 - [onAfterStartPreviewServer](#onafterstartpreviewserver)
 - [onClosePreviewServer](#onclosepreviewserver)
@@ -132,6 +136,7 @@ Correspondingly, there are some plugin hooks that are related to the current env
 ### Global hooks
 
 - [modifyRsbuildConfig](#modifyrsbuildconfig)
+- [onConfigResolved](#onconfigresolved)
 - [onBeforeStartDevServer](#onbeforestartdevserver)
 - [onBeforeCreateCompiler](#onbeforecreatecompiler)
 - [onAfterCreateCompiler](#onaftercreatecompiler)
@@ -355,6 +360,27 @@ const myPlugin = () => ({
       // If you do not want to override the fields in userConfig,
       // you can adjust to `mergeEnvironmentConfig(extraConfig, userConfig)`
       return mergeEnvironmentConfig(userConfig, extraConfig);
+    });
+  },
+});
+```
+
+### onConfigResolved
+
+import OnConfigResolved from '@en/shared/onConfigResolved.mdx';
+
+<OnConfigResolved />
+
+- **Example:**
+
+```ts
+const myPlugin = () => ({
+  name: 'my-plugin',
+  setup(api) {
+    api.onConfigResolved(({ config }) => {
+      for (const [name, env] of Object.entries(config.environments)) {
+        console.log(name, env.output.target);
+      }
     });
   },
 });

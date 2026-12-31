@@ -324,6 +324,7 @@ export type RsbuildInstance = {
   | 'onCloseBuild'
   | 'onCloseDevServer'
   | 'onClosePreviewServer'
+  | 'onConfigResolved'
   | 'onDevCompileDone'
   | 'onExit'
   | 'onRestart'
