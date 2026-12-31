@@ -53,8 +53,11 @@ const getSassLoaderOptions = async (
         return deepmerge<SassLoaderOptions['sassOptions']>(
           defaults.sassOptions,
           userOptions.sassOptions,
-          // Keep the prototype of class instances, such as `NodePackageImporter`.
-          { isMergeableObject: isPlainObject },
+          {
+            // Keep the prototype of class instances, such as `NodePackageImporter`.
+            isMergeableObject: (value) =>
+              Array.isArray(value) || isPlainObject(value),
+          },
         );
       }
       return userOptions.sassOptions || defaults.sassOptions;

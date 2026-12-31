@@ -88,17 +88,16 @@ describe('plugin-sass', () => {
     expect(matchRules(rspackConfigs[0], 'a.scss')).toMatchSnapshot();
   });
 
-  it('should preserve importer instances in sassOptions', async () => {
-    const importer = new NodePackageImporter();
+  it('should merge arrays in sassOptions and preserve importer instances', async () => {
+    const importers = [new NodePackageImporter(), new NodePackageImporter()];
     const rsbuild = await createRsbuild({
       config: {
         plugins: [
           pluginSass({
-            sassLoaderOptions: {
-              sassOptions: {
-                importers: [importer],
-              },
-            },
+            sassLoaderOptions: [
+              { sassOptions: { importers: [importers[0]], loadPaths: ['a'] } },
+              { sassOptions: { importers: [importers[1]], loadPaths: ['b'] } },
+            ],
           }),
         ],
       },
@@ -109,17 +108,24 @@ describe('plugin-sass', () => {
       oneOf: {
         use?: {
           loader: string;
-          options: { sassOptions: { importers: unknown[] } };
+          options: {
+            sassOptions: { importers: unknown[]; loadPaths: string[] };
+          };
         }[];
       }[];
     }[];
-    const importers = rule.oneOf
+    const sassOptions = rule.oneOf
       .flatMap(({ use = [] }) => use)
       .filter(({ loader }) => loader.includes('sass-loader'))
-      .map(({ options }) => options.sassOptions.importers[0]);
+      .map(({ options }) => options.sassOptions);
 
-    expect(importers.length).toBeGreaterThan(0);
-    expect(importers.every((item) => item === importer)).toBe(true);
+    expect(sassOptions.length).toBeGreaterThan(0);
+    for (const options of sassOptions) {
+      expect(options.loadPaths).toEqual(['a', 'b']);
+      expect(options.importers).toHaveLength(2);
+      expect(options.importers[0]).toBe(importers[0]);
+      expect(options.importers[1]).toBe(importers[1]);
+    }
   });
 
   it('should allow to add multiple sass rules', async () => {
