@@ -19,9 +19,6 @@ define.lib({
       },
     },
   ],
-  output: {
-    externals: /[\\/]compiled[\\/]/,
-  },
 });
 
 define.test(baseConfig);

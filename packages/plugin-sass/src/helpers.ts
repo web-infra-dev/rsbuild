@@ -1,6 +1,5 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import resolveUrlHelpers from '../compiled/resolve-url-loader/index.js';
 
 const GLOBAL_PATCHED_SYMBOL: unique symbol = Symbol('GLOBAL_PATCHED_SYMBOL');
 
@@ -44,51 +43,3 @@ export function patchCompilerGlobalLocation(compiler: {
   compiler.hooks.watchClose.tap('PatchGlobalLocation', unpatchGlobalLocation);
   compiler.hooks.done.tap('PatchGlobalLocation', unpatchGlobalLocation);
 }
-
-type ResolveUrlJoinItem = {
-  uri: string;
-  [key: string]: unknown;
-};
-
-type ResolveUrlJoinGenerator = (
-  item: ResolveUrlJoinItem,
-  ...rest: unknown[]
-) => unknown;
-
-type ResolveUrlHelpers = {
-  asGenerator: (generator: ResolveUrlJoinGenerator) => ResolveUrlJoinGenerator;
-  createJoinImplementation: (generator: ResolveUrlJoinGenerator) => unknown;
-  createJoinFunction: (
-    name: string,
-    implementation: unknown,
-  ) => (...args: unknown[]) => void;
-  defaultJoinGenerator: ResolveUrlJoinGenerator;
-};
-
-/**
- * fix resolve-url-loader can't deal with resolve.alias config
- *
- * reference: https://github.com/bholloway/resolve-url-loader/blob/e2695cde68f325f617825e168173df92236efb93/packages/resolve-url-loader/docs/advanced-features.md
- */
-export const getResolveUrlJoinFn = (): ((...args: unknown[]) => void) => {
-  const {
-    createJoinFunction,
-    asGenerator,
-    createJoinImplementation,
-    defaultJoinGenerator,
-  } = resolveUrlHelpers as ResolveUrlHelpers;
-
-  const rsbuildGenerator = asGenerator(
-    (item: ResolveUrlJoinItem, ...rest: unknown[]) => {
-      // only handle relative path (not absolutely accurate, but can meet common scenarios)
-      if (!item.uri.startsWith('.')) {
-        return [null];
-      }
-      return defaultJoinGenerator(item, ...rest);
-    },
-  );
-  return createJoinFunction(
-    'rsbuild-resolve-join-fn',
-    createJoinImplementation(rsbuildGenerator),
-  );
-};
