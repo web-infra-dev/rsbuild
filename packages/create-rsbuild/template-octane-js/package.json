@@ -9,10 +9,11 @@
     "preview": "rsbuild preview"
   },
   "dependencies": {
-    "octane": "^0.42.0"
+    "octane": "^0.46.1"
   },
   "devDependencies": {
-    "@octanejs/rsbuild-plugin": "^0.3.11",
-    "@rsbuild/core": "^2.4.0"
+    "@octanejs/rsbuild-plugin": "^0.4.2",
+    "@rsbuild/core": "^2.4.0",
+    "@tsrx/oxc": "0.24.0"
   }
 }
