@@ -15,6 +15,21 @@ const define = (...args: unknown[]) => {
   factory();
 };
 
+const createDynamicImport = (onExternal?: (specifier: string) => void) => {
+  // rslint-disable-next-line @typescript-eslint/no-implied-eval -- Evaluate import() in the main context instead of the VM context.
+  const dynamicImport = new Function(
+    'specifier',
+    'return import(specifier)',
+  ) as (specifier: string) => Promise<Module>;
+  if (!onExternal) {
+    return dynamicImport;
+  }
+  return (specifier: string) => {
+    onExternal(specifier);
+    return dynamicImport(specifier);
+  };
+};
+
 export class CommonJsRunner extends BasicRunner {
   protected createGlobalContext(): BasicGlobalContext {
     return {
@@ -73,6 +88,7 @@ export class CommonJsRunner extends BasicRunner {
   protected createMissRequirer(): RunnerRequirer {
     return (_currentDirectory, modulePath, _context = {}) => {
       const modulePathStr = modulePath as string;
+      this.options.onExternal?.(modulePathStr);
       const resolvedPath = require.resolve(modulePathStr, {
         paths: [_currentDirectory],
       });
@@ -114,22 +130,25 @@ export class CommonJsRunner extends BasicRunner {
 
       const args = Object.keys(currentModuleScope);
       const argValues = args.map((arg) => currentModuleScope[arg]);
-      this.preExecute(content, file);
-      // rslint-disable-next-line @typescript-eslint/no-implied-eval -- Evaluate import() in the main context instead of the VM context.
-      const dynamicImport = (cachedDynamicImport ??= new Function(
-        'specifier',
-        'return import(specifier)',
-      ) as (specifier: string) => Promise<Module>);
-      const fn = vm.compileFunction(content, args, {
-        filename: file.path,
-        // Specify how the modules should be loaded during the evaluation of this script when `import()` is called.
-        // Pass the import function directly to avoid retaining the module scope in a callback closure.
-        importModuleDynamically: dynamicImport,
-      });
+      const dynamicImport = (cachedDynamicImport ??= createDynamicImport(
+        this.options.onExternal,
+      ));
+      try {
+        this.preExecute(content, file);
+        const fn = vm.compileFunction(content, args, {
+          filename: file.path,
+          // Specify how the modules should be loaded during the evaluation of this script when `import()` is called.
+          // Pass the import function directly to avoid retaining the module scope in a callback closure.
+          importModuleDynamically: dynamicImport,
+        });
 
-      fn.call(m.exports, ...argValues);
+        fn.call(m.exports, ...argValues);
 
-      this.postExecute(m, file);
+        this.postExecute(m, file);
+      } catch (error) {
+        this.options.onError?.();
+        throw error;
+      }
       return m.exports;
     };
   }

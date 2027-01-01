@@ -23,6 +23,7 @@ import {
   getDevMiddlewares,
 } from './devMiddlewares';
 import {
+  type BundleCache,
   createCacheableFunction,
   getTransformedHtml,
   loadBundle,
@@ -223,6 +224,9 @@ export async function createDevServer<
   };
 
   const compileState = createCompileState(context.environmentList.length);
+  let bundleCaches: BundleCache[] | undefined = context.environmentList.map(
+    () => new Map(),
+  );
   let hotConnectCallbacks: Map<string, Set<HotConnectCallback>> | undefined =
     new Map();
   // token -> event -> callbacks
@@ -385,6 +389,13 @@ export async function createDevServer<
     hotConnectCallbacks = undefined;
     hotEventCallbacks = undefined;
     gatedServer?.closeGate();
+    compileState.close();
+    if (bundleCaches) {
+      for (const cache of bundleCaches) {
+        cache.clear();
+      }
+      bundleCaches = undefined;
+    }
     removeWebSocketListeners();
     unregisterRestart?.();
     unregisterRestart = undefined;
@@ -484,6 +495,13 @@ export async function createDevServer<
 
   context.environmentList.forEach((environment, index) => {
     const { webSocketToken } = environment;
+    const loadReusableBundle = createCacheableFunction((stats, name, utils) => {
+      const cache = bundleCaches?.[index];
+      if (!cache) {
+        throw new Error('[rsbuild:server] The dev server has been closed.');
+      }
+      return loadBundle(stats, name, utils, cache);
+    });
 
     environmentAPI[environment.name] = {
       context: environment,
@@ -542,15 +560,30 @@ export async function createDevServer<
         }
         return compileState.wait(index);
       },
-      loadBundle: async <T>(entryName: string) => {
+      loadBundle: async <T>(
+        entryName: string,
+        options?: { reuse?: boolean },
+      ) => {
         if (!state.buildManager) {
           throw new Error(getErrorMsg('loadBundle'));
         }
-        const stats = await compileState.wait(index);
-        return cacheableLoadBundle(stats, entryName, {
+        const utils = {
           readFileSync: state.buildManager.readFileSync,
           environment,
-        }) as T;
+        };
+        let stats = await compileState.wait(index);
+        if (!options?.reuse) {
+          return cacheableLoadBundle(stats, entryName, utils) as T;
+        }
+        // An older evaluation may finish after a newer watch build.
+        while (true) {
+          const result = await loadReusableBundle(stats, entryName, utils);
+          const latest = await compileState.wait(index);
+          if (latest === stats) {
+            return result as T;
+          }
+          stats = latest;
+        }
       },
       getTransformedHtml: async (entryName: string) => {
         if (!state.buildManager) {

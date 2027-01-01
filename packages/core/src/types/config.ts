@@ -1989,7 +1989,18 @@ export type EnvironmentAPI = Record<
      * @param entryName - relate to rsbuild source.entry
      * @returns the return of entry module.
      */
-    loadBundle: <T = unknown>(entryName: string) => Promise<T>;
+    loadBundle: <T = unknown>(
+      entryName: string,
+      options?: {
+        /**
+         * Preserve module state across rebuilds while all loaded outputs are
+         * unchanged. Future imports use the latest compatible bundle loaded
+         * with this option. Separate from the default per-compilation cache.
+         * @default false
+         */
+        reuse?: boolean;
+      },
+    ) => Promise<T>;
 
     /**
      * Get the compiled HTML template.

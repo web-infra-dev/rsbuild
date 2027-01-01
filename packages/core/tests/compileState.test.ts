@@ -3,6 +3,17 @@ import type { Rspack } from '../src/types';
 
 const createStats = (name: string) => ({ name }) as unknown as Rspack.Stats;
 
+test('should release pending readers and discard stats on close', async () => {
+  const state = createCompileState(2);
+  state.done(0, createStats('previous'));
+  const pending = state.wait(1);
+  state.close();
+  state.done(1, createStats('late'));
+  await expect(pending).rejects.toThrow('closed');
+  await expect(state.wait(0)).rejects.toThrow('closed');
+  await expect(state.wait(1)).rejects.toThrow('closed');
+});
+
 test('should resolve environment stats independently', async () => {
   const compileState = createCompileState(2);
   const webStats = createStats('web');

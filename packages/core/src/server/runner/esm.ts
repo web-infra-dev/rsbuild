@@ -73,14 +73,19 @@ export class EsmRunner extends CommonJsRunner {
             return asModule(vm, result, module.context);
           },
         };
-        esm = new vm.SourceTextModule(
-          this.getFileContent(file),
-          sourceTextModuleOptions,
-        );
+        try {
+          esm = new vm.SourceTextModule(
+            this.getFileContent(file),
+            sourceTextModuleOptions,
+          );
+        } catch (error) {
+          this.options.onError?.();
+          throw error;
+        }
         esmCache.set(file.path, esm);
       }
       if (context.esmMode === EsmMode.Unlinked) return esm;
-      return (async () => {
+      const evaluation = (async () => {
         await esm.link(async (specifier, referencingModule) => {
           return asModule(
             vm,
@@ -107,6 +112,10 @@ export class EsmRunner extends CommonJsRunner {
           ? (ns.default as Promise<unknown>)
           : ns;
       })();
+      if (context.esmMode === EsmMode.Evaluated) {
+        this.options.onImport?.(evaluation);
+      }
+      return evaluation;
     };
   }
 }
