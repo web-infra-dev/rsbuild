@@ -74,7 +74,7 @@ exports[`plugin-svelte > should add rule for \`.svelte.js\` and \`.svelte.ts\` a
         ],
       },
     ],
-    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
   },
   {
     "test": /\\\\\\.\\(\\?:svelte\\\\\\.js\\|svelte\\\\\\.ts\\)\\$/,
@@ -215,7 +215,7 @@ exports[`plugin-svelte > should add rule for \`.svelte.js\` and \`.svelte.ts\` a
         ],
       },
     ],
-    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
   },
   {
     "test": /\\\\\\.\\(\\?:svelte\\\\\\.js\\|svelte\\\\\\.ts\\)\\$/,
