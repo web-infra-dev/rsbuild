@@ -42,7 +42,10 @@ import { pluginModuleFederation } from './plugins/moduleFederation';
 import { pluginNodeAddons } from './plugins/nodeAddons';
 import { pluginNonce } from './plugins/nonce';
 import { pluginOutput } from './plugins/output';
-import { createPostCSSTransform } from './plugins/css/postcss';
+import {
+  createPostCSSConfigLoader,
+  createPostCSSTransform,
+} from './plugins/css/postcss';
 import { pluginProgress } from './plugins/progress';
 import { pluginResolve } from './plugins/resolve';
 import { pluginResourceHints } from './plugins/resourceHints';
@@ -81,12 +84,13 @@ function applyDefaultPlugins(
   pluginManager: PluginManager,
   context: InternalContext,
 ) {
-  const applyPostCSS = createPostCSSTransform(context.rootPath);
+  const loadPostCSSConfig = createPostCSSConfigLoader(context.rootPath);
+  const applyPostCSS = createPostCSSTransform(loadPostCSSConfig);
   pluginManager.addPlugins([
     pluginBasic(),
     pluginEntry(),
     pluginSourceMap(),
-    pluginCache(),
+    pluginCache(loadPostCSSConfig),
     pluginTarget(),
     pluginOutput(),
     pluginResolve(),

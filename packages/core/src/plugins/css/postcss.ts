@@ -14,15 +14,30 @@ import type {
 } from '../../types';
 import { type CSSRule, getCSSSourceMap } from './shared';
 
-const loadPostCSSConfig = (root: string): Promise<PostCSSOptions> =>
-  postcssrc({}, root, {
-    stopDir: findWorkspaceRoot(root),
-  }).catch((err: unknown) => {
-    if ((err as Error).message?.includes('No PostCSS Config found')) {
-      return {};
-    }
-    throw err;
-  });
+type LoadedPostCSSConfig = PostCSSOptions & {
+  /** Path of the resolved config file. */
+  file?: string;
+};
+
+export type PostCSSConfigLoader = () => Promise<LoadedPostCSSConfig>;
+
+export const createPostCSSConfigLoader = (
+  root: string,
+): PostCSSConfigLoader => {
+  let configPromise: Promise<LoadedPostCSSConfig> | undefined;
+
+  return () => {
+    configPromise ??= postcssrc({}, root, {
+      stopDir: findWorkspaceRoot(root),
+    }).catch((err: unknown) => {
+      if ((err as Error).message?.includes('No PostCSS Config found')) {
+        return {};
+      }
+      throw err;
+    });
+    return configPromise;
+  };
+};
 
 const isPostcssPluginCreator = (
   plugin: unknown,
@@ -127,14 +142,13 @@ export type PostCSSTransform = (
   ...rules: (CSSRule | undefined)[]
 ) => Promise<boolean>;
 
-export function createPostCSSTransform(root: string): PostCSSTransform {
-  let configPromise: Promise<PostCSSOptions> | undefined;
-
+export function createPostCSSTransform(
+  loadPostCSSConfig: PostCSSConfigLoader,
+): PostCSSTransform {
   return async ({ environment, CHAIN_ID }, ...rules) => {
-    configPromise ??= loadPostCSSConfig(root);
     const options = await getPostCSSLoaderOptions(
       environment.config,
-      await configPromise,
+      await loadPostCSSConfig(),
     );
     if (
       typeof options.postcssOptions !== 'function' &&
