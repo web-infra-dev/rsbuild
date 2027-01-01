@@ -250,7 +250,7 @@ exports[`should apply default plugins correctly 1`] = `
             ],
           },
         ],
-        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
       },
       {
         "mimetype": {
@@ -757,7 +757,7 @@ exports[`should apply default plugins correctly in production 1`] = `
             ],
           },
         ],
-        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
       },
       {
         "mimetype": {
@@ -1278,7 +1278,7 @@ exports[`should apply default plugins correctly when target is node 1`] = `
             ],
           },
         ],
-        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
       },
       {
         "mimetype": {
@@ -1796,7 +1796,7 @@ exports[`tools.rspack > should match snapshot 1`] = `
             ],
           },
         ],
-        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
       },
       {
         "mimetype": {

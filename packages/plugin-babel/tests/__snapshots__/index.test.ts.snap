@@ -169,7 +169,7 @@ exports[`plugins/babel > should allow to add multiple babel rules 1`] = `
         ],
       },
     ],
-    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+    "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
   },
   {
     "dependency": {

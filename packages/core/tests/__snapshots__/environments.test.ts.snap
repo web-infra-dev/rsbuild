@@ -223,7 +223,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
           ],
-          "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+          "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
         },
         {
           "mimetype": {
@@ -718,7 +718,7 @@ exports[`environment config > should allow configuring tools.rspack and bundlerC
               ],
             },
           ],
-          "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+          "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
         },
         {
           "mimetype": {

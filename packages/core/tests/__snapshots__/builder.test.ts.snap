@@ -227,7 +227,7 @@ exports[`default bundler > should use Rspack by default 1`] = `
             ],
           },
         ],
-        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|cjs\\|ts\\|tsx\\|mts\\|cts\\)\\$/,
+        "test": /\\\\\\.\\(\\?:js\\|jsx\\|mjs\\|ts\\|tsx\\|cjs\\|mts\\|cts\\)\\$/,
       },
       {
         "mimetype": {
