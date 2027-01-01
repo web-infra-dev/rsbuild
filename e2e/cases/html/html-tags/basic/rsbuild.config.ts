@@ -20,6 +20,16 @@ export default {
         append: false,
       },
       {
+        tag: 'script',
+        attrs: { src: 'widget.js?lang=fr' },
+        hash: 'build42',
+      },
+      {
+        tag: 'link',
+        attrs: { rel: 'stylesheet', href: 'theme.css#dark' },
+        hash: true,
+      },
+      {
         tag: 'meta',
         attrs: { name: 'referrer', content: 'origin' },
       },

@@ -1735,9 +1735,9 @@ export type HtmlTag = HtmlBasicTag & {
    * Controls whether to add a hash query parameter to asset URLs for cache invalidation.
    * Only affects the `src` attribute of the `script` tag and the `href` attribute of the `link` tag.
    * - `false`: No hash query
-   * - `true`: Generate hash based on HTML content
-   * - `string`: Uses a custom hash string
-   * - `function`: Custom hash generation via a function
+   * - `true`: Appends the Rspack compilation hash
+   * - `string`: Appends a custom hash string
+   * - `function`: Returns a URL based on the asset URL and compilation hash
    * @default false
    */
   hash?: boolean | string | ((url: string, hash: string) => string);

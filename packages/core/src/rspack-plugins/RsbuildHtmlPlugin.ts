@@ -205,6 +205,13 @@ const formatTags = (
     ...override,
   }));
 
+const appendHash = (url: string, hash: string) => {
+  const index = url.indexOf('#');
+  const base = index === -1 ? url : url.slice(0, index);
+  const fragment = index === -1 ? '' : url.slice(index);
+  return `${base}${base.includes('?') ? '&' : '?'}${hash}${fragment}`;
+};
+
 const applyTagConfig = (
   data: AlterAssetTagGroupsData,
   tagConfig: TagConfig,
@@ -244,11 +251,11 @@ const applyTagConfig = (
           }
         } else if (typeof optHash === 'string') {
           if (optHash.length) {
-            filename = `${filename}?${optHash}`;
+            filename = appendHash(filename, optHash);
           }
         } else if (optHash === true) {
           if (compilationHash.length) {
-            filename = `${filename}?${compilationHash}`;
+            filename = appendHash(filename, compilationHash);
           }
         }
 
