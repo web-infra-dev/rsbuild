@@ -7,6 +7,7 @@ import {
 } from 'reduce-configs';
 import { castArray, color, isPlainObject } from '../helpers';
 import { findExists, pathExists } from '../helpers/fs';
+import { ensureCharsetWithinFirstBytes } from '../helpers/html';
 import { getPublicPathFromChain } from '../helpers/url';
 import {
   entryNameSymbol,
@@ -384,6 +385,14 @@ export const pluginHtml = (context: InternalContext): RsbuildPlugin => ({
 
         return { headTags, bodyTags };
       },
+    });
+
+    api.modifyHTML({
+      // HtmlRspackPlugin appends injected meta tags before `</head>`. With a
+      // long `<head>` in a custom template, the charset meta can land after
+      // the first 1024 bytes and no longer declare the encoding.
+      order: 'post',
+      handler: (html) => ensureCharsetWithinFirstBytes(html),
     });
   },
 });
